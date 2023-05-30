@@ -61,6 +61,7 @@ import { useIsNarrow, useIsWide } from "../../../lib/screen"
 import { EntityField } from "../../../entity/entity"
 import { Env } from "../../../lib/env/env"
 import { useRouter } from "next/router"
+import { ifPlural } from "../../../lib/text/text"
 
 Arrays.extend()
 
@@ -507,6 +508,10 @@ const InvoicesPage: React.FunctionComponent = () => {
   const [selection, setSelection] = useState<ReadonlyArray<InvoiceStub>>([])
   const [updating, setUpdating] = useState(false)
   const [shouldMutateSelection, setShouldMutateSelection] = useState<"archive" | "delete" | false>()
+  const [reportable, setReportable] = useState<"reportable" | "unreportable" | null>(null)
+  const [shouldShowConfirmation, setShouldShowConfirmation] = useState<
+    "archive" | "delete" | false
+  >()
   const isWide = useIsWide()
   const isNarrow = useIsNarrow()
   const { data: kooptianAttributes } = useKooptianAttributes()
@@ -541,7 +546,11 @@ const InvoicesPage: React.FunctionComponent = () => {
     if (!shouldMutateSelection) {
       return
     }
-    const mutate = shouldMutateSelection === "archive" ? archiveInvoices : deleteInvoices
+    const mutate =
+      shouldMutateSelection === "archive"
+        ? (invoices: readonly InvoiceStub[]) =>
+          archiveInvoices(invoices, reportable || "reportable")
+        : deleteInvoices
     setShouldMutateSelection(false)
     let dismounted = false
     mutate(selection)
@@ -663,7 +672,7 @@ const InvoicesPage: React.FunctionComponent = () => {
               wee
               className={classes.archiveButton}
               color={"primary"}
-              onClick={archiveSelection}
+              onClick={() => setShouldShowConfirmation("archive")}
               key={"archive-selection"}
             >
               <Archive />
@@ -672,7 +681,7 @@ const InvoicesPage: React.FunctionComponent = () => {
               disabled={updating}
               wee
               className={classes.danger}
-              onClick={deleteSelection}
+              onClick={() => setShouldShowConfirmation("delete")}
               key={"delete-selection"}
             >
               <DeleteForever />
@@ -721,6 +730,83 @@ const InvoicesPage: React.FunctionComponent = () => {
             },
           }}
         />
+        <Confirm
+          open={shouldShowConfirmation === "delete"}
+          onConfirm={(e) => {
+            e.stopPropagation() // do not navigate to the single-invoice view
+            setShouldShowConfirmation(false)
+            deleteSelection()
+          }}
+          onCancel={(e) => {
+            e.stopPropagation() // do not navigate to the single-invoice view
+            setShouldShowConfirmation(false)
+          }}
+          title={"Delete invoice(s) forever?"}
+          warning
+        >
+          <span>Do you want to delete the invoice(s) permanently?</span>
+          <span />
+        </Confirm>
+        <Confirm
+          open={shouldShowConfirmation === "archive"}
+          canConfirm={!!reportable}
+          onConfirm={(e) => {
+            e.stopPropagation() // do not navigate to the single-invoice view
+            setShouldShowConfirmation(false)
+            archiveSelection()
+          }}
+          onCancel={(e) => {
+            e.stopPropagation() // do not navigate to the single-invoice view
+            setShouldShowConfirmation(false)
+          }}
+          title={`You are about to archive ${selection.length} invoice${ifPlural(
+            selection.length,
+            "s",
+            ""
+          )}.`}
+        >
+          <Typography variant={"body1"}>
+            Do you want {ifPlural(selection.length, "these", "this")}{" "}
+            {`invoice${ifPlural(selection.length, "s", "")}`} to be counted in future reports?
+          </Typography>
+          <FormControl>
+            <RadioGroup>
+              <FormControlLabel
+                value={"reportable"}
+                onClick={(e) => {
+                  e.stopPropagation() // do not navigate to the single-invoice view
+                  setReportable("reportable")
+                }}
+                checked={reportable === "reportable"}
+                control={<Radio />}
+                label={`Yes, I'm just hiding ${ifPlural(
+                  selection.length,
+                  "them",
+                  "it"
+                )} from view. ${ifPlural(selection.length, "They're", "It's")} still valid.`}
+              />
+              <FormControlLabel
+                value={"unreportable"}
+                onClick={(e) => {
+                  e.stopPropagation() // do not navigate to the single-invoice view
+                  setReportable("unreportable")
+                }}
+                checked={reportable === "unreportable"}
+                control={<Radio />}
+                label={`No, I'm discarding ${ifPlural(
+                  selection.length,
+                  "these",
+                  "this"
+                )} invoice${ifPlural(selection.length, "s", "")} for now. ${ifPlural(
+                  selection.length,
+                  "They're",
+                  "It's"
+                )} not reportable.`}
+              />
+            </RadioGroup>
+          </FormControl>
+          <span />
+        </Confirm>
       </Gv>
     </Layout>
   )

@@ -997,8 +997,11 @@ const CREATE_BATCH = gql`
 `
 
 const ARCHIVE_BATCH = gql`
-  mutation ArchiveInvoices($_in: [uuid!]!) {
-    update_invoice(where: { id: { _in: $_in } }, _set: { archived: true }) {
+  mutation ArchiveInvoices($_in: [uuid!]!, $invoiceReportable: Boolean!) {
+    update_invoice(
+      where: { id: { _in: $_in } }
+      _set: { archived: true, reportable: $invoiceReportable }
+    ) {
       affected_rows
     }
   }
@@ -1092,15 +1095,21 @@ const computeBookingState = (
   return nuked.concat(addedOrUpdated)
 }
 
-export const useArchiveInvoices = (): ((invoices: readonly InvoiceStub[]) => Promise<void>) => {
+export const useArchiveInvoices = (): ((
+  invoices: readonly InvoiceStub[],
+  reportable: "reportable" | "unreportable"
+) => Promise<void>) => {
   const { ktg, kooptian } = useAuth()
-  return async (invoices) => {
+  return async (invoices, reportable) => {
     if (!ktg || !kooptian) {
       throw new Error("Kooptian was not logged in but somehow able to try to archive invoices")
     }
     const update = await ktg.mutate<ArchiveInvoicesMutation, ArchiveInvoicesMutationVariables>({
       mutation: ARCHIVE_BATCH,
-      variables: { _in: invoices.map((i) => i.id) },
+      variables: {
+        _in: invoices.map((i) => i.id),
+        invoiceReportable: reportable !== "unreportable",
+      },
       optimisticResponse: () => {
         return {
           update_invoice: {

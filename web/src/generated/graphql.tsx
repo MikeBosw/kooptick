@@ -25787,6 +25787,7 @@ export type CreateInvoiceBatchMutation = {
 
 export type ArchiveInvoicesMutationVariables = Exact<{
   _in: ReadonlyArray<Scalars["uuid"]> | Scalars["uuid"]
+  invoiceReportable: Scalars["Boolean"]
 }>
 
 export type ArchiveInvoicesMutation = {
@@ -29651,8 +29652,11 @@ export type CreateInvoiceBatchMutationOptions = Apollo.BaseMutationOptions<
   CreateInvoiceBatchMutationVariables
 >
 export const ArchiveInvoicesDocument = gql`
-  mutation ArchiveInvoices($_in: [uuid!]!) {
-    update_invoice(where: { id: { _in: $_in } }, _set: { archived: true }) {
+  mutation ArchiveInvoices($_in: [uuid!]!, $invoiceReportable: Boolean!) {
+    update_invoice(
+      where: { id: { _in: $_in } }
+      _set: { archived: true, reportable: $invoiceReportable }
+    ) {
       affected_rows
     }
   }
@@ -29676,6 +29680,7 @@ export type ArchiveInvoicesMutationFn = Apollo.MutationFunction<
  * const [archiveInvoicesMutation, { data, loading, error }] = useArchiveInvoicesMutation({
  *   variables: {
  *      _in: // value for '_in'
+ *      invoiceReportable: // value for 'invoiceReportable'
  *   },
  * });
  */
