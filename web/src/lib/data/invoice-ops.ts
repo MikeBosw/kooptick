@@ -788,6 +788,7 @@ const CREATE_ONE = gql`
       returning {
         name
         archived
+        reportable
         deleted
         id
         date

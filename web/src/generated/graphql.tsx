@@ -25584,6 +25584,7 @@ export type CreateInvoiceMutation = {
       readonly __typename?: "invoice"
       readonly name: string
       readonly archived: boolean
+      readonly reportable: boolean
       readonly deleted: boolean
       readonly id: any
       readonly date: any
@@ -29232,6 +29233,7 @@ export const CreateInvoiceDocument = gql`
       returning {
         name
         archived
+        reportable
         deleted
         id
         date
