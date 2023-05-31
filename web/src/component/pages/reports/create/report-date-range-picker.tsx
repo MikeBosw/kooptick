@@ -23,11 +23,7 @@ import { useKooptianTimeZone } from "../../../../lib/data/kooptian-ops"
 import { DEFAULT_TIME_ZONE, normalizeToYearMonthDate } from "../../../../lib/time/time"
 import { useInvoicesInRangeInclusive } from "../../../../lib/data/report-ops"
 import { ifPlural } from "../../../../lib/text/text"
-import {
-  extractInvoiceIds,
-  InvoicesInRange,
-  tally,
-} from "../../../../lib/data/transform/report-transform"
+import { InvoicesInRange, tally } from "../../../../lib/data/transform/report-transform"
 
 const styles = (theme: Theme) => ({
   dateRangePickerContainer: {

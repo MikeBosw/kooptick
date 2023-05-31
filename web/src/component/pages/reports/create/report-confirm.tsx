@@ -21,7 +21,6 @@ import InvoiceComposite from "../../../../entity/invoice-composite"
 import {
   extractInvoiceIds,
   InvoicesInRange,
-  tally,
   tallyInvoices,
 } from "../../../../lib/data/transform/report-transform"
 import { useInvoicesHeavy } from "../../../../lib/data/report-ops"

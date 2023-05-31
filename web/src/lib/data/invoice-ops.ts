@@ -15,7 +15,6 @@ import {
   InitInvoiceBatchesQuery,
   InitInvoiceCountQuery,
   InitInvoiceCountQueryVariables,
-  InitInvoicesHeavyQuery,
   InitInvoicesQuery,
   InvoiceBoolExp,
   UpdateInvoiceFieldsMutation,
@@ -27,7 +26,7 @@ import {
 } from "../../generated/graphql"
 import { be } from "../nulls"
 import Kooptian from "../../entity/kooptian"
-import { invoiceFromKtg, invoicesFromKtg, invoiceStubsFromKtg } from "./transform/invoice-transform"
+import { invoiceFromKtg, invoiceStubsFromKtg } from "./transform/invoice-transform"
 import BookingValuation from "../../entity/booking-valuation"
 import InvoiceComposite from "../../entity/invoice-composite"
 import Client from "../../entity/client"

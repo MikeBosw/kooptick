@@ -8,7 +8,7 @@ import { IntegrationAccountingView } from "./integration-accounting-view"
 import { useLoadingEffect } from "../../lib/loading/loading-context"
 import Gv from "../grid/gv"
 import { IntegrationWaitlistView } from "./integration-waitlist-view"
-import { useKooptianAttributes, useKooptianPrefs } from "../../lib/data/kooptian-ops"
+import { useKooptianAttributes } from "../../lib/data/kooptian-ops"
 
 const makeFakeKey = (length: number): string => {
   let result = ""

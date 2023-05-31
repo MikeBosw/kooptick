@@ -1,6 +1,5 @@
 import React from "react"
 import Gh from "../grid/gh"
-import { Typography } from "@mui/material"
 
 export const FeatureRow: React.FunctionComponent<{ mode: "a" | "b"; className?: string }> = ({
   mode,
