@@ -28,6 +28,8 @@ import { ifPlural } from "../../../../lib/text/text"
 const styles = (theme: Theme) => ({
   dateRangePickerContainer: {
     width: theme.spacing(60),
+    marginTop: theme.spacing(1),
+    marginBottom: theme.spacing(1),
   },
 })
 
