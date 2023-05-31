@@ -23,7 +23,8 @@ const CreateReportPage: React.FunctionComponent = () => {
   const [didConfirmClients, setDidConfirmClients] = useState(false)
   const pickDate = !datesFromHash
   const pickClients = !!datesFromHash && (!clientsSelected || !didConfirmClients)
-  const pickFinalDetails = !!datesFromHash && !!clientsSelected && didConfirmClients
+  const pickFinalDetails =
+    !!datesFromHash && !!clientsSelected && didConfirmClients && invoicesInRange
   return (
     <Layout restricted={true}>
       <Gv>
@@ -58,7 +59,11 @@ const CreateReportPage: React.FunctionComponent = () => {
               />
             )}
             {pickFinalDetails && (
-              <ReportConfirmView dates={datesFromHash} clients={clientsSelected} />
+              <ReportConfirmView
+                dates={datesFromHash}
+                clients={clientsSelected}
+                invoicesInRange={invoicesInRange}
+              />
             )}
           </CardContent>
         </Card>

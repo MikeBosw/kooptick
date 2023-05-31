@@ -10,7 +10,7 @@ import makeStyles from "@mui/styles/makeStyles"
 import { useLoadingEffect } from "../../../../lib/loading/loading-context"
 import { Moment } from "moment"
 import ContainedTextButton from "../../../contained-text-button"
-import { InvoicesInRange, tallyClients } from "../../../../lib/data/transform/report-transform"
+import { InvoicesInRange, extractClientIds } from "../../../../lib/data/transform/report-transform"
 import { getClients } from "../../../../lib/ktg/ktg-client"
 import { useGetInvoicesInRangeQuery } from "../../../../generated/graphql"
 import { useKooptian, useKooptianMaybe } from "../../../../lib/auth/auth-context"
@@ -47,7 +47,7 @@ const ReportClientPickerViewImpl: React.FunctionComponent<ReportClientPickerView
   const classes = useStyles()
   const { data, loading } = useClientStream()
   const [didSelect, setDidSelect] = useState(false)
-  const { clientIds } = tallyClients(invoicesInRange)
+  const { clientIds } = extractClientIds(invoicesInRange)
   const clients = data?.clients.filter((c) => clientIds.has(c.id))
   useEffect(() => {
     if (didSelect || !data || !clients) {

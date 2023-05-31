@@ -62,6 +62,6 @@ export function normalizeToYearMonthDate<T extends Moment | null>(
   if (side === "start") {
     return startOfDay as T
   } else {
-    return startOfDay.set({ hour: 23, minute: 59, second: 58 }) as T
+    return startOfDay.endOf("day") as T
   }
 }

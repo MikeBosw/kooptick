@@ -1,13 +1,35 @@
-import React from "react"
+import React, { useEffect, useState } from "react"
 import moment, { Moment } from "moment/moment"
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore"
 import Client from "../../../../entity/client"
-import { Checkbox, Collapse, FormControlLabel, Theme, Typography } from "@mui/material"
+import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
+  Checkbox,
+  Divider,
+  FormControlLabel,
+  Theme,
+  Typography,
+} from "@mui/material"
 import makeStyles from "@mui/styles/makeStyles"
 import Gv from "../../../grid/gv"
 import Gh from "../../../grid/gh"
 import { FeatureRow } from "../../../feature-row"
 import { KtLink } from "../../../kt-link"
 import InvoiceComposite from "../../../../entity/invoice-composite"
+import {
+  extractInvoiceIds,
+  InvoicesInRange,
+  tally,
+  tallyInvoices,
+} from "../../../../lib/data/transform/report-transform"
+import { useInvoicesHeavy } from "../../../../lib/data/report-ops"
+import { useAlerts } from "../../../../lib/alerts/alerts-context"
+import { areArraysEqual } from "@mui/base"
+import ContainedIconButton from "../../../contained-icon-button"
+import { ifPlural } from "../../../../lib/text/text"
+import { ReactState } from "../../../../lib/reacting/reacting"
 
 const styles = (theme: Theme) => ({
   featureRowInnards: {
@@ -15,15 +37,11 @@ const styles = (theme: Theme) => ({
   },
   conflictResolvedBoop: {
     padding: "5px 6px",
-    boxShadow: "0 0 0 1px rgba(0, 0, 0, 0.05)",
-    border: "1px solid rgb(0, 0, 0, 0.05)",
-    background: theme.palette.primary.main,
-    color: "white",
+    boxShadow: "0 0 0 1px rgba(0, 0, 0, 0)",
   },
   conflictBoop: {
     padding: "5px 6px",
     boxShadow: "0 0 0 1px rgba(0, 0, 0, 0.05)",
-    border: "1px solid rgb(0, 0, 0, 0.05)",
     background: theme.palette.secondary.main,
     color: "white",
   },
@@ -93,115 +111,234 @@ const detectConflicts = (
   return Array.from(conflicts.values())
 }
 
-const ConflictView: React.FunctionComponent = () => {
+const ConflictView: React.FunctionComponent<{
+  invoices: readonly InvoiceComposite[] | undefined
+  clients: readonly Client[]
+  dates: { from: Moment; to: Moment }
+  invoiceExclusion: ReactState<Set<string>>
+}> = ({
+  invoices,
+  clients,
+  dates: { from: startDate, to: endDate },
+  invoiceExclusion: { value: excludedInvoiceIds, setValue: setExcludedInvoiceIds },
+}) => {
   const classes = useStyles()
-  const conflicts: readonly InvoiceConflict[] = []
-  const conflictsAfterExclusion: readonly InvoiceConflict[] = []
-  const [excludedInvoiceIds, setExcludedInvoiceIds] = React.useState<Set<string>>(new Set())
+  const [didSetExcludedTo, setDidSetExcludedTo] = useState<{
+    startDate: Moment
+    endDate: Moment
+    clients: string[]
+  }>()
+  useEffect(() => {
+    if (
+      didSetExcludedTo &&
+      didSetExcludedTo.startDate === startDate &&
+      didSetExcludedTo.endDate === endDate &&
+      areArraysEqual(didSetExcludedTo.clients.sort(), Array.from(clients.map((c) => c.id)).sort())
+    ) {
+      return
+    }
+    const excluded = new Set<string>()
+    conflicts.forEach((conflict) => {
+      if (conflict.bestCandidate && conflict.bestCandidate.id !== conflict.invoice.id) {
+        excluded.add(conflict.bestCandidate.id)
+      }
+    })
+    setExcludedInvoiceIds(excluded)
+    setDidSetExcludedTo({ startDate, endDate, clients: clients.map((c) => c.id) })
+  }, [didSetExcludedTo, startDate, endDate, clients])
+  const invoicesPreConflictCheck = invoices?.filter((i) => {
+    if (!startDate || !endDate) {
+      return false
+    }
+    const isClientSelected = clients.find((c) => c.id === i.client.id)
+    const isBookingSelected = getBookingsBetween(i, startDate, endDate).length
+    const isActivitySelected = getActivitiesBetween(i, startDate, endDate).length
+    return isClientSelected && (isBookingSelected || isActivitySelected)
+  })
+  const conflicts =
+    (invoicesPreConflictCheck &&
+      startDate &&
+      endDate &&
+      detectConflicts(invoicesPreConflictCheck, startDate, endDate)) ??
+    []
+  const invoicesSelected = invoicesPreConflictCheck?.filter((i) => !excludedInvoiceIds.has(i.id))
+  const conflictsAfterExclusion =
+    (invoicesSelected && detectConflicts(invoicesSelected, startDate, endDate)) || []
+  const [expandConflicts, setExpandConflicts] = React.useState<boolean>(false)
 
   return (
-    <Collapse in={!!conflicts.length}>
-      <Gv>
+    <Gv>
+      <Gh>
+        <Typography variant={"h6"}>Review Conflicts</Typography>
+      </Gh>
+      <span />
+      <div style={{ width: "30em" }} />
+      {!conflicts.length && (
         <Gh>
-          <Typography variant={"h6"}>Conflicts</Typography>
+          <Typography>✅ &nbsp;There are no duplicate bookings in this report.</Typography>
         </Gh>
-        <Gh>
-          <Typography>The following invoices share one or more bookings in common.</Typography>
-        </Gh>
-        <span />
-        <Gh>
-          {conflictsAfterExclusion.length === 0 ? (
-            <div className={classes.conflictResolvedBoop}>
-              <Gh>
-                <Typography>All conflicts have been resolved.</Typography>
-              </Gh>
-            </div>
-          ) : (
-            <div className={classes.conflictBoop}>
-              <Gh>
-                <Typography>Some bookings will be counted more than once.</Typography>
-              </Gh>
-            </div>
-          )}
-        </Gh>
-        <div />
-        <Gh>
-          <div
-            style={{
-              boxShadow: "0 0 0 1px rgba(0, 0, 0, 0.05)",
-              minWidth: "25em",
-            }}
+      )}
+      {!!conflicts.length && (
+        <Accordion expanded={expandConflicts} onChange={() => setExpandConflicts(!expandConflicts)}>
+          <AccordionSummary
+            expandIcon={
+              <ContainedIconButton>
+                <ExpandMoreIcon />
+              </ContainedIconButton>
+            }
           >
-            <Gv squish>
-              {conflicts.map(({ invoice, competitors }, index) => (
-                <span key={invoice.id}>
-                  <FeatureRow mode={index % 2 === 0 ? "a" : "b"}>
-                    <div className={classes.featureRowInnards}>
-                      <Gh spread>
-                        <Gv squish>
-                          <Typography variant={"body2"}>
-                            <KtLink href={`/invoices/${invoice.id}`}>{invoice.name}</KtLink>
-                            &nbsp;{`for ${invoice.client.name}`}
-                          </Typography>
-                          <Typography variant={"caption"}>
-                            Conflicts with{" "}
-                            {Array.from(competitors.values())
-                              .map((c) => c.name)
-                              .join(", ")}
-                          </Typography>
-                        </Gv>
-                        <div style={{ width: "2em" }} />
-                        <span>
-                          <FormControlLabel
-                            control={
-                              <Checkbox
-                                checked={!excludedInvoiceIds.has(invoice.id)}
-                                onClick={() => {
-                                  if (excludedInvoiceIds.has(invoice.id)) {
-                                    const copy = new Set(excludedInvoiceIds)
-                                    copy.delete(invoice.id)
-                                    setExcludedInvoiceIds(copy)
-                                  } else {
-                                    setExcludedInvoiceIds(
-                                      new Set(excludedInvoiceIds).add(invoice.id)
-                                    )
+            <Gh left>
+              {conflictsAfterExclusion.length === 0 ? (
+                <Gh left>
+                  <Typography>✅ &nbsp;All conflicts have been resolved</Typography>
+                </Gh>
+              ) : (
+                <Gh left>
+                  <Typography color={"error"}>
+                    ❌ &nbsp;Some bookings will be counted more than once. &nbsp; &nbsp;
+                  </Typography>
+                </Gh>
+              )}
+            </Gh>
+          </AccordionSummary>
+          <AccordionDetails>
+            <Gv>
+              <Divider />
+              <Gh>
+                <Typography>
+                  {"You can change what's being included or leave things as-is."}
+                </Typography>
+              </Gh>
+              <Gh>
+                <Typography>(Newer invoices were favored over older ones.)</Typography>
+              </Gh>
+              <div />
+              <Gh>
+                <div
+                  style={{
+                    boxShadow: "0 0 0 1px rgba(0, 0, 0, 0.05)",
+                    minWidth: "25em",
+                  }}
+                >
+                  <Gv squish>
+                    {conflicts.map(({ invoice, competitors }, index) => (
+                      <span key={invoice.id}>
+                        <FeatureRow mode={index % 2 === 0 ? "a" : "b"}>
+                          <div className={classes.featureRowInnards}>
+                            <Gh spread>
+                              <Gv squish>
+                                <Typography variant={"body2"}>
+                                  <KtLink href={`/invoices/${invoice.id}`}>{invoice.name}</KtLink>
+                                  &nbsp;{`for ${invoice.client.name}`}
+                                </Typography>
+                                <Typography variant={"caption"}>
+                                  Conflicts with{" "}
+                                  {Array.from(competitors.values())
+                                    .map((c) => c.name)
+                                    .join(", ")}
+                                </Typography>
+                              </Gv>
+                              <div style={{ width: "2em" }} />
+                              <span>
+                                <FormControlLabel
+                                  control={
+                                    <Checkbox
+                                      checked={!excludedInvoiceIds.has(invoice.id)}
+                                      onClick={() => {
+                                        if (excludedInvoiceIds.has(invoice.id)) {
+                                          const copy = new Set(excludedInvoiceIds)
+                                          copy.delete(invoice.id)
+                                          setExcludedInvoiceIds(copy)
+                                        } else {
+                                          setExcludedInvoiceIds(
+                                            new Set(excludedInvoiceIds).add(invoice.id)
+                                          )
+                                        }
+                                      }}
+                                    />
                                   }
-                                }}
-                              />
-                            }
-                            label={<Typography variant={"body2"}>Include anyway</Typography>}
-                          />
-                        </span>
-                      </Gh>
-                    </div>
-                  </FeatureRow>
-                </span>
-              ))}
+                                  label={<Typography variant={"body2"}>Include?</Typography>}
+                                />
+                              </span>
+                            </Gh>
+                          </div>
+                        </FeatureRow>
+                      </span>
+                    ))}
+                  </Gv>
+                </div>
+              </Gh>
             </Gv>
-          </div>
-        </Gh>
-        <div />
-        <Gh>
-          <Typography>
-            {conflictsAfterExclusion.length === 0
-              ? "You can still make changes before continuing."
-              : "You may want to modify something before continuing."}
-          </Typography>
-        </Gh>
-      </Gv>
-    </Collapse>
+          </AccordionDetails>
+        </Accordion>
+      )}
+    </Gv>
   )
 }
 
 export const ReportConfirmView: React.FunctionComponent<{
+  invoicesInRange: InvoicesInRange
   dates: { from: Moment; to: Moment }
   clients: readonly Client[]
-}> = () => {
+}> = ({ invoicesInRange, dates, clients }) => {
+  const { alerter } = useAlerts()
+  const { invoiceIds } = extractInvoiceIds(invoicesInRange)
+  const { data } = useInvoicesHeavy("excludeDeleted", {
+    id: {
+      _in: Array.from(invoiceIds),
+    },
+  })
+  const [excludedInvoiceIds, setExcludedInvoiceIds] = useState<Set<string>>(new Set())
+  useEffect(() => {
+    console.log("loaded", data?.invoices.length, "invoice(s) using", {
+      where: {
+        id: {
+          _in: Array.from(invoiceIds),
+        },
+      },
+    })
+  })
+
+  const { activityCount, bookingCount, invoiceCount } = tallyInvoices(
+    data?.invoices ?? [],
+    excludedInvoiceIds
+  )
+  const reportSummaryText = () => {
+    if (!bookingCount && !activityCount) {
+      return "There are no bookings or other line items to report for this selection."
+    }
+    const oneBooking = bookingCount === 1
+    const oneActivity = activityCount === 1
+    return `${invoiceCount} invoice${ifPlural(invoiceCount, "s", "")}, ${bookingCount} booking${
+      oneBooking ? "" : "s"
+    }, and ${activityCount} line item${oneActivity ? "" : "s"} will be included.`
+  }
+  const idsMissing = new Set(invoiceIds)
+  data?.invoices.forEach((i) => idsMissing.delete(i.id))
+  if (data && idsMissing.size > 0) {
+    console.error("missing these invoice ids:", { idsMissing })
+    alerter.alertAdmin(
+      "error",
+      "Report generation expected to include certain invoices that got somehow omitted",
+      {
+        idsMissing: Array.from(idsMissing),
+        dates: { from: dates.from.toISOString(true), to: dates.to.toISOString(true) },
+      }
+    )
+  }
+
   return (
     <Gv spacious>
       <Gh>
-        <Typography variant={"h6"}>Confirm Report Details</Typography>
-        <ConflictView />
+        <ConflictView
+          clients={clients}
+          invoices={data?.invoices}
+          dates={dates}
+          invoiceExclusion={{ value: excludedInvoiceIds, setValue: setExcludedInvoiceIds }}
+        />
+      </Gh>
+      <Gh>
+        <Typography>{reportSummaryText()}</Typography>
       </Gh>
     </Gv>
   )

@@ -26,7 +26,7 @@ import { KooptianClients, useClientStream } from "../../../lib/data/client-ops"
 import { getClients } from "../../../lib/ktg/ktg-client"
 import ClientRenderMeta from "../../entity-render/client-render"
 import EntityView from "../../entity-view/entity-view"
-import { InvoiceBatch, useInvoiceBatches, useInvoicesHeavy } from "../../../lib/data/invoice-ops"
+import { InvoiceBatch, useInvoiceBatches } from "../../../lib/data/invoice-ops"
 import { useLoadingEffect } from "../../../lib/loading/loading-context"
 import InvoiceComposite from "../../../entity/invoice-composite"
 import download from "../../../lib/download/download"
@@ -35,6 +35,7 @@ import { toReport } from "../../../lib/report/report"
 import BookingComposite from "../../../entity/booking-composite"
 import { KtLink } from "../../kt-link"
 import { FeatureRow } from "../../feature-row"
+import { useInvoicesHeavy } from "../../../lib/data/report-ops"
 
 /*
   Prior to REPORTABILITY_CUTOFF we don't have a very nicely defined notion distinguishing between

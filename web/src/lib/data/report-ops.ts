@@ -4,8 +4,18 @@ import {
   GetInvoicesInRangeQuery,
   GetInvoicesInRangeQueryResult,
   GetInvoicesInRangeQueryVariables,
+  InitInvoicesHeavyQuery,
+  InitInvoicesHeavyQueryVariables,
 } from "../../generated/graphql"
 import { useKooptianMaybe } from "../auth/auth-context"
+import { Alerter, AlertError } from "../alerts/alerts"
+import { invoicesFromKtg } from "./transform/invoice-transform"
+import { be } from "../nulls"
+import { KtgResult } from "../ktg/ktg"
+import { KooptianInvoices } from "./invoice-ops"
+import { useAlerts } from "../alerts/alerts-context"
+import { useStream } from "./data-ops"
+import Kooptian from "../../entity/kooptian"
 
 const GET_INVOICES_IN_RANGE = gql`
   query GetInvoicesInRange($username: String!, $start: timestamptz!, $end: timestamptz!) {
@@ -80,4 +90,316 @@ export const useInvoicesInRangeInclusive = (): {
         fetchPolicy: "cache-first",
       }),
   }
+}
+const INIT_INVOICES_HEAVY = gql`
+  query InitInvoicesHeavy(
+    $username: String!
+    $includeDeleted: Boolean!
+    $where: invoice_bool_exp = {}
+  ) {
+    invoice(
+      where: {
+        _and: [
+          {
+            client_version: { kooptian: { username: { _eq: $username } } }
+            _or: [{ deleted: { _eq: false } }, { deleted: { _eq: $includeDeleted } }]
+          }
+          $where
+        ]
+      }
+    ) {
+      name
+      archived
+      reportable
+      deleted
+      id
+      date
+      intended_start_of_bookings
+      intended_end_of_bookings
+      invoice_revisions_aggregate {
+        aggregate {
+          max {
+            revision
+          }
+        }
+      }
+      client_version {
+        kooptian {
+          prefs
+        }
+        email
+        first_name
+        last_name
+        mailing_address
+        phone_number
+        management_rate
+        id
+        revision
+      }
+      invoice_activities {
+        id
+        realty_version {
+          address
+          name
+          time_zone_id
+          id
+          revision
+          cleaningFeeCents
+          archived
+        }
+        activity {
+          name
+          cost_cents
+          details
+          id
+        }
+        deleted_from_invoice
+        happened_ts
+      }
+      invoice_bookings {
+        deleted_from_invoice
+        booking_version {
+          id
+          revision
+          revision_ts
+          end_ts
+          start_ts
+          status
+          guest_first_name
+          guest_last_name
+          revenue_cents
+          named_fees_blob {
+            blob
+          }
+          realty_version {
+            address
+            name
+            time_zone_id
+            id
+            revision
+            cleaningFeeCents
+            archived
+          }
+          hostfully_booking_lead_version {
+            hostfully_id
+            revision
+            status: blob(path: "status")
+            firstName: blob(path: "firstName")
+            lastName: blob(path: "lastName")
+          }
+          hostfully_booking_order_version {
+            hostfully_lead_id
+            revision
+            blob
+          }
+        }
+        id
+        booking_valuation_version {
+          field_names
+          id
+          revision
+          named_fee_formulas
+          net_income_formula
+          is_default
+          isPlaceholder
+        }
+      }
+      invoice_valuation_version {
+        id
+        revision
+        formula
+        isDefault
+      }
+      invoice_emails(order_by: { when_requested: desc }) {
+        id
+        when_requested
+        when_acked
+        when_failed
+        when_succeeded
+        rejection_remark
+        error_remark
+        invoice_revision
+      }
+      default_booking_valuation_version {
+        field_names
+        id
+        revision
+        is_default
+        named_fee_formulas
+        net_income_formula
+        isPlaceholder
+      }
+    }
+  }
+`
+const STREAM_INVOICES_HEAVY = gql`
+  subscription StreamInvoicesHeavy(
+    $username: String!
+    $includeDeleted: Boolean!
+    $where: invoice_bool_exp = {}
+  ) {
+    invoice(
+      where: {
+        _and: [
+          {
+            client_version: { kooptian: { username: { _eq: $username } } }
+            _or: [{ deleted: { _eq: false } }, { deleted: { _eq: $includeDeleted } }]
+          }
+          $where
+        ]
+      }
+    ) {
+      name
+      archived
+      reportable
+      deleted
+      id
+      date
+      intended_start_of_bookings
+      intended_end_of_bookings
+      invoice_revisions_aggregate {
+        aggregate {
+          max {
+            revision
+          }
+        }
+      }
+      client_version {
+        kooptian {
+          prefs
+        }
+        email
+        first_name
+        last_name
+        mailing_address
+        phone_number
+        management_rate
+        id
+        revision
+      }
+      invoice_activities {
+        id
+        realty_version {
+          address
+          name
+          time_zone_id
+          id
+          revision
+          cleaningFeeCents
+          archived
+        }
+        activity {
+          name
+          cost_cents
+          details
+          id
+        }
+        deleted_from_invoice
+        happened_ts
+      }
+      invoice_bookings {
+        deleted_from_invoice
+        booking_version {
+          id
+          revision
+          revision_ts
+          end_ts
+          start_ts
+          status
+          guest_first_name
+          guest_last_name
+          revenue_cents
+          named_fees_blob {
+            blob
+          }
+          realty_version {
+            address
+            name
+            time_zone_id
+            id
+            revision
+            cleaningFeeCents
+            archived
+          }
+          hostfully_booking_lead_version {
+            hostfully_id
+            revision
+            status: blob(path: "status")
+            firstName: blob(path: "firstName")
+            lastName: blob(path: "lastName")
+          }
+          hostfully_booking_order_version {
+            hostfully_lead_id
+            revision
+            blob
+          }
+        }
+        id
+        booking_valuation_version {
+          field_names
+          id
+          revision
+          named_fee_formulas
+          net_income_formula
+          is_default
+          isPlaceholder
+        }
+      }
+      invoice_valuation_version {
+        id
+        revision
+        formula
+        isDefault
+      }
+      invoice_emails(order_by: { when_requested: desc }) {
+        id
+        when_requested
+        when_acked
+        when_failed
+        when_succeeded
+        rejection_remark
+        error_remark
+        invoice_revision
+      }
+      default_booking_valuation_version {
+        field_names
+        id
+        revision
+        is_default
+        named_fee_formulas
+        net_income_formula
+        isPlaceholder
+      }
+    }
+  }
+`
+const mapToInvoices = (info: InitInvoicesHeavyQuery, alerter: Alerter) => {
+  try {
+    return invoicesFromKtg(be(info).invoice)
+  } catch (e) {
+    if (e instanceof AlertError) {
+      alerter.alertAdmin(e.key, e.message, e.cause)
+    }
+    return invoicesFromKtg(be(info).invoice)
+  }
+}
+
+export const useInvoicesHeavy = (
+  deleted: "includeDeleted" | "excludeDeleted",
+  where: InitInvoicesHeavyQueryVariables["where"]
+): KtgResult<KooptianInvoices> => {
+  const { alerter } = useAlerts()
+  return useStream<InitInvoicesHeavyQuery, KooptianInvoices, InitInvoicesHeavyQueryVariables>(
+    "invoices",
+    INIT_INVOICES_HEAVY,
+    STREAM_INVOICES_HEAVY,
+    (info: InitInvoicesHeavyQuery, kooptian: Kooptian) => {
+      const invoices = mapToInvoices(info, alerter)
+      return {
+        invoices: invoices.filter((i) => deleted === "includeDeleted" || !i.deleted),
+        kooptian,
+      }
+    },
+    { includeDeleted: deleted === "includeDeleted", where }
+  )
 }
