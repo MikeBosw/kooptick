@@ -605,9 +605,11 @@ const InvoicesPage: React.FunctionComponent = () => {
         >
           <CardContent>
             <Gv spacious>
-              <Gh left>
-                <Typography variant={"h6"}>&nbsp;&nbsp;Add Invoices</Typography>
-              </Gh>
+              {!showReports && (
+                <Gh left>
+                  <Typography variant={"h6"}>&nbsp;&nbsp;Add Invoices</Typography>
+                </Gh>
+              )}
               <Gh>
                 <Gh>
                   <InvoiceActionBox>
