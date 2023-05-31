@@ -223,7 +223,10 @@ const detectConflicts = (
 
 const ReportsPage: React.FunctionComponent = () => {
   const classes = useStyles()
-  const { data: invoicesUnfiltered, loading: loadingInvoices } = useInvoicesHeavy()
+  const { data: invoicesUnfiltered, loading: loadingInvoices } = useInvoicesHeavy(
+    "excludeDeleted",
+    {}
+  )
   const { data: batches } = useInvoiceBatches()
   const [startDate, setStartDateImpl] = useState<Moment | null>(getInitialStartDate())
   const [endDate, setEndDateImpl] = useState<Moment | null>(null)

@@ -25479,6 +25479,7 @@ export type StreamInvoicesSubscription = {
 export type InitInvoicesHeavyQueryVariables = Exact<{
   username: Scalars["String"]
   includeDeleted: Scalars["Boolean"]
+  where?: InputMaybe<InvoiceBoolExp>
 }>
 
 export type InitInvoicesHeavyQuery = {
@@ -25624,6 +25625,7 @@ export type InitInvoicesHeavyQuery = {
 export type StreamInvoicesHeavySubscriptionVariables = Exact<{
   username: Scalars["String"]
   includeDeleted: Scalars["Boolean"]
+  where?: InputMaybe<InvoiceBoolExp>
 }>
 
 export type StreamInvoicesHeavySubscription = {
@@ -29092,11 +29094,20 @@ export function useStreamInvoicesSubscription(
 export type StreamInvoicesSubscriptionHookResult = ReturnType<typeof useStreamInvoicesSubscription>
 export type StreamInvoicesSubscriptionResult = Apollo.SubscriptionResult<StreamInvoicesSubscription>
 export const InitInvoicesHeavyDocument = gql`
-  query InitInvoicesHeavy($username: String!, $includeDeleted: Boolean!) {
+  query InitInvoicesHeavy(
+    $username: String!
+    $includeDeleted: Boolean!
+    $where: invoice_bool_exp = {}
+  ) {
     invoice(
       where: {
-        client_version: { kooptian: { username: { _eq: $username } } }
-        _or: [{ deleted: { _eq: false } }, { deleted: { _eq: $includeDeleted } }]
+        _and: [
+          {
+            client_version: { kooptian: { username: { _eq: $username } } }
+            _or: [{ deleted: { _eq: false } }, { deleted: { _eq: $includeDeleted } }]
+          }
+          $where
+        ]
       }
     ) {
       name
@@ -29238,6 +29249,7 @@ export const InitInvoicesHeavyDocument = gql`
  *   variables: {
  *      username: // value for 'username'
  *      includeDeleted: // value for 'includeDeleted'
+ *      where: // value for 'where'
  *   },
  * });
  */
@@ -29266,11 +29278,20 @@ export type InitInvoicesHeavyQueryResult = Apollo.QueryResult<
   InitInvoicesHeavyQueryVariables
 >
 export const StreamInvoicesHeavyDocument = gql`
-  subscription StreamInvoicesHeavy($username: String!, $includeDeleted: Boolean!) {
+  subscription StreamInvoicesHeavy(
+    $username: String!
+    $includeDeleted: Boolean!
+    $where: invoice_bool_exp = {}
+  ) {
     invoice(
       where: {
-        client_version: { kooptian: { username: { _eq: $username } } }
-        _or: [{ deleted: { _eq: false } }, { deleted: { _eq: $includeDeleted } }]
+        _and: [
+          {
+            client_version: { kooptian: { username: { _eq: $username } } }
+            _or: [{ deleted: { _eq: false } }, { deleted: { _eq: $includeDeleted } }]
+          }
+          $where
+        ]
       }
     ) {
       name
@@ -29412,6 +29433,7 @@ export const StreamInvoicesHeavyDocument = gql`
  *   variables: {
  *      username: // value for 'username'
  *      includeDeleted: // value for 'includeDeleted'
+ *      where: // value for 'where'
  *   },
  * });
  */

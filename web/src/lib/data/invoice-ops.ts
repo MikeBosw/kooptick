@@ -243,11 +243,20 @@ const STREAM_INVOICES = gql`
 `
 
 const INIT_INVOICES_HEAVY = gql`
-  query InitInvoicesHeavy($username: String!, $includeDeleted: Boolean!) {
+  query InitInvoicesHeavy(
+    $username: String!
+    $includeDeleted: Boolean!
+    $where: invoice_bool_exp = {}
+  ) {
     invoice(
       where: {
-        client_version: { kooptian: { username: { _eq: $username } } }
-        _or: [{ deleted: { _eq: false } }, { deleted: { _eq: $includeDeleted } }]
+        _and: [
+          {
+            client_version: { kooptian: { username: { _eq: $username } } }
+            _or: [{ deleted: { _eq: false } }, { deleted: { _eq: $includeDeleted } }]
+          }
+          $where
+        ]
       }
     ) {
       name
@@ -376,11 +385,20 @@ const INIT_INVOICES_HEAVY = gql`
 `
 
 const STREAM_INVOICES_HEAVY = gql`
-  subscription StreamInvoicesHeavy($username: String!, $includeDeleted: Boolean!) {
+  subscription StreamInvoicesHeavy(
+    $username: String!
+    $includeDeleted: Boolean!
+    $where: invoice_bool_exp = {}
+  ) {
     invoice(
       where: {
-        client_version: { kooptian: { username: { _eq: $username } } }
-        _or: [{ deleted: { _eq: false } }, { deleted: { _eq: $includeDeleted } }]
+        _and: [
+          {
+            client_version: { kooptian: { username: { _eq: $username } } }
+            _or: [{ deleted: { _eq: false } }, { deleted: { _eq: $includeDeleted } }]
+          }
+          $where
+        ]
       }
     ) {
       name
@@ -1648,7 +1666,8 @@ export const useInvoices = (includeDeleted?: "includeDeleted"): KtgResult<Koopti
 }
 
 export const useInvoicesHeavy = (
-  includeDeleted?: "includeDeleted"
+  deleted: "includeDeleted" | "excludeDeleted",
+  where: InitInvoicesHeavyQueryVariables["where"]
 ): KtgResult<KooptianInvoices> => {
   const { alerter } = useAlerts()
   return useStream<InitInvoicesHeavyQuery, KooptianInvoices, InitInvoicesHeavyQueryVariables>(
@@ -1658,10 +1677,10 @@ export const useInvoicesHeavy = (
     (info: InitInvoicesHeavyQuery, kooptian: Kooptian) => {
       const invoices = mapToInvoices(info, alerter)
       return {
-        invoices: invoices.filter((i) => includeDeleted || !i.deleted),
+        invoices: invoices.filter((i) => deleted === "includeDeleted" || !i.deleted),
         kooptian,
       }
     },
-    { includeDeleted: !!includeDeleted }
+    { includeDeleted: deleted === "includeDeleted" }
   )
 }
