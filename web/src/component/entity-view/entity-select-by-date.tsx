@@ -9,6 +9,8 @@ import { DateRangePicker } from "react-dates"
 import EntityView from "./entity-view"
 import ContainedTextButton from "../contained-text-button"
 import { Theme } from "@mui/material/styles"
+import { DEFAULT_TIME_ZONE, normalizeToYearMonthDate } from "../../lib/time/time"
+import { useKooptianTimeZone } from "../../lib/data/kooptian-ops"
 
 const useStyles = makeStyles((theme: Theme) => ({
   zero: {
@@ -63,6 +65,8 @@ const EntitySelectByDate = <
     initStartDate,
   } = props
   const classes = useStyles()
+  const { data: timeZoneMaybe } = useKooptianTimeZone(DEFAULT_TIME_ZONE)
+  const timeZone = timeZoneMaybe || DEFAULT_TIME_ZONE
   const [focusedInput, setFocusedInput] = useState<"startDate" | "endDate" | null>(null)
   const [selection, setSelection] = useState<readonly T[]>([])
   const [minStartDate, setStartDate] = useState<Moment | null>(initStartDate || null)
@@ -139,8 +143,8 @@ const EntitySelectByDate = <
               ) {
                 return
               }
-              setStartDate(startDate)
-              setEndDate(endDate)
+              setStartDate(normalizeToYearMonthDate(startDate, timeZone, "start"))
+              setEndDate(normalizeToYearMonthDate(endDate, timeZone, "end"))
             }}
             focusedInput={focusedInput}
             onFocusChange={(focusedInput) => {

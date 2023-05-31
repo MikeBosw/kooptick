@@ -8,10 +8,13 @@ import { Card, CardContent, CardHeader } from "@mui/material"
 import { ReportDateRangePicker } from "./report-date-range-picker"
 import { ReportClientPickerView } from "./report-client-picker"
 import { ReportConfirmView } from "./report-confirm"
+import { useKooptianTimeZone } from "../../../../lib/data/kooptian-ops"
+import { DEFAULT_TIME_ZONE } from "../../../../lib/time/time"
 
 const CreateReportPage: React.FunctionComponent = () => {
   const hash = useRouteHash()
-  const datesFromHash = parseDatesRouteHash(hash)
+  const { data: timeZone } = useKooptianTimeZone(DEFAULT_TIME_ZONE)
+  const datesFromHash = parseDatesRouteHash(hash, timeZone ?? DEFAULT_TIME_ZONE)
   const [clientsSelected, setClientsSelected] = React.useState<readonly Client[] | null>(null)
   const pickDate = !datesFromHash
   const pickClients = !!datesFromHash && !clientsSelected

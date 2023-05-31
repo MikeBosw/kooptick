@@ -22,6 +22,8 @@ import { useClientStream } from "../../lib/data/client-ops"
 import ContainedIconButton from "../contained-icon-button"
 import { Clear, DeleteSweep } from "@mui/icons-material"
 import { useInvoiceCount } from "../../lib/data/invoice-ops"
+import { useKooptianTimeZone } from "../../lib/data/kooptian-ops"
+import { DEFAULT_TIME_ZONE, normalizeToYearMonthDate } from "../../lib/time/time"
 
 const styles = (theme: Theme) => ({
   createInvoicesCard: {
@@ -203,15 +205,17 @@ export const SelectInvoiceDateRange: React.FunctionComponent<
   clientState,
 }) => {
   const classes = useStyles()
+  const { data: timeZoneMaybe } = useKooptianTimeZone(DEFAULT_TIME_ZONE)
   const { data: invoiceCount } = useInvoiceCount({
     where: { reportable: { _eq: true }, deleted: { _eq: false } },
   })
   const [focusedInput, setFocusedInput] = useState<"startDate" | "endDate" | null>(null)
+  const timeZone = timeZoneMaybe || DEFAULT_TIME_ZONE
   const initialVisibleMonth = () => {
     if (focusedInput === "endDate") {
-      return endDate || moment().startOf("month")
+      return endDate || moment(timeZone).startOf("month")
     } else {
-      return startDate || moment().subtract(1, "week").startOf("month")
+      return startDate || moment(timeZone).subtract(1, "week").startOf("month")
     }
   }
   const numBookings = Array.from(bookingsInRange)
@@ -258,8 +262,8 @@ export const SelectInvoiceDateRange: React.FunctionComponent<
                     startDateId="start_date_of_invoices_to_include"
                     endDateId="end_date_of_invoices_to_include"
                     onDatesChange={({ startDate, endDate }) => {
-                      setStartDate(startDate)
-                      setEndDate(endDate)
+                      setStartDate(normalizeToYearMonthDate(startDate, timeZone, "start"))
+                      setEndDate(normalizeToYearMonthDate(endDate, timeZone, "end"))
                     }}
                     focusedInput={focusedInput}
                     onFocusChange={(focusedInput) => {

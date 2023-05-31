@@ -1,3 +1,7 @@
+import { Moment } from "moment"
+import moment from "moment/moment"
+import { AUTH0_BYPASS } from "../auth/auth-dev"
+
 export type TimeRange = { startTs: number; endTs: number }
 
 export const tsToDateStr = (t: number): string => new Date(t).toLocaleDateString()
@@ -41,4 +45,23 @@ const compareTs = (t1: number, t2: number): number => {
   return 0
 }
 
-export const DEFAULT_TIME_ZONE = "America/Chicago"
+export const DEFAULT_TIME_ZONE = AUTH0_BYPASS
+  ? "America/Chicago"
+  : Intl.DateTimeFormat().resolvedOptions().timeZone
+
+export const normalizeToYearMonthDate = (
+  date: Moment | null,
+  timeZone: string,
+  side: "start" | "end"
+): Moment | null => {
+  if (date === null) {
+    return date
+  }
+  const yyyymmdd = date.format("YYYY-MM-DD")
+  const startOfDay = moment(yyyymmdd, "YYYY-MM-DD", timeZone)
+  if (side === "start") {
+    return startOfDay
+  } else {
+    return startOfDay.add(1, "day").subtract(1, "second")
+  }
+}

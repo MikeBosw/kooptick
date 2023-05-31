@@ -1,5 +1,5 @@
 import { gql } from "@apollo/client"
-import { NamedKtgResult } from "../ktg/ktg"
+import { KtgAbsence, NamedKtgResult } from "../ktg/ktg"
 import {
   CreatePrefsIfAbsentMutation,
   InitAttributesQuery,
@@ -168,4 +168,15 @@ export const useKooptianAttributes = (): NamedKtgResult<KooptianAttributes> => {
       )
     }
   )
+}
+
+export const useKooptianTimeZone = (orElse: string): NamedKtgResult<string> => {
+  const { data, loading, error } = useKooptianAttributes()
+  if (!data) {
+    return { loading, error, name: "kooptian time zone" } as KtgAbsence & { name: string }
+  }
+  if (data.timeZone) {
+    return { data: data.timeZone, loading, error, name: "kooptian time zone" }
+  }
+  return { data: orElse, loading, error, name: "kooptian time zone" }
 }

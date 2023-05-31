@@ -21,7 +21,11 @@ import Client from "../../../../entity/client"
 import { be } from "../../../../lib/nulls"
 import Realty from "../../../../entity/realty"
 import { EntityMeta } from "../../../../entity/entity"
-import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../../../lib/data/kooptian-ops"
+import {
+  useKooptianPrefs,
+  useKooptianTimeZone,
+  useUpdateKooptianPrefs,
+} from "../../../../lib/data/kooptian-ops"
 import { useRouter } from "next/router"
 import { useLoadingRouterWithLoadingKey } from "../../../../lib/route/loading-router"
 import { useCreateInvoiceBatch, useInvoices } from "../../../../lib/data/invoice-ops"
@@ -42,6 +46,7 @@ import {
   SelectInvoiceDateRangeProps,
 } from "../../../select-invoice-date-range/select-invoice-date-range"
 import { useDefaultBookingValuationStream } from "../../../../lib/data/booking-valuation-ops"
+import { DEFAULT_TIME_ZONE } from "../../../../lib/time/time"
 
 const styles = (theme: Theme) => ({
   createInvoicesCard: {
@@ -67,7 +72,7 @@ function toInvoice(
   client: Client,
   bookings: readonly BookingComposite[],
   invoiceValuation: InvoiceValuation,
-  intendedBookingRange: { start: Moment; end: Moment },
+  intendedBookingRange: { start: Moment; end: Moment; timeZone: string },
   meta: EntityMeta<InvoiceComposite>
 ): InvoiceComposite {
   return {
@@ -76,7 +81,7 @@ function toInvoice(
     deleted: false,
     archived: false,
     reportable: true,
-    date: moment().unix() * 1000,
+    date: moment(intendedBookingRange.timeZone).unix() * 1000,
     name,
     client,
     bookings,
@@ -99,6 +104,7 @@ const BatchReviewView: React.FunctionComponent<{
   endDate: Moment
 }> = ({ bookingsInRange, startDate: start, endDate: end }) => {
   const classes = useStyles()
+  const { data: timeZone } = useKooptianTimeZone(DEFAULT_TIME_ZONE)
   const { data: prefs, loading: loadingPrefs } = useKooptianPrefs()
   const { data: defaultBookingValuation } = useDefaultBookingValuationStream()
   const { data: valuationsData, loading: loadingInvoiceValuations } = useInvoiceValuationStream()
@@ -108,6 +114,7 @@ const BatchReviewView: React.FunctionComponent<{
     loadingInvoiceValuations,
     loadingAllInvoices,
     loadingDefaultBookingValuation: !defaultBookingValuation,
+    loadingTimeZone: !timeZone,
   })
   const createInvoiceBatch = useCreateInvoiceBatch()
   const [isCreating, setIsCreating] = useState(false)
@@ -128,7 +135,8 @@ const BatchReviewView: React.FunctionComponent<{
     invoiceData === undefined ||
     defaultBookingValuation === undefined ||
     valuationsData === undefined ||
-    prefs === undefined
+    prefs === undefined ||
+    timeZone === undefined
   ) {
     return <span />
   }
@@ -201,7 +209,7 @@ const BatchReviewView: React.FunctionComponent<{
       client,
       bookings,
       defaultInvoiceValuation,
-      { start, end },
+      { start, end, timeZone },
       meta
     )
   })
@@ -357,11 +365,17 @@ const CreateBatchPage: React.FunctionComponent = () => {
   const {
     query: { view },
   } = useRouter()
+  const { data: timeZoneMaybe } = useKooptianTimeZone(DEFAULT_TIME_ZONE)
+  const timeZone = timeZoneMaybe || DEFAULT_TIME_ZONE
   const hash = useRouteHash()
-  const datesFromHash = parseDatesRouteHash(hash)
-  const isLastDayOfMonth = moment().subtract(1, "day").month() !== moment().month()
-  const sensibleStartDate = isLastDayOfMonth ? null : moment().subtract(1, "month").set({ date: 1 })
-  const sensibleEndDate = isLastDayOfMonth ? null : moment().subtract(1, "month").endOf("month")
+  const datesFromHash = parseDatesRouteHash(hash, timeZone)
+  const isLastDayOfMonth = moment(timeZone).subtract(1, "day").month() !== moment(timeZone).month()
+  const sensibleStartDate = isLastDayOfMonth
+    ? null
+    : moment(timeZone).subtract(1, "month").set({ date: 1 })
+  const sensibleEndDate = isLastDayOfMonth
+    ? null
+    : moment(timeZone).subtract(1, "month").endOf("month").add(1, "day").subtract(2, "seconds")
   const [startDate, setStartDate] = useState<Moment | null>(
     datesFromHash?.from || sensibleStartDate
   )

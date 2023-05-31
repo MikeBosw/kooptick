@@ -593,6 +593,7 @@ const InvoicesPage: React.FunctionComponent = () => {
     isNarrow ? noFields : mediumFields.concat(isWide ? wideFields : noFields)
   )
 
+  const showReports = hasBetaFeatures && !!invoiceCount
   return (
     <Layout restricted={true}>
       <Gv noStretch>
@@ -640,22 +641,39 @@ const InvoicesPage: React.FunctionComponent = () => {
                     </Gh>
                   </InvoiceActionBox>
                 </Gh>
+                {isWide && showReports && (
+                  <Gh>
+                    <InvoiceActionBox>
+                      <Gh>
+                        <Typography>Create a report based on existing invoices.</Typography>
+                      </Gh>
+                      <span />
+                      <Gh>
+                        <ContainedTextButton
+                          onClick={() => goToRoute("/reports/create", "on-click")}
+                        >
+                          New Report
+                        </ContainedTextButton>
+                      </Gh>
+                    </InvoiceActionBox>
+                  </Gh>
+                )}
               </Gh>
-              <div style={hasBetaFeatures && !!invoiceCount ? {} : { display: "none" }}>
+              {!isWide && showReports && (
                 <Gh>
                   <InvoiceActionBox>
                     <Gh>
-                      <Typography>Create a report based on your invoices.</Typography>
+                      <Typography>Create a report based on existing invoices.</Typography>
                     </Gh>
                     <span />
                     <Gh>
-                      <ContainedTextButton onClick={() => goToRoute("/reports", "on-click")}>
-                        Reports
+                      <ContainedTextButton onClick={() => goToRoute("/reports/create", "on-click")}>
+                        New Report
                       </ContainedTextButton>
                     </Gh>
                   </InvoiceActionBox>
                 </Gh>
-              </div>
+              )}
             </Gv>
           </CardContent>
         </Card>

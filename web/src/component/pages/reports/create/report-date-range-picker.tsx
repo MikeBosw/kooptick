@@ -18,7 +18,9 @@ import makeStyles from "@mui/styles/makeStyles"
 import { useRouter } from "next/router"
 import { hashFromDates } from "../../../../lib/route/dates-from-route"
 import ContainedTextButton from "../../../contained-text-button"
-import { useLoadingOverlayEffect } from "../../../../lib/loading/loading-context"
+import { useLoadingEffect, useLoadingOverlayEffect } from "../../../../lib/loading/loading-context"
+import { useKooptianTimeZone } from "../../../../lib/data/kooptian-ops"
+import { DEFAULT_TIME_ZONE, normalizeToYearMonthDate } from "../../../../lib/time/time"
 
 const styles = (theme: Theme) => ({
   dateRangePickerContainer: {
@@ -116,6 +118,7 @@ export const ReportDateRangePicker: React.FunctionComponent = () => {
   const [startDate, setStartDate] = useState<Moment | null>(null)
   const [endDate, setEndDate] = useState<Moment | null>(null)
   const [didStartLoad, setDidStartLoad] = useState<{ from: Moment; to: Moment } | null>(null)
+  const { data: timeZone } = useKooptianTimeZone(DEFAULT_TIME_ZONE)
   const loadingInvoices = true
   const invoiceCount = 0
   useEffect(() => {
@@ -136,12 +139,15 @@ export const ReportDateRangePicker: React.FunctionComponent = () => {
   useLoadingOverlayEffect("report-date-range-picker-awaiting-invoice-stubs", {
     loadingInvoices: loadingInvoices && !!startDate && !!endDate,
   })
+  useLoadingEffect("awaiting Kooptian time zone attribute for date range picker", {
+    loadingTimeZone: !timeZone,
+  })
 
   const initialVisibleMonth = () => {
     if (focusedInput === "endDate") {
-      return endDate || moment().startOf("month")
+      return endDate || moment(timeZone).startOf("month")
     } else {
-      return startDate || moment().startOf("month")
+      return startDate || moment(timeZone).startOf("month")
     }
   }
   const proceed = useCallback(() => {
@@ -167,7 +173,7 @@ export const ReportDateRangePicker: React.FunctionComponent = () => {
             custom={isUsingCustom}
             setIsUsingCustom={(custom) => {
               if (custom) {
-                setStartDate(moment().startOf("month"))
+                setStartDate(moment(timeZone).startOf("month"))
                 setEndDate(null)
               }
               setIsUsingCustom(custom)
@@ -183,26 +189,28 @@ export const ReportDateRangePicker: React.FunctionComponent = () => {
         <Gh>
           <div className={classes.dateRangePickerContainer}>
             <Gh>
-              <DateRangePicker
-                openDirection={"up"}
-                initialVisibleMonth={initialVisibleMonth}
-                startDate={startDate}
-                endDate={endDate}
-                // start date and end date "ids" are actually labels that help with accessibility
-                startDateId="start_date_of_invoices_to_include"
-                endDateId="end_date_of_invoices_to_include"
-                onDatesChange={({ startDate, endDate }) => {
-                  setStartDate(startDate)
-                  setEndDate(endDate)
-                }}
-                focusedInput={focusedInput}
-                onFocusChange={(focusedInput) => {
-                  setFocusedInput(focusedInput)
-                }}
-                numberOfMonths={1}
-                isOutsideRange={() => false}
-                small
-              />
+              {timeZone && (
+                <DateRangePicker
+                  openDirection={"up"}
+                  initialVisibleMonth={initialVisibleMonth}
+                  startDate={startDate}
+                  endDate={endDate}
+                  // start date and end date "ids" are actually labels that help with accessibility
+                  startDateId="start_date_of_invoices_to_include"
+                  endDateId="end_date_of_invoices_to_include"
+                  onDatesChange={({ startDate, endDate }) => {
+                    setStartDate(normalizeToYearMonthDate(startDate, timeZone, "start"))
+                    setEndDate(normalizeToYearMonthDate(endDate, timeZone, "end"))
+                  }}
+                  focusedInput={focusedInput}
+                  onFocusChange={(focusedInput) => {
+                    setFocusedInput(focusedInput)
+                  }}
+                  numberOfMonths={1}
+                  isOutsideRange={() => false}
+                  small
+                />
+              )}
             </Gh>
           </div>
         </Gh>
