@@ -397,6 +397,9 @@ export const ReportConfirmView: React.FunctionComponent<{
     excludedInvoiceIds
   )
   const reportSummaryText = () => {
+    if (!data) {
+      return "Loading bookings and activity."
+    }
     if (!bookingCount && !activityCount) {
       return "There are no bookings or other line items to report for this selection."
     }
