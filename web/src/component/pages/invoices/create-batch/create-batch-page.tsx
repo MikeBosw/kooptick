@@ -12,7 +12,8 @@ import {
   Theme,
 } from "@mui/material"
 import Gh from "../../../grid/gh"
-import moment, { Moment } from "moment"
+import { Moment } from "moment"
+import moment from "moment-timezone"
 import Gv from "../../../grid/gv"
 import ContainedTextButton from "../../../contained-text-button"
 import { useLoadingEffect, useLoadingOverlayEffect } from "../../../../lib/loading/loading-context"
@@ -369,13 +370,14 @@ const CreateBatchPage: React.FunctionComponent = () => {
   const timeZone = timeZoneMaybe || DEFAULT_TIME_ZONE
   const hash = useRouteHash()
   const datesFromHash = parseDatesRouteHash(hash, timeZone)
-  const isLastDayOfMonth = moment(timeZone).subtract(1, "day").month() !== moment(timeZone).month()
+  const isLastDayOfMonth =
+    moment.tz(timeZone).subtract(1, "day").month() !== moment.tz(timeZone).month()
   const sensibleStartDate = isLastDayOfMonth
     ? null
-    : moment(timeZone).subtract(1, "month").set({ date: 1 })
+    : moment.tz(timeZone).subtract(1, "month").set({ date: 1 })
   const sensibleEndDate = isLastDayOfMonth
     ? null
-    : moment(timeZone).subtract(1, "month").endOf("month").add(1, "day").subtract(2, "seconds")
+    : moment.tz(timeZone).subtract(1, "month").endOf("month").add(1, "day").subtract(2, "seconds")
   const [startDate, setStartDate] = useState<Moment | null>(
     datesFromHash?.from || sensibleStartDate
   )

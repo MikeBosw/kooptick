@@ -26771,10 +26771,24 @@ export type GetInvoicesInRangeQuery = {
     readonly __typename?: "invoice_bookings_dates_view"
     readonly invoice_id?: any | null
   }>
+  readonly invoice_bookings_dates_view_aggregate: {
+    readonly __typename?: "invoice_bookings_dates_view_aggregate"
+    readonly aggregate?: {
+      readonly __typename?: "invoice_bookings_dates_view_aggregate_fields"
+      readonly count: number
+    } | null
+  }
   readonly invoice_activities_dates_view: ReadonlyArray<{
     readonly __typename?: "invoice_activities_dates_view"
     readonly invoice_id?: any | null
   }>
+  readonly invoice_activities_dates_view_aggregate: {
+    readonly __typename?: "invoice_activities_dates_view_aggregate"
+    readonly aggregate?: {
+      readonly __typename?: "invoice_activities_dates_view_aggregate_fields"
+      readonly count: number
+    } | null
+  }
 }
 
 export type InitImportEverSucceededQueryVariables = Exact<{
@@ -31644,11 +31658,25 @@ export const GetInvoicesInRangeDocument = gql`
     ) {
       invoice_id
     }
+    invoice_bookings_dates_view_aggregate(
+      where: { username: { _eq: $username }, start_ts: { _gte: $start, _lte: $end } }
+    ) {
+      aggregate {
+        count(columns: booking_id)
+      }
+    }
     invoice_activities_dates_view(
       where: { username: { _eq: $username }, happened_ts: { _gte: $start, _lte: $end } }
       distinct_on: invoice_id
     ) {
       invoice_id
+    }
+    invoice_activities_dates_view_aggregate(
+      where: { username: { _eq: $username }, happened_ts: { _gte: $start, _lte: $end } }
+    ) {
+      aggregate {
+        count(columns: activity_id)
+      }
     }
   }
 `

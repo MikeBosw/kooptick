@@ -49,19 +49,19 @@ export const DEFAULT_TIME_ZONE = AUTH0_BYPASS
   ? "America/Chicago"
   : Intl.DateTimeFormat().resolvedOptions().timeZone
 
-export const normalizeToYearMonthDate = (
-  date: Moment | null,
+export function normalizeToYearMonthDate<T extends Moment | null>(
+  date: T,
   timeZone: string,
   side: "start" | "end"
-): Moment | null => {
+): T {
   if (date === null) {
     return date
   }
   const yyyymmdd = date.format("YYYY-MM-DD")
   const startOfDay = moment(yyyymmdd, "YYYY-MM-DD", timeZone)
   if (side === "start") {
-    return startOfDay
+    return startOfDay as T
   } else {
-    return startOfDay.add(1, "day").subtract(1, "second")
+    return startOfDay.set({ hour: 23, minute: 59, second: 58 }) as T
   }
 }

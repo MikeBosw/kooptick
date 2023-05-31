@@ -1,4 +1,5 @@
-import moment, { Moment } from "moment"
+import { Moment } from "moment"
+import moment from "moment-timezone"
 import React, { Dispatch, SetStateAction, useEffect, useState } from "react"
 import Client from "../../entity/client"
 import BookingComposite from "../../entity/booking-composite"
@@ -213,9 +214,9 @@ export const SelectInvoiceDateRange: React.FunctionComponent<
   const timeZone = timeZoneMaybe || DEFAULT_TIME_ZONE
   const initialVisibleMonth = () => {
     if (focusedInput === "endDate") {
-      return endDate || moment(timeZone).startOf("month")
+      return endDate || moment.tz(timeZone).startOf("month")
     } else {
-      return startDate || moment(timeZone).subtract(1, "week").startOf("month")
+      return startDate || moment.tz(timeZone).subtract(1, "week").startOf("month")
     }
   }
   const numBookings = Array.from(bookingsInRange)
