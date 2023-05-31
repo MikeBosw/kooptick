@@ -10,13 +10,21 @@ import { useKooptianMaybe } from "../auth/auth-context"
 const GET_INVOICES_IN_RANGE = gql`
   query GetInvoicesInRange($username: String!, $start: timestamptz!, $end: timestamptz!) {
     invoice_bookings_dates_view(
-      where: { username: { _eq: $username }, start_ts: { _gte: $start, _lte: $end } }
+      where: {
+        username: { _eq: $username }
+        start_ts: { _gte: $start, _lte: $end }
+        reportable: { _eq: true }
+      }
       distinct_on: invoice_id
     ) {
       invoice_id
     }
     invoice_bookings_dates_view_aggregate(
-      where: { username: { _eq: $username }, start_ts: { _gte: $start, _lte: $end } }
+      where: {
+        username: { _eq: $username }
+        start_ts: { _gte: $start, _lte: $end }
+        reportable: { _eq: true }
+      }
       distinct_on: booking_id
     ) {
       aggregate {
@@ -24,13 +32,21 @@ const GET_INVOICES_IN_RANGE = gql`
       }
     }
     invoice_activities_dates_view(
-      where: { username: { _eq: $username }, happened_ts: { _gte: $start, _lte: $end } }
+      where: {
+        username: { _eq: $username }
+        happened_ts: { _gte: $start, _lte: $end }
+        reportable: { _eq: true }
+      }
       distinct_on: invoice_id
     ) {
       invoice_id
     }
     invoice_activities_dates_view_aggregate(
-      where: { username: { _eq: $username }, happened_ts: { _gte: $start, _lte: $end } }
+      where: {
+        username: { _eq: $username }
+        happened_ts: { _gte: $start, _lte: $end }
+        reportable: { _eq: true }
+      }
       distinct_on: activity_id
     ) {
       aggregate {
