@@ -250,7 +250,7 @@ export const computeGuestPaymentCents = (booking: HasBookingFields): number => {
   )
 }
 
-/** What Airbnb paid the Kooptian. In other words: what the guest paid, minus the Airbnb fee. */
+/** What the guest paid, minus anything that got withheld by the platform en route. */
 export const computePayoutCents = (
   booking: HasBookingFields,
   valuation: BookingValuation,

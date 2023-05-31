@@ -1,17 +1,30 @@
 import ActivityComposite from "../../entity/activity-composite"
 import BookingComposite from "../../entity/booking-composite"
 import { be } from "../nulls"
-import { computeNetFeeCents, computePayoutCents } from "../invoice/booking-computation"
+import {
+  CLEANING_FEE,
+  computeNetFeeCents,
+  computePayoutCents,
+  MANAGEMENT_FEE,
+} from "../invoice/booking-computation"
 import Realty from "../../entity/realty"
 import { centsToDollarStringUnadorned } from "../money/money"
+import InvoiceComposite from "../../entity/invoice-composite"
+import {
+  computeInvoiceAmountCentsNoCache,
+  computeInvoicePayoutCents,
+} from "../invoice/invoice-computation"
 
 // this value exists solely for typing
 const EMPTY_LINE_ITEMS: ReadonlyArray<BookingComposite | ActivityComposite> = []
 
 export type ReportRow = {
   realty: string
-  revenue: string
-  expenses: string
+  payouts: string
+  managementFees: string
+  cleaningFees: string
+  miscOwnerExpenses: string
+  totalOwnerExpenses: string
   income: string
 }
 
@@ -54,9 +67,16 @@ const toPropertyLineItems = (
   return { lineItemsByRealtyId, realtyById }
 }
 
-type Financials = { revenueCents: number; expensesCents: number; incomeCents: number }
+type Financials = {
+  payoutCents: number
+  totalOwnerExpenseCents: number
+  incomeCents: number
+  cleaningFeeCents: number
+  managementFeeCents: number
+}
 
 export const toReport = (
+  invoices: ReadonlyArray<InvoiceComposite>,
   bookings: ReadonlyArray<BookingComposite>,
   activities: ReadonlyArray<ActivityComposite>
 ): Report => {
@@ -64,60 +84,106 @@ export const toReport = (
   const financialsByProperty = new Map<string, Financials>()
   lineItemsByRealtyId.forEach(({ activities, bookings }, realtyId) => {
     if (!financialsByProperty.has(realtyId)) {
-      financialsByProperty.set(realtyId, { revenueCents: 0, expensesCents: 0, incomeCents: 0 })
+      financialsByProperty.set(realtyId, {
+        payoutCents: 0,
+        totalOwnerExpenseCents: 0,
+        incomeCents: 0,
+        managementFeeCents: 0,
+        cleaningFeeCents: 0,
+      })
     }
     const finances = be(financialsByProperty.get(realtyId))
     bookings.forEach((booking) => {
       const { context, valuation } = booking
-      const revenue = computePayoutCents(booking, valuation, context)
+      const payout = computePayoutCents(booking, valuation, context)
       const expenses = computeNetFeeCents(booking, valuation, context)
       const income = booking.valuation.computeIncomeCents(booking, context)
-      finances.revenueCents += revenue
-      finances.expensesCents += expenses
+      const cleaning = booking.valuation.computeFeeCents(CLEANING_FEE, booking, context) || 0
+      const management = booking.valuation.computeFeeCents(MANAGEMENT_FEE, booking, context) || 0
+      finances.payoutCents += payout
+      finances.totalOwnerExpenseCents += expenses
       finances.incomeCents += income
+      finances.cleaningFeeCents += cleaning
+      finances.managementFeeCents += management
     })
     activities.forEach((activity) => {
-      finances.expensesCents += activity.costCents
+      finances.totalOwnerExpenseCents += activity.costCents
       finances.incomeCents -= activity.costCents
     })
   })
+  const totalFinancials = Array.from(financialsByProperty.values()).reduce(
+    (a, b) => ({
+      managementFeeCents: a.managementFeeCents + b.managementFeeCents,
+      totalOwnerExpenseCents: a.totalOwnerExpenseCents + b.totalOwnerExpenseCents,
+      incomeCents: a.incomeCents + b.incomeCents,
+      cleaningFeeCents: a.cleaningFeeCents + b.cleaningFeeCents,
+      payoutCents: a.payoutCents + b.payoutCents,
+    }),
+    {
+      managementFeeCents: 0,
+      totalOwnerExpenseCents: 0,
+      incomeCents: 0,
+      cleaningFeeCents: 0,
+      payoutCents: 0,
+    }
+  )
+  const totalInvoiceAmountComputedAnotherWay = invoices
+    .map((invoice) => computeInvoiceAmountCentsNoCache(invoice))
+    .reduce((a, b) => a + b, 0)
+
+  const totalPayoutComputerAnotherWay = invoices
+    .map((invoice) => computeInvoicePayoutCents(invoice))
+    .reduce((a, b) => a + b, 0)
+
+  console.log({
+    totalFinancials,
+    totalIncomeCents: totalFinancials.incomeCents,
+    totalInvoiceAmountComputedAnotherWay,
+    totalPayoutComputerAnotherWay,
+  })
+
   const rows: ReadonlyArray<ReportRow> = Array.from(financialsByProperty.entries())
     .map(([realtyId, financials]) => {
       const realty = be(realtyById.get(realtyId))
       return {
         realty: realty.name,
-        revenue: centsToDollarStringUnadorned(financials.revenueCents),
-        expenses: centsToDollarStringUnadorned(financials.expensesCents),
+        payouts: centsToDollarStringUnadorned(financials.payoutCents),
+        miscOwnerExpenses: centsToDollarStringUnadorned(
+          financials.totalOwnerExpenseCents -
+            financials.managementFeeCents -
+            financials.cleaningFeeCents
+        ),
+        totalOwnerExpenses: centsToDollarStringUnadorned(financials.totalOwnerExpenseCents),
         income: centsToDollarStringUnadorned(financials.incomeCents),
-      }
+        managementFees: centsToDollarStringUnadorned(financials.managementFeeCents),
+        cleaningFees: centsToDollarStringUnadorned(financials.cleaningFeeCents),
+      } as ReportRow
     })
     .concat([
       {
         realty: "Total",
-        revenue: centsToDollarStringUnadorned(
-          Array.from(financialsByProperty.values())
-            .map((f) => f.revenueCents)
-            .reduce((a, b) => a + b, 0)
+        payouts: centsToDollarStringUnadorned(totalFinancials.payoutCents),
+        miscOwnerExpenses: centsToDollarStringUnadorned(
+          totalFinancials.totalOwnerExpenseCents -
+            totalFinancials.managementFeeCents -
+            totalFinancials.cleaningFeeCents
         ),
-        expenses: centsToDollarStringUnadorned(
-          Array.from(financialsByProperty.values())
-            .map((f) => f.expensesCents)
-            .reduce((a, b) => a + b, 0)
-        ),
-        income: centsToDollarStringUnadorned(
-          Array.from(financialsByProperty.values())
-            .map((f) => f.incomeCents)
-            .reduce((a, b) => a + b, 0)
-        ),
-      },
+        totalOwnerExpenses: centsToDollarStringUnadorned(totalFinancials.totalOwnerExpenseCents),
+        income: centsToDollarStringUnadorned(totalFinancials.incomeCents),
+        managementFees: centsToDollarStringUnadorned(totalFinancials.managementFeeCents),
+        cleaningFees: centsToDollarStringUnadorned(totalFinancials.cleaningFeeCents),
+      } as ReportRow,
     ])
   return {
     rows,
     headers: [
       { column: "realty", label: "Property" },
-      { column: "revenue", label: "Revenue" },
-      { column: "expenses", label: "Expenses" },
-      { column: "income", label: "Income" },
+      { column: "payouts", label: "Payouts" },
+      { column: "cleaningFees", label: "Cleaning Fees" },
+      { column: "managementFees", label: "Management Fees" },
+      { column: "miscOwnerExpenses", label: "Owner Expenses (misc)" },
+      { column: "totalOwnerExpenses", label: "Owner Expenses (total)" },
+      { column: "income", label: "Net Owner Income" },
     ],
   }
 }

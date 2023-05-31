@@ -319,12 +319,12 @@ const DownloadIt: React.FunctionComponent<{
     const activitiesSelected: ActivityComposite[] = invoices
       .map((i) => (startDate && endDate && getActivitiesBetween(i, startDate, endDate)) || [])
       .reduce((a, b) => a.concat(b), [])
-    const report = toReport(bookingsSelected, activitiesSelected)
+    const report = toReport(invoices, bookingsSelected, activitiesSelected)
     const header = report.headers.map((h) => h.label.replaceAll("\t", "")).join("\t")
     const rows = report.rows.map((r) =>
       report.headers.map((h) => r[h.column].replaceAll("\t", "")).join("\t")
     )
-    const csv = [header, rows.join("\n")].join("\n")
+    const csv = [header, rows.join("\n")].join("\n") + "\n"
     console.log("downloading:", csv)
     download(
       new Blob([csv]),
@@ -334,24 +334,24 @@ const DownloadIt: React.FunctionComponent<{
 
   return (
     <Gh>
-      <ContainedTextButton color={"secondary"}>
+      <ContainedTextButton onClick={goBack} color={"secondary"}>
         <Gh>
           <Gv squish>
             <span style={{ position: "relative", top: "3px" }}>
-              <ArrowBackIcon onClick={goBack} />
+              <ArrowBackIcon />
             </span>
           </Gv>
           <div>Back</div>
           <span />
         </Gh>
       </ContainedTextButton>
-      <ContainedTextButton disabled={!invoices.length} color={"primary"}>
+      <ContainedTextButton onClick={downloadReport} disabled={!invoices.length} color={"primary"}>
         <Gh>
           <span />
           <div>Download</div>
           <Gv squish>
             <span style={{ position: "relative", top: "3px" }}>
-              <CloudDownload onClick={downloadReport} />
+              <CloudDownload />
             </span>
           </Gv>
           <span />
@@ -376,13 +376,20 @@ export const ReportConfirmView: React.FunctionComponent<{
   })
   const [excludedInvoiceIds, setExcludedInvoiceIds] = useState<Set<string>>(new Set())
   useEffect(() => {
-    console.log("loaded", data?.invoices.length, "invoice(s) using", {
-      where: {
-        id: {
-          _in: Array.from(invoiceIds),
+    console.log(
+      "loaded",
+      data?.invoices.length,
+      "invoice(s)",
+      { invoices: data?.invoices },
+      " using",
+      {
+        where: {
+          id: {
+            _in: Array.from(invoiceIds),
+          },
         },
-      },
-    })
+      }
+    )
   })
 
   const { activityCount, bookingCount, invoiceCount } = tallyInvoices(
