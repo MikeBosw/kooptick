@@ -235,12 +235,12 @@ const ConflictView: React.FunctionComponent<{
               <Gv>
                 <Divider />
                 <Gh>
+                  <Typography>Newer invoices were favored over older ones.</Typography>
+                </Gh>
+                <Gh>
                   <Typography>
                     {"You can change what's being included or leave things as-is."}
                   </Typography>
-                </Gh>
-                <Gh>
-                  <Typography>(Newer invoices were favored over older ones.)</Typography>
                 </Gh>
                 <div />
                 <Gh>
