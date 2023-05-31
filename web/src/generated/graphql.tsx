@@ -26402,6 +26402,22 @@ export type CreatePrefsIfAbsentMutation = {
   } | null
 }
 
+export type UpdateKooptianAttributesMutationVariables = Exact<{
+  username: Scalars["String"]
+  time_zone: Scalars["String"]
+}>
+
+export type UpdateKooptianAttributesMutation = {
+  readonly __typename?: "mutation_root"
+  readonly update_kooptian?: {
+    readonly __typename?: "kooptian_mutation_response"
+    readonly returning: ReadonlyArray<{
+      readonly __typename?: "kooptian"
+      readonly time_zone?: string | null
+    }>
+  } | null
+}
+
 export type InitKubscriptionQueryVariables = Exact<{
   username: Scalars["String"]
 }>
@@ -30670,6 +30686,59 @@ export type CreatePrefsIfAbsentMutationResult = Apollo.MutationResult<CreatePref
 export type CreatePrefsIfAbsentMutationOptions = Apollo.BaseMutationOptions<
   CreatePrefsIfAbsentMutation,
   CreatePrefsIfAbsentMutationVariables
+>
+export const UpdateKooptianAttributesDocument = gql`
+  mutation UpdateKooptianAttributes($username: String!, $time_zone: String!) {
+    update_kooptian(where: { username: { _eq: $username } }, _set: { time_zone: $time_zone }) {
+      returning {
+        time_zone
+      }
+    }
+  }
+`
+export type UpdateKooptianAttributesMutationFn = Apollo.MutationFunction<
+  UpdateKooptianAttributesMutation,
+  UpdateKooptianAttributesMutationVariables
+>
+
+/**
+ * __useUpdateKooptianAttributesMutation__
+ *
+ * To run a mutation, you first call `useUpdateKooptianAttributesMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateKooptianAttributesMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateKooptianAttributesMutation, { data, loading, error }] = useUpdateKooptianAttributesMutation({
+ *   variables: {
+ *      username: // value for 'username'
+ *      time_zone: // value for 'time_zone'
+ *   },
+ * });
+ */
+export function useUpdateKooptianAttributesMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    UpdateKooptianAttributesMutation,
+    UpdateKooptianAttributesMutationVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useMutation<
+    UpdateKooptianAttributesMutation,
+    UpdateKooptianAttributesMutationVariables
+  >(UpdateKooptianAttributesDocument, options)
+}
+export type UpdateKooptianAttributesMutationHookResult = ReturnType<
+  typeof useUpdateKooptianAttributesMutation
+>
+export type UpdateKooptianAttributesMutationResult =
+  Apollo.MutationResult<UpdateKooptianAttributesMutation>
+export type UpdateKooptianAttributesMutationOptions = Apollo.BaseMutationOptions<
+  UpdateKooptianAttributesMutation,
+  UpdateKooptianAttributesMutationVariables
 >
 export const InitKubscriptionDocument = gql`
   query InitKubscription($username: String!) {

@@ -40,3 +40,5 @@ const compareTs = (t1: number, t2: number): number => {
   }
   return 0
 }
+
+export const DEFAULT_TIME_ZONE = "America/Chicago"

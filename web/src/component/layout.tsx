@@ -29,6 +29,7 @@ import { useValuationStore } from "../lib/data/store/valuation-store-context"
 import { DefaultBookingValuationProvider } from "../lib/data/store/booking-valuation-context"
 import { useDefaultBookingValuationStream } from "../lib/data/booking-valuation-ops"
 import { Waitlist } from "./waitlist/waitlist"
+import { KooptianUpdater } from "./kooptian-updater/kooptian-updater"
 
 const useStyles = makeStyles((theme: Theme) => ({
   background: {
@@ -221,6 +222,7 @@ const Main: React.FunctionComponent<{
           <Paywall />
           <Waitlist />
           <DevTools />
+          <KooptianUpdater />
         </span>
       )}
       <span>
