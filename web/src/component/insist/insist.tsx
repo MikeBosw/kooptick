@@ -22,8 +22,7 @@ const Transition = React.forwardRef(function Transition(
 export const Insist: React.FunctionComponent<{
   open: boolean
   title: string
-  noScroll?: boolean
-}> = ({ title, children, open, noScroll }) => {
+}> = ({ title, children, open }) => {
   return (
     <div>
       <Dialog
