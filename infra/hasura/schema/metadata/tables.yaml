@@ -1063,6 +1063,22 @@
                 _eq: X-Hasura-User-Id
         check: null
 - table:
+    name: invoice_activities_dates_view
+    schema: public
+  select_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - username
+          - activity_revision
+          - happened_ts
+          - activity_id
+          - invoice_id
+        filter:
+          username:
+            _eq: X-Hasura-User-Id
+        allow_aggregations: true
+- table:
     name: invoice_activity
     schema: public
   object_relationships:
@@ -1343,6 +1359,43 @@
           remote_table:
             name: invoice_revision
             schema: public
+- table:
+    name: invoice_bookings_dates_view
+    schema: public
+  object_relationships:
+    - name: booking_version
+      using:
+        manual_configuration:
+          column_mapping:
+            booking_id: id
+            booking_revision: revision
+          insertion_order: null
+          remote_table:
+            name: booking_revision
+            schema: public
+    - name: invoice
+      using:
+        manual_configuration:
+          column_mapping:
+            invoice_id: id
+          insertion_order: null
+          remote_table:
+            name: invoice
+            schema: public
+  select_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - username
+          - booking_revision
+          - end_ts
+          - start_ts
+          - booking_id
+          - invoice_id
+        filter:
+          username:
+            _eq: X-Hasura-User-Id
+        allow_aggregations: true
 - table:
     name: invoice_email
     schema: public
@@ -1729,6 +1782,7 @@
           - has_beta_features
           - id
           - prefs
+          - time_zone
           - username
           - waitlisted
         filter:
@@ -1739,6 +1793,7 @@
       permission:
         columns:
           - prefs
+          - time_zone
           - username
         filter:
           username:

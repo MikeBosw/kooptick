@@ -1,0 +1,3 @@
+-- Could not auto-generate a down migration.
+-- Please write an appropriate down migration for the SQL below:
+-- ALTER VIEW "public"."invoice_activities_dates_view" RENAME COLUMN "id" to "invoice_id";

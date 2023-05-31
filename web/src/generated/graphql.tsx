@@ -8209,6 +8209,165 @@ export type InvoiceInvoiceRevisionsAggregateArgs = {
   where?: InputMaybe<InvoiceRevisionBoolExp>
 }
 
+/** columns and relationships of "invoice_activities_dates_view" */
+export type InvoiceActivitiesDatesView = {
+  readonly __typename?: "invoice_activities_dates_view"
+  readonly activity_id?: Maybe<Scalars["uuid"]>
+  readonly activity_revision?: Maybe<Scalars["Int"]>
+  readonly happened_ts?: Maybe<Scalars["timestamptz"]>
+  readonly invoice_id?: Maybe<Scalars["uuid"]>
+  readonly username?: Maybe<Scalars["String"]>
+}
+
+/** aggregated selection of "invoice_activities_dates_view" */
+export type InvoiceActivitiesDatesViewAggregate = {
+  readonly __typename?: "invoice_activities_dates_view_aggregate"
+  readonly aggregate?: Maybe<InvoiceActivitiesDatesViewAggregateFields>
+  readonly nodes: ReadonlyArray<InvoiceActivitiesDatesView>
+}
+
+/** aggregate fields of "invoice_activities_dates_view" */
+export type InvoiceActivitiesDatesViewAggregateFields = {
+  readonly __typename?: "invoice_activities_dates_view_aggregate_fields"
+  readonly avg?: Maybe<InvoiceActivitiesDatesViewAvgFields>
+  readonly count: Scalars["Int"]
+  readonly max?: Maybe<InvoiceActivitiesDatesViewMaxFields>
+  readonly min?: Maybe<InvoiceActivitiesDatesViewMinFields>
+  readonly stddev?: Maybe<InvoiceActivitiesDatesViewStddevFields>
+  readonly stddev_pop?: Maybe<InvoiceActivitiesDatesViewStddevPopFields>
+  readonly stddev_samp?: Maybe<InvoiceActivitiesDatesViewStddevSampFields>
+  readonly sum?: Maybe<InvoiceActivitiesDatesViewSumFields>
+  readonly var_pop?: Maybe<InvoiceActivitiesDatesViewVarPopFields>
+  readonly var_samp?: Maybe<InvoiceActivitiesDatesViewVarSampFields>
+  readonly variance?: Maybe<InvoiceActivitiesDatesViewVarianceFields>
+}
+
+/** aggregate fields of "invoice_activities_dates_view" */
+export type InvoiceActivitiesDatesViewAggregateFieldsCountArgs = {
+  columns?: InputMaybe<ReadonlyArray<InvoiceActivitiesDatesViewSelectColumn>>
+  distinct?: InputMaybe<Scalars["Boolean"]>
+}
+
+/** aggregate avg on columns */
+export type InvoiceActivitiesDatesViewAvgFields = {
+  readonly __typename?: "invoice_activities_dates_view_avg_fields"
+  readonly activity_revision?: Maybe<Scalars["Float"]>
+}
+
+/** Boolean expression to filter rows from the table "invoice_activities_dates_view". All fields are combined with a logical 'AND'. */
+export type InvoiceActivitiesDatesViewBoolExp = {
+  readonly _and?: InputMaybe<ReadonlyArray<InvoiceActivitiesDatesViewBoolExp>>
+  readonly _not?: InputMaybe<InvoiceActivitiesDatesViewBoolExp>
+  readonly _or?: InputMaybe<ReadonlyArray<InvoiceActivitiesDatesViewBoolExp>>
+  readonly activity_id?: InputMaybe<UuidComparisonExp>
+  readonly activity_revision?: InputMaybe<IntComparisonExp>
+  readonly happened_ts?: InputMaybe<TimestamptzComparisonExp>
+  readonly invoice_id?: InputMaybe<UuidComparisonExp>
+  readonly username?: InputMaybe<StringComparisonExp>
+}
+
+/** aggregate max on columns */
+export type InvoiceActivitiesDatesViewMaxFields = {
+  readonly __typename?: "invoice_activities_dates_view_max_fields"
+  readonly activity_id?: Maybe<Scalars["uuid"]>
+  readonly activity_revision?: Maybe<Scalars["Int"]>
+  readonly happened_ts?: Maybe<Scalars["timestamptz"]>
+  readonly invoice_id?: Maybe<Scalars["uuid"]>
+  readonly username?: Maybe<Scalars["String"]>
+}
+
+/** aggregate min on columns */
+export type InvoiceActivitiesDatesViewMinFields = {
+  readonly __typename?: "invoice_activities_dates_view_min_fields"
+  readonly activity_id?: Maybe<Scalars["uuid"]>
+  readonly activity_revision?: Maybe<Scalars["Int"]>
+  readonly happened_ts?: Maybe<Scalars["timestamptz"]>
+  readonly invoice_id?: Maybe<Scalars["uuid"]>
+  readonly username?: Maybe<Scalars["String"]>
+}
+
+/** Ordering options when selecting data from "invoice_activities_dates_view". */
+export type InvoiceActivitiesDatesViewOrderBy = {
+  readonly activity_id?: InputMaybe<OrderBy>
+  readonly activity_revision?: InputMaybe<OrderBy>
+  readonly happened_ts?: InputMaybe<OrderBy>
+  readonly invoice_id?: InputMaybe<OrderBy>
+  readonly username?: InputMaybe<OrderBy>
+}
+
+/** select columns of table "invoice_activities_dates_view" */
+export enum InvoiceActivitiesDatesViewSelectColumn {
+  /** column name */
+  ActivityId = "activity_id",
+  /** column name */
+  ActivityRevision = "activity_revision",
+  /** column name */
+  HappenedTs = "happened_ts",
+  /** column name */
+  InvoiceId = "invoice_id",
+  /** column name */
+  Username = "username",
+}
+
+/** aggregate stddev on columns */
+export type InvoiceActivitiesDatesViewStddevFields = {
+  readonly __typename?: "invoice_activities_dates_view_stddev_fields"
+  readonly activity_revision?: Maybe<Scalars["Float"]>
+}
+
+/** aggregate stddev_pop on columns */
+export type InvoiceActivitiesDatesViewStddevPopFields = {
+  readonly __typename?: "invoice_activities_dates_view_stddev_pop_fields"
+  readonly activity_revision?: Maybe<Scalars["Float"]>
+}
+
+/** aggregate stddev_samp on columns */
+export type InvoiceActivitiesDatesViewStddevSampFields = {
+  readonly __typename?: "invoice_activities_dates_view_stddev_samp_fields"
+  readonly activity_revision?: Maybe<Scalars["Float"]>
+}
+
+/** Streaming cursor of the table "invoice_activities_dates_view" */
+export type InvoiceActivitiesDatesViewStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: InvoiceActivitiesDatesViewStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: InputMaybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type InvoiceActivitiesDatesViewStreamCursorValueInput = {
+  readonly activity_id?: InputMaybe<Scalars["uuid"]>
+  readonly activity_revision?: InputMaybe<Scalars["Int"]>
+  readonly happened_ts?: InputMaybe<Scalars["timestamptz"]>
+  readonly invoice_id?: InputMaybe<Scalars["uuid"]>
+  readonly username?: InputMaybe<Scalars["String"]>
+}
+
+/** aggregate sum on columns */
+export type InvoiceActivitiesDatesViewSumFields = {
+  readonly __typename?: "invoice_activities_dates_view_sum_fields"
+  readonly activity_revision?: Maybe<Scalars["Int"]>
+}
+
+/** aggregate var_pop on columns */
+export type InvoiceActivitiesDatesViewVarPopFields = {
+  readonly __typename?: "invoice_activities_dates_view_var_pop_fields"
+  readonly activity_revision?: Maybe<Scalars["Float"]>
+}
+
+/** aggregate var_samp on columns */
+export type InvoiceActivitiesDatesViewVarSampFields = {
+  readonly __typename?: "invoice_activities_dates_view_var_samp_fields"
+  readonly activity_revision?: Maybe<Scalars["Float"]>
+}
+
+/** aggregate variance on columns */
+export type InvoiceActivitiesDatesViewVarianceFields = {
+  readonly __typename?: "invoice_activities_dates_view_variance_fields"
+  readonly activity_revision?: Maybe<Scalars["Float"]>
+}
+
 /** the activity or activities that an invoice has included */
 export type InvoiceActivity = {
   readonly __typename?: "invoice_activity"
@@ -10255,6 +10414,181 @@ export type InvoiceBookingVarianceOrderBy = {
   readonly booking_revision?: InputMaybe<OrderBy>
   readonly booking_valuation_revision?: InputMaybe<OrderBy>
   readonly starting_at_invoice_revision?: InputMaybe<OrderBy>
+}
+
+/** columns and relationships of "invoice_bookings_dates_view" */
+export type InvoiceBookingsDatesView = {
+  readonly __typename?: "invoice_bookings_dates_view"
+  readonly booking_id?: Maybe<Scalars["uuid"]>
+  readonly booking_revision?: Maybe<Scalars["Int"]>
+  /** An object relationship */
+  readonly booking_version?: Maybe<BookingRevision>
+  readonly end_ts?: Maybe<Scalars["timestamptz"]>
+  /** An object relationship */
+  readonly invoice?: Maybe<Invoice>
+  readonly invoice_id?: Maybe<Scalars["uuid"]>
+  readonly start_ts?: Maybe<Scalars["timestamptz"]>
+  readonly username?: Maybe<Scalars["String"]>
+}
+
+/** aggregated selection of "invoice_bookings_dates_view" */
+export type InvoiceBookingsDatesViewAggregate = {
+  readonly __typename?: "invoice_bookings_dates_view_aggregate"
+  readonly aggregate?: Maybe<InvoiceBookingsDatesViewAggregateFields>
+  readonly nodes: ReadonlyArray<InvoiceBookingsDatesView>
+}
+
+/** aggregate fields of "invoice_bookings_dates_view" */
+export type InvoiceBookingsDatesViewAggregateFields = {
+  readonly __typename?: "invoice_bookings_dates_view_aggregate_fields"
+  readonly avg?: Maybe<InvoiceBookingsDatesViewAvgFields>
+  readonly count: Scalars["Int"]
+  readonly max?: Maybe<InvoiceBookingsDatesViewMaxFields>
+  readonly min?: Maybe<InvoiceBookingsDatesViewMinFields>
+  readonly stddev?: Maybe<InvoiceBookingsDatesViewStddevFields>
+  readonly stddev_pop?: Maybe<InvoiceBookingsDatesViewStddevPopFields>
+  readonly stddev_samp?: Maybe<InvoiceBookingsDatesViewStddevSampFields>
+  readonly sum?: Maybe<InvoiceBookingsDatesViewSumFields>
+  readonly var_pop?: Maybe<InvoiceBookingsDatesViewVarPopFields>
+  readonly var_samp?: Maybe<InvoiceBookingsDatesViewVarSampFields>
+  readonly variance?: Maybe<InvoiceBookingsDatesViewVarianceFields>
+}
+
+/** aggregate fields of "invoice_bookings_dates_view" */
+export type InvoiceBookingsDatesViewAggregateFieldsCountArgs = {
+  columns?: InputMaybe<ReadonlyArray<InvoiceBookingsDatesViewSelectColumn>>
+  distinct?: InputMaybe<Scalars["Boolean"]>
+}
+
+/** aggregate avg on columns */
+export type InvoiceBookingsDatesViewAvgFields = {
+  readonly __typename?: "invoice_bookings_dates_view_avg_fields"
+  readonly booking_revision?: Maybe<Scalars["Float"]>
+}
+
+/** Boolean expression to filter rows from the table "invoice_bookings_dates_view". All fields are combined with a logical 'AND'. */
+export type InvoiceBookingsDatesViewBoolExp = {
+  readonly _and?: InputMaybe<ReadonlyArray<InvoiceBookingsDatesViewBoolExp>>
+  readonly _not?: InputMaybe<InvoiceBookingsDatesViewBoolExp>
+  readonly _or?: InputMaybe<ReadonlyArray<InvoiceBookingsDatesViewBoolExp>>
+  readonly booking_id?: InputMaybe<UuidComparisonExp>
+  readonly booking_revision?: InputMaybe<IntComparisonExp>
+  readonly booking_version?: InputMaybe<BookingRevisionBoolExp>
+  readonly end_ts?: InputMaybe<TimestamptzComparisonExp>
+  readonly invoice?: InputMaybe<InvoiceBoolExp>
+  readonly invoice_id?: InputMaybe<UuidComparisonExp>
+  readonly start_ts?: InputMaybe<TimestamptzComparisonExp>
+  readonly username?: InputMaybe<StringComparisonExp>
+}
+
+/** aggregate max on columns */
+export type InvoiceBookingsDatesViewMaxFields = {
+  readonly __typename?: "invoice_bookings_dates_view_max_fields"
+  readonly booking_id?: Maybe<Scalars["uuid"]>
+  readonly booking_revision?: Maybe<Scalars["Int"]>
+  readonly end_ts?: Maybe<Scalars["timestamptz"]>
+  readonly invoice_id?: Maybe<Scalars["uuid"]>
+  readonly start_ts?: Maybe<Scalars["timestamptz"]>
+  readonly username?: Maybe<Scalars["String"]>
+}
+
+/** aggregate min on columns */
+export type InvoiceBookingsDatesViewMinFields = {
+  readonly __typename?: "invoice_bookings_dates_view_min_fields"
+  readonly booking_id?: Maybe<Scalars["uuid"]>
+  readonly booking_revision?: Maybe<Scalars["Int"]>
+  readonly end_ts?: Maybe<Scalars["timestamptz"]>
+  readonly invoice_id?: Maybe<Scalars["uuid"]>
+  readonly start_ts?: Maybe<Scalars["timestamptz"]>
+  readonly username?: Maybe<Scalars["String"]>
+}
+
+/** Ordering options when selecting data from "invoice_bookings_dates_view". */
+export type InvoiceBookingsDatesViewOrderBy = {
+  readonly booking_id?: InputMaybe<OrderBy>
+  readonly booking_revision?: InputMaybe<OrderBy>
+  readonly booking_version?: InputMaybe<BookingRevisionOrderBy>
+  readonly end_ts?: InputMaybe<OrderBy>
+  readonly invoice?: InputMaybe<InvoiceOrderBy>
+  readonly invoice_id?: InputMaybe<OrderBy>
+  readonly start_ts?: InputMaybe<OrderBy>
+  readonly username?: InputMaybe<OrderBy>
+}
+
+/** select columns of table "invoice_bookings_dates_view" */
+export enum InvoiceBookingsDatesViewSelectColumn {
+  /** column name */
+  BookingId = "booking_id",
+  /** column name */
+  BookingRevision = "booking_revision",
+  /** column name */
+  EndTs = "end_ts",
+  /** column name */
+  InvoiceId = "invoice_id",
+  /** column name */
+  StartTs = "start_ts",
+  /** column name */
+  Username = "username",
+}
+
+/** aggregate stddev on columns */
+export type InvoiceBookingsDatesViewStddevFields = {
+  readonly __typename?: "invoice_bookings_dates_view_stddev_fields"
+  readonly booking_revision?: Maybe<Scalars["Float"]>
+}
+
+/** aggregate stddev_pop on columns */
+export type InvoiceBookingsDatesViewStddevPopFields = {
+  readonly __typename?: "invoice_bookings_dates_view_stddev_pop_fields"
+  readonly booking_revision?: Maybe<Scalars["Float"]>
+}
+
+/** aggregate stddev_samp on columns */
+export type InvoiceBookingsDatesViewStddevSampFields = {
+  readonly __typename?: "invoice_bookings_dates_view_stddev_samp_fields"
+  readonly booking_revision?: Maybe<Scalars["Float"]>
+}
+
+/** Streaming cursor of the table "invoice_bookings_dates_view" */
+export type InvoiceBookingsDatesViewStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: InvoiceBookingsDatesViewStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: InputMaybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type InvoiceBookingsDatesViewStreamCursorValueInput = {
+  readonly booking_id?: InputMaybe<Scalars["uuid"]>
+  readonly booking_revision?: InputMaybe<Scalars["Int"]>
+  readonly end_ts?: InputMaybe<Scalars["timestamptz"]>
+  readonly invoice_id?: InputMaybe<Scalars["uuid"]>
+  readonly start_ts?: InputMaybe<Scalars["timestamptz"]>
+  readonly username?: InputMaybe<Scalars["String"]>
+}
+
+/** aggregate sum on columns */
+export type InvoiceBookingsDatesViewSumFields = {
+  readonly __typename?: "invoice_bookings_dates_view_sum_fields"
+  readonly booking_revision?: Maybe<Scalars["Int"]>
+}
+
+/** aggregate var_pop on columns */
+export type InvoiceBookingsDatesViewVarPopFields = {
+  readonly __typename?: "invoice_bookings_dates_view_var_pop_fields"
+  readonly booking_revision?: Maybe<Scalars["Float"]>
+}
+
+/** aggregate var_samp on columns */
+export type InvoiceBookingsDatesViewVarSampFields = {
+  readonly __typename?: "invoice_bookings_dates_view_var_samp_fields"
+  readonly booking_revision?: Maybe<Scalars["Float"]>
+}
+
+/** aggregate variance on columns */
+export type InvoiceBookingsDatesViewVarianceFields = {
+  readonly __typename?: "invoice_bookings_dates_view_variance_fields"
+  readonly booking_revision?: Maybe<Scalars["Float"]>
 }
 
 /** Boolean expression to filter rows from the table "invoice". All fields are combined with a logical 'AND'. */
@@ -12835,6 +13169,8 @@ export type Kooptian = {
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
   readonly test: Scalars["Boolean"]
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
+  /** The time zone in which the user tends to be. Used for queries based on time range. */
+  readonly time_zone?: Maybe<Scalars["String"]>
   readonly username: Scalars["String"]
   readonly waitlisted: Scalars["Boolean"]
 }
@@ -13065,6 +13401,7 @@ export type KooptianBoolExp = {
   readonly stripe_customer_id?: InputMaybe<StringComparisonExp>
   readonly test?: InputMaybe<BooleanComparisonExp>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: InputMaybe<StringComparisonExp>
+  readonly time_zone?: InputMaybe<StringComparisonExp>
   readonly username?: InputMaybe<StringComparisonExp>
   readonly waitlisted?: InputMaybe<BooleanComparisonExp>
 }
@@ -13116,6 +13453,8 @@ export type KooptianInsertInput = {
   readonly stripe_customer_id?: InputMaybe<Scalars["String"]>
   readonly test?: InputMaybe<Scalars["Boolean"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: InputMaybe<Scalars["String"]>
+  /** The time zone in which the user tends to be. Used for queries based on time range. */
+  readonly time_zone?: InputMaybe<Scalars["String"]>
   readonly username?: InputMaybe<Scalars["String"]>
   readonly waitlisted?: InputMaybe<Scalars["Boolean"]>
 }
@@ -13129,6 +13468,8 @@ export type KooptianMaxFields = {
   readonly role?: Maybe<Scalars["String"]>
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
+  /** The time zone in which the user tends to be. Used for queries based on time range. */
+  readonly time_zone?: Maybe<Scalars["String"]>
   readonly username?: Maybe<Scalars["String"]>
 }
 
@@ -13141,6 +13482,8 @@ export type KooptianMinFields = {
   readonly role?: Maybe<Scalars["String"]>
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
+  /** The time zone in which the user tends to be. Used for queries based on time range. */
+  readonly time_zone?: Maybe<Scalars["String"]>
   readonly username?: Maybe<Scalars["String"]>
 }
 
@@ -13188,6 +13531,7 @@ export type KooptianOrderBy = {
   readonly stripe_customer_id?: InputMaybe<OrderBy>
   readonly test?: InputMaybe<OrderBy>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: InputMaybe<OrderBy>
+  readonly time_zone?: InputMaybe<OrderBy>
   readonly username?: InputMaybe<OrderBy>
   readonly waitlisted?: InputMaybe<OrderBy>
 }
@@ -13218,6 +13562,7 @@ export type KooptianRevision = {
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
   readonly test: Scalars["Boolean"]
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
+  readonly time_zone?: Maybe<Scalars["String"]>
   readonly username: Scalars["String"]
   readonly waitlisted: Scalars["Boolean"]
 }
@@ -13338,6 +13683,7 @@ export type KooptianRevisionBoolExp = {
   readonly stripe_customer_id?: InputMaybe<StringComparisonExp>
   readonly test?: InputMaybe<BooleanComparisonExp>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: InputMaybe<StringComparisonExp>
+  readonly time_zone?: InputMaybe<StringComparisonExp>
   readonly username?: InputMaybe<StringComparisonExp>
   readonly waitlisted?: InputMaybe<BooleanComparisonExp>
 }
@@ -13382,6 +13728,7 @@ export type KooptianRevisionInsertInput = {
   readonly stripe_customer_id?: InputMaybe<Scalars["String"]>
   readonly test?: InputMaybe<Scalars["Boolean"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: InputMaybe<Scalars["String"]>
+  readonly time_zone?: InputMaybe<Scalars["String"]>
   readonly username?: InputMaybe<Scalars["String"]>
   readonly waitlisted?: InputMaybe<Scalars["Boolean"]>
 }
@@ -13396,6 +13743,7 @@ export type KooptianRevisionMaxFields = {
   readonly role?: Maybe<Scalars["String"]>
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
+  readonly time_zone?: Maybe<Scalars["String"]>
   readonly username?: Maybe<Scalars["String"]>
 }
 
@@ -13408,6 +13756,7 @@ export type KooptianRevisionMaxOrderBy = {
   readonly role?: InputMaybe<OrderBy>
   readonly stripe_customer_id?: InputMaybe<OrderBy>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: InputMaybe<OrderBy>
+  readonly time_zone?: InputMaybe<OrderBy>
   readonly username?: InputMaybe<OrderBy>
 }
 
@@ -13421,6 +13770,7 @@ export type KooptianRevisionMinFields = {
   readonly role?: Maybe<Scalars["String"]>
   readonly stripe_customer_id?: Maybe<Scalars["String"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: Maybe<Scalars["String"]>
+  readonly time_zone?: Maybe<Scalars["String"]>
   readonly username?: Maybe<Scalars["String"]>
 }
 
@@ -13433,6 +13783,7 @@ export type KooptianRevisionMinOrderBy = {
   readonly role?: InputMaybe<OrderBy>
   readonly stripe_customer_id?: InputMaybe<OrderBy>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: InputMaybe<OrderBy>
+  readonly time_zone?: InputMaybe<OrderBy>
   readonly username?: InputMaybe<OrderBy>
 }
 
@@ -13466,6 +13817,7 @@ export type KooptianRevisionOrderBy = {
   readonly stripe_customer_id?: InputMaybe<OrderBy>
   readonly test?: InputMaybe<OrderBy>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: InputMaybe<OrderBy>
+  readonly time_zone?: InputMaybe<OrderBy>
   readonly username?: InputMaybe<OrderBy>
   readonly waitlisted?: InputMaybe<OrderBy>
 }
@@ -13505,6 +13857,8 @@ export enum KooptianRevisionSelectColumn {
   Test = "test",
   /** column name */
   TestUsernameOfKooptianWhoseVendorDataToClone = "test__username_of_kooptian_whose_vendor_data_to_clone",
+  /** column name */
+  TimeZone = "time_zone",
   /** column name */
   Username = "username",
   /** column name */
@@ -13548,6 +13902,7 @@ export type KooptianRevisionSetInput = {
   readonly stripe_customer_id?: InputMaybe<Scalars["String"]>
   readonly test?: InputMaybe<Scalars["Boolean"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: InputMaybe<Scalars["String"]>
+  readonly time_zone?: InputMaybe<Scalars["String"]>
   readonly username?: InputMaybe<Scalars["String"]>
   readonly waitlisted?: InputMaybe<Scalars["Boolean"]>
 }
@@ -13606,6 +13961,7 @@ export type KooptianRevisionStreamCursorValueInput = {
   readonly stripe_customer_id?: InputMaybe<Scalars["String"]>
   readonly test?: InputMaybe<Scalars["Boolean"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: InputMaybe<Scalars["String"]>
+  readonly time_zone?: InputMaybe<Scalars["String"]>
   readonly username?: InputMaybe<Scalars["String"]>
   readonly waitlisted?: InputMaybe<Scalars["Boolean"]>
 }
@@ -13645,6 +14001,8 @@ export enum KooptianRevisionUpdateColumn {
   Test = "test",
   /** column name */
   TestUsernameOfKooptianWhoseVendorDataToClone = "test__username_of_kooptian_whose_vendor_data_to_clone",
+  /** column name */
+  TimeZone = "time_zone",
   /** column name */
   Username = "username",
   /** column name */
@@ -13724,6 +14082,8 @@ export enum KooptianSelectColumn {
   /** column name */
   TestUsernameOfKooptianWhoseVendorDataToClone = "test__username_of_kooptian_whose_vendor_data_to_clone",
   /** column name */
+  TimeZone = "time_zone",
+  /** column name */
   Username = "username",
   /** column name */
   Waitlisted = "waitlisted",
@@ -13741,6 +14101,8 @@ export type KooptianSetInput = {
   readonly stripe_customer_id?: InputMaybe<Scalars["String"]>
   readonly test?: InputMaybe<Scalars["Boolean"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: InputMaybe<Scalars["String"]>
+  /** The time zone in which the user tends to be. Used for queries based on time range. */
+  readonly time_zone?: InputMaybe<Scalars["String"]>
   readonly username?: InputMaybe<Scalars["String"]>
   readonly waitlisted?: InputMaybe<Scalars["Boolean"]>
 }
@@ -13765,6 +14127,8 @@ export type KooptianStreamCursorValueInput = {
   readonly stripe_customer_id?: InputMaybe<Scalars["String"]>
   readonly test?: InputMaybe<Scalars["Boolean"]>
   readonly test__username_of_kooptian_whose_vendor_data_to_clone?: InputMaybe<Scalars["String"]>
+  /** The time zone in which the user tends to be. Used for queries based on time range. */
+  readonly time_zone?: InputMaybe<Scalars["String"]>
   readonly username?: InputMaybe<Scalars["String"]>
   readonly waitlisted?: InputMaybe<Scalars["Boolean"]>
 }
@@ -14355,6 +14719,8 @@ export enum KooptianUpdateColumn {
   Test = "test",
   /** column name */
   TestUsernameOfKooptianWhoseVendorDataToClone = "test__username_of_kooptian_whose_vendor_data_to_clone",
+  /** column name */
+  TimeZone = "time_zone",
   /** column name */
   Username = "username",
   /** column name */
@@ -17885,6 +18251,10 @@ export type QueryRoot = {
   readonly import_request_by_pk?: Maybe<ImportRequest>
   /** fetch data from the table: "invoice" */
   readonly invoice: ReadonlyArray<Invoice>
+  /** fetch data from the table: "invoice_activities_dates_view" */
+  readonly invoice_activities_dates_view: ReadonlyArray<InvoiceActivitiesDatesView>
+  /** fetch aggregated fields from the table: "invoice_activities_dates_view" */
+  readonly invoice_activities_dates_view_aggregate: InvoiceActivitiesDatesViewAggregate
   /** fetch data from the table: "invoice_activity" */
   readonly invoice_activity: ReadonlyArray<InvoiceActivity>
   /** fetch aggregated fields from the table: "invoice_activity" */
@@ -17911,6 +18281,10 @@ export type QueryRoot = {
   readonly invoice_booking_revision_aggregate: InvoiceBookingRevisionAggregate
   /** fetch data from the table: "invoice_booking_revision" using primary key columns */
   readonly invoice_booking_revision_by_pk?: Maybe<InvoiceBookingRevision>
+  /** fetch data from the table: "invoice_bookings_dates_view" */
+  readonly invoice_bookings_dates_view: ReadonlyArray<InvoiceBookingsDatesView>
+  /** fetch aggregated fields from the table: "invoice_bookings_dates_view" */
+  readonly invoice_bookings_dates_view_aggregate: InvoiceBookingsDatesViewAggregate
   /** fetch data from the table: "invoice" using primary key columns */
   readonly invoice_by_pk?: Maybe<Invoice>
   /** fetch data from the table: "invoice_email" */
@@ -18483,6 +18857,22 @@ export type QueryRootInvoiceArgs = {
   where?: InputMaybe<InvoiceBoolExp>
 }
 
+export type QueryRootInvoiceActivitiesDatesViewArgs = {
+  distinct_on?: InputMaybe<ReadonlyArray<InvoiceActivitiesDatesViewSelectColumn>>
+  limit?: InputMaybe<Scalars["Int"]>
+  offset?: InputMaybe<Scalars["Int"]>
+  order_by?: InputMaybe<ReadonlyArray<InvoiceActivitiesDatesViewOrderBy>>
+  where?: InputMaybe<InvoiceActivitiesDatesViewBoolExp>
+}
+
+export type QueryRootInvoiceActivitiesDatesViewAggregateArgs = {
+  distinct_on?: InputMaybe<ReadonlyArray<InvoiceActivitiesDatesViewSelectColumn>>
+  limit?: InputMaybe<Scalars["Int"]>
+  offset?: InputMaybe<Scalars["Int"]>
+  order_by?: InputMaybe<ReadonlyArray<InvoiceActivitiesDatesViewOrderBy>>
+  where?: InputMaybe<InvoiceActivitiesDatesViewBoolExp>
+}
+
 export type QueryRootInvoiceActivityArgs = {
   distinct_on?: InputMaybe<ReadonlyArray<InvoiceActivitySelectColumn>>
   limit?: InputMaybe<Scalars["Int"]>
@@ -18571,6 +18961,22 @@ export type QueryRootInvoiceBookingRevisionAggregateArgs = {
 export type QueryRootInvoiceBookingRevisionByPkArgs = {
   id: Scalars["uuid"]
   revision: Scalars["Int"]
+}
+
+export type QueryRootInvoiceBookingsDatesViewArgs = {
+  distinct_on?: InputMaybe<ReadonlyArray<InvoiceBookingsDatesViewSelectColumn>>
+  limit?: InputMaybe<Scalars["Int"]>
+  offset?: InputMaybe<Scalars["Int"]>
+  order_by?: InputMaybe<ReadonlyArray<InvoiceBookingsDatesViewOrderBy>>
+  where?: InputMaybe<InvoiceBookingsDatesViewBoolExp>
+}
+
+export type QueryRootInvoiceBookingsDatesViewAggregateArgs = {
+  distinct_on?: InputMaybe<ReadonlyArray<InvoiceBookingsDatesViewSelectColumn>>
+  limit?: InputMaybe<Scalars["Int"]>
+  offset?: InputMaybe<Scalars["Int"]>
+  order_by?: InputMaybe<ReadonlyArray<InvoiceBookingsDatesViewOrderBy>>
+  where?: InputMaybe<InvoiceBookingsDatesViewBoolExp>
 }
 
 export type QueryRootInvoiceByPkArgs = {
@@ -21322,6 +21728,12 @@ export type SubscriptionRoot = {
   readonly import_request_stream: ReadonlyArray<ImportRequest>
   /** fetch data from the table: "invoice" */
   readonly invoice: ReadonlyArray<Invoice>
+  /** fetch data from the table: "invoice_activities_dates_view" */
+  readonly invoice_activities_dates_view: ReadonlyArray<InvoiceActivitiesDatesView>
+  /** fetch aggregated fields from the table: "invoice_activities_dates_view" */
+  readonly invoice_activities_dates_view_aggregate: InvoiceActivitiesDatesViewAggregate
+  /** fetch data from the table in a streaming manner: "invoice_activities_dates_view" */
+  readonly invoice_activities_dates_view_stream: ReadonlyArray<InvoiceActivitiesDatesView>
   /** fetch data from the table: "invoice_activity" */
   readonly invoice_activity: ReadonlyArray<InvoiceActivity>
   /** fetch aggregated fields from the table: "invoice_activity" */
@@ -21356,6 +21768,12 @@ export type SubscriptionRoot = {
   readonly invoice_booking_revision_stream: ReadonlyArray<InvoiceBookingRevision>
   /** fetch data from the table in a streaming manner: "invoice_booking" */
   readonly invoice_booking_stream: ReadonlyArray<InvoiceBooking>
+  /** fetch data from the table: "invoice_bookings_dates_view" */
+  readonly invoice_bookings_dates_view: ReadonlyArray<InvoiceBookingsDatesView>
+  /** fetch aggregated fields from the table: "invoice_bookings_dates_view" */
+  readonly invoice_bookings_dates_view_aggregate: InvoiceBookingsDatesViewAggregate
+  /** fetch data from the table in a streaming manner: "invoice_bookings_dates_view" */
+  readonly invoice_bookings_dates_view_stream: ReadonlyArray<InvoiceBookingsDatesView>
   /** fetch data from the table: "invoice" using primary key columns */
   readonly invoice_by_pk?: Maybe<Invoice>
   /** fetch data from the table: "invoice_email" */
@@ -22100,6 +22518,28 @@ export type SubscriptionRootInvoiceArgs = {
   where?: InputMaybe<InvoiceBoolExp>
 }
 
+export type SubscriptionRootInvoiceActivitiesDatesViewArgs = {
+  distinct_on?: InputMaybe<ReadonlyArray<InvoiceActivitiesDatesViewSelectColumn>>
+  limit?: InputMaybe<Scalars["Int"]>
+  offset?: InputMaybe<Scalars["Int"]>
+  order_by?: InputMaybe<ReadonlyArray<InvoiceActivitiesDatesViewOrderBy>>
+  where?: InputMaybe<InvoiceActivitiesDatesViewBoolExp>
+}
+
+export type SubscriptionRootInvoiceActivitiesDatesViewAggregateArgs = {
+  distinct_on?: InputMaybe<ReadonlyArray<InvoiceActivitiesDatesViewSelectColumn>>
+  limit?: InputMaybe<Scalars["Int"]>
+  offset?: InputMaybe<Scalars["Int"]>
+  order_by?: InputMaybe<ReadonlyArray<InvoiceActivitiesDatesViewOrderBy>>
+  where?: InputMaybe<InvoiceActivitiesDatesViewBoolExp>
+}
+
+export type SubscriptionRootInvoiceActivitiesDatesViewStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<InputMaybe<InvoiceActivitiesDatesViewStreamCursorInput>>
+  where?: InputMaybe<InvoiceActivitiesDatesViewBoolExp>
+}
+
 export type SubscriptionRootInvoiceActivityArgs = {
   distinct_on?: InputMaybe<ReadonlyArray<InvoiceActivitySelectColumn>>
   limit?: InputMaybe<Scalars["Int"]>
@@ -22212,6 +22652,28 @@ export type SubscriptionRootInvoiceBookingStreamArgs = {
   batch_size: Scalars["Int"]
   cursor: ReadonlyArray<InputMaybe<InvoiceBookingStreamCursorInput>>
   where?: InputMaybe<InvoiceBookingBoolExp>
+}
+
+export type SubscriptionRootInvoiceBookingsDatesViewArgs = {
+  distinct_on?: InputMaybe<ReadonlyArray<InvoiceBookingsDatesViewSelectColumn>>
+  limit?: InputMaybe<Scalars["Int"]>
+  offset?: InputMaybe<Scalars["Int"]>
+  order_by?: InputMaybe<ReadonlyArray<InvoiceBookingsDatesViewOrderBy>>
+  where?: InputMaybe<InvoiceBookingsDatesViewBoolExp>
+}
+
+export type SubscriptionRootInvoiceBookingsDatesViewAggregateArgs = {
+  distinct_on?: InputMaybe<ReadonlyArray<InvoiceBookingsDatesViewSelectColumn>>
+  limit?: InputMaybe<Scalars["Int"]>
+  offset?: InputMaybe<Scalars["Int"]>
+  order_by?: InputMaybe<ReadonlyArray<InvoiceBookingsDatesViewOrderBy>>
+  where?: InputMaybe<InvoiceBookingsDatesViewBoolExp>
+}
+
+export type SubscriptionRootInvoiceBookingsDatesViewStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<InputMaybe<InvoiceBookingsDatesViewStreamCursorInput>>
+  where?: InputMaybe<InvoiceBookingsDatesViewBoolExp>
 }
 
 export type SubscriptionRootInvoiceByPkArgs = {
@@ -25890,6 +26352,7 @@ export type InitAttributesQuery = {
     readonly __typename?: "kooptian"
     readonly waitlisted: boolean
     readonly has_beta_features: boolean
+    readonly time_zone?: string | null
   }>
 }
 
@@ -25903,6 +26366,7 @@ export type StreamAttributesSubscription = {
     readonly __typename?: "kooptian"
     readonly waitlisted: boolean
     readonly has_beta_features: boolean
+    readonly time_zone?: string | null
   }>
 }
 
@@ -26277,6 +26741,24 @@ export type StreamRealtyCountSubscription = {
       readonly count: number
     } | null
   }
+}
+
+export type GetInvoicesInRangeQueryVariables = Exact<{
+  username: Scalars["String"]
+  start: Scalars["timestamptz"]
+  end: Scalars["timestamptz"]
+}>
+
+export type GetInvoicesInRangeQuery = {
+  readonly __typename?: "query_root"
+  readonly invoice_bookings_dates_view: ReadonlyArray<{
+    readonly __typename?: "invoice_bookings_dates_view"
+    readonly invoice_id?: any | null
+  }>
+  readonly invoice_activities_dates_view: ReadonlyArray<{
+    readonly __typename?: "invoice_activities_dates_view"
+    readonly invoice_id?: any | null
+  }>
 }
 
 export type InitImportEverSucceededQueryVariables = Exact<{
@@ -29999,6 +30481,7 @@ export const InitAttributesDocument = gql`
     kooptian(where: { username: { _eq: $username } }) {
       waitlisted
       has_beta_features
+      time_zone
     }
   }
 `
@@ -30048,6 +30531,7 @@ export const StreamAttributesDocument = gql`
     kooptian(where: { username: { _eq: $username } }) {
       waitlisted
       has_beta_features
+      time_zone
     }
   }
 `
@@ -31083,6 +31567,70 @@ export type StreamRealtyCountSubscriptionHookResult = ReturnType<
 >
 export type StreamRealtyCountSubscriptionResult =
   Apollo.SubscriptionResult<StreamRealtyCountSubscription>
+export const GetInvoicesInRangeDocument = gql`
+  query GetInvoicesInRange($username: String!, $start: timestamptz!, $end: timestamptz!) {
+    invoice_bookings_dates_view(
+      where: { username: { _eq: $username }, start_ts: { _gte: $start, _lte: $end } }
+      distinct_on: invoice_id
+    ) {
+      invoice_id
+    }
+    invoice_activities_dates_view(
+      where: { username: { _eq: $username }, happened_ts: { _gte: $start, _lte: $end } }
+      distinct_on: invoice_id
+    ) {
+      invoice_id
+    }
+  }
+`
+
+/**
+ * __useGetInvoicesInRangeQuery__
+ *
+ * To run a query within a React component, call `useGetInvoicesInRangeQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetInvoicesInRangeQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetInvoicesInRangeQuery({
+ *   variables: {
+ *      username: // value for 'username'
+ *      start: // value for 'start'
+ *      end: // value for 'end'
+ *   },
+ * });
+ */
+export function useGetInvoicesInRangeQuery(
+  baseOptions: Apollo.QueryHookOptions<GetInvoicesInRangeQuery, GetInvoicesInRangeQueryVariables>
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useQuery<GetInvoicesInRangeQuery, GetInvoicesInRangeQueryVariables>(
+    GetInvoicesInRangeDocument,
+    options
+  )
+}
+export function useGetInvoicesInRangeLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    GetInvoicesInRangeQuery,
+    GetInvoicesInRangeQueryVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useLazyQuery<GetInvoicesInRangeQuery, GetInvoicesInRangeQueryVariables>(
+    GetInvoicesInRangeDocument,
+    options
+  )
+}
+export type GetInvoicesInRangeQueryHookResult = ReturnType<typeof useGetInvoicesInRangeQuery>
+export type GetInvoicesInRangeLazyQueryHookResult = ReturnType<
+  typeof useGetInvoicesInRangeLazyQuery
+>
+export type GetInvoicesInRangeQueryResult = Apollo.QueryResult<
+  GetInvoicesInRangeQuery,
+  GetInvoicesInRangeQueryVariables
+>
 export const InitImportEverSucceededDocument = gql`
   query InitImportEverSucceeded($username: String!) {
     import_request(
