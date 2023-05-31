@@ -8216,6 +8216,7 @@ export type InvoiceActivitiesDatesView = {
   readonly activity_revision?: Maybe<Scalars["Int"]>
   readonly happened_ts?: Maybe<Scalars["timestamptz"]>
   readonly invoice_id?: Maybe<Scalars["uuid"]>
+  readonly reportable?: Maybe<Scalars["Boolean"]>
   readonly username?: Maybe<Scalars["String"]>
 }
 
@@ -8263,6 +8264,7 @@ export type InvoiceActivitiesDatesViewBoolExp = {
   readonly activity_revision?: InputMaybe<IntComparisonExp>
   readonly happened_ts?: InputMaybe<TimestamptzComparisonExp>
   readonly invoice_id?: InputMaybe<UuidComparisonExp>
+  readonly reportable?: InputMaybe<BooleanComparisonExp>
   readonly username?: InputMaybe<StringComparisonExp>
 }
 
@@ -8292,6 +8294,7 @@ export type InvoiceActivitiesDatesViewOrderBy = {
   readonly activity_revision?: InputMaybe<OrderBy>
   readonly happened_ts?: InputMaybe<OrderBy>
   readonly invoice_id?: InputMaybe<OrderBy>
+  readonly reportable?: InputMaybe<OrderBy>
   readonly username?: InputMaybe<OrderBy>
 }
 
@@ -8305,6 +8308,8 @@ export enum InvoiceActivitiesDatesViewSelectColumn {
   HappenedTs = "happened_ts",
   /** column name */
   InvoiceId = "invoice_id",
+  /** column name */
+  Reportable = "reportable",
   /** column name */
   Username = "username",
 }
@@ -8341,6 +8346,7 @@ export type InvoiceActivitiesDatesViewStreamCursorValueInput = {
   readonly activity_revision?: InputMaybe<Scalars["Int"]>
   readonly happened_ts?: InputMaybe<Scalars["timestamptz"]>
   readonly invoice_id?: InputMaybe<Scalars["uuid"]>
+  readonly reportable?: InputMaybe<Scalars["Boolean"]>
   readonly username?: InputMaybe<Scalars["String"]>
 }
 
@@ -10427,6 +10433,7 @@ export type InvoiceBookingsDatesView = {
   /** An object relationship */
   readonly invoice?: Maybe<Invoice>
   readonly invoice_id?: Maybe<Scalars["uuid"]>
+  readonly reportable?: Maybe<Scalars["Boolean"]>
   readonly start_ts?: Maybe<Scalars["timestamptz"]>
   readonly username?: Maybe<Scalars["String"]>
 }
@@ -10477,6 +10484,7 @@ export type InvoiceBookingsDatesViewBoolExp = {
   readonly end_ts?: InputMaybe<TimestamptzComparisonExp>
   readonly invoice?: InputMaybe<InvoiceBoolExp>
   readonly invoice_id?: InputMaybe<UuidComparisonExp>
+  readonly reportable?: InputMaybe<BooleanComparisonExp>
   readonly start_ts?: InputMaybe<TimestamptzComparisonExp>
   readonly username?: InputMaybe<StringComparisonExp>
 }
@@ -10511,6 +10519,7 @@ export type InvoiceBookingsDatesViewOrderBy = {
   readonly end_ts?: InputMaybe<OrderBy>
   readonly invoice?: InputMaybe<InvoiceOrderBy>
   readonly invoice_id?: InputMaybe<OrderBy>
+  readonly reportable?: InputMaybe<OrderBy>
   readonly start_ts?: InputMaybe<OrderBy>
   readonly username?: InputMaybe<OrderBy>
 }
@@ -10525,6 +10534,8 @@ export enum InvoiceBookingsDatesViewSelectColumn {
   EndTs = "end_ts",
   /** column name */
   InvoiceId = "invoice_id",
+  /** column name */
+  Reportable = "reportable",
   /** column name */
   StartTs = "start_ts",
   /** column name */
@@ -10563,6 +10574,7 @@ export type InvoiceBookingsDatesViewStreamCursorValueInput = {
   readonly booking_revision?: InputMaybe<Scalars["Int"]>
   readonly end_ts?: InputMaybe<Scalars["timestamptz"]>
   readonly invoice_id?: InputMaybe<Scalars["uuid"]>
+  readonly reportable?: InputMaybe<Scalars["Boolean"]>
   readonly start_ts?: InputMaybe<Scalars["timestamptz"]>
   readonly username?: InputMaybe<Scalars["String"]>
 }
@@ -31653,26 +31665,44 @@ export type StreamRealtyCountSubscriptionResult =
 export const GetInvoicesInRangeDocument = gql`
   query GetInvoicesInRange($username: String!, $start: timestamptz!, $end: timestamptz!) {
     invoice_bookings_dates_view(
-      where: { username: { _eq: $username }, start_ts: { _gte: $start, _lte: $end } }
+      where: {
+        username: { _eq: $username }
+        start_ts: { _gte: $start, _lte: $end }
+        reportable: { _eq: true }
+      }
       distinct_on: invoice_id
     ) {
       invoice_id
     }
     invoice_bookings_dates_view_aggregate(
-      where: { username: { _eq: $username }, start_ts: { _gte: $start, _lte: $end } }
+      where: {
+        username: { _eq: $username }
+        start_ts: { _gte: $start, _lte: $end }
+        reportable: { _eq: true }
+      }
+      distinct_on: booking_id
     ) {
       aggregate {
         count(columns: booking_id)
       }
     }
     invoice_activities_dates_view(
-      where: { username: { _eq: $username }, happened_ts: { _gte: $start, _lte: $end } }
+      where: {
+        username: { _eq: $username }
+        happened_ts: { _gte: $start, _lte: $end }
+        reportable: { _eq: true }
+      }
       distinct_on: invoice_id
     ) {
       invoice_id
     }
     invoice_activities_dates_view_aggregate(
-      where: { username: { _eq: $username }, happened_ts: { _gte: $start, _lte: $end } }
+      where: {
+        username: { _eq: $username }
+        happened_ts: { _gte: $start, _lte: $end }
+        reportable: { _eq: true }
+      }
+      distinct_on: activity_id
     ) {
       aggregate {
         count(columns: activity_id)

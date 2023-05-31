@@ -1069,11 +1069,12 @@
     - role: kooptian
       permission:
         columns:
-          - username
+          - activity_id
           - activity_revision
           - happened_ts
-          - activity_id
           - invoice_id
+          - reportable
+          - username
         filter:
           username:
             _eq: X-Hasura-User-Id
@@ -1386,12 +1387,13 @@
     - role: kooptian
       permission:
         columns:
-          - username
+          - booking_id
           - booking_revision
           - end_ts
-          - start_ts
-          - booking_id
           - invoice_id
+          - reportable
+          - start_ts
+          - username
         filter:
           username:
             _eq: X-Hasura-User-Id
