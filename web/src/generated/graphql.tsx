@@ -25476,298 +25476,6 @@ export type StreamInvoicesSubscription = {
   }>
 }
 
-export type InitInvoicesHeavyQueryVariables = Exact<{
-  username: Scalars["String"]
-  includeDeleted: Scalars["Boolean"]
-  where?: InputMaybe<InvoiceBoolExp>
-}>
-
-export type InitInvoicesHeavyQuery = {
-  readonly __typename?: "query_root"
-  readonly invoice: ReadonlyArray<{
-    readonly __typename?: "invoice"
-    readonly name: string
-    readonly archived: boolean
-    readonly reportable: boolean
-    readonly deleted: boolean
-    readonly id: any
-    readonly date: any
-    readonly intended_start_of_bookings?: any | null
-    readonly intended_end_of_bookings?: any | null
-    readonly invoice_revisions_aggregate: {
-      readonly __typename?: "invoice_revision_aggregate"
-      readonly aggregate?: {
-        readonly __typename?: "invoice_revision_aggregate_fields"
-        readonly max?: {
-          readonly __typename?: "invoice_revision_max_fields"
-          readonly revision?: number | null
-        } | null
-      } | null
-    }
-    readonly client_version?: {
-      readonly __typename?: "client_revision"
-      readonly email: string
-      readonly first_name: string
-      readonly last_name: string
-      readonly mailing_address: string
-      readonly phone_number: string
-      readonly management_rate?: any | null
-      readonly id: any
-      readonly revision: number
-      readonly kooptian?: { readonly __typename?: "kooptian"; readonly prefs?: any | null } | null
-    } | null
-    readonly invoice_activities: ReadonlyArray<{
-      readonly __typename?: "invoice_activity"
-      readonly id: any
-      readonly deleted_from_invoice: boolean
-      readonly happened_ts: any
-      readonly realty_version?: {
-        readonly __typename?: "realty_revision"
-        readonly address: any
-        readonly name: string
-        readonly time_zone_id: string
-        readonly id: any
-        readonly revision: number
-        readonly cleaningFeeCents?: number | null
-        readonly archived: boolean
-      } | null
-      readonly activity: {
-        readonly __typename?: "activity"
-        readonly name: string
-        readonly cost_cents: number
-        readonly details: string
-        readonly id: any
-      }
-    }>
-    readonly invoice_bookings: ReadonlyArray<{
-      readonly __typename?: "invoice_booking"
-      readonly deleted_from_invoice: boolean
-      readonly id: any
-      readonly booking_version?: {
-        readonly __typename?: "booking_revision"
-        readonly id: any
-        readonly revision: number
-        readonly revision_ts: any
-        readonly end_ts: any
-        readonly start_ts: any
-        readonly status?: string | null
-        readonly guest_first_name?: string | null
-        readonly guest_last_name?: string | null
-        readonly revenue_cents?: number | null
-        readonly named_fees_blob?: { readonly __typename?: "raw_json"; readonly blob: any } | null
-        readonly realty_version?: {
-          readonly __typename?: "realty_revision"
-          readonly address: any
-          readonly name: string
-          readonly time_zone_id: string
-          readonly id: any
-          readonly revision: number
-          readonly cleaningFeeCents?: number | null
-          readonly archived: boolean
-        } | null
-        readonly hostfully_booking_lead_version?: {
-          readonly __typename?: "hostfully_booking_lead_revision"
-          readonly hostfully_id: any
-          readonly revision: number
-          readonly status: any
-          readonly firstName: any
-          readonly lastName: any
-        } | null
-        readonly hostfully_booking_order_version?: {
-          readonly __typename?: "hostfully_booking_order_revision"
-          readonly hostfully_lead_id: any
-          readonly revision: number
-          readonly blob: any
-        } | null
-      } | null
-      readonly booking_valuation_version?: {
-        readonly __typename?: "booking_valuation_revision"
-        readonly field_names: any
-        readonly id: any
-        readonly revision: number
-        readonly named_fee_formulas: any
-        readonly net_income_formula: any
-        readonly is_default: boolean
-        readonly isPlaceholder: boolean
-      } | null
-    }>
-    readonly invoice_valuation_version?: {
-      readonly __typename?: "invoice_valuation_revision"
-      readonly id: any
-      readonly revision: number
-      readonly formula: any
-      readonly isDefault: boolean
-    } | null
-    readonly invoice_emails: ReadonlyArray<{
-      readonly __typename?: "invoice_email"
-      readonly id: any
-      readonly when_requested: any
-      readonly when_acked?: any | null
-      readonly when_failed?: any | null
-      readonly when_succeeded?: any | null
-      readonly rejection_remark?: string | null
-      readonly error_remark?: string | null
-      readonly invoice_revision: number
-    }>
-    readonly default_booking_valuation_version?: {
-      readonly __typename?: "booking_valuation_revision"
-      readonly field_names: any
-      readonly id: any
-      readonly revision: number
-      readonly is_default: boolean
-      readonly named_fee_formulas: any
-      readonly net_income_formula: any
-      readonly isPlaceholder: boolean
-    } | null
-  }>
-}
-
-export type StreamInvoicesHeavySubscriptionVariables = Exact<{
-  username: Scalars["String"]
-  includeDeleted: Scalars["Boolean"]
-  where?: InputMaybe<InvoiceBoolExp>
-}>
-
-export type StreamInvoicesHeavySubscription = {
-  readonly __typename?: "subscription_root"
-  readonly invoice: ReadonlyArray<{
-    readonly __typename?: "invoice"
-    readonly name: string
-    readonly archived: boolean
-    readonly reportable: boolean
-    readonly deleted: boolean
-    readonly id: any
-    readonly date: any
-    readonly intended_start_of_bookings?: any | null
-    readonly intended_end_of_bookings?: any | null
-    readonly invoice_revisions_aggregate: {
-      readonly __typename?: "invoice_revision_aggregate"
-      readonly aggregate?: {
-        readonly __typename?: "invoice_revision_aggregate_fields"
-        readonly max?: {
-          readonly __typename?: "invoice_revision_max_fields"
-          readonly revision?: number | null
-        } | null
-      } | null
-    }
-    readonly client_version?: {
-      readonly __typename?: "client_revision"
-      readonly email: string
-      readonly first_name: string
-      readonly last_name: string
-      readonly mailing_address: string
-      readonly phone_number: string
-      readonly management_rate?: any | null
-      readonly id: any
-      readonly revision: number
-      readonly kooptian?: { readonly __typename?: "kooptian"; readonly prefs?: any | null } | null
-    } | null
-    readonly invoice_activities: ReadonlyArray<{
-      readonly __typename?: "invoice_activity"
-      readonly id: any
-      readonly deleted_from_invoice: boolean
-      readonly happened_ts: any
-      readonly realty_version?: {
-        readonly __typename?: "realty_revision"
-        readonly address: any
-        readonly name: string
-        readonly time_zone_id: string
-        readonly id: any
-        readonly revision: number
-        readonly cleaningFeeCents?: number | null
-        readonly archived: boolean
-      } | null
-      readonly activity: {
-        readonly __typename?: "activity"
-        readonly name: string
-        readonly cost_cents: number
-        readonly details: string
-        readonly id: any
-      }
-    }>
-    readonly invoice_bookings: ReadonlyArray<{
-      readonly __typename?: "invoice_booking"
-      readonly deleted_from_invoice: boolean
-      readonly id: any
-      readonly booking_version?: {
-        readonly __typename?: "booking_revision"
-        readonly id: any
-        readonly revision: number
-        readonly revision_ts: any
-        readonly end_ts: any
-        readonly start_ts: any
-        readonly status?: string | null
-        readonly guest_first_name?: string | null
-        readonly guest_last_name?: string | null
-        readonly revenue_cents?: number | null
-        readonly named_fees_blob?: { readonly __typename?: "raw_json"; readonly blob: any } | null
-        readonly realty_version?: {
-          readonly __typename?: "realty_revision"
-          readonly address: any
-          readonly name: string
-          readonly time_zone_id: string
-          readonly id: any
-          readonly revision: number
-          readonly cleaningFeeCents?: number | null
-          readonly archived: boolean
-        } | null
-        readonly hostfully_booking_lead_version?: {
-          readonly __typename?: "hostfully_booking_lead_revision"
-          readonly hostfully_id: any
-          readonly revision: number
-          readonly status: any
-          readonly firstName: any
-          readonly lastName: any
-        } | null
-        readonly hostfully_booking_order_version?: {
-          readonly __typename?: "hostfully_booking_order_revision"
-          readonly hostfully_lead_id: any
-          readonly revision: number
-          readonly blob: any
-        } | null
-      } | null
-      readonly booking_valuation_version?: {
-        readonly __typename?: "booking_valuation_revision"
-        readonly field_names: any
-        readonly id: any
-        readonly revision: number
-        readonly named_fee_formulas: any
-        readonly net_income_formula: any
-        readonly is_default: boolean
-        readonly isPlaceholder: boolean
-      } | null
-    }>
-    readonly invoice_valuation_version?: {
-      readonly __typename?: "invoice_valuation_revision"
-      readonly id: any
-      readonly revision: number
-      readonly formula: any
-      readonly isDefault: boolean
-    } | null
-    readonly invoice_emails: ReadonlyArray<{
-      readonly __typename?: "invoice_email"
-      readonly id: any
-      readonly when_requested: any
-      readonly when_acked?: any | null
-      readonly when_failed?: any | null
-      readonly when_succeeded?: any | null
-      readonly rejection_remark?: string | null
-      readonly error_remark?: string | null
-      readonly invoice_revision: number
-    }>
-    readonly default_booking_valuation_version?: {
-      readonly __typename?: "booking_valuation_revision"
-      readonly field_names: any
-      readonly id: any
-      readonly revision: number
-      readonly is_default: boolean
-      readonly named_fee_formulas: any
-      readonly net_income_formula: any
-      readonly isPlaceholder: boolean
-    } | null
-  }>
-}
-
 export type GetInvoiceQueryVariables = Exact<{
   username: Scalars["String"]
   id: Scalars["uuid"]
@@ -26821,6 +26529,298 @@ export type GetInvoicesInRangeQuery = {
       readonly count: number
     } | null
   }
+}
+
+export type InitInvoicesHeavyQueryVariables = Exact<{
+  username: Scalars["String"]
+  includeDeleted: Scalars["Boolean"]
+  where?: InputMaybe<InvoiceBoolExp>
+}>
+
+export type InitInvoicesHeavyQuery = {
+  readonly __typename?: "query_root"
+  readonly invoice: ReadonlyArray<{
+    readonly __typename?: "invoice"
+    readonly name: string
+    readonly archived: boolean
+    readonly reportable: boolean
+    readonly deleted: boolean
+    readonly id: any
+    readonly date: any
+    readonly intended_start_of_bookings?: any | null
+    readonly intended_end_of_bookings?: any | null
+    readonly invoice_revisions_aggregate: {
+      readonly __typename?: "invoice_revision_aggregate"
+      readonly aggregate?: {
+        readonly __typename?: "invoice_revision_aggregate_fields"
+        readonly max?: {
+          readonly __typename?: "invoice_revision_max_fields"
+          readonly revision?: number | null
+        } | null
+      } | null
+    }
+    readonly client_version?: {
+      readonly __typename?: "client_revision"
+      readonly email: string
+      readonly first_name: string
+      readonly last_name: string
+      readonly mailing_address: string
+      readonly phone_number: string
+      readonly management_rate?: any | null
+      readonly id: any
+      readonly revision: number
+      readonly kooptian?: { readonly __typename?: "kooptian"; readonly prefs?: any | null } | null
+    } | null
+    readonly invoice_activities: ReadonlyArray<{
+      readonly __typename?: "invoice_activity"
+      readonly id: any
+      readonly deleted_from_invoice: boolean
+      readonly happened_ts: any
+      readonly realty_version?: {
+        readonly __typename?: "realty_revision"
+        readonly address: any
+        readonly name: string
+        readonly time_zone_id: string
+        readonly id: any
+        readonly revision: number
+        readonly cleaningFeeCents?: number | null
+        readonly archived: boolean
+      } | null
+      readonly activity: {
+        readonly __typename?: "activity"
+        readonly name: string
+        readonly cost_cents: number
+        readonly details: string
+        readonly id: any
+      }
+    }>
+    readonly invoice_bookings: ReadonlyArray<{
+      readonly __typename?: "invoice_booking"
+      readonly deleted_from_invoice: boolean
+      readonly id: any
+      readonly booking_version?: {
+        readonly __typename?: "booking_revision"
+        readonly id: any
+        readonly revision: number
+        readonly revision_ts: any
+        readonly end_ts: any
+        readonly start_ts: any
+        readonly status?: string | null
+        readonly guest_first_name?: string | null
+        readonly guest_last_name?: string | null
+        readonly revenue_cents?: number | null
+        readonly named_fees_blob?: { readonly __typename?: "raw_json"; readonly blob: any } | null
+        readonly realty_version?: {
+          readonly __typename?: "realty_revision"
+          readonly address: any
+          readonly name: string
+          readonly time_zone_id: string
+          readonly id: any
+          readonly revision: number
+          readonly cleaningFeeCents?: number | null
+          readonly archived: boolean
+        } | null
+        readonly hostfully_booking_lead_version?: {
+          readonly __typename?: "hostfully_booking_lead_revision"
+          readonly hostfully_id: any
+          readonly revision: number
+          readonly status: any
+          readonly firstName: any
+          readonly lastName: any
+        } | null
+        readonly hostfully_booking_order_version?: {
+          readonly __typename?: "hostfully_booking_order_revision"
+          readonly hostfully_lead_id: any
+          readonly revision: number
+          readonly blob: any
+        } | null
+      } | null
+      readonly booking_valuation_version?: {
+        readonly __typename?: "booking_valuation_revision"
+        readonly field_names: any
+        readonly id: any
+        readonly revision: number
+        readonly named_fee_formulas: any
+        readonly net_income_formula: any
+        readonly is_default: boolean
+        readonly isPlaceholder: boolean
+      } | null
+    }>
+    readonly invoice_valuation_version?: {
+      readonly __typename?: "invoice_valuation_revision"
+      readonly id: any
+      readonly revision: number
+      readonly formula: any
+      readonly isDefault: boolean
+    } | null
+    readonly invoice_emails: ReadonlyArray<{
+      readonly __typename?: "invoice_email"
+      readonly id: any
+      readonly when_requested: any
+      readonly when_acked?: any | null
+      readonly when_failed?: any | null
+      readonly when_succeeded?: any | null
+      readonly rejection_remark?: string | null
+      readonly error_remark?: string | null
+      readonly invoice_revision: number
+    }>
+    readonly default_booking_valuation_version?: {
+      readonly __typename?: "booking_valuation_revision"
+      readonly field_names: any
+      readonly id: any
+      readonly revision: number
+      readonly is_default: boolean
+      readonly named_fee_formulas: any
+      readonly net_income_formula: any
+      readonly isPlaceholder: boolean
+    } | null
+  }>
+}
+
+export type StreamInvoicesHeavySubscriptionVariables = Exact<{
+  username: Scalars["String"]
+  includeDeleted: Scalars["Boolean"]
+  where?: InputMaybe<InvoiceBoolExp>
+}>
+
+export type StreamInvoicesHeavySubscription = {
+  readonly __typename?: "subscription_root"
+  readonly invoice: ReadonlyArray<{
+    readonly __typename?: "invoice"
+    readonly name: string
+    readonly archived: boolean
+    readonly reportable: boolean
+    readonly deleted: boolean
+    readonly id: any
+    readonly date: any
+    readonly intended_start_of_bookings?: any | null
+    readonly intended_end_of_bookings?: any | null
+    readonly invoice_revisions_aggregate: {
+      readonly __typename?: "invoice_revision_aggregate"
+      readonly aggregate?: {
+        readonly __typename?: "invoice_revision_aggregate_fields"
+        readonly max?: {
+          readonly __typename?: "invoice_revision_max_fields"
+          readonly revision?: number | null
+        } | null
+      } | null
+    }
+    readonly client_version?: {
+      readonly __typename?: "client_revision"
+      readonly email: string
+      readonly first_name: string
+      readonly last_name: string
+      readonly mailing_address: string
+      readonly phone_number: string
+      readonly management_rate?: any | null
+      readonly id: any
+      readonly revision: number
+      readonly kooptian?: { readonly __typename?: "kooptian"; readonly prefs?: any | null } | null
+    } | null
+    readonly invoice_activities: ReadonlyArray<{
+      readonly __typename?: "invoice_activity"
+      readonly id: any
+      readonly deleted_from_invoice: boolean
+      readonly happened_ts: any
+      readonly realty_version?: {
+        readonly __typename?: "realty_revision"
+        readonly address: any
+        readonly name: string
+        readonly time_zone_id: string
+        readonly id: any
+        readonly revision: number
+        readonly cleaningFeeCents?: number | null
+        readonly archived: boolean
+      } | null
+      readonly activity: {
+        readonly __typename?: "activity"
+        readonly name: string
+        readonly cost_cents: number
+        readonly details: string
+        readonly id: any
+      }
+    }>
+    readonly invoice_bookings: ReadonlyArray<{
+      readonly __typename?: "invoice_booking"
+      readonly deleted_from_invoice: boolean
+      readonly id: any
+      readonly booking_version?: {
+        readonly __typename?: "booking_revision"
+        readonly id: any
+        readonly revision: number
+        readonly revision_ts: any
+        readonly end_ts: any
+        readonly start_ts: any
+        readonly status?: string | null
+        readonly guest_first_name?: string | null
+        readonly guest_last_name?: string | null
+        readonly revenue_cents?: number | null
+        readonly named_fees_blob?: { readonly __typename?: "raw_json"; readonly blob: any } | null
+        readonly realty_version?: {
+          readonly __typename?: "realty_revision"
+          readonly address: any
+          readonly name: string
+          readonly time_zone_id: string
+          readonly id: any
+          readonly revision: number
+          readonly cleaningFeeCents?: number | null
+          readonly archived: boolean
+        } | null
+        readonly hostfully_booking_lead_version?: {
+          readonly __typename?: "hostfully_booking_lead_revision"
+          readonly hostfully_id: any
+          readonly revision: number
+          readonly status: any
+          readonly firstName: any
+          readonly lastName: any
+        } | null
+        readonly hostfully_booking_order_version?: {
+          readonly __typename?: "hostfully_booking_order_revision"
+          readonly hostfully_lead_id: any
+          readonly revision: number
+          readonly blob: any
+        } | null
+      } | null
+      readonly booking_valuation_version?: {
+        readonly __typename?: "booking_valuation_revision"
+        readonly field_names: any
+        readonly id: any
+        readonly revision: number
+        readonly named_fee_formulas: any
+        readonly net_income_formula: any
+        readonly is_default: boolean
+        readonly isPlaceholder: boolean
+      } | null
+    }>
+    readonly invoice_valuation_version?: {
+      readonly __typename?: "invoice_valuation_revision"
+      readonly id: any
+      readonly revision: number
+      readonly formula: any
+      readonly isDefault: boolean
+    } | null
+    readonly invoice_emails: ReadonlyArray<{
+      readonly __typename?: "invoice_email"
+      readonly id: any
+      readonly when_requested: any
+      readonly when_acked?: any | null
+      readonly when_failed?: any | null
+      readonly when_succeeded?: any | null
+      readonly rejection_remark?: string | null
+      readonly error_remark?: string | null
+      readonly invoice_revision: number
+    }>
+    readonly default_booking_valuation_version?: {
+      readonly __typename?: "booking_valuation_revision"
+      readonly field_names: any
+      readonly id: any
+      readonly revision: number
+      readonly is_default: boolean
+      readonly named_fee_formulas: any
+      readonly net_income_formula: any
+      readonly isPlaceholder: boolean
+    } | null
+  }>
 }
 
 export type InitImportEverSucceededQueryVariables = Exact<{
@@ -29093,367 +29093,6 @@ export function useStreamInvoicesSubscription(
 }
 export type StreamInvoicesSubscriptionHookResult = ReturnType<typeof useStreamInvoicesSubscription>
 export type StreamInvoicesSubscriptionResult = Apollo.SubscriptionResult<StreamInvoicesSubscription>
-export const InitInvoicesHeavyDocument = gql`
-  query InitInvoicesHeavy(
-    $username: String!
-    $includeDeleted: Boolean!
-    $where: invoice_bool_exp = {}
-  ) {
-    invoice(
-      where: {
-        _and: [
-          {
-            client_version: { kooptian: { username: { _eq: $username } } }
-            _or: [{ deleted: { _eq: false } }, { deleted: { _eq: $includeDeleted } }]
-          }
-          $where
-        ]
-      }
-    ) {
-      name
-      archived
-      reportable
-      deleted
-      id
-      date
-      intended_start_of_bookings
-      intended_end_of_bookings
-      invoice_revisions_aggregate {
-        aggregate {
-          max {
-            revision
-          }
-        }
-      }
-      client_version {
-        kooptian {
-          prefs
-        }
-        email
-        first_name
-        last_name
-        mailing_address
-        phone_number
-        management_rate
-        id
-        revision
-      }
-      invoice_activities {
-        id
-        realty_version {
-          address
-          name
-          time_zone_id
-          id
-          revision
-          cleaningFeeCents
-          archived
-        }
-        activity {
-          name
-          cost_cents
-          details
-          id
-        }
-        deleted_from_invoice
-        happened_ts
-      }
-      invoice_bookings {
-        deleted_from_invoice
-        booking_version {
-          id
-          revision
-          revision_ts
-          end_ts
-          start_ts
-          status
-          guest_first_name
-          guest_last_name
-          revenue_cents
-          named_fees_blob {
-            blob
-          }
-          realty_version {
-            address
-            name
-            time_zone_id
-            id
-            revision
-            cleaningFeeCents
-            archived
-          }
-          hostfully_booking_lead_version {
-            hostfully_id
-            revision
-            status: blob(path: "status")
-            firstName: blob(path: "firstName")
-            lastName: blob(path: "lastName")
-          }
-          hostfully_booking_order_version {
-            hostfully_lead_id
-            revision
-            blob
-          }
-        }
-        id
-        booking_valuation_version {
-          field_names
-          id
-          revision
-          named_fee_formulas
-          net_income_formula
-          is_default
-          isPlaceholder
-        }
-      }
-      invoice_valuation_version {
-        id
-        revision
-        formula
-        isDefault
-      }
-      invoice_emails(order_by: { when_requested: desc }) {
-        id
-        when_requested
-        when_acked
-        when_failed
-        when_succeeded
-        rejection_remark
-        error_remark
-        invoice_revision
-      }
-      default_booking_valuation_version {
-        field_names
-        id
-        revision
-        is_default
-        named_fee_formulas
-        net_income_formula
-        isPlaceholder
-      }
-    }
-  }
-`
-
-/**
- * __useInitInvoicesHeavyQuery__
- *
- * To run a query within a React component, call `useInitInvoicesHeavyQuery` and pass it any options that fit your needs.
- * When your component renders, `useInitInvoicesHeavyQuery` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useInitInvoicesHeavyQuery({
- *   variables: {
- *      username: // value for 'username'
- *      includeDeleted: // value for 'includeDeleted'
- *      where: // value for 'where'
- *   },
- * });
- */
-export function useInitInvoicesHeavyQuery(
-  baseOptions: Apollo.QueryHookOptions<InitInvoicesHeavyQuery, InitInvoicesHeavyQueryVariables>
-) {
-  const options = { ...defaultOptions, ...baseOptions }
-  return Apollo.useQuery<InitInvoicesHeavyQuery, InitInvoicesHeavyQueryVariables>(
-    InitInvoicesHeavyDocument,
-    options
-  )
-}
-export function useInitInvoicesHeavyLazyQuery(
-  baseOptions?: Apollo.LazyQueryHookOptions<InitInvoicesHeavyQuery, InitInvoicesHeavyQueryVariables>
-) {
-  const options = { ...defaultOptions, ...baseOptions }
-  return Apollo.useLazyQuery<InitInvoicesHeavyQuery, InitInvoicesHeavyQueryVariables>(
-    InitInvoicesHeavyDocument,
-    options
-  )
-}
-export type InitInvoicesHeavyQueryHookResult = ReturnType<typeof useInitInvoicesHeavyQuery>
-export type InitInvoicesHeavyLazyQueryHookResult = ReturnType<typeof useInitInvoicesHeavyLazyQuery>
-export type InitInvoicesHeavyQueryResult = Apollo.QueryResult<
-  InitInvoicesHeavyQuery,
-  InitInvoicesHeavyQueryVariables
->
-export const StreamInvoicesHeavyDocument = gql`
-  subscription StreamInvoicesHeavy(
-    $username: String!
-    $includeDeleted: Boolean!
-    $where: invoice_bool_exp = {}
-  ) {
-    invoice(
-      where: {
-        _and: [
-          {
-            client_version: { kooptian: { username: { _eq: $username } } }
-            _or: [{ deleted: { _eq: false } }, { deleted: { _eq: $includeDeleted } }]
-          }
-          $where
-        ]
-      }
-    ) {
-      name
-      archived
-      reportable
-      deleted
-      id
-      date
-      intended_start_of_bookings
-      intended_end_of_bookings
-      invoice_revisions_aggregate {
-        aggregate {
-          max {
-            revision
-          }
-        }
-      }
-      client_version {
-        kooptian {
-          prefs
-        }
-        email
-        first_name
-        last_name
-        mailing_address
-        phone_number
-        management_rate
-        id
-        revision
-      }
-      invoice_activities {
-        id
-        realty_version {
-          address
-          name
-          time_zone_id
-          id
-          revision
-          cleaningFeeCents
-          archived
-        }
-        activity {
-          name
-          cost_cents
-          details
-          id
-        }
-        deleted_from_invoice
-        happened_ts
-      }
-      invoice_bookings {
-        deleted_from_invoice
-        booking_version {
-          id
-          revision
-          revision_ts
-          end_ts
-          start_ts
-          status
-          guest_first_name
-          guest_last_name
-          revenue_cents
-          named_fees_blob {
-            blob
-          }
-          realty_version {
-            address
-            name
-            time_zone_id
-            id
-            revision
-            cleaningFeeCents
-            archived
-          }
-          hostfully_booking_lead_version {
-            hostfully_id
-            revision
-            status: blob(path: "status")
-            firstName: blob(path: "firstName")
-            lastName: blob(path: "lastName")
-          }
-          hostfully_booking_order_version {
-            hostfully_lead_id
-            revision
-            blob
-          }
-        }
-        id
-        booking_valuation_version {
-          field_names
-          id
-          revision
-          named_fee_formulas
-          net_income_formula
-          is_default
-          isPlaceholder
-        }
-      }
-      invoice_valuation_version {
-        id
-        revision
-        formula
-        isDefault
-      }
-      invoice_emails(order_by: { when_requested: desc }) {
-        id
-        when_requested
-        when_acked
-        when_failed
-        when_succeeded
-        rejection_remark
-        error_remark
-        invoice_revision
-      }
-      default_booking_valuation_version {
-        field_names
-        id
-        revision
-        is_default
-        named_fee_formulas
-        net_income_formula
-        isPlaceholder
-      }
-    }
-  }
-`
-
-/**
- * __useStreamInvoicesHeavySubscription__
- *
- * To run a query within a React component, call `useStreamInvoicesHeavySubscription` and pass it any options that fit your needs.
- * When your component renders, `useStreamInvoicesHeavySubscription` returns an object from Apollo Client that contains loading, error, and data properties
- * you can use to render your UI.
- *
- * @param baseOptions options that will be passed into the subscription, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
- *
- * @example
- * const { data, loading, error } = useStreamInvoicesHeavySubscription({
- *   variables: {
- *      username: // value for 'username'
- *      includeDeleted: // value for 'includeDeleted'
- *      where: // value for 'where'
- *   },
- * });
- */
-export function useStreamInvoicesHeavySubscription(
-  baseOptions: Apollo.SubscriptionHookOptions<
-    StreamInvoicesHeavySubscription,
-    StreamInvoicesHeavySubscriptionVariables
-  >
-) {
-  const options = { ...defaultOptions, ...baseOptions }
-  return Apollo.useSubscription<
-    StreamInvoicesHeavySubscription,
-    StreamInvoicesHeavySubscriptionVariables
-  >(StreamInvoicesHeavyDocument, options)
-}
-export type StreamInvoicesHeavySubscriptionHookResult = ReturnType<
-  typeof useStreamInvoicesHeavySubscription
->
-export type StreamInvoicesHeavySubscriptionResult =
-  Apollo.SubscriptionResult<StreamInvoicesHeavySubscription>
 export const GetInvoiceDocument = gql`
   query GetInvoice($username: String!, $id: uuid!) {
     invoice(
@@ -31800,6 +31439,367 @@ export type GetInvoicesInRangeQueryResult = Apollo.QueryResult<
   GetInvoicesInRangeQuery,
   GetInvoicesInRangeQueryVariables
 >
+export const InitInvoicesHeavyDocument = gql`
+  query InitInvoicesHeavy(
+    $username: String!
+    $includeDeleted: Boolean!
+    $where: invoice_bool_exp = {}
+  ) {
+    invoice(
+      where: {
+        _and: [
+          {
+            client_version: { kooptian: { username: { _eq: $username } } }
+            _or: [{ deleted: { _eq: false } }, { deleted: { _eq: $includeDeleted } }]
+          }
+          $where
+        ]
+      }
+    ) {
+      name
+      archived
+      reportable
+      deleted
+      id
+      date
+      intended_start_of_bookings
+      intended_end_of_bookings
+      invoice_revisions_aggregate {
+        aggregate {
+          max {
+            revision
+          }
+        }
+      }
+      client_version {
+        kooptian {
+          prefs
+        }
+        email
+        first_name
+        last_name
+        mailing_address
+        phone_number
+        management_rate
+        id
+        revision
+      }
+      invoice_activities {
+        id
+        realty_version {
+          address
+          name
+          time_zone_id
+          id
+          revision
+          cleaningFeeCents
+          archived
+        }
+        activity {
+          name
+          cost_cents
+          details
+          id
+        }
+        deleted_from_invoice
+        happened_ts
+      }
+      invoice_bookings {
+        deleted_from_invoice
+        booking_version {
+          id
+          revision
+          revision_ts
+          end_ts
+          start_ts
+          status
+          guest_first_name
+          guest_last_name
+          revenue_cents
+          named_fees_blob {
+            blob
+          }
+          realty_version {
+            address
+            name
+            time_zone_id
+            id
+            revision
+            cleaningFeeCents
+            archived
+          }
+          hostfully_booking_lead_version {
+            hostfully_id
+            revision
+            status: blob(path: "status")
+            firstName: blob(path: "firstName")
+            lastName: blob(path: "lastName")
+          }
+          hostfully_booking_order_version {
+            hostfully_lead_id
+            revision
+            blob
+          }
+        }
+        id
+        booking_valuation_version {
+          field_names
+          id
+          revision
+          named_fee_formulas
+          net_income_formula
+          is_default
+          isPlaceholder
+        }
+      }
+      invoice_valuation_version {
+        id
+        revision
+        formula
+        isDefault
+      }
+      invoice_emails(order_by: { when_requested: desc }) {
+        id
+        when_requested
+        when_acked
+        when_failed
+        when_succeeded
+        rejection_remark
+        error_remark
+        invoice_revision
+      }
+      default_booking_valuation_version {
+        field_names
+        id
+        revision
+        is_default
+        named_fee_formulas
+        net_income_formula
+        isPlaceholder
+      }
+    }
+  }
+`
+
+/**
+ * __useInitInvoicesHeavyQuery__
+ *
+ * To run a query within a React component, call `useInitInvoicesHeavyQuery` and pass it any options that fit your needs.
+ * When your component renders, `useInitInvoicesHeavyQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useInitInvoicesHeavyQuery({
+ *   variables: {
+ *      username: // value for 'username'
+ *      includeDeleted: // value for 'includeDeleted'
+ *      where: // value for 'where'
+ *   },
+ * });
+ */
+export function useInitInvoicesHeavyQuery(
+  baseOptions: Apollo.QueryHookOptions<InitInvoicesHeavyQuery, InitInvoicesHeavyQueryVariables>
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useQuery<InitInvoicesHeavyQuery, InitInvoicesHeavyQueryVariables>(
+    InitInvoicesHeavyDocument,
+    options
+  )
+}
+export function useInitInvoicesHeavyLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<InitInvoicesHeavyQuery, InitInvoicesHeavyQueryVariables>
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useLazyQuery<InitInvoicesHeavyQuery, InitInvoicesHeavyQueryVariables>(
+    InitInvoicesHeavyDocument,
+    options
+  )
+}
+export type InitInvoicesHeavyQueryHookResult = ReturnType<typeof useInitInvoicesHeavyQuery>
+export type InitInvoicesHeavyLazyQueryHookResult = ReturnType<typeof useInitInvoicesHeavyLazyQuery>
+export type InitInvoicesHeavyQueryResult = Apollo.QueryResult<
+  InitInvoicesHeavyQuery,
+  InitInvoicesHeavyQueryVariables
+>
+export const StreamInvoicesHeavyDocument = gql`
+  subscription StreamInvoicesHeavy(
+    $username: String!
+    $includeDeleted: Boolean!
+    $where: invoice_bool_exp = {}
+  ) {
+    invoice(
+      where: {
+        _and: [
+          {
+            client_version: { kooptian: { username: { _eq: $username } } }
+            _or: [{ deleted: { _eq: false } }, { deleted: { _eq: $includeDeleted } }]
+          }
+          $where
+        ]
+      }
+    ) {
+      name
+      archived
+      reportable
+      deleted
+      id
+      date
+      intended_start_of_bookings
+      intended_end_of_bookings
+      invoice_revisions_aggregate {
+        aggregate {
+          max {
+            revision
+          }
+        }
+      }
+      client_version {
+        kooptian {
+          prefs
+        }
+        email
+        first_name
+        last_name
+        mailing_address
+        phone_number
+        management_rate
+        id
+        revision
+      }
+      invoice_activities {
+        id
+        realty_version {
+          address
+          name
+          time_zone_id
+          id
+          revision
+          cleaningFeeCents
+          archived
+        }
+        activity {
+          name
+          cost_cents
+          details
+          id
+        }
+        deleted_from_invoice
+        happened_ts
+      }
+      invoice_bookings {
+        deleted_from_invoice
+        booking_version {
+          id
+          revision
+          revision_ts
+          end_ts
+          start_ts
+          status
+          guest_first_name
+          guest_last_name
+          revenue_cents
+          named_fees_blob {
+            blob
+          }
+          realty_version {
+            address
+            name
+            time_zone_id
+            id
+            revision
+            cleaningFeeCents
+            archived
+          }
+          hostfully_booking_lead_version {
+            hostfully_id
+            revision
+            status: blob(path: "status")
+            firstName: blob(path: "firstName")
+            lastName: blob(path: "lastName")
+          }
+          hostfully_booking_order_version {
+            hostfully_lead_id
+            revision
+            blob
+          }
+        }
+        id
+        booking_valuation_version {
+          field_names
+          id
+          revision
+          named_fee_formulas
+          net_income_formula
+          is_default
+          isPlaceholder
+        }
+      }
+      invoice_valuation_version {
+        id
+        revision
+        formula
+        isDefault
+      }
+      invoice_emails(order_by: { when_requested: desc }) {
+        id
+        when_requested
+        when_acked
+        when_failed
+        when_succeeded
+        rejection_remark
+        error_remark
+        invoice_revision
+      }
+      default_booking_valuation_version {
+        field_names
+        id
+        revision
+        is_default
+        named_fee_formulas
+        net_income_formula
+        isPlaceholder
+      }
+    }
+  }
+`
+
+/**
+ * __useStreamInvoicesHeavySubscription__
+ *
+ * To run a query within a React component, call `useStreamInvoicesHeavySubscription` and pass it any options that fit your needs.
+ * When your component renders, `useStreamInvoicesHeavySubscription` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the subscription, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useStreamInvoicesHeavySubscription({
+ *   variables: {
+ *      username: // value for 'username'
+ *      includeDeleted: // value for 'includeDeleted'
+ *      where: // value for 'where'
+ *   },
+ * });
+ */
+export function useStreamInvoicesHeavySubscription(
+  baseOptions: Apollo.SubscriptionHookOptions<
+    StreamInvoicesHeavySubscription,
+    StreamInvoicesHeavySubscriptionVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useSubscription<
+    StreamInvoicesHeavySubscription,
+    StreamInvoicesHeavySubscriptionVariables
+  >(StreamInvoicesHeavyDocument, options)
+}
+export type StreamInvoicesHeavySubscriptionHookResult = ReturnType<
+  typeof useStreamInvoicesHeavySubscription
+>
+export type StreamInvoicesHeavySubscriptionResult =
+  Apollo.SubscriptionResult<StreamInvoicesHeavySubscription>
 export const InitImportEverSucceededDocument = gql`
   query InitImportEverSucceeded($username: String!) {
     import_request(
