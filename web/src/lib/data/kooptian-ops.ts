@@ -4,6 +4,7 @@ import {
   CreatePrefsIfAbsentMutation,
   InitAttributesQuery,
   InitPrefsQuery,
+  UpdateKooptianAttributesMutation,
   UpdatePrefsMutation,
 } from "../../generated/graphql"
 import { useStream, useUpdate } from "./data-ops"
@@ -30,6 +31,7 @@ const INIT_ATTRIBUTES = gql`
     kooptian(where: { username: { _eq: $username } }) {
       waitlisted
       has_beta_features
+      time_zone
     }
   }
 `
@@ -39,6 +41,7 @@ const STREAM_ATTRIBUTES = gql`
     kooptian(where: { username: { _eq: $username } }) {
       waitlisted
       has_beta_features
+      time_zone
     }
   }
 `
@@ -61,6 +64,16 @@ const CREATE_PREFS_IF_ABSENT = gql`
     ) {
       returning {
         prefs
+      }
+    }
+  }
+`
+
+const UPDATE_ATTRIBUTES = gql`
+  mutation UpdateKooptianAttributes($username: String!, $time_zone: String!) {
+    update_kooptian(where: { username: { _eq: $username } }, _set: { time_zone: $time_zone }) {
+      returning {
+        time_zone
       }
     }
   }
@@ -93,6 +106,25 @@ export const useKooptianPrefs = (): NamedKtgResult<KooptianPrefs> => {
   })
 }
 
+export const useUpdateKooptianAttributes = (): ((value: {
+  timeZone?: string
+}) => Promise<{ timeZone?: string }>) => {
+  return useUpdate<{ timeZone?: string }, UpdateKooptianAttributesMutation>(
+    "kooptian attributes",
+    UPDATE_ATTRIBUTES,
+    ({ value }) => {
+      return {
+        __typename: "mutation_root",
+        update_kooptian: {
+          __typename: "kooptian_mutation_response",
+          returning: [{ __typename: "kooptian", time_zone: value.timeZone }],
+        },
+      }
+    },
+    { username: true }
+  )
+}
+
 export const useUpdateKooptianPrefs = (): ((
   value: KooptianPrefs,
   variables?: { kooptian_id: boolean; username: boolean; value: boolean }
@@ -116,6 +148,7 @@ export const useUpdateKooptianPrefs = (): ((
 type KooptianAttributes = {
   waitlisted: boolean
   hasBetaFeatures: boolean
+  timeZone?: string
 }
 
 export const useKooptianAttributes = (): NamedKtgResult<KooptianAttributes> => {
@@ -126,7 +159,11 @@ export const useKooptianAttributes = (): NamedKtgResult<KooptianAttributes> => {
     (data) => {
       return (
         data.kooptian
-          .map((k) => ({ waitlisted: k.waitlisted, hasBetaFeatures: k.has_beta_features }))
+          .map((k) => ({
+            waitlisted: k.waitlisted,
+            hasBetaFeatures: k.has_beta_features,
+            timeZone: k.time_zone || undefined,
+          }))
           .first() || { waitlisted: false, hasBetaFeatures: false }
       )
     }
