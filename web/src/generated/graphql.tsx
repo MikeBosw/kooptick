@@ -8214,6 +8214,7 @@ export type InvoiceActivitiesDatesView = {
   readonly __typename?: "invoice_activities_dates_view"
   readonly activity_id?: Maybe<Scalars["uuid"]>
   readonly activity_revision?: Maybe<Scalars["Int"]>
+  readonly client_id?: Maybe<Scalars["uuid"]>
   readonly happened_ts?: Maybe<Scalars["timestamptz"]>
   readonly invoice_id?: Maybe<Scalars["uuid"]>
   readonly reportable?: Maybe<Scalars["Boolean"]>
@@ -8262,6 +8263,7 @@ export type InvoiceActivitiesDatesViewBoolExp = {
   readonly _or?: InputMaybe<ReadonlyArray<InvoiceActivitiesDatesViewBoolExp>>
   readonly activity_id?: InputMaybe<UuidComparisonExp>
   readonly activity_revision?: InputMaybe<IntComparisonExp>
+  readonly client_id?: InputMaybe<UuidComparisonExp>
   readonly happened_ts?: InputMaybe<TimestamptzComparisonExp>
   readonly invoice_id?: InputMaybe<UuidComparisonExp>
   readonly reportable?: InputMaybe<BooleanComparisonExp>
@@ -8273,6 +8275,7 @@ export type InvoiceActivitiesDatesViewMaxFields = {
   readonly __typename?: "invoice_activities_dates_view_max_fields"
   readonly activity_id?: Maybe<Scalars["uuid"]>
   readonly activity_revision?: Maybe<Scalars["Int"]>
+  readonly client_id?: Maybe<Scalars["uuid"]>
   readonly happened_ts?: Maybe<Scalars["timestamptz"]>
   readonly invoice_id?: Maybe<Scalars["uuid"]>
   readonly username?: Maybe<Scalars["String"]>
@@ -8283,6 +8286,7 @@ export type InvoiceActivitiesDatesViewMinFields = {
   readonly __typename?: "invoice_activities_dates_view_min_fields"
   readonly activity_id?: Maybe<Scalars["uuid"]>
   readonly activity_revision?: Maybe<Scalars["Int"]>
+  readonly client_id?: Maybe<Scalars["uuid"]>
   readonly happened_ts?: Maybe<Scalars["timestamptz"]>
   readonly invoice_id?: Maybe<Scalars["uuid"]>
   readonly username?: Maybe<Scalars["String"]>
@@ -8292,6 +8296,7 @@ export type InvoiceActivitiesDatesViewMinFields = {
 export type InvoiceActivitiesDatesViewOrderBy = {
   readonly activity_id?: InputMaybe<OrderBy>
   readonly activity_revision?: InputMaybe<OrderBy>
+  readonly client_id?: InputMaybe<OrderBy>
   readonly happened_ts?: InputMaybe<OrderBy>
   readonly invoice_id?: InputMaybe<OrderBy>
   readonly reportable?: InputMaybe<OrderBy>
@@ -8304,6 +8309,8 @@ export enum InvoiceActivitiesDatesViewSelectColumn {
   ActivityId = "activity_id",
   /** column name */
   ActivityRevision = "activity_revision",
+  /** column name */
+  ClientId = "client_id",
   /** column name */
   HappenedTs = "happened_ts",
   /** column name */
@@ -8344,6 +8351,7 @@ export type InvoiceActivitiesDatesViewStreamCursorInput = {
 export type InvoiceActivitiesDatesViewStreamCursorValueInput = {
   readonly activity_id?: InputMaybe<Scalars["uuid"]>
   readonly activity_revision?: InputMaybe<Scalars["Int"]>
+  readonly client_id?: InputMaybe<Scalars["uuid"]>
   readonly happened_ts?: InputMaybe<Scalars["timestamptz"]>
   readonly invoice_id?: InputMaybe<Scalars["uuid"]>
   readonly reportable?: InputMaybe<Scalars["Boolean"]>
@@ -10429,6 +10437,7 @@ export type InvoiceBookingsDatesView = {
   readonly booking_revision?: Maybe<Scalars["Int"]>
   /** An object relationship */
   readonly booking_version?: Maybe<BookingRevision>
+  readonly client_id?: Maybe<Scalars["uuid"]>
   readonly end_ts?: Maybe<Scalars["timestamptz"]>
   /** An object relationship */
   readonly invoice?: Maybe<Invoice>
@@ -10481,6 +10490,7 @@ export type InvoiceBookingsDatesViewBoolExp = {
   readonly booking_id?: InputMaybe<UuidComparisonExp>
   readonly booking_revision?: InputMaybe<IntComparisonExp>
   readonly booking_version?: InputMaybe<BookingRevisionBoolExp>
+  readonly client_id?: InputMaybe<UuidComparisonExp>
   readonly end_ts?: InputMaybe<TimestamptzComparisonExp>
   readonly invoice?: InputMaybe<InvoiceBoolExp>
   readonly invoice_id?: InputMaybe<UuidComparisonExp>
@@ -10494,6 +10504,7 @@ export type InvoiceBookingsDatesViewMaxFields = {
   readonly __typename?: "invoice_bookings_dates_view_max_fields"
   readonly booking_id?: Maybe<Scalars["uuid"]>
   readonly booking_revision?: Maybe<Scalars["Int"]>
+  readonly client_id?: Maybe<Scalars["uuid"]>
   readonly end_ts?: Maybe<Scalars["timestamptz"]>
   readonly invoice_id?: Maybe<Scalars["uuid"]>
   readonly start_ts?: Maybe<Scalars["timestamptz"]>
@@ -10505,6 +10516,7 @@ export type InvoiceBookingsDatesViewMinFields = {
   readonly __typename?: "invoice_bookings_dates_view_min_fields"
   readonly booking_id?: Maybe<Scalars["uuid"]>
   readonly booking_revision?: Maybe<Scalars["Int"]>
+  readonly client_id?: Maybe<Scalars["uuid"]>
   readonly end_ts?: Maybe<Scalars["timestamptz"]>
   readonly invoice_id?: Maybe<Scalars["uuid"]>
   readonly start_ts?: Maybe<Scalars["timestamptz"]>
@@ -10516,6 +10528,7 @@ export type InvoiceBookingsDatesViewOrderBy = {
   readonly booking_id?: InputMaybe<OrderBy>
   readonly booking_revision?: InputMaybe<OrderBy>
   readonly booking_version?: InputMaybe<BookingRevisionOrderBy>
+  readonly client_id?: InputMaybe<OrderBy>
   readonly end_ts?: InputMaybe<OrderBy>
   readonly invoice?: InputMaybe<InvoiceOrderBy>
   readonly invoice_id?: InputMaybe<OrderBy>
@@ -10530,6 +10543,8 @@ export enum InvoiceBookingsDatesViewSelectColumn {
   BookingId = "booking_id",
   /** column name */
   BookingRevision = "booking_revision",
+  /** column name */
+  ClientId = "client_id",
   /** column name */
   EndTs = "end_ts",
   /** column name */
@@ -10572,6 +10587,7 @@ export type InvoiceBookingsDatesViewStreamCursorInput = {
 export type InvoiceBookingsDatesViewStreamCursorValueInput = {
   readonly booking_id?: InputMaybe<Scalars["uuid"]>
   readonly booking_revision?: InputMaybe<Scalars["Int"]>
+  readonly client_id?: InputMaybe<Scalars["uuid"]>
   readonly end_ts?: InputMaybe<Scalars["timestamptz"]>
   readonly invoice_id?: InputMaybe<Scalars["uuid"]>
   readonly reportable?: InputMaybe<Scalars["Boolean"]>
@@ -26782,6 +26798,7 @@ export type GetInvoicesInRangeQuery = {
   readonly invoice_bookings_dates_view: ReadonlyArray<{
     readonly __typename?: "invoice_bookings_dates_view"
     readonly invoice_id?: any | null
+    readonly client_id?: any | null
   }>
   readonly invoice_bookings_dates_view_aggregate: {
     readonly __typename?: "invoice_bookings_dates_view_aggregate"
@@ -26793,6 +26810,7 @@ export type GetInvoicesInRangeQuery = {
   readonly invoice_activities_dates_view: ReadonlyArray<{
     readonly __typename?: "invoice_activities_dates_view"
     readonly invoice_id?: any | null
+    readonly client_id?: any | null
   }>
   readonly invoice_activities_dates_view_aggregate: {
     readonly __typename?: "invoice_activities_dates_view_aggregate"
@@ -31673,6 +31691,7 @@ export const GetInvoicesInRangeDocument = gql`
       distinct_on: invoice_id
     ) {
       invoice_id
+      client_id
     }
     invoice_bookings_dates_view_aggregate(
       where: {
@@ -31695,6 +31714,7 @@ export const GetInvoicesInRangeDocument = gql`
       distinct_on: invoice_id
     ) {
       invoice_id
+      client_id
     }
     invoice_activities_dates_view_aggregate(
       where: {

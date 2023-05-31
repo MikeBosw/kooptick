@@ -1071,6 +1071,7 @@
         columns:
           - activity_id
           - activity_revision
+          - client_id
           - happened_ts
           - invoice_id
           - reportable
@@ -1389,6 +1390,7 @@
         columns:
           - booking_id
           - booking_revision
+          - client_id
           - end_ts
           - invoice_id
           - reportable
