@@ -1,15 +1,21 @@
-import React from "react"
+import React, { useEffect, useState } from "react"
 import Client from "../../../../entity/client"
 import Gv from "../../../grid/gv"
 import Gh from "../../../grid/gh"
-import { Theme, Typography } from "@mui/material"
+import { Typography } from "@mui/material"
 import EntityView from "../../../entity-view/entity-view"
 import { KooptianClients, useClientStream } from "../../../../lib/data/client-ops"
-import { getClients } from "../../../../lib/ktg/ktg-client"
 import ClientRenderMeta from "../../../entity-render/client-render"
 import makeStyles from "@mui/styles/makeStyles"
+import { useLoadingEffect } from "../../../../lib/loading/loading-context"
+import { Moment } from "moment"
+import ContainedTextButton from "../../../contained-text-button"
+import { InvoicesInRange, tallyClients } from "../../../../lib/data/transform/report-transform"
+import { getClients } from "../../../../lib/ktg/ktg-client"
+import { useGetInvoicesInRangeQuery } from "../../../../generated/graphql"
+import { useKooptian, useKooptianMaybe } from "../../../../lib/auth/auth-context"
 
-const styles = (theme: Theme) => ({
+const styles = () => ({
   shortTableBody: {
     height: "30vh",
   },
@@ -17,27 +23,60 @@ const styles = (theme: Theme) => ({
 
 const useStyles = makeStyles(styles)
 
-export const ReportClientPickerView: React.FunctionComponent<{
+type ReportClientPickerViewProps = {
   state: {
     clientsSelected: readonly Client[] | null
     setClientsSelected: (clients: readonly Client[] | null) => void
   }
-}> = ({ state: { clientsSelected, setClientsSelected } }) => {
+  range: {
+    from: Moment
+    to: Moment
+  }
+  invoicesInRange: InvoicesInRange
+  proceed: () => void
+  back: () => void
+}
+
+const ReportClientPickerViewImpl: React.FunctionComponent<ReportClientPickerViewProps> = ({
+  state: { clientsSelected, setClientsSelected },
+  range,
+  invoicesInRange,
+  proceed,
+  back,
+}) => {
   const classes = useStyles()
+  const { data, loading } = useClientStream()
+  const [didSelect, setDidSelect] = useState(false)
+  const { clientIds } = tallyClients(invoicesInRange)
+  const clients = data?.clients.filter((c) => clientIds.has(c.id))
+  useEffect(() => {
+    if (didSelect || !data || !clients) {
+      return
+    }
+    setClientsSelected(clients)
+    setDidSelect(true)
+  }, [didSelect, data])
+  useLoadingEffect("report-client-picker awaiting list of clients", { loading })
+
+  if (!data || clients === undefined) {
+    return null
+  }
+
   return (
     <Gv spacious>
       <Gh>
-        <Typography variant={"h6"}>Client(s)</Typography>
+        <Typography variant={"h6"}>Select Client(s)</Typography>
       </Gh>
       <Gh>
-        <Typography>These are the clients with invoice activity.</Typography>
+        <Typography>
+          {clients.length === 0 ? "No" : "The following"} clients have invoice activity from{" "}
+          {range.from.toDate().toLocaleDateString()} to {range.to.toDate().toLocaleDateString()}.
+        </Typography>
       </Gh>
       <EntityView<Client, KooptianClients>
         tableProps={{ tableBodyClass: classes.shortTableBody }}
-        useStream={useClientStream}
-        getEntities={(d) => {
-          return getClients(d)
-        }}
+        useStream={() => ({ data: { ...data, clients }, loading: false })}
+        getEntities={getClients}
         embed
         fields={["firstName", "lastName", "email"]}
         meta={ClientRenderMeta.create()}
@@ -48,6 +87,48 @@ export const ReportClientPickerView: React.FunctionComponent<{
           },
         ]}
       />
+      <Gh>
+        <ContainedTextButton color={"secondary"} onClick={back}>
+          Back
+        </ContainedTextButton>
+        <ContainedTextButton disabled={clients.length === 0} onClick={proceed}>
+          Next
+        </ContainedTextButton>
+      </Gh>
     </Gv>
   )
+}
+const ReportClientPickerViewLoader: React.FunctionComponent<
+  Omit<ReportClientPickerViewProps, "invoicesInRange">
+> = (props) => {
+  const kooptian = useKooptian()
+  const { data, loading } = useGetInvoicesInRangeQuery({
+    fetchPolicy: "cache-first",
+    variables: {
+      start: props.range.from.toISOString(),
+      end: props.range.to.toISOString(),
+      username: kooptian.username,
+    },
+  })
+  useLoadingEffect("report-client-picker awaiting invoices", { loading })
+  if (!data) {
+    return null
+  }
+  return <ReportClientPickerViewImpl {...props} invoicesInRange={data} />
+}
+
+export const ReportClientPickerView: React.FunctionComponent<
+  Omit<ReportClientPickerViewProps, "invoicesInRange"> & {
+    invoicesInRange: InvoicesInRange | undefined
+  }
+> = ({ invoicesInRange, ...rest }) => {
+  const kooptian = useKooptianMaybe()
+  if (!kooptian) {
+    return null
+  }
+  if (invoicesInRange) {
+    return <ReportClientPickerViewImpl {...rest} invoicesInRange={invoicesInRange} />
+  } else {
+    return <ReportClientPickerViewLoader {...rest} />
+  }
 }

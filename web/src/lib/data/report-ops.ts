@@ -18,6 +18,7 @@ const GET_INVOICES_IN_RANGE = gql`
       distinct_on: invoice_id
     ) {
       invoice_id
+      client_id
     }
     invoice_bookings_dates_view_aggregate(
       where: {
@@ -40,6 +41,7 @@ const GET_INVOICES_IN_RANGE = gql`
       distinct_on: invoice_id
     ) {
       invoice_id
+      client_id
     }
     invoice_activities_dates_view_aggregate(
       where: {

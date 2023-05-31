@@ -22,8 +22,8 @@ import { useLoadingEffect, useLoadingOverlayEffect } from "../../../../lib/loadi
 import { useKooptianTimeZone } from "../../../../lib/data/kooptian-ops"
 import { DEFAULT_TIME_ZONE, normalizeToYearMonthDate } from "../../../../lib/time/time"
 import { useInvoicesInRangeInclusive } from "../../../../lib/data/report-ops"
-import { GetInvoicesInRangeQueryResult } from "../../../../generated/graphql"
 import { ifPlural } from "../../../../lib/text/text"
+import { InvoicesInRange, tally } from "../../../../lib/data/transform/report-transform"
 
 const styles = (theme: Theme) => ({
   dateRangePickerContainer: {
@@ -120,22 +120,9 @@ const InvoiceBatchView: React.FunctionComponent<{
   )
 }
 
-function tally(invoices: GetInvoicesInRangeQueryResult["data"]): {
-  invoiceCount: number
-  bookingCount: number
-  activityCount: number
-} {
-  const invoiceIdsForBookings =
-    invoices?.invoice_bookings_dates_view?.map((invoice) => invoice.invoice_id) || []
-  const invoiceIdsForActivities =
-    invoices?.invoice_activities_dates_view?.map((invoice) => invoice.invoice_id) || []
-  const invoiceCount = new Set(invoiceIdsForBookings.concat(invoiceIdsForActivities)).size
-  const bookingCount = invoices?.invoice_bookings_dates_view_aggregate.aggregate?.count || 0
-  const activityCount = invoices?.invoice_activities_dates_view_aggregate.aggregate?.count || 0
-  return { invoiceCount, bookingCount, activityCount }
-}
-
-export const ReportDateRangePicker: React.FunctionComponent = () => {
+export const ReportDateRangePicker: React.FunctionComponent<{
+  setInvoicesInRange: (invoices: InvoicesInRange) => void
+}> = ({ setInvoicesInRange }) => {
   const classes = useStyles()
   const router = useRouter()
   const { data: batches } = useInvoiceBatches()
@@ -194,7 +181,9 @@ export const ReportDateRangePicker: React.FunctionComponent = () => {
     return null
   }
   const timeZone = timeZoneMaybe
-  const { activityCount, bookingCount, invoiceCount } = tally(invoices)
+  const { activityCount, bookingCount, invoiceCount } = invoices
+    ? tally(invoices)
+    : { activityCount: 0, bookingCount: 0, invoiceCount: 0 }
   const initialVisibleMonth = () => {
     if (focusedInput === "endDate") {
       return endDate || moment.tz(timeZone).startOf("month")
@@ -279,7 +268,13 @@ export const ReportDateRangePicker: React.FunctionComponent = () => {
       </Gh>
       <Gh>
         <ContainedTextButton
-          onClick={proceed}
+          onClick={() => {
+            if (!invoices) {
+              return
+            }
+            setInvoicesInRange(invoices)
+            proceed()
+          }}
           disabled={!startDate || !endDate || loadingInvoices || invoiceCount === 0}
         >
           Next

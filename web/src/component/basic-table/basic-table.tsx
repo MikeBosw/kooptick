@@ -194,6 +194,10 @@ function EnhancedTableHead<RowData extends Entity<RowData>, C = RowData>(
     onRequestSort(event, property)
   }
 
+  if (numSelected > rowCount) {
+    console.error("more rows selected than exist:", { numSelected, rowCount })
+  }
+
   return (
     <TableHead>
       <TableRow>
