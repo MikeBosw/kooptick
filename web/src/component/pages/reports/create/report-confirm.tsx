@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from "react"
 import moment, { Moment } from "moment/moment"
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore"
+import ArrowBackIcon from "@mui/icons-material/ArrowBack"
 import Client from "../../../../entity/client"
 import {
   Accordion,
   AccordionDetails,
   AccordionSummary,
   Checkbox,
+  Collapse,
   Divider,
   FormControlLabel,
   Theme,
@@ -29,6 +31,12 @@ import { areArraysEqual } from "@mui/base"
 import ContainedIconButton from "../../../contained-icon-button"
 import { ifPlural } from "../../../../lib/text/text"
 import { ReactState } from "../../../../lib/reacting/reacting"
+import { CloudDownload } from "@mui/icons-material"
+import download from "../../../../lib/download/download"
+import { toReport } from "../../../../lib/report/report"
+import BookingComposite from "../../../../entity/booking-composite"
+import ActivityComposite from "../../../../entity/activity-composite"
+import ContainedTextButton from "../../../contained-text-button"
 
 const styles = (theme: Theme) => ({
   featureRowInnards: {
@@ -126,25 +134,8 @@ const ConflictView: React.FunctionComponent<{
     startDate: Moment
     endDate: Moment
     clients: string[]
+    invoices: string[]
   }>()
-  useEffect(() => {
-    if (
-      didSetExcludedTo &&
-      didSetExcludedTo.startDate === startDate &&
-      didSetExcludedTo.endDate === endDate &&
-      areArraysEqual(didSetExcludedTo.clients.sort(), Array.from(clients.map((c) => c.id)).sort())
-    ) {
-      return
-    }
-    const excluded = new Set<string>()
-    conflicts.forEach((conflict) => {
-      if (conflict.bestCandidate && conflict.bestCandidate.id !== conflict.invoice.id) {
-        excluded.add(conflict.bestCandidate.id)
-      }
-    })
-    setExcludedInvoiceIds(excluded)
-    setDidSetExcludedTo({ startDate, endDate, clients: clients.map((c) => c.id) })
-  }, [didSetExcludedTo, startDate, endDate, clients])
   const invoicesPreConflictCheck = invoices?.filter((i) => {
     if (!startDate || !endDate) {
       return false
@@ -160,118 +151,213 @@ const ConflictView: React.FunctionComponent<{
       endDate &&
       detectConflicts(invoicesPreConflictCheck, startDate, endDate)) ??
     []
+  useEffect(() => {
+    if (
+      didSetExcludedTo &&
+      didSetExcludedTo.startDate === startDate &&
+      didSetExcludedTo.endDate === endDate &&
+      areArraysEqual(
+        didSetExcludedTo.clients.sort(),
+        Array.from(clients.map((c) => c.id)).sort()
+      ) &&
+      areArraysEqual(
+        didSetExcludedTo.invoices.sort(),
+        Array.from((invoices || []).map((c) => c.id)).sort()
+      )
+    ) {
+      console.log("not setting excluded cuz already did for", {
+        didSetExcludedTo,
+        startDate,
+        endDate,
+        clients,
+      })
+      return
+    }
+    const excluded = new Set<string>()
+    conflicts.forEach((conflict) => {
+      if (conflict.bestCandidate && conflict.bestCandidate.id !== conflict.invoice.id) {
+        excluded.add(conflict.bestCandidate.id)
+      }
+    })
+    setDidSetExcludedTo({
+      startDate,
+      endDate,
+      clients: clients.map((c) => c.id),
+      invoices: invoices?.map((i) => i.id) || [],
+    })
+    setExcludedInvoiceIds(excluded)
+  }, [didSetExcludedTo, startDate, endDate, clients, conflicts])
   const invoicesSelected = invoicesPreConflictCheck?.filter((i) => !excludedInvoiceIds.has(i.id))
   const conflictsAfterExclusion =
     (invoicesSelected && detectConflicts(invoicesSelected, startDate, endDate)) || []
   const [expandConflicts, setExpandConflicts] = React.useState<boolean>(false)
 
   return (
-    <Gv>
-      <Gh>
-        <Typography variant={"h6"}>Review Conflicts</Typography>
-      </Gh>
-      <span />
-      <div style={{ width: "30em" }} />
-      {!conflicts.length && (
+    <Collapse in={!!invoices}>
+      <Gv>
         <Gh>
-          <Typography>✅ &nbsp;There are no duplicate bookings in this report.</Typography>
+          <Typography variant={"h6"}>Review Conflicts</Typography>
         </Gh>
-      )}
-      {!!conflicts.length && (
-        <Accordion expanded={expandConflicts} onChange={() => setExpandConflicts(!expandConflicts)}>
-          <AccordionSummary
-            expandIcon={
-              <ContainedIconButton>
-                <ExpandMoreIcon />
-              </ContainedIconButton>
-            }
+        <span />
+        <div style={{ width: "30em" }} />
+        {!conflicts.length && (
+          <Gh>
+            <Typography>✅ &nbsp;There are no duplicate bookings in this report.</Typography>
+          </Gh>
+        )}
+        {!!conflicts.length && (
+          <Accordion
+            expanded={expandConflicts}
+            onChange={() => setExpandConflicts(!expandConflicts)}
           >
-            <Gh left>
-              {conflictsAfterExclusion.length === 0 ? (
-                <Gh left>
-                  <Typography>✅ &nbsp;All conflicts have been resolved</Typography>
-                </Gh>
-              ) : (
-                <Gh left>
-                  <Typography color={"error"}>
-                    ❌ &nbsp;Some bookings will be counted more than once. &nbsp; &nbsp;
+            <AccordionSummary
+              expandIcon={
+                <ContainedIconButton>
+                  <ExpandMoreIcon />
+                </ContainedIconButton>
+              }
+            >
+              <Gh left>
+                {conflictsAfterExclusion.length === 0 ? (
+                  <Gh left>
+                    <Typography>✅ &nbsp;All conflicts have been resolved</Typography>
+                  </Gh>
+                ) : (
+                  <Gh left>
+                    <Typography color={"error"}>
+                      ❌ &nbsp;Some bookings will be counted more than once. &nbsp; &nbsp;
+                    </Typography>
+                  </Gh>
+                )}
+              </Gh>
+            </AccordionSummary>
+            <AccordionDetails>
+              <Gv>
+                <Divider />
+                <Gh>
+                  <Typography>
+                    {"You can change what's being included or leave things as-is."}
                   </Typography>
                 </Gh>
-              )}
-            </Gh>
-          </AccordionSummary>
-          <AccordionDetails>
-            <Gv>
-              <Divider />
-              <Gh>
-                <Typography>
-                  {"You can change what's being included or leave things as-is."}
-                </Typography>
-              </Gh>
-              <Gh>
-                <Typography>(Newer invoices were favored over older ones.)</Typography>
-              </Gh>
-              <div />
-              <Gh>
-                <div
-                  style={{
-                    boxShadow: "0 0 0 1px rgba(0, 0, 0, 0.05)",
-                    minWidth: "25em",
-                  }}
-                >
-                  <Gv squish>
-                    {conflicts.map(({ invoice, competitors }, index) => (
-                      <span key={invoice.id}>
-                        <FeatureRow mode={index % 2 === 0 ? "a" : "b"}>
-                          <div className={classes.featureRowInnards}>
-                            <Gh spread>
-                              <Gv squish>
-                                <Typography variant={"body2"}>
-                                  <KtLink href={`/invoices/${invoice.id}`}>{invoice.name}</KtLink>
-                                  &nbsp;{`for ${invoice.client.name}`}
-                                </Typography>
-                                <Typography variant={"caption"}>
-                                  Conflicts with{" "}
-                                  {Array.from(competitors.values())
-                                    .map((c) => c.name)
-                                    .join(", ")}
-                                </Typography>
-                              </Gv>
-                              <div style={{ width: "2em" }} />
-                              <span>
-                                <FormControlLabel
-                                  control={
-                                    <Checkbox
-                                      checked={!excludedInvoiceIds.has(invoice.id)}
-                                      onClick={() => {
-                                        if (excludedInvoiceIds.has(invoice.id)) {
-                                          const copy = new Set(excludedInvoiceIds)
-                                          copy.delete(invoice.id)
-                                          setExcludedInvoiceIds(copy)
-                                        } else {
-                                          setExcludedInvoiceIds(
-                                            new Set(excludedInvoiceIds).add(invoice.id)
-                                          )
-                                        }
-                                      }}
-                                    />
-                                  }
-                                  label={<Typography variant={"body2"}>Include?</Typography>}
-                                />
-                              </span>
-                            </Gh>
-                          </div>
-                        </FeatureRow>
-                      </span>
-                    ))}
-                  </Gv>
-                </div>
-              </Gh>
-            </Gv>
-          </AccordionDetails>
-        </Accordion>
-      )}
-    </Gv>
+                <Gh>
+                  <Typography>(Newer invoices were favored over older ones.)</Typography>
+                </Gh>
+                <div />
+                <Gh>
+                  <div
+                    style={{
+                      boxShadow: "0 0 0 1px rgba(0, 0, 0, 0.05)",
+                      minWidth: "25em",
+                    }}
+                  >
+                    <Gv squish>
+                      {conflicts.map(({ invoice, competitors }, index) => (
+                        <span key={invoice.id}>
+                          <FeatureRow mode={index % 2 === 0 ? "a" : "b"}>
+                            <div className={classes.featureRowInnards}>
+                              <Gh spread>
+                                <Gv squish>
+                                  <Typography variant={"body2"}>
+                                    <KtLink href={`/invoices/${invoice.id}`}>{invoice.name}</KtLink>
+                                    &nbsp;{`for ${invoice.client.name}`}
+                                  </Typography>
+                                  <Typography variant={"caption"}>
+                                    Conflicts with{" "}
+                                    {Array.from(competitors.values())
+                                      .map((c) => c.name)
+                                      .join(", ")}
+                                  </Typography>
+                                </Gv>
+                                <div style={{ width: "2em" }} />
+                                <span>
+                                  <FormControlLabel
+                                    control={
+                                      <Checkbox
+                                        checked={!excludedInvoiceIds.has(invoice.id)}
+                                        onClick={() => {
+                                          if (excludedInvoiceIds.has(invoice.id)) {
+                                            const copy = new Set(excludedInvoiceIds)
+                                            copy.delete(invoice.id)
+                                            setExcludedInvoiceIds(copy)
+                                          } else {
+                                            setExcludedInvoiceIds(
+                                              new Set(excludedInvoiceIds).add(invoice.id)
+                                            )
+                                          }
+                                        }}
+                                      />
+                                    }
+                                    label={<Typography variant={"body2"}>Include?</Typography>}
+                                  />
+                                </span>
+                              </Gh>
+                            </div>
+                          </FeatureRow>
+                        </span>
+                      ))}
+                    </Gv>
+                  </div>
+                </Gh>
+              </Gv>
+            </AccordionDetails>
+          </Accordion>
+        )}
+      </Gv>
+    </Collapse>
+  )
+}
+
+const DownloadIt: React.FunctionComponent<{
+  dates: { from: Moment; to: Moment }
+  invoices: readonly InvoiceComposite[]
+  goBack: () => void
+}> = ({ dates: { from: startDate, to: endDate }, invoices, goBack }) => {
+  const downloadReport = () => {
+    const bookingsSelected: BookingComposite[] = invoices
+      .map((i) => (startDate && endDate && getBookingsBetween(i, startDate, endDate)) || [])
+      .reduce((a, b) => a.concat(b), [])
+    const activitiesSelected: ActivityComposite[] = invoices
+      .map((i) => (startDate && endDate && getActivitiesBetween(i, startDate, endDate)) || [])
+      .reduce((a, b) => a.concat(b), [])
+    const report = toReport(bookingsSelected, activitiesSelected)
+    const header = report.headers.map((h) => h.label.replaceAll("\t", "")).join("\t")
+    const rows = report.rows.map((r) =>
+      report.headers.map((h) => r[h.column].replaceAll("\t", "")).join("\t")
+    )
+    const csv = [header, rows.join("\n")].join("\n")
+    console.log("downloading:", csv)
+    download(
+      new Blob([csv]),
+      `report-${startDate.format("YYYY-MM-DD")}-through-${endDate.format("YYYY-MM-DD")}.tsv`
+    )
+  }
+
+  return (
+    <Gh>
+      <ContainedTextButton color={"secondary"}>
+        <Gh>
+          <Gv squish>
+            <span style={{ position: "relative", top: "3px" }}>
+              <ArrowBackIcon onClick={goBack} />
+            </span>
+          </Gv>
+          <div>Back</div>
+          <span />
+        </Gh>
+      </ContainedTextButton>
+      <ContainedTextButton disabled={!invoices.length} color={"primary"}>
+        <Gh>
+          <span />
+          <div>Download</div>
+          <Gv squish>
+            <span style={{ position: "relative", top: "3px" }}>
+              <CloudDownload onClick={downloadReport} />
+            </span>
+          </Gv>
+          <span />
+        </Gh>
+      </ContainedTextButton>
+    </Gh>
   )
 }
 
@@ -279,9 +365,10 @@ export const ReportConfirmView: React.FunctionComponent<{
   invoicesInRange: InvoicesInRange
   dates: { from: Moment; to: Moment }
   clients: readonly Client[]
-}> = ({ invoicesInRange, dates, clients }) => {
+  back: () => void
+}> = ({ invoicesInRange, dates, clients, back }) => {
   const { alerter } = useAlerts()
-  const { invoiceIds } = extractInvoiceIds(invoicesInRange)
+  const { invoiceIds } = extractInvoiceIds(invoicesInRange, clients)
   const { data } = useInvoicesHeavy("excludeDeleted", {
     id: {
       _in: Array.from(invoiceIds),
@@ -338,6 +425,13 @@ export const ReportConfirmView: React.FunctionComponent<{
       </Gh>
       <Gh>
         <Typography>{reportSummaryText()}</Typography>
+      </Gh>
+      <Gh>
+        <DownloadIt
+          goBack={back}
+          dates={dates}
+          invoices={data?.invoices.filter((i) => !excludedInvoiceIds.has(i.id)) || []}
+        />
       </Gh>
     </Gv>
   )

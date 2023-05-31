@@ -99,29 +99,38 @@ const ReportClientPickerViewImpl: React.FunctionComponent<ReportClientPickerView
   )
 }
 const ReportClientPickerViewLoader: React.FunctionComponent<
-  Omit<ReportClientPickerViewProps, "invoicesInRange">
+  Omit<ReportClientPickerViewProps, "invoicesInRange"> & {
+    setInvoicesInRange: (invoices: InvoicesInRange) => void
+  }
 > = (props) => {
+  const { range, setInvoicesInRange } = props
   const kooptian = useKooptian()
   const { data, loading } = useGetInvoicesInRangeQuery({
     fetchPolicy: "cache-first",
     variables: {
-      start: props.range.from.toISOString(),
-      end: props.range.to.toISOString(),
+      start: range.from.toISOString(),
+      end: range.to.toISOString(),
       username: kooptian.username,
     },
   })
   useLoadingEffect("report-client-picker awaiting invoices", { loading })
-  if (!data) {
-    return null
-  }
-  return <ReportClientPickerViewImpl {...props} invoicesInRange={data} />
+  const [didUpdateInvoices, setDidUpdateInvoices] = useState(false)
+  useEffect(() => {
+    if (didUpdateInvoices || !data) {
+      return
+    }
+    setDidUpdateInvoices(true)
+    setInvoicesInRange(data)
+  }, [didUpdateInvoices, data])
+  return null
 }
 
 export const ReportClientPickerView: React.FunctionComponent<
   Omit<ReportClientPickerViewProps, "invoicesInRange"> & {
     invoicesInRange: InvoicesInRange | undefined
+    setInvoicesInRange: (invoices: InvoicesInRange) => void
   }
-> = ({ invoicesInRange, ...rest }) => {
+> = ({ invoicesInRange, setInvoicesInRange, ...rest }) => {
   const kooptian = useKooptianMaybe()
   if (!kooptian) {
     return null
@@ -129,6 +138,6 @@ export const ReportClientPickerView: React.FunctionComponent<
   if (invoicesInRange) {
     return <ReportClientPickerViewImpl {...rest} invoicesInRange={invoicesInRange} />
   } else {
-    return <ReportClientPickerViewLoader {...rest} />
+    return <ReportClientPickerViewLoader {...rest} setInvoicesInRange={setInvoicesInRange} />
   }
 }

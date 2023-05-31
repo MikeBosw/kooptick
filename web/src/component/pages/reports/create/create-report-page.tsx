@@ -19,17 +19,29 @@ const CreateReportPage: React.FunctionComponent = () => {
   const { data: timeZone } = useKooptianTimeZone(DEFAULT_TIME_ZONE)
   const datesFromHash = parseDatesRouteHash(hash, timeZone ?? DEFAULT_TIME_ZONE)
   const [invoicesInRange, setInvoicesInRange] = useState<InvoicesInRange>()
-  const [clientsSelected, setClientsSelected] = React.useState<readonly Client[] | null>(null)
+  const [clientsSelected, setClientsSelected] = useState<readonly Client[] | null>(null)
   const [didConfirmClients, setDidConfirmClients] = useState(false)
   const pickDate = !datesFromHash
-  const pickClients = !!datesFromHash && (!clientsSelected || !didConfirmClients)
-  const pickFinalDetails =
-    !!datesFromHash && !!clientsSelected && didConfirmClients && invoicesInRange
+  const pickClients = !pickDate && (!clientsSelected || !didConfirmClients)
+  const pickFinalDetails = !pickDate && !pickClients && !!invoicesInRange && !!clientsSelected
+  console.log("the story so far", {
+    datesFromHash,
+    invoicesInRange,
+    clientsSelected,
+    didConfirmClients,
+  })
+  const title = pickDate
+    ? "What should be included?"
+    : pickClients
+      ? "Who should be included?"
+      : pickFinalDetails
+        ? "Download to CSV"
+        : "Loading..."
   return (
     <Layout restricted={true}>
       <Gv>
         <Card>
-          <CardHeader title={"Multi-Invoice Report"} subheader={"What should be included?"} />
+          <CardHeader title={"Multi-Invoice Report"} subheader={title} />
           <CardContent>
             {pickDate && (
               <ReportDateRangePicker
@@ -44,8 +56,11 @@ const CreateReportPage: React.FunctionComponent = () => {
               <ReportClientPickerView
                 range={datesFromHash}
                 invoicesInRange={invoicesInRange}
+                setInvoicesInRange={setInvoicesInRange}
                 state={{ clientsSelected, setClientsSelected }}
-                proceed={() => setDidConfirmClients(true)}
+                proceed={() => {
+                  setDidConfirmClients(true)
+                }}
                 back={() => {
                   setInvoicesInRange(undefined)
                   setClientsSelected(null)
@@ -63,6 +78,9 @@ const CreateReportPage: React.FunctionComponent = () => {
                 dates={datesFromHash}
                 clients={clientsSelected}
                 invoicesInRange={invoicesInRange}
+                back={() => {
+                  setDidConfirmClients(false)
+                }}
               />
             )}
           </CardContent>

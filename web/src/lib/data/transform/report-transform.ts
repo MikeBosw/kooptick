@@ -1,5 +1,6 @@
 import { GetInvoicesInRangeQueryResult } from "../../../generated/graphql"
 import InvoiceComposite from "../../../entity/invoice-composite"
+import Client from "../../../entity/client"
 
 export type InvoicesInRange = NonNullable<GetInvoicesInRangeQueryResult["data"]>
 
@@ -44,11 +45,17 @@ export const extractClientIds = (invoices: InvoicesInRange): { clientIds: Readon
 }
 
 export const extractInvoiceIds = (
-  invoices: InvoicesInRange
+  invoices: InvoicesInRange,
+  clients: readonly Client[]
 ): { invoiceIds: ReadonlySet<string> } => {
+  const clientIds = new Set(clients.map((client) => client.id))
   const invoiceIdsForBookings =
-    invoices?.invoice_bookings_dates_view?.map((invoice) => invoice.invoice_id) || []
+    invoices?.invoice_bookings_dates_view
+      ?.filter((invoice) => clientIds.has(invoice.client_id))
+      .map((invoice) => invoice.invoice_id) || []
   const invoiceIdsForActivities =
-    invoices?.invoice_activities_dates_view?.map((invoice) => invoice.invoice_id) || []
+    invoices?.invoice_activities_dates_view
+      ?.filter((invoice) => clientIds.has(invoice.client_id))
+      .map((invoice) => invoice.invoice_id) || []
   return { invoiceIds: new Set(invoiceIdsForBookings.concat(invoiceIdsForActivities)) }
 }
