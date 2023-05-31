@@ -195,7 +195,7 @@ export const ReportDateRangePicker: React.FunctionComponent<{
     if (!startDate || !endDate) {
       return "The report will be created based on invoices in the range you select."
     }
-    if (loadingInvoices) {
+    if (loadingInvoices || !didStartLoad) {
       return "Loading invoices."
     }
     if (!bookingCount && !activityCount) {
