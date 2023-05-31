@@ -236,7 +236,7 @@ const ConflictView: React.FunctionComponent<{
                 <Divider />
                 <Gh>
                   <Typography>
-                    <u>Some invoices had bookings in common.</u>
+                    <u>These invoices had bookings in common.</u>
                   </Typography>
                 </Gh>
                 <Gh>
