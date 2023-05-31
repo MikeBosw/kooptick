@@ -593,7 +593,9 @@ const InvoicesPage: React.FunctionComponent = () => {
     isNarrow ? noFields : mediumFields.concat(isWide ? wideFields : noFields)
   )
 
-  const showReports = hasBetaFeatures && !!invoiceCount
+  const showReports = hasBetaFeatures
+  // has beta features, ya, but we should at some confirm it is not a new Kooptian, need to check
+  // for that w/o causing flicker
   return (
     <Layout restricted={true}>
       <Gv noStretch>
