@@ -14,6 +14,8 @@ import {
   computeInvoiceAmountCentsNoCache,
   computeInvoicePayoutCents,
 } from "../invoice/invoice-computation"
+import moment, { Moment } from "moment"
+import download from "../download/download"
 
 // this value exists solely for typing
 const EMPTY_LINE_ITEMS: ReadonlyArray<BookingComposite | ActivityComposite> = []
@@ -75,11 +77,11 @@ type Financials = {
   managementFeeCents: number
 }
 
-export const toReport = (
+export const toReport = async (
   invoices: ReadonlyArray<InvoiceComposite>,
   bookings: ReadonlyArray<BookingComposite>,
   activities: ReadonlyArray<ActivityComposite>
-): Report => {
+): Promise<Report> => {
   const { lineItemsByRealtyId, realtyById } = toPropertyLineItems(bookings, activities)
   const financialsByProperty = new Map<string, Financials>()
   lineItemsByRealtyId.forEach(({ activities, bookings }, realtyId) => {
@@ -186,4 +188,51 @@ export const toReport = (
       { column: "income", label: "Net Owner Income" },
     ],
   }
+}
+
+export const getBookingsBetween = (i: InvoiceComposite, startDate: Moment, endDate: Moment) =>
+  i.bookings.filter((b) => {
+    if (moment(b.startTs).isBetween(startDate, endDate)) {
+      return true
+    }
+    return (
+      moment(b.startTs).toDate().toLocaleDateString() === startDate.toDate().toLocaleDateString()
+    )
+  })
+
+export const getActivitiesBetween = (i: InvoiceComposite, startDate: Moment, endDate: Moment) =>
+  i.activities.filter((a) => moment(a.happenedTs).isBetween(startDate, endDate))
+
+export const downloadCsvOrTsv = async (
+  startDate: Moment,
+  endDate: Moment,
+  invoices: readonly InvoiceComposite[],
+  mode: "csv" | "tsv"
+) => {
+  const bookingsSelected: BookingComposite[] = invoices
+    .map((i) => (startDate && endDate && getBookingsBetween(i, startDate, endDate)) || [])
+    .reduce((a, b) => a.concat(b), [])
+  const activitiesSelected: ActivityComposite[] = invoices
+    .map((i) => (startDate && endDate && getActivitiesBetween(i, startDate, endDate)) || [])
+    .reduce((a, b) => a.concat(b), [])
+  const report = await toReport(invoices, bookingsSelected, activitiesSelected)
+  const columnSeparator = mode === "tsv" ? "\t" : "\",\""
+  const columnPrefix = mode === "csv" ? "\"" : ""
+  const columnSuffix = mode === "csv" ? "\"" : ""
+  const header =
+    columnPrefix +
+    report.headers.map((h) => h.label.replaceAll(columnSeparator, "")).join(columnSeparator) +
+    columnSuffix
+  const rows = report.rows.map(
+    (r) =>
+      columnPrefix +
+      report.headers.map((h) => r[h.column].replaceAll(columnSeparator, "")).join(columnSeparator) +
+      columnSuffix
+  )
+  const output = [header, rows.join("\n")].join("\n") + "\n"
+  console.log("downloading:", output)
+  download(
+    new Blob([output]),
+    `report-${startDate.format("YYYY-MM-DD")}-through-${endDate.format("YYYY-MM-DD")}.${mode}`
+  )
 }

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react"
-import moment, { Moment } from "moment/moment"
+import { Moment } from "moment/moment"
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore"
 import ArrowBackIcon from "@mui/icons-material/ArrowBack"
 import Client from "../../../../entity/client"
@@ -11,6 +11,8 @@ import {
   Collapse,
   Divider,
   FormControlLabel,
+  Radio,
+  RadioGroup,
   Theme,
   Typography,
 } from "@mui/material"
@@ -32,10 +34,11 @@ import ContainedIconButton from "../../../contained-icon-button"
 import { ifPlural } from "../../../../lib/text/text"
 import { ReactState } from "../../../../lib/reacting/reacting"
 import { CloudDownload } from "@mui/icons-material"
-import download from "../../../../lib/download/download"
-import { toReport } from "../../../../lib/report/report"
-import BookingComposite from "../../../../entity/booking-composite"
-import ActivityComposite from "../../../../entity/activity-composite"
+import {
+  downloadCsvOrTsv,
+  getActivitiesBetween,
+  getBookingsBetween,
+} from "../../../../lib/report/report"
 import ContainedTextButton from "../../../contained-text-button"
 
 const styles = (theme: Theme) => ({
@@ -60,21 +63,6 @@ type InvoiceConflict = {
   invoice: InvoiceComposite
   competitors: Map<string, InvoiceComposite>
   bestCandidate: InvoiceComposite | null
-}
-
-function getBookingsBetween(i: InvoiceComposite, startDate: Moment, endDate: Moment) {
-  return i.bookings.filter((b) => {
-    if (moment(b.startTs).isBetween(startDate, endDate)) {
-      return true
-    }
-    return (
-      moment(b.startTs).toDate().toLocaleDateString() === startDate.toDate().toLocaleDateString()
-    )
-  })
-}
-
-function getActivitiesBetween(i: InvoiceComposite, startDate: Moment, endDate: Moment) {
-  return i.activities.filter((a) => moment(a.happenedTs).isBetween(startDate, endDate))
 }
 
 const detectConflicts = (
@@ -118,7 +106,7 @@ const detectConflicts = (
   return Array.from(conflicts.values())
 }
 
-const ConflictView: React.FunctionComponent<{
+const ConflictReview: React.FunctionComponent<{
   invoices: readonly InvoiceComposite[] | undefined
   clients: readonly Client[]
   dates: { from: Moment; to: Moment }
@@ -315,54 +303,56 @@ const ConflictView: React.FunctionComponent<{
 const DownloadIt: React.FunctionComponent<{
   dates: { from: Moment; to: Moment }
   invoices: readonly InvoiceComposite[]
-  goBack: () => void
-}> = ({ dates: { from: startDate, to: endDate }, invoices, goBack }) => {
-  const downloadReport = () => {
-    const bookingsSelected: BookingComposite[] = invoices
-      .map((i) => (startDate && endDate && getBookingsBetween(i, startDate, endDate)) || [])
-      .reduce((a, b) => a.concat(b), [])
-    const activitiesSelected: ActivityComposite[] = invoices
-      .map((i) => (startDate && endDate && getActivitiesBetween(i, startDate, endDate)) || [])
-      .reduce((a, b) => a.concat(b), [])
-    const report = toReport(invoices, bookingsSelected, activitiesSelected)
-    const header = report.headers.map((h) => h.label.replaceAll("\t", "")).join("\t")
-    const rows = report.rows.map((r) =>
-      report.headers.map((h) => r[h.column].replaceAll("\t", "")).join("\t")
-    )
-    const csv = [header, rows.join("\n")].join("\n") + "\n"
-    console.log("downloading:", csv)
-    download(
-      new Blob([csv]),
-      `report-${startDate.format("YYYY-MM-DD")}-through-${endDate.format("YYYY-MM-DD")}.tsv`
-    )
+  back: () => void
+}> = ({ dates: { from: startDate, to: endDate }, invoices, back }) => {
+  const [mode, setMode] = useState<"csv" | "tsv">("csv")
+  const startDownload = () => {
+    downloadCsvOrTsv(startDate, endDate, invoices, mode).then()
   }
-
   return (
-    <Gh>
-      <ContainedTextButton onClick={goBack} color={"secondary"}>
-        <Gh>
-          <Gv squish>
-            <span style={{ position: "relative", top: "3px" }}>
-              <ArrowBackIcon />
-            </span>
-          </Gv>
-          <div>Back</div>
-          <span />
-        </Gh>
-      </ContainedTextButton>
-      <ContainedTextButton onClick={downloadReport} disabled={!invoices.length} color={"primary"}>
-        <Gh>
-          <span />
-          <div>Download</div>
-          <Gv squish>
-            <span style={{ position: "relative", top: "3px" }}>
-              <CloudDownload />
-            </span>
-          </Gv>
-          <span />
-        </Gh>
-      </ContainedTextButton>
-    </Gh>
+    <Gv>
+      <Gh>
+        <RadioGroup>
+          <FormControlLabel
+            control={
+              <Radio title={"CSV"} onClick={() => setMode("csv")} checked={mode === "csv"} />
+            }
+            label="CSV format (comma-delimited columns)"
+          />
+          <FormControlLabel
+            control={
+              <Radio title={"TSV"} onClick={() => setMode("tsv")} checked={mode === "tsv"} />
+            }
+            label="TSV format (tab-delimited columns)"
+          />
+        </RadioGroup>
+      </Gh>
+      <Gh>
+        <ContainedTextButton onClick={back} color={"secondary"}>
+          <Gh>
+            <Gv squish>
+              <span style={{ position: "relative", top: "3px" }}>
+                <ArrowBackIcon />
+              </span>
+            </Gv>
+            <div>Back</div>
+            <span />
+          </Gh>
+        </ContainedTextButton>
+        <ContainedTextButton onClick={startDownload} disabled={!invoices.length} color={"primary"}>
+          <Gh>
+            <span />
+            <div>Download</div>
+            <Gv squish>
+              <span style={{ position: "relative", top: "3px" }}>
+                <CloudDownload />
+              </span>
+            </Gv>
+            <span />
+          </Gh>
+        </ContainedTextButton>
+      </Gh>
+    </Gv>
   )
 }
 
@@ -431,7 +421,7 @@ export const ReportConfirmView: React.FunctionComponent<{
   return (
     <Gv spacious>
       <Gh>
-        <ConflictView
+        <ConflictReview
           clients={clients}
           invoices={data?.invoices}
           dates={dates}
@@ -443,7 +433,7 @@ export const ReportConfirmView: React.FunctionComponent<{
       </Gh>
       <Gh>
         <DownloadIt
-          goBack={back}
+          back={back}
           dates={dates}
           invoices={data?.invoices.filter((i) => !excludedInvoiceIds.has(i.id)) || []}
         />
