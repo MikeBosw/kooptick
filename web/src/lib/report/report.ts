@@ -77,6 +77,13 @@ type Financials = {
   managementFeeCents: number
 }
 
+export const forEachInMap = async <K, V>(
+  items: ReadonlyMap<K, V>,
+  callbackfn: (value: V, key: K, map: ReadonlyMap<K, V>) => void
+): Promise<void> => {
+  items.forEach(callbackfn)
+}
+
 export const toReport = async (
   invoices: ReadonlyArray<InvoiceComposite>,
   bookings: ReadonlyArray<BookingComposite>,
@@ -86,7 +93,7 @@ export const toReport = async (
   const { lineItemsByRealtyId, realtyById } = toPropertyLineItems(bookings, activities)
   console.log("report gen: line items extracted at", new Date().getTime())
   const financialsByProperty = new Map<string, Financials>()
-  lineItemsByRealtyId.forEach(({ activities, bookings }, realtyId) => {
+  await forEachInMap(lineItemsByRealtyId, ({ activities, bookings }, realtyId) => {
     if (!financialsByProperty.has(realtyId)) {
       financialsByProperty.set(realtyId, {
         payoutCents: 0,
