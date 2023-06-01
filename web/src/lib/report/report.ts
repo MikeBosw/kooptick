@@ -136,23 +136,32 @@ export const toReport = async (
         })
       }
       const finances = be(financialsByProperty.get(realtyId))
-      bookings.forEach((booking) => {
-        const { context, valuation } = booking
-        const payout = computePayoutCents(booking, valuation, context)
-        const expenses = computeNetFeeCents(booking, valuation, context)
-        const income = booking.valuation.computeIncomeCents(booking, context)
-        const cleaning = booking.valuation.computeFeeCents(CLEANING_FEE, booking, context) || 0
-        const management = booking.valuation.computeFeeCents(MANAGEMENT_FEE, booking, context) || 0
-        finances.payoutCents += payout
-        finances.totalOwnerExpenseCents += expenses
-        finances.incomeCents += income
-        finances.cleaningFeeCents += cleaning
-        finances.managementFeeCents += management
-      })
-      activities.forEach((activity) => {
-        finances.totalOwnerExpenseCents += activity.costCents
-        finances.incomeCents -= activity.costCents
-      })
+      await forEachInArray(
+        { delayBetweenCycle: 50, stepsPerCycle: 5 },
+        bookings,
+        async (booking) => {
+          const { context, valuation } = booking
+          const payout = computePayoutCents(booking, valuation, context)
+          const expenses = computeNetFeeCents(booking, valuation, context)
+          const income = booking.valuation.computeIncomeCents(booking, context)
+          const cleaning = booking.valuation.computeFeeCents(CLEANING_FEE, booking, context) || 0
+          const management =
+            booking.valuation.computeFeeCents(MANAGEMENT_FEE, booking, context) || 0
+          finances.payoutCents += payout
+          finances.totalOwnerExpenseCents += expenses
+          finances.incomeCents += income
+          finances.cleaningFeeCents += cleaning
+          finances.managementFeeCents += management
+        }
+      )
+      await forEachInArray(
+        { delayBetweenCycle: 50, stepsPerCycle: 5 },
+        activities,
+        async (activity) => {
+          finances.totalOwnerExpenseCents += activity.costCents
+          finances.incomeCents -= activity.costCents
+        }
+      )
     }
   )
   const totalFinancials = Array.from(financialsByProperty.values()).reduce(
