@@ -82,7 +82,7 @@ const ReportPhaseListItem: React.FunctionComponent<{
 }> = ({ phase, currentPhase, text, currentProgress, maxProgress }) => {
   const theme = useTheme()
   return (
-    <ListItem style={{ minWidth: "25em" }}>
+    <ListItem style={{ minWidth: "24em" }}>
       <Gv>
         <Gh left>
           <div />
@@ -441,6 +441,10 @@ const DownloadIt: React.FunctionComponent<{
   const underway = !!progress && !progress.done
   return (
     <Gv>
+      <div />
+      <Gh>
+        <Typography variant={"h6"}>Formatting Options</Typography>
+      </Gh>
       <Gh>
         <RadioGroup>
           <FormControlLabel
