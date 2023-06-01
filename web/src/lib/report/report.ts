@@ -82,7 +82,9 @@ export const toReport = async (
   bookings: ReadonlyArray<BookingComposite>,
   activities: ReadonlyArray<ActivityComposite>
 ): Promise<Report> => {
+  console.log("report gen: begin at", new Date().getTime())
   const { lineItemsByRealtyId, realtyById } = toPropertyLineItems(bookings, activities)
+  console.log("report gen: line items extracted at", new Date().getTime())
   const financialsByProperty = new Map<string, Financials>()
   lineItemsByRealtyId.forEach(({ activities, bookings }, realtyId) => {
     if (!financialsByProperty.has(realtyId)) {
@@ -176,7 +178,7 @@ export const toReport = async (
         cleaningFees: centsToDollarStringUnadorned(totalFinancials.cleaningFeeCents),
       } as ReportRow,
     ])
-  return {
+  const report: Report = {
     rows,
     headers: [
       { column: "realty", label: "Property" },
@@ -188,6 +190,8 @@ export const toReport = async (
       { column: "income", label: "Net Owner Income" },
     ],
   }
+  console.log("report gen: finished at", new Date().getTime())
+  return report
 }
 
 export const getBookingsBetween = (i: InvoiceComposite, startDate: Moment, endDate: Moment) =>
