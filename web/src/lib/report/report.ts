@@ -77,11 +77,39 @@ type Financials = {
   managementFeeCents: number
 }
 
+async function sleep(ms: number) {
+  await new Promise<void>((resolve) => setTimeout(resolve, ms))
+}
+
 export const forEachInMap = async <K, V>(
+  options: {
+    stepsPerCycle: number
+    delayBetweenCycle: number
+  },
   items: ReadonlyMap<K, V>,
-  callbackfn: (value: V, key: K, map: ReadonlyMap<K, V>) => void
+  callback: (value: V, key: K, map: ReadonlyMap<K, V>) => Promise<void>
 ): Promise<void> => {
-  items.forEach(callbackfn)
+  const entries = Array.from(items.entries())
+  await forEachInArray(options, entries, ([k, v]) => callback(v, k, items).then())
+}
+
+export const forEachInArray = async <V>(
+  options: {
+    stepsPerCycle: number
+    delayBetweenCycle: number
+  },
+  items: ReadonlyArray<V>,
+  callback: (value: V, entries: ReadonlyArray<V>) => Promise<void>
+): Promise<void> => {
+  const stepsPerCycle = Math.max(options.stepsPerCycle, 1)
+  const delayBetweenCycle = Math.max(0, options.delayBetweenCycle)
+  for (let i = 0; i < items.length; i++) {
+    if (i >= stepsPerCycle && delayBetweenCycle > 0) {
+      await sleep(delayBetweenCycle)
+    }
+    const value = items[i]
+    await callback(value, items)
+  }
 }
 
 export const toReport = async (
@@ -89,39 +117,44 @@ export const toReport = async (
   bookings: ReadonlyArray<BookingComposite>,
   activities: ReadonlyArray<ActivityComposite>
 ): Promise<Report> => {
-  console.log("report gen: begin at", new Date().getTime())
+  const began = new Date().getTime()
+  console.log("report gen: begin at", began)
   const { lineItemsByRealtyId, realtyById } = toPropertyLineItems(bookings, activities)
   console.log("report gen: line items extracted at", new Date().getTime())
   const financialsByProperty = new Map<string, Financials>()
-  await forEachInMap(lineItemsByRealtyId, ({ activities, bookings }, realtyId) => {
-    if (!financialsByProperty.has(realtyId)) {
-      financialsByProperty.set(realtyId, {
-        payoutCents: 0,
-        totalOwnerExpenseCents: 0,
-        incomeCents: 0,
-        managementFeeCents: 0,
-        cleaningFeeCents: 0,
+  await forEachInMap(
+    { stepsPerCycle: 1, delayBetweenCycle: 50 },
+    lineItemsByRealtyId,
+    async ({ activities, bookings }, realtyId) => {
+      if (!financialsByProperty.has(realtyId)) {
+        financialsByProperty.set(realtyId, {
+          payoutCents: 0,
+          totalOwnerExpenseCents: 0,
+          incomeCents: 0,
+          managementFeeCents: 0,
+          cleaningFeeCents: 0,
+        })
+      }
+      const finances = be(financialsByProperty.get(realtyId))
+      bookings.forEach((booking) => {
+        const { context, valuation } = booking
+        const payout = computePayoutCents(booking, valuation, context)
+        const expenses = computeNetFeeCents(booking, valuation, context)
+        const income = booking.valuation.computeIncomeCents(booking, context)
+        const cleaning = booking.valuation.computeFeeCents(CLEANING_FEE, booking, context) || 0
+        const management = booking.valuation.computeFeeCents(MANAGEMENT_FEE, booking, context) || 0
+        finances.payoutCents += payout
+        finances.totalOwnerExpenseCents += expenses
+        finances.incomeCents += income
+        finances.cleaningFeeCents += cleaning
+        finances.managementFeeCents += management
+      })
+      activities.forEach((activity) => {
+        finances.totalOwnerExpenseCents += activity.costCents
+        finances.incomeCents -= activity.costCents
       })
     }
-    const finances = be(financialsByProperty.get(realtyId))
-    bookings.forEach((booking) => {
-      const { context, valuation } = booking
-      const payout = computePayoutCents(booking, valuation, context)
-      const expenses = computeNetFeeCents(booking, valuation, context)
-      const income = booking.valuation.computeIncomeCents(booking, context)
-      const cleaning = booking.valuation.computeFeeCents(CLEANING_FEE, booking, context) || 0
-      const management = booking.valuation.computeFeeCents(MANAGEMENT_FEE, booking, context) || 0
-      finances.payoutCents += payout
-      finances.totalOwnerExpenseCents += expenses
-      finances.incomeCents += income
-      finances.cleaningFeeCents += cleaning
-      finances.managementFeeCents += management
-    })
-    activities.forEach((activity) => {
-      finances.totalOwnerExpenseCents += activity.costCents
-      finances.incomeCents -= activity.costCents
-    })
-  })
+  )
   const totalFinancials = Array.from(financialsByProperty.values()).reduce(
     (a, b) => ({
       managementFeeCents: a.managementFeeCents + b.managementFeeCents,
@@ -197,7 +230,8 @@ export const toReport = async (
       { column: "income", label: "Net Owner Income" },
     ],
   }
-  console.log("report gen: finished at", new Date().getTime())
+  const end = new Date().getTime()
+  console.log("report gen: finished", moment(end).diff(moment(began)), "ms later at", end)
   return report
 }
 
