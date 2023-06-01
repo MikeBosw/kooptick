@@ -16,6 +16,7 @@ import {
 } from "../invoice/invoice-computation"
 import moment, { Moment } from "moment"
 import download from "../download/download"
+import { ifPlural } from "../text/text"
 
 // this value exists solely for typing
 const EMPTY_LINE_ITEMS: ReadonlyArray<BookingComposite | ActivityComposite> = []
@@ -81,11 +82,16 @@ async function sleep(ms: number) {
   await new Promise<void>((resolve) => setTimeout(resolve, ms))
 }
 
+type ChunkedLoopOptions<V> = {
+  readonly chunkMillisGiveOrTake: number
+  readonly pauseMillis: number
+  readonly loopEffect: { general: string; specific: (item: V) => string }
+  readonly shouldExitFn: () => boolean
+  readonly shouldLog: boolean
+}
+
 export const forEachInMap = async <K, V>(
-  options: {
-    stepsPerCycle: number
-    delayBetweenCycle: number
-  },
+  options: ChunkedLoopOptions<[K, V]>,
   items: ReadonlyMap<K, V>,
   callback: (value: V, key: K, map: ReadonlyMap<K, V>) => Promise<void>
 ): Promise<void> => {
@@ -93,37 +99,130 @@ export const forEachInMap = async <K, V>(
   await forEachInArray(options, entries, ([k, v]) => callback(v, k, items).then())
 }
 
+const lastLogggedByKey = new Map<string, Moment | undefined>()
+
+class LogOnceEvery {
+  readonly atMostOnceEveryMs: number
+  readonly key: string
+
+  constructor(key: string, atMostOnceEveryMs: number) {
+    this.key = key
+    this.atMostOnceEveryMs = atMostOnceEveryMs
+  }
+
+  log(msg: readonly unknown[]): void {
+    const lastLogged = lastLogggedByKey.get(this.key)
+    if (lastLogged === undefined) {
+      lastLogggedByKey.set(this.key, moment())
+      console.log(...msg)
+      return
+    }
+    if (moment().diff(lastLogged) < this.atMostOnceEveryMs) {
+      return
+    }
+    lastLogggedByKey.set(this.key, moment())
+    console.log(...msg)
+  }
+}
+
+const loggingOn = (key: string) => ({
+  atMostOnceEvery: (ms: number) => ({
+    log: (...msg: readonly unknown[]) => new LogOnceEvery(key, ms).log(msg),
+  }),
+})
+
 export const forEachInArray = async <V>(
-  options: {
-    stepsPerCycle: number
-    delayBetweenCycle: number
-  },
+  {
+    chunkMillisGiveOrTake,
+    loopEffect: { general: generalDesc, specific: specificDesc },
+    pauseMillis,
+    shouldExitFn,
+    shouldLog,
+  }: ChunkedLoopOptions<V>,
   items: ReadonlyArray<V>,
   callback: (value: V, entries: ReadonlyArray<V>) => Promise<void>
 ): Promise<void> => {
-  const stepsPerCycle = Math.max(options.stepsPerCycle, 1)
-  const delayBetweenCycle = Math.max(0, options.delayBetweenCycle)
+  const delayBetweenCycle = Math.max(0, pauseMillis)
+  if (items.length === 0) {
+    return
+  }
+  const loopStart = moment()
+  let chunkStart = moment()
+  let minDuration = Number.MAX_VALUE
+  let maxDuration = Number.MIN_VALUE
+  let chunks = 1
+  const beginNewCycle = () => {
+    const cycleDuration = moment().diff(chunkStart)
+    chunkStart = moment()
+    minDuration = Math.min(minDuration, cycleDuration)
+    maxDuration = Math.max(maxDuration, cycleDuration)
+    chunks += 1
+  }
   for (let i = 0; i < items.length; i++) {
-    if (i >= stepsPerCycle && delayBetweenCycle > 0) {
+    if (moment().diff(chunkStart) >= chunkMillisGiveOrTake && delayBetweenCycle > 0) {
+      beginNewCycle()
+      if (shouldExitFn()) {
+        console.log(`IncrementalLoop[${specificDesc(items[i])}]: cancelling`)
+        break
+      }
       await sleep(delayBetweenCycle)
     }
+    if (shouldExitFn()) {
+      console.log(`IncrementalLoop[${specificDesc(items[i])}]: cancelling`)
+      break
+    }
+    shouldLog &&
+      loggingOn(`mid-${generalDesc}`)
+        .atMostOnceEvery(3000)
+        .log(
+          `IncrementalLoop[${generalDesc}]: ran ${chunks} chunk${ifPlural(
+            chunks,
+            "s",
+            ""
+          )} of work at ${Math.round(
+            moment().diff(loopStart) / chunks
+          )}ms per chunk (avg), min ${Math.round(minDuration)}ms, max ${Math.round(maxDuration)}ms`
+        )
     const value = items[i]
     await callback(value, items)
   }
+  if (shouldExitFn()) {
+    console.log(`IncrementalLoop[${generalDesc}]: cancelled`)
+    return
+  }
+  shouldLog &&
+    loggingOn(`end-${generalDesc}`)
+      .atMostOnceEvery(5000)
+      .log(
+        `IncrementalLoop[${generalDesc}]: ran ${chunks} chunk${ifPlural(
+          chunks,
+          "s",
+          ""
+        )} of work at ${moment().diff(loopStart) / chunks}ms per chunk (avg), min ${Math.round(
+          minDuration
+        )}ms, max ${Math.round(maxDuration)}ms`
+      )
 }
 
 export const toReport = async (
   invoices: ReadonlyArray<InvoiceComposite>,
   bookings: ReadonlyArray<BookingComposite>,
-  activities: ReadonlyArray<ActivityComposite>
-): Promise<Report> => {
+  activities: ReadonlyArray<ActivityComposite>,
+  isCancelledFn: () => boolean
+): Promise<Report | "cancelled"> => {
   const began = new Date().getTime()
   console.log("report gen: begin at", began)
   const { lineItemsByRealtyId, realtyById } = toPropertyLineItems(bookings, activities)
   console.log("report gen: line items extracted at", new Date().getTime())
   const financialsByProperty = new Map<string, Financials>()
   await forEachInMap(
-    { stepsPerCycle: 1, delayBetweenCycle: 50 },
+    {
+      chunkMillisGiveOrTake: 75,
+      pauseMillis: 50,
+      loopEffect: { general: "compute realties", specific: ([k]) => `compute realty ${k}` },
+      shouldExitFn: isCancelledFn,
+      shouldLog: true,
+    },
     lineItemsByRealtyId,
     async ({ activities, bookings }, realtyId) => {
       if (!financialsByProperty.has(realtyId)) {
@@ -137,7 +236,16 @@ export const toReport = async (
       }
       const finances = be(financialsByProperty.get(realtyId))
       await forEachInArray(
-        { delayBetweenCycle: 50, stepsPerCycle: 5 },
+        {
+          chunkMillisGiveOrTake: 75,
+          pauseMillis: 50,
+          loopEffect: {
+            general: "compute bookings for one realty",
+            specific: (b) => `compute booking ${b.id} for realty ${realtyId}`,
+          },
+          shouldExitFn: isCancelledFn,
+          shouldLog: false,
+        },
         bookings,
         async (booking) => {
           const { context, valuation } = booking
@@ -155,7 +263,16 @@ export const toReport = async (
         }
       )
       await forEachInArray(
-        { delayBetweenCycle: 50, stepsPerCycle: 5 },
+        {
+          pauseMillis: 50,
+          chunkMillisGiveOrTake: 75,
+          loopEffect: {
+            general: "compute activities for one realty",
+            specific: (a) => `compute activity ${a.id} for realty ${realtyId}`,
+          },
+          shouldExitFn: isCancelledFn,
+          shouldLog: false,
+        },
         activities,
         async (activity) => {
           finances.totalOwnerExpenseCents += activity.costCents
@@ -164,6 +281,10 @@ export const toReport = async (
       )
     }
   )
+  if (isCancelledFn()) {
+    console.log("report cancelled")
+    return "cancelled"
+  }
   const totalFinancials = Array.from(financialsByProperty.values()).reduce(
     (a, b) => ({
       managementFeeCents: a.managementFeeCents + b.managementFeeCents,
@@ -261,7 +382,8 @@ export const downloadCsvOrTsv = async (
   startDate: Moment,
   endDate: Moment,
   invoices: readonly InvoiceComposite[],
-  mode: "csv" | "tsv"
+  mode: "csv" | "tsv",
+  isCancelled: () => boolean
 ) => {
   const bookingsSelected: BookingComposite[] = invoices
     .map((i) => (startDate && endDate && getBookingsBetween(i, startDate, endDate)) || [])
@@ -269,7 +391,10 @@ export const downloadCsvOrTsv = async (
   const activitiesSelected: ActivityComposite[] = invoices
     .map((i) => (startDate && endDate && getActivitiesBetween(i, startDate, endDate)) || [])
     .reduce((a, b) => a.concat(b), [])
-  const report = await toReport(invoices, bookingsSelected, activitiesSelected)
+  const report = await toReport(invoices, bookingsSelected, activitiesSelected, isCancelled)
+  if (report === "cancelled") {
+    return
+  }
   const columnSeparator = mode === "tsv" ? "\t" : "\",\""
   const columnPrefix = mode === "csv" ? "\"" : ""
   const columnSuffix = mode === "csv" ? "\"" : ""

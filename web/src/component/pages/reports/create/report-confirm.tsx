@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react"
+import React, { useEffect, useRef, useState } from "react"
 import { Moment } from "moment/moment"
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore"
 import ArrowBackIcon from "@mui/icons-material/ArrowBack"
@@ -153,12 +153,6 @@ const ConflictReview: React.FunctionComponent<{
         Array.from((invoices || []).map((c) => c.id)).sort()
       )
     ) {
-      console.log("not setting excluded cuz already did for", {
-        didSetExcludedTo,
-        startDate,
-        endDate,
-        clients,
-      })
       return
     }
     const excluded = new Set<string>()
@@ -300,14 +294,27 @@ const ConflictReview: React.FunctionComponent<{
   )
 }
 
+let isPageUnmounting = false
+
+const isCancelledFn = () => isPageUnmounting
+
 const DownloadIt: React.FunctionComponent<{
   dates: { from: Moment; to: Moment }
   invoices: readonly InvoiceComposite[]
   back: () => void
 }> = ({ dates: { from: startDate, to: endDate }, invoices, back }) => {
+  useEffect(() => {
+    isPageUnmounting = false
+    return () => {
+      isPageUnmounting = true
+    }
+  })
   const [mode, setMode] = useState<"csv" | "tsv">("csv")
   const startDownload = () => {
-    downloadCsvOrTsv(startDate, endDate, invoices, mode).then()
+    if (isPageUnmounting) {
+      return
+    }
+    downloadCsvOrTsv(startDate, endDate, invoices, mode, isCancelledFn).then()
   }
   return (
     <Gv>
@@ -339,7 +346,11 @@ const DownloadIt: React.FunctionComponent<{
             <span />
           </Gh>
         </ContainedTextButton>
-        <ContainedTextButton onClick={startDownload} disabled={!invoices.length} color={"primary"}>
+        <ContainedTextButton
+          onClick={startDownload}
+          disabled={!invoices.length || isPageUnmounting}
+          color={"primary"}
+        >
           <Gh>
             <span />
             <div>Download</div>
