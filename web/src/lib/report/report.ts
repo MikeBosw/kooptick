@@ -90,10 +90,6 @@ export const toReport = async (
   const { lineItemsByRealtyId, realtyById } = toPropertyLineItems(bookings, activities)
   console.log("report gen: line items extracted at", new Date().getTime())
   const financialsByProperty = new Map<string, Financials>()
-  updateProgress((rest) => ({
-    ...rest,
-    realties: lineItemsByRealtyId.size,
-  }))
 
   await forEachInMap(
     lineItemsByRealtyId,
@@ -175,27 +171,6 @@ export const toReport = async (
   )
   console.log(`calculated total financials in ${moment().diff(beforeTotal)}ms`)
   const beforeInvoiceAmount = moment()
-  let totalPayoutComputerAnotherWay = 0
-  await forEachInArray(
-    invoices,
-    chunkedLoop(
-      "recompute total of payouts for verification",
-      (invoice) => `recompute payout for invoice ${invoice.id}`,
-      isCancelledFn,
-      true,
-      90
-    ),
-    async (invoice) => {
-      totalPayoutComputerAnotherWay += computeInvoicePayoutCents(invoice)
-      updateProgress(({ verification, ...rest }) => ({
-        ...rest,
-        verification: {
-          ...verification,
-          payoutsDone: verification.payoutsDone + 1,
-        },
-      }))
-    }
-  )
   let totalInvoiceAmountComputedAnotherWay = 0
   await forEachInArray(
     invoices,
@@ -213,6 +188,27 @@ export const toReport = async (
         verification: {
           ...verification,
           invoiceNetsDone: verification.invoiceNetsDone + 1,
+        },
+      }))
+    }
+  )
+  let totalPayoutComputerAnotherWay = 0
+  await forEachInArray(
+    invoices,
+    chunkedLoop(
+      "recompute total of payouts for verification",
+      (invoice) => `recompute payout for invoice ${invoice.id}`,
+      isCancelledFn,
+      true,
+      90
+    ),
+    async (invoice) => {
+      totalPayoutComputerAnotherWay += computeInvoicePayoutCents(invoice)
+      updateProgress(({ verification, ...rest }) => ({
+        ...rest,
+        verification: {
+          ...verification,
+          payoutsDone: verification.payoutsDone + 1,
         },
       }))
     }
@@ -296,7 +292,6 @@ export const getActivitiesBetween = (i: InvoiceComposite, startDate: Moment, end
   i.activities.filter((a) => moment(a.happenedTs).isBetween(startDate, endDate))
 
 export type ReportProgress = {
-  realties: number
   generation: {
     realtiesComputed: number
   }
@@ -308,7 +303,6 @@ export type ReportProgress = {
 }
 
 export const NO_REPORT_PROGRESS = {
-  realties: 0,
   verification: {
     payoutsDone: 0,
     invoiceNetsDone: 0,

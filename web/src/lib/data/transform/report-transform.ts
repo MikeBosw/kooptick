@@ -21,19 +21,27 @@ export const tally = (
   return { invoiceCount, bookingCount, activityCount }
 }
 
-export const tallyInvoices = (
-  invoicesUnfiltered: readonly InvoiceComposite[],
-  exclude: ReadonlySet<string>
-): {
+export type ReportInvoiceTally = {
   invoiceCount: number
   bookingCount: number
   activityCount: number
-} => {
+  realtyCount: number
+}
+
+export const tallyInvoices = (
+  invoicesUnfiltered: readonly InvoiceComposite[],
+  exclude: ReadonlySet<string>
+): ReportInvoiceTally => {
   const invoices = invoicesUnfiltered.filter((i) => !exclude.has(i.id))
   const invoiceCount = new Set(invoices.map((i) => i.id)).size
+  const realties = new Set<string>()
   const bookingCount = invoices.map((i) => i.bookings.length).reduce((a, b) => a + b, 0)
   const activityCount = invoices.map((i) => i.activities.length).reduce((a, b) => a + b, 0)
-  return { invoiceCount, bookingCount, activityCount }
+  invoices.forEach((i) => {
+    i.bookings.forEach((b) => realties.add(b.realty.id))
+    i.activities.forEach((a) => realties.add(a.realty.id))
+  })
+  return { invoiceCount, bookingCount, activityCount, realtyCount: realties.size }
 }
 
 export const extractClientIds = (invoices: InvoicesInRange): { clientIds: ReadonlySet<string> } => {

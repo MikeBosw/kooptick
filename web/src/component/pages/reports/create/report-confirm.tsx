@@ -14,7 +14,6 @@ import {
   LinearProgress,
   List,
   ListItem,
-  ListItemIcon,
   Radio,
   RadioGroup,
   Theme,
@@ -29,6 +28,7 @@ import InvoiceComposite from "../../../../entity/invoice-composite"
 import {
   extractInvoiceIds,
   InvoicesInRange,
+  ReportInvoiceTally,
   tallyInvoices,
 } from "../../../../lib/data/transform/report-transform"
 import { useInvoicesHeavy } from "../../../../lib/data/report-ops"
@@ -52,6 +52,8 @@ import {
 } from "../../../../lib/report/report"
 import ContainedTextButton from "../../../contained-text-button"
 import { useTheme } from "@mui/styles"
+import CancelIcon from "@mui/icons-material/Cancel"
+import { sleep } from "../../../../lib/async/async"
 
 const styles = (theme: Theme) => ({
   featureRowInnards: {
@@ -349,15 +351,17 @@ const ConflictReview: React.FunctionComponent<{
 
 let isPageUnmounting = false
 
-const isCancelledFn = () => isPageUnmounting
-
 const DownloadIt: React.FunctionComponent<{
   dates: { from: Moment; to: Moment }
   invoices: readonly InvoiceComposite[]
+  tally: ReportInvoiceTally
   back: () => void
-}> = ({ dates: { from: startDate, to: endDate }, invoices, back }) => {
+}> = ({ dates: { from: startDate, to: endDate }, invoices, back, tally: { realtyCount } }) => {
+  const { alerter } = useAlerts()
   const progressRef = useRef<ReportProgress>()
+  const shouldCancelRef = useRef<boolean>(false)
   const [progress, setProgress] = useState<ReportProgress>()
+  const [mode, setMode] = useState<"csv" | "tsv">("csv")
   useEffect(() => {
     isPageUnmounting = false
     return () => {
@@ -373,9 +377,11 @@ const DownloadIt: React.FunctionComponent<{
     }, 33)
     return () => clearInterval(interval)
   })
-  const [mode, setMode] = useState<"csv" | "tsv">("csv")
-  const { alerter } = useAlerts()
 
+  const isCancelledFn = () => isPageUnmounting || shouldCancelRef.current
+  const cancelDownload = () => {
+    shouldCancelRef.current = true
+  }
   const startDownload = () => {
     if (isPageUnmounting) {
       return
@@ -385,14 +391,24 @@ const DownloadIt: React.FunctionComponent<{
     }
     progressRef.current = NO_REPORT_PROGRESS
     setProgress(NO_REPORT_PROGRESS)
-    downloadCsvOrTsv(startDate, endDate, invoices, mode, isCancelledFn, (update) => {
-      if (isPageUnmounting) {
-        return
-      }
-      progressRef.current = update(progressRef.current || NO_REPORT_PROGRESS)
-    })
-      .then()
-      .catch((error) => {
+    const go = async () => {
+      try {
+        await sleep(250)
+        if (isPageUnmounting) {
+          return
+        }
+        await downloadCsvOrTsv(startDate, endDate, invoices, mode, isCancelledFn, (update) => {
+          if (isPageUnmounting) {
+            return
+          }
+          progressRef.current = update(progressRef.current || NO_REPORT_PROGRESS)
+        })
+        if (progressRef.current?.done) {
+          alerter.tellKooptian("Your report has been downloaded.", "info")
+        } else {
+          alerter.tellKooptian("Your report was cancelled.", "info")
+        }
+      } catch (error) {
         alerter.alertAdmin(
           "failed to generate report",
           JSON.stringify({
@@ -401,20 +417,25 @@ const DownloadIt: React.FunctionComponent<{
           }),
           error
         )
-        progressRef.current = undefined
-        setProgress(undefined)
-      })
+      } finally {
+        progressRef.current = { ...NO_REPORT_PROGRESS, done: true }
+        setProgress({ ...NO_REPORT_PROGRESS, done: true })
+        shouldCancelRef.current = false
+      }
+    }
+    go().then()
   }
-  const currentPhase = !progress?.realties
+  const currentPhase = !progress?.generation.realtiesComputed
     ? 0
-    : progress.generation.realtiesComputed < progress.realties
+    : progress.generation.realtiesComputed < realtyCount
       ? 1
-      : progress.verification.payoutsDone < invoices.length
+      : progress.verification.invoiceNetsDone < invoices.length
         ? 2
-        : progress.verification.invoiceNetsDone < invoices.length
+        : progress.verification.payoutsDone < invoices.length
           ? 3
           : 4
 
+  const underway = !!progress && !progress.done
   return (
     <Gv>
       <Gh>
@@ -433,33 +454,39 @@ const DownloadIt: React.FunctionComponent<{
           />
         </RadioGroup>
       </Gh>
-      <Collapse in={!!progress && !progress.done}>
+      <Collapse in={underway}>
         {!!progress && (
           <Gv>
             <List>
               <Gh>
-                <Typography variant={"h6"}>Generating Report</Typography>
+                <Typography variant={"h6"}>Generating...</Typography>
               </Gh>
               <ReportPhaseListItem
                 phase={1}
                 currentPhase={currentPhase}
-                maxProgress={progress.realties}
+                maxProgress={realtyCount}
                 currentProgress={progress.generation.realtiesComputed}
-                text={`Compute totals for ${progress.realties} properties`}
+                text={`Computed totals for ${
+                  progress.generation.realtiesComputed
+                }/${realtyCount} ${ifPlural(realtyCount, "properties", "property")}`}
               />
               <ReportPhaseListItem
                 phase={2}
                 currentPhase={currentPhase}
                 maxProgress={invoices.length}
-                currentProgress={progress.verification.payoutsDone}
-                text={`Verify payout for ${invoices.length} invoices`}
+                currentProgress={progress.verification.invoiceNetsDone}
+                text={`Verified income for ${progress.verification.invoiceNetsDone}/${
+                  invoices.length
+                } invoice${ifPlural(invoices.length, "s", "")}`}
               />
               <ReportPhaseListItem
                 phase={3}
                 currentPhase={currentPhase}
                 maxProgress={invoices.length}
-                currentProgress={progress.verification.invoiceNetsDone}
-                text={`Verify net for ${invoices.length} invoices`}
+                currentProgress={progress.verification.payoutsDone}
+                text={`Verified payouts for ${progress.verification.payoutsDone}/${
+                  invoices.length
+                } invoice${ifPlural(invoices.length, "s", "")}`}
               />
             </List>
           </Gv>
@@ -478,16 +505,16 @@ const DownloadIt: React.FunctionComponent<{
           </Gh>
         </ContainedTextButton>
         <ContainedTextButton
-          onClick={startDownload}
-          disabled={!invoices.length || isPageUnmounting || (!!progress && !progress.done)}
+          onClick={underway ? cancelDownload : startDownload}
+          disabled={!invoices.length || isPageUnmounting}
           color={"primary"}
         >
           <Gh>
             <span />
-            <div>Download</div>
+            <div>{underway ? "Cancel" : "Download"}</div>
             <Gv squish>
               <span style={{ position: "relative", top: "3px" }}>
-                <CloudDownload />
+                {underway ? <CancelIcon /> : <CloudDownload />}
               </span>
             </Gv>
             <span />
@@ -529,10 +556,8 @@ export const ReportConfirmView: React.FunctionComponent<{
     )
   })
 
-  const { activityCount, bookingCount, invoiceCount } = tallyInvoices(
-    data?.invoices ?? [],
-    excludedInvoiceIds
-  )
+  const tally = tallyInvoices(data?.invoices ?? [], excludedInvoiceIds)
+  const { activityCount, bookingCount, invoiceCount } = tally
   const reportSummaryText = () => {
     if (!data) {
       return "Loading bookings and activity."
@@ -578,6 +603,7 @@ export const ReportConfirmView: React.FunctionComponent<{
           back={back}
           dates={dates}
           invoices={data?.invoices.filter((i) => !excludedInvoiceIds.has(i.id)) || []}
+          tally={tally}
         />
       </Gh>
     </Gv>
