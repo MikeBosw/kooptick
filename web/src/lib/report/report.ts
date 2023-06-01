@@ -82,13 +82,19 @@ export const toReport = async (
   invoices: ReadonlyArray<InvoiceComposite>,
   bookings: ReadonlyArray<BookingComposite>,
   activities: ReadonlyArray<ActivityComposite>,
-  isCancelledFn: () => boolean
+  isCancelledFn: () => boolean,
+  updateProgress: (update: (progress: ReportProgress) => ReportProgress) => void
 ): Promise<Report | "cancelled"> => {
   const began = new Date().getTime()
   console.log("report gen: begin at", began)
   const { lineItemsByRealtyId, realtyById } = toPropertyLineItems(bookings, activities)
   console.log("report gen: line items extracted at", new Date().getTime())
   const financialsByProperty = new Map<string, Financials>()
+  updateProgress((rest) => ({
+    ...rest,
+    realties: lineItemsByRealtyId.size,
+  }))
+
   await forEachInMap(
     lineItemsByRealtyId,
     chunkedLoop("compute realties", ([k]) => `compute realty ${k}`, isCancelledFn, true),
@@ -137,6 +143,13 @@ export const toReport = async (
           finances.incomeCents -= activity.costCents
         }
       )
+      updateProgress(({ generation, ...rest }) => ({
+        ...rest,
+        generation: {
+          ...generation,
+          realtiesComputed: generation.realtiesComputed + 1,
+        },
+      }))
     }
   )
   if (isCancelledFn()) {
@@ -162,49 +175,54 @@ export const toReport = async (
   )
   console.log(`calculated total financials in ${moment().diff(beforeTotal)}ms`)
   const beforeInvoiceAmount = moment()
-  let totalInvoiceAmountComputedAnotherWay = 0
-  await forEachInArray(
-    invoices,
-    chunkedLoop(
-      "compute total invoice amounts",
-      (invoice) => `compute amount for invoice ${invoice.id}`,
-      isCancelledFn,
-      true,
-      90
-    ),
-    async (invoice) => {
-      totalInvoiceAmountComputedAnotherWay += computeInvoiceAmountCentsNoCache(invoice)
-    }
-  )
-  if (isCancelledFn()) {
-    console.log("report cancelled")
-    return "cancelled"
-  }
-  console.log(
-    `calculated independent total invoice amount in ${moment().diff(beforeInvoiceAmount)}ms`
-  )
-  const beforePayoutAmount = moment()
   let totalPayoutComputerAnotherWay = 0
   await forEachInArray(
     invoices,
     chunkedLoop(
-      "compute total payout amounts",
-      (invoice) => `compute payout for invoice ${invoice.id}`,
+      "recompute total of payouts for verification",
+      (invoice) => `recompute payout for invoice ${invoice.id}`,
       isCancelledFn,
       true,
       90
     ),
     async (invoice) => {
       totalPayoutComputerAnotherWay += computeInvoicePayoutCents(invoice)
+      updateProgress(({ verification, ...rest }) => ({
+        ...rest,
+        verification: {
+          ...verification,
+          payoutsDone: verification.payoutsDone + 1,
+        },
+      }))
+    }
+  )
+  let totalInvoiceAmountComputedAnotherWay = 0
+  await forEachInArray(
+    invoices,
+    chunkedLoop(
+      "recompute total of net invoice amounts for verification",
+      (invoice) => `recompute net amount for invoice ${invoice.id}`,
+      isCancelledFn,
+      true,
+      90
+    ),
+    async (invoice) => {
+      totalInvoiceAmountComputedAnotherWay += computeInvoiceAmountCentsNoCache(invoice)
+      updateProgress(({ verification, ...rest }) => ({
+        ...rest,
+        verification: {
+          ...verification,
+          invoiceNetsDone: verification.invoiceNetsDone + 1,
+        },
+      }))
     }
   )
   if (isCancelledFn()) {
     console.log("report cancelled")
     return "cancelled"
   }
-
   console.log(
-    `calculated independent total payout amount in ${moment().diff(beforePayoutAmount)}ms`
+    `calculated independent total invoice amounts in ${moment().diff(beforeInvoiceAmount)}ms`
   )
   console.log({
     totalFinancials,
@@ -260,6 +278,7 @@ export const toReport = async (
   }
   const end = new Date().getTime()
   console.log("report gen: finished", moment(end).diff(moment(began)), "ms later at", end)
+  updateProgress((report) => ({ ...report, done: true }))
   return report
 }
 
@@ -276,20 +295,51 @@ export const getBookingsBetween = (i: InvoiceComposite, startDate: Moment, endDa
 export const getActivitiesBetween = (i: InvoiceComposite, startDate: Moment, endDate: Moment) =>
   i.activities.filter((a) => moment(a.happenedTs).isBetween(startDate, endDate))
 
+export type ReportProgress = {
+  realties: number
+  generation: {
+    realtiesComputed: number
+  }
+  verification: {
+    invoiceNetsDone: number
+    payoutsDone: number
+  }
+  done: boolean
+}
+
+export const NO_REPORT_PROGRESS = {
+  realties: 0,
+  verification: {
+    payoutsDone: 0,
+    invoiceNetsDone: 0,
+  },
+  generation: {
+    realtiesComputed: 0,
+  },
+  done: false,
+}
+
 export const downloadCsvOrTsv = async (
   startDate: Moment,
   endDate: Moment,
   invoices: readonly InvoiceComposite[],
   mode: "csv" | "tsv",
-  isCancelled: () => boolean
-) => {
+  isCancelled: () => boolean,
+  updateProgress: (update: (progress: ReportProgress) => ReportProgress) => void
+): Promise<void> => {
   const bookingsSelected: BookingComposite[] = invoices
     .map((i) => (startDate && endDate && getBookingsBetween(i, startDate, endDate)) || [])
     .reduce((a, b) => a.concat(b), [])
   const activitiesSelected: ActivityComposite[] = invoices
     .map((i) => (startDate && endDate && getActivitiesBetween(i, startDate, endDate)) || [])
     .reduce((a, b) => a.concat(b), [])
-  const report = await toReport(invoices, bookingsSelected, activitiesSelected, isCancelled)
+  const report = await toReport(
+    invoices,
+    bookingsSelected,
+    activitiesSelected,
+    isCancelled,
+    updateProgress
+  )
   if (report === "cancelled") {
     return
   }

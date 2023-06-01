@@ -11,6 +11,10 @@ import {
   Collapse,
   Divider,
   FormControlLabel,
+  LinearProgress,
+  List,
+  ListItem,
+  ListItemIcon,
   Radio,
   RadioGroup,
   Theme,
@@ -33,13 +37,21 @@ import { areArraysEqual } from "@mui/base"
 import ContainedIconButton from "../../../contained-icon-button"
 import { ifPlural } from "../../../../lib/text/text"
 import { ReactState } from "../../../../lib/reacting/reacting"
-import { CloudDownload } from "@mui/icons-material"
+import {
+  CheckCircleSharp,
+  CloudDownload,
+  DoubleArrowSharp,
+  RadioButtonUncheckedSharp,
+} from "@mui/icons-material"
 import {
   downloadCsvOrTsv,
   getActivitiesBetween,
   getBookingsBetween,
+  NO_REPORT_PROGRESS,
+  ReportProgress,
 } from "../../../../lib/report/report"
 import ContainedTextButton from "../../../contained-text-button"
+import { useTheme } from "@mui/styles"
 
 const styles = (theme: Theme) => ({
   featureRowInnards: {
@@ -58,6 +70,47 @@ const styles = (theme: Theme) => ({
 })
 
 const useStyles = makeStyles(styles)
+
+const ReportPhaseListItem: React.FunctionComponent<{
+  phase: number
+  currentPhase: number
+  maxProgress: number
+  currentProgress: number
+  text: string
+}> = ({ phase, currentPhase, text, currentProgress, maxProgress }) => {
+  const theme = useTheme()
+  return (
+    <ListItem>
+      <Gv>
+        <Gh left>
+          <div />
+          <div />
+          <Gh left>
+            {currentPhase > phase ? (
+              <CheckCircleSharp color={"primary"} />
+            ) : currentPhase == phase ? (
+              <DoubleArrowSharp color={"secondary"} />
+            ) : (
+              <RadioButtonUncheckedSharp />
+            )}
+            <Typography
+              color={
+                currentPhase < phase
+                  ? theme.palette.grey.A700
+                  : currentPhase > phase
+                    ? "primary"
+                    : "secondary"
+              }
+            >
+              {text}
+            </Typography>
+          </Gh>
+        </Gh>
+        <LinearProgress variant={"determinate"} value={(currentProgress / maxProgress) * 100} />
+      </Gv>
+    </ListItem>
+  )
+}
 
 type InvoiceConflict = {
   invoice: InvoiceComposite
@@ -303,19 +356,65 @@ const DownloadIt: React.FunctionComponent<{
   invoices: readonly InvoiceComposite[]
   back: () => void
 }> = ({ dates: { from: startDate, to: endDate }, invoices, back }) => {
+  const progressRef = useRef<ReportProgress>()
+  const [progress, setProgress] = useState<ReportProgress>()
   useEffect(() => {
     isPageUnmounting = false
     return () => {
       isPageUnmounting = true
     }
   })
+  useEffect(() => {
+    const interval = setInterval(() => {
+      if (progressRef.current !== progress && !isPageUnmounting) {
+        console.log("progress updated")
+        setProgress(progressRef.current)
+      }
+    }, 33)
+    return () => clearInterval(interval)
+  })
   const [mode, setMode] = useState<"csv" | "tsv">("csv")
+  const { alerter } = useAlerts()
+
   const startDownload = () => {
     if (isPageUnmounting) {
       return
     }
-    downloadCsvOrTsv(startDate, endDate, invoices, mode, isCancelledFn).then()
+    if (!!progressRef.current && !progressRef.current.done) {
+      return
+    }
+    progressRef.current = NO_REPORT_PROGRESS
+    setProgress(NO_REPORT_PROGRESS)
+    downloadCsvOrTsv(startDate, endDate, invoices, mode, isCancelledFn, (update) => {
+      if (isPageUnmounting) {
+        return
+      }
+      progressRef.current = update(progressRef.current || NO_REPORT_PROGRESS)
+    })
+      .then()
+      .catch((error) => {
+        alerter.alertAdmin(
+          "failed to generate report",
+          JSON.stringify({
+            progress: progressRef.current,
+            dates: { from: startDate.toISOString(true), to: endDate.toISOString(true) },
+          }),
+          error
+        )
+        progressRef.current = undefined
+        setProgress(undefined)
+      })
   }
+  const currentPhase = !progress?.realties
+    ? 0
+    : progress.generation.realtiesComputed < progress.realties
+      ? 1
+      : progress.verification.payoutsDone < invoices.length
+        ? 2
+        : progress.verification.invoiceNetsDone < invoices.length
+          ? 3
+          : 4
+
   return (
     <Gv>
       <Gh>
@@ -334,6 +433,38 @@ const DownloadIt: React.FunctionComponent<{
           />
         </RadioGroup>
       </Gh>
+      <Collapse in={!!progress && !progress.done}>
+        {!!progress && (
+          <Gv>
+            <List>
+              <Gh>
+                <Typography variant={"h6"}>Generating Report</Typography>
+              </Gh>
+              <ReportPhaseListItem
+                phase={1}
+                currentPhase={currentPhase}
+                maxProgress={progress.realties}
+                currentProgress={progress.generation.realtiesComputed}
+                text={`Compute totals for ${progress.realties} properties`}
+              />
+              <ReportPhaseListItem
+                phase={2}
+                currentPhase={currentPhase}
+                maxProgress={invoices.length}
+                currentProgress={progress.verification.payoutsDone}
+                text={`Verify payout for ${invoices.length} invoices`}
+              />
+              <ReportPhaseListItem
+                phase={3}
+                currentPhase={currentPhase}
+                maxProgress={invoices.length}
+                currentProgress={progress.verification.invoiceNetsDone}
+                text={`Verify net for ${invoices.length} invoices`}
+              />
+            </List>
+          </Gv>
+        )}
+      </Collapse>
       <Gh>
         <ContainedTextButton onClick={back} color={"secondary"}>
           <Gh>
@@ -348,7 +479,7 @@ const DownloadIt: React.FunctionComponent<{
         </ContainedTextButton>
         <ContainedTextButton
           onClick={startDownload}
-          disabled={!invoices.length || isPageUnmounting}
+          disabled={!invoices.length || isPageUnmounting || (!!progress && !progress.done)}
           color={"primary"}
         >
           <Gh>

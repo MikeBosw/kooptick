@@ -45,10 +45,10 @@ export const chunkedLoop = <V>(
 export const forEachInMap = async <K, V>(
   items: ReadonlyMap<K, V>,
   options: ChunkedLoopOptions<[K, V]>,
-  callback: (value: V, key: K, map: ReadonlyMap<K, V>) => Promise<void>
+  callback: (value: V, key: K, index: number) => Promise<void>
 ): Promise<void> => {
   const entries = Array.from(items.entries())
-  await forEachInArray(entries, options, ([k, v]) => callback(v, k, items).then())
+  await forEachInArray(entries, options, ([k, v], index) => callback(v, k, index).then())
 }
 
 export const forEachInArray = async <V>(
@@ -60,7 +60,7 @@ export const forEachInArray = async <V>(
     isCancelledFn,
     shouldLog,
   }: ChunkedLoopOptions<V>,
-  callback: (value: V, entries: ReadonlyArray<V>) => Promise<void>
+  callback: (value: V, index: number) => Promise<void>
 ): Promise<void> => {
   const delayBetweenCycle = Math.max(0, pauseMillis)
   if (items.length === 0) {
@@ -104,7 +104,7 @@ export const forEachInArray = async <V>(
           )}ms per chunk (avg), min ${Math.round(minDuration)}ms, max ${Math.round(maxDuration)}ms`
         )
     const value = items[i]
-    await callback(value, items)
+    await callback(value, i)
   }
   if (isCancelledFn()) {
     console.log(`IncrementalLoop[${generalDesc}]: cancelled`)
