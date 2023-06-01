@@ -82,7 +82,7 @@ const ReportPhaseListItem: React.FunctionComponent<{
 }> = ({ phase, currentPhase, text, currentProgress, maxProgress }) => {
   const theme = useTheme()
   return (
-    <ListItem>
+    <ListItem style={{ minWidth: "25em" }}>
       <Gv>
         <Gh left>
           <div />
@@ -362,6 +362,7 @@ const DownloadIt: React.FunctionComponent<{
   const shouldCancelRef = useRef<boolean>(false)
   const [progress, setProgress] = useState<ReportProgress>()
   const [mode, setMode] = useState<"csv" | "tsv">("csv")
+  const [cancelInProgress, setCancelInProgress] = useState(false)
   useEffect(() => {
     isPageUnmounting = false
     return () => {
@@ -381,6 +382,7 @@ const DownloadIt: React.FunctionComponent<{
   const isCancelledFn = () => isPageUnmounting || shouldCancelRef.current
   const cancelDownload = () => {
     shouldCancelRef.current = true
+    setCancelInProgress(true)
   }
   const startDownload = () => {
     if (isPageUnmounting) {
@@ -393,7 +395,7 @@ const DownloadIt: React.FunctionComponent<{
     setProgress(NO_REPORT_PROGRESS)
     const go = async () => {
       try {
-        await sleep(250)
+        await sleep(750)
         if (isPageUnmounting) {
           return
         }
@@ -421,6 +423,7 @@ const DownloadIt: React.FunctionComponent<{
         progressRef.current = { ...NO_REPORT_PROGRESS, done: true }
         setProgress({ ...NO_REPORT_PROGRESS, done: true })
         shouldCancelRef.current = false
+        setCancelInProgress(false)
       }
     }
     go().then()
@@ -506,7 +509,7 @@ const DownloadIt: React.FunctionComponent<{
         </ContainedTextButton>
         <ContainedTextButton
           onClick={underway ? cancelDownload : startDownload}
-          disabled={!invoices.length || isPageUnmounting}
+          disabled={!invoices.length || isPageUnmounting || (underway && cancelInProgress)}
           color={"primary"}
         >
           <Gh>
