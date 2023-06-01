@@ -372,7 +372,6 @@ const DownloadIt: React.FunctionComponent<{
   useEffect(() => {
     const interval = setInterval(() => {
       if (progressRef.current !== progress && !isPageUnmounting) {
-        console.log("progress updated")
         setProgress(progressRef.current)
       }
     }, 33)

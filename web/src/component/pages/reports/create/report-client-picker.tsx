@@ -80,6 +80,7 @@ const ReportClientPickerViewImpl: React.FunctionComponent<ReportClientPickerView
         embed
         fields={["firstName", "lastName", "email"]}
         meta={ClientRenderMeta.create()}
+        onRowClick={() => undefined}
         selectionState={[
           clientsSelected || [],
           (clients) => {

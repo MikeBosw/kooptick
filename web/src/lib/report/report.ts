@@ -90,6 +90,8 @@ export const toReport = async (
   const { lineItemsByRealtyId, realtyById } = toPropertyLineItems(bookings, activities)
   console.log("report gen: line items extracted at", new Date().getTime())
   const financialsByProperty = new Map<string, Financials>()
+  const bookingIds = new Set(bookings.map((b) => b.id))
+  const activityIds = new Set(activities.map((a) => a.id))
 
   await forEachInMap(
     lineItemsByRealtyId,
@@ -172,6 +174,8 @@ export const toReport = async (
   console.log(`calculated total financials in ${moment().diff(beforeTotal)}ms`)
   const beforeInvoiceAmount = moment()
   let totalInvoiceAmountComputedAnotherWay = 0
+  let totalBookingIncomeIgnored = 0
+  let totalActivityFeesIgnored = 0
   await forEachInArray(
     invoices,
     chunkedLoop(
@@ -183,6 +187,18 @@ export const toReport = async (
     ),
     async (invoice) => {
       totalInvoiceAmountComputedAnotherWay += computeInvoiceAmountCentsNoCache(invoice)
+      invoice.bookings
+        .filter((b) => !bookingIds.has(b.id))
+        .forEach((b) => {
+          totalInvoiceAmountComputedAnotherWay -= b.valuation.computeIncomeCents(b, b.context)
+          totalBookingIncomeIgnored += b.valuation.computeIncomeCents(b, b.context)
+        })
+      invoice.activities
+        .filter((a) => !activityIds.has(a.id))
+        .forEach((a) => {
+          totalInvoiceAmountComputedAnotherWay += a.costCents
+          totalActivityFeesIgnored += a.costCents
+        })
       updateProgress(({ verification, ...rest }) => ({
         ...rest,
         verification: {
@@ -204,6 +220,12 @@ export const toReport = async (
     ),
     async (invoice) => {
       totalPayoutComputerAnotherWay += computeInvoicePayoutCents(invoice)
+      invoice.bookings.forEach((b) => {
+        if (bookingIds.has(b.id)) {
+          return
+        }
+        totalPayoutComputerAnotherWay -= computePayoutCents(b, b.valuation, b.context)
+      })
       updateProgress(({ verification, ...rest }) => ({
         ...rest,
         verification: {
@@ -225,6 +247,9 @@ export const toReport = async (
     totalIncomeCents: totalFinancials.incomeCents,
     totalInvoiceAmountComputedAnotherWay,
     totalPayoutComputerAnotherWay,
+    totalBookingIncomeIgnored,
+    totalActivityFeesIgnored,
+    totalAmountIgnored: totalBookingIncomeIgnored + totalActivityFeesIgnored,
   })
   const beforeRows = moment()
   const rows: ReadonlyArray<ReportRow> = Array.from(financialsByProperty.entries())
