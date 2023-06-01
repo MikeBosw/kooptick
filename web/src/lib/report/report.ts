@@ -85,7 +85,7 @@ async function sleep(ms: number) {
 type ChunkedLoopOptions<V> = {
   readonly chunkMillisGiveOrTake: number
   readonly pauseMillis: number
-  readonly loopEffect: { general: string; specific: (item: V) => string }
+  readonly loopEffect: { overall: string; specific: (item: V) => string }
   readonly shouldExitFn: () => boolean
   readonly shouldLog: boolean
 }
@@ -134,7 +134,7 @@ const loggingOn = (key: string) => ({
 export const forEachInArray = async <V>(
   {
     chunkMillisGiveOrTake,
-    loopEffect: { general: generalDesc, specific: specificDesc },
+    loopEffect: { overall: generalDesc, specific: specificDesc },
     pauseMillis,
     shouldExitFn,
     shouldLog,
@@ -190,17 +190,18 @@ export const forEachInArray = async <V>(
     console.log(`IncrementalLoop[${generalDesc}]: cancelled`)
     return
   }
+  const totalMs = moment().diff(loopStart)
   shouldLog &&
     loggingOn(`end-${generalDesc}`)
       .atMostOnceEvery(5000)
       .log(
-        `IncrementalLoop[${generalDesc}]: ran ${chunks} chunk${ifPlural(
+        `IncrementalLoop[${generalDesc}]: ran all ${chunks} chunk${ifPlural(
           chunks,
           "s",
           ""
-        )} of work at ${moment().diff(loopStart) / chunks}ms per chunk (avg), min ${Math.round(
+        )} of work at ${totalMs / chunks}ms per chunk (avg), min ${Math.round(
           minDuration
-        )}ms, max ${Math.round(maxDuration)}ms`
+        )}ms, max ${Math.round(maxDuration)}ms, total ${totalMs}ms`
       )
 }
 
@@ -217,9 +218,9 @@ export const toReport = async (
   const financialsByProperty = new Map<string, Financials>()
   await forEachInMap(
     {
-      chunkMillisGiveOrTake: 75,
+      chunkMillisGiveOrTake: 100,
       pauseMillis: 50,
-      loopEffect: { general: "compute realties", specific: ([k]) => `compute realty ${k}` },
+      loopEffect: { overall: "compute realties", specific: ([k]) => `compute realty ${k}` },
       shouldExitFn: isCancelledFn,
       shouldLog: true,
     },
@@ -237,10 +238,10 @@ export const toReport = async (
       const finances = be(financialsByProperty.get(realtyId))
       await forEachInArray(
         {
-          chunkMillisGiveOrTake: 75,
+          chunkMillisGiveOrTake: 100,
           pauseMillis: 50,
           loopEffect: {
-            general: "compute bookings for one realty",
+            overall: "compute bookings for one realty",
             specific: (b) => `compute booking ${b.id} for realty ${realtyId}`,
           },
           shouldExitFn: isCancelledFn,
@@ -265,9 +266,9 @@ export const toReport = async (
       await forEachInArray(
         {
           pauseMillis: 50,
-          chunkMillisGiveOrTake: 75,
+          chunkMillisGiveOrTake: 100,
           loopEffect: {
-            general: "compute activities for one realty",
+            overall: "compute activities for one realty",
             specific: (a) => `compute activity ${a.id} for realty ${realtyId}`,
           },
           shouldExitFn: isCancelledFn,
@@ -285,6 +286,7 @@ export const toReport = async (
     console.log("report cancelled")
     return "cancelled"
   }
+  const beforeTotal = moment()
   const totalFinancials = Array.from(financialsByProperty.values()).reduce(
     (a, b) => ({
       managementFeeCents: a.managementFeeCents + b.managementFeeCents,
@@ -301,21 +303,57 @@ export const toReport = async (
       payoutCents: 0,
     }
   )
-  const totalInvoiceAmountComputedAnotherWay = invoices
-    .map((invoice) => computeInvoiceAmountCentsNoCache(invoice))
-    .reduce((a, b) => a + b, 0)
+  console.log(`calculated total financials in ${moment().diff(beforeTotal)}ms`)
+  const beforeInvoiceAmount = moment()
+  let totalInvoiceAmountComputedAnotherWay = 0
+  await forEachInArray(
+    {
+      shouldLog: false,
+      chunkMillisGiveOrTake: 100,
+      loopEffect: {
+        overall: "compute total invoice amounts",
+        specific: (invoice) => `compute amount for invoice ${invoice.id}`,
+      },
+      pauseMillis: 50,
+      shouldExitFn: isCancelledFn,
+    },
+    invoices,
+    async (invoice) => {
+      totalInvoiceAmountComputedAnotherWay += computeInvoiceAmountCentsNoCache(invoice)
+    }
+  )
+  console.log(
+    `calculated independent total invoice amount in ${moment().diff(beforeInvoiceAmount)}ms`
+  )
+  const beforePayoutAmount = moment()
+  let totalPayoutComputerAnotherWay = 0
+  await forEachInArray(
+    {
+      shouldLog: false,
+      chunkMillisGiveOrTake: 100,
+      loopEffect: {
+        overall: "compute total payout amounts",
+        specific: (invoice) => `compute payout for invoice ${invoice.id}`,
+      },
+      pauseMillis: 50,
+      shouldExitFn: isCancelledFn,
+    },
+    invoices,
+    async (invoice) => {
+      totalPayoutComputerAnotherWay += computeInvoicePayoutCents(invoice)
+    }
+  )
 
-  const totalPayoutComputerAnotherWay = invoices
-    .map((invoice) => computeInvoicePayoutCents(invoice))
-    .reduce((a, b) => a + b, 0)
-
+  console.log(
+    `calculated independent total payout amount in ${moment().diff(beforePayoutAmount)}ms`
+  )
   console.log({
     totalFinancials,
     totalIncomeCents: totalFinancials.incomeCents,
     totalInvoiceAmountComputedAnotherWay,
     totalPayoutComputerAnotherWay,
   })
-
+  const beforeRows = moment()
   const rows: ReadonlyArray<ReportRow> = Array.from(financialsByProperty.entries())
     .map(([realtyId, financials]) => {
       const realty = be(realtyById.get(realtyId))
@@ -348,6 +386,7 @@ export const toReport = async (
         cleaningFees: centsToDollarStringUnadorned(totalFinancials.cleaningFeeCents),
       } as ReportRow,
     ])
+  console.log(`constructed rows in ${moment().diff(beforeRows)}ms`)
   const report: Report = {
     rows,
     headers: [
