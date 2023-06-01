@@ -91,7 +91,7 @@ export const toReport = async (
   console.log("report gen: line items extracted at", new Date().getTime())
   const financialsByProperty = new Map<string, Financials>()
   const bookingIds = new Set(bookings.map((b) => b.id))
-  const activityIds = new Set(activities.map((a) => a.id))
+  const activityIds = new Set(activities.map((a) => a.invoiceActivityId))
 
   await forEachInMap(
     lineItemsByRealtyId,
@@ -133,7 +133,7 @@ export const toReport = async (
         activities,
         chunkedLoop(
           "compute activities for one realty",
-          (a) => `compute activity ${a.id} for realty ${realtyId}`,
+          (a) => `compute activity ${a.invoiceActivityId} for realty ${realtyId}`,
           isCancelledFn
         ),
         async (activity) => {
@@ -194,7 +194,7 @@ export const toReport = async (
           totalBookingIncomeIgnored += b.valuation.computeIncomeCents(b, b.context)
         })
       invoice.activities
-        .filter((a) => !activityIds.has(a.id))
+        .filter((a) => !activityIds.has(a.invoiceActivityId))
         .forEach((a) => {
           totalInvoiceAmountComputedAnotherWay += a.costCents
           totalActivityFeesIgnored += a.costCents
@@ -250,6 +250,7 @@ export const toReport = async (
     totalBookingIncomeIgnored,
     totalActivityFeesIgnored,
     totalAmountIgnored: totalBookingIncomeIgnored + totalActivityFeesIgnored,
+    totalOff: totalInvoiceAmountComputedAnotherWay - totalFinancials.incomeCents,
   })
   const beforeRows = moment()
   const rows: ReadonlyArray<ReportRow> = Array.from(financialsByProperty.entries())
@@ -304,14 +305,7 @@ export const toReport = async (
 }
 
 export const getBookingsBetween = (i: InvoiceComposite, startDate: Moment, endDate: Moment) =>
-  i.bookings.filter((b) => {
-    if (moment(b.startTs).isBetween(startDate, endDate)) {
-      return true
-    }
-    return (
-      moment(b.startTs).toDate().toLocaleDateString() === startDate.toDate().toLocaleDateString()
-    )
-  })
+  i.bookings.filter((b) => moment(b.startTs).isBetween(startDate, endDate))
 
 export const getActivitiesBetween = (i: InvoiceComposite, startDate: Moment, endDate: Moment) =>
   i.activities.filter((a) => moment(a.happenedTs).isBetween(startDate, endDate))
