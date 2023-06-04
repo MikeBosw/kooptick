@@ -421,7 +421,7 @@ const DownloadIt: React.FunctionComponent<{
             alerter.tellKooptian(
               `Your report has been downloaded, but there may be a discrepancy of ${centsToDollarString(
                 Math.abs(progress.verification.totalOff)
-              )}. Kooptick has been notified of this issue.`,
+              )}. Kooptick has been notified of this discrepancy.`,
               "info"
             )
           } else {
