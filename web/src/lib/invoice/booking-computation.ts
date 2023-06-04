@@ -303,6 +303,17 @@ const findFeeInBooking = (
   return { name, cents }
 }
 
+const keyOf = ({
+  booking,
+  context,
+  overrides,
+}: {
+  booking?: HasBookingFields
+  context?: BookingValuationContext
+  overrides: "apply-overrides" | "ignore-overrides"
+}): string =>
+  `${overrides}-${context?.platform}-cfc${context?.cleaningFeeCents}-mr${context?.managementRate}-${booking?.id}-${booking?.revision}`
+
 class BookingValuationImpl implements BookingValuation {
   // We would run into bugs here if/when they ever changed a fee field's var name and there were
   // other fees whose expressions referenced that fee.
@@ -313,6 +324,7 @@ class BookingValuationImpl implements BookingValuation {
   public readonly namedFees: BookingNamedFees
   public readonly isDefault: boolean
   public readonly isPlaceholder: boolean
+  private readonly scopeCache = new Map<string, Record<string, number>>()
 
   constructor(
     isDefault: boolean,
@@ -452,6 +464,14 @@ class BookingValuationImpl implements BookingValuation {
     booking?: HasBookingFields,
     context?: BookingValuationContext
   ): Record<string, number> {
+    const key: string = keyOf({ overrides, booking, context })
+    if (booking?.revision) {
+      const cached = this.scopeCache.get(key)
+      if (cached) {
+        return cached
+      }
+    }
+    // add eviction logic
     const scope: Record<string, number> = {}
     scope[JUST_THE_RENT] = booking ? computeGuestPaymentCents(booking) / 100 : 0
     const applyOverrides = overrides === "apply-overrides"
@@ -511,6 +531,9 @@ class BookingValuationImpl implements BookingValuation {
       }
       scope[f.getId()] = compute(f)
     })
+    if (booking?.revision) {
+      this.scopeCache.set(key, scope)
+    }
     return scope
   }
 

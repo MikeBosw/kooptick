@@ -31,6 +31,7 @@ type BookingFromKtg = Pick<
   BookingKtg,
   "id" | "start_ts" | "end_ts" | "revenue_cents" | "guest_first_name" | "guest_last_name" | "status"
 > & {
+  revision?: number
   revision_ts?: number
   named_fees_blob?: Maybe<Pick<RawJson, "blob">>
 }
@@ -80,5 +81,6 @@ export const bookingFromKtg = (b: BookingFromKtg): Booking => {
     blob: {
       b,
     },
+    revision: b.revision,
   }
 }
