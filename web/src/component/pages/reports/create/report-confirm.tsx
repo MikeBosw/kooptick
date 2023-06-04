@@ -54,6 +54,7 @@ import ContainedTextButton from "../../../contained-text-button"
 import { useTheme } from "@mui/styles"
 import CancelIcon from "@mui/icons-material/Cancel"
 import { sleep } from "../../../../lib/async/async"
+import { centsToDollarString } from "../../../../lib/money/money"
 
 const styles = (theme: Theme) => ({
   featureRowInnards: {
@@ -404,8 +405,28 @@ const DownloadIt: React.FunctionComponent<{
           }
           progressRef.current = update(progressRef.current || NO_REPORT_PROGRESS)
         })
-        if (progressRef.current?.done) {
-          alerter.tellKooptian("Your report has been downloaded.", "info")
+        const progress = progressRef.current
+        if (progress?.done) {
+          if (progress.verification.totalOff > 1) {
+            alerter.alertAdmin(
+              "generated report had a discrepancy of 1 or more cents",
+              JSON.stringify({
+                progress,
+                dates: {
+                  from: startDate.toISOString(true),
+                  to: endDate.toISOString(true),
+                },
+              })
+            )
+            alerter.tellKooptian(
+              `Your report has been downloaded, but there may be a discrepancy of ${centsToDollarString(
+                Math.abs(progress.verification.totalOff)
+              )}. Kooptick has been notified of this issue.`,
+              "info"
+            )
+          } else {
+            alerter.tellKooptian("Your report has been downloaded.", "info")
+          }
         } else {
           alerter.tellKooptian("Your report was cancelled.", "info")
         }

@@ -242,16 +242,8 @@ export const toReport = async (
   console.log(
     `calculated independent total invoice amounts in ${moment().diff(beforeInvoiceAmount)}ms`
   )
-  console.log({
-    totalFinancials,
-    totalIncomeCents: totalFinancials.incomeCents,
-    totalInvoiceAmountComputedAnotherWay,
-    totalPayoutComputerAnotherWay,
-    totalBookingIncomeIgnored,
-    totalActivityFeesIgnored,
-    totalAmountIgnored: totalBookingIncomeIgnored + totalActivityFeesIgnored,
-    totalOff: totalInvoiceAmountComputedAnotherWay - totalFinancials.incomeCents,
-  })
+  const totalOff = totalInvoiceAmountComputedAnotherWay - totalFinancials.incomeCents
+  const fractionOff = totalOff / (totalFinancials.incomeCents || 1)
   const beforeRows = moment()
   const rows: ReadonlyArray<ReportRow> = Array.from(financialsByProperty.entries())
     .map(([realtyId, financials]) => {
@@ -300,7 +292,22 @@ export const toReport = async (
   }
   const end = new Date().getTime()
   console.log("report gen: finished", moment(end).diff(moment(began)), "ms later at", end)
-  updateProgress((report) => ({ ...report, done: true }))
+  console.log({
+    totalFinancials,
+    totalIncomeCents: totalFinancials.incomeCents,
+    totalInvoiceAmountComputedAnotherWay,
+    totalPayoutComputerAnotherWay,
+    totalBookingIncomeIgnored,
+    totalActivityFeesIgnored,
+    totalAmountIgnored: totalBookingIncomeIgnored + totalActivityFeesIgnored,
+    totalOff,
+    fractionOff,
+  })
+  updateProgress(({ verification, ...rest }) => ({
+    ...rest,
+    done: true,
+    verification: { ...verification, totalOff, fractionOff },
+  }))
   return report
 }
 
@@ -317,14 +324,18 @@ export type ReportProgress = {
   verification: {
     invoiceNetsDone: number
     payoutsDone: number
+    totalOff: number
+    fractionOff: number
   }
   done: boolean
 }
 
-export const NO_REPORT_PROGRESS = {
+export const NO_REPORT_PROGRESS: ReportProgress = {
   verification: {
     payoutsDone: 0,
     invoiceNetsDone: 0,
+    totalOff: 0,
+    fractionOff: 0,
   },
   generation: {
     realtiesComputed: 0,
