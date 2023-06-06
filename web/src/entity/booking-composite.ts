@@ -31,6 +31,7 @@ export const BookingCompositeMeta = entityMetaFactory<BookingComposite>(() => ({
     context: { name: "Context" },
     realty: { name: "Property", contentType: "complex" },
     hasFinancials: { name: "Payment Known" },
+    revision: { name: "Version", contentType: "numeric" },
   },
 }))
 
