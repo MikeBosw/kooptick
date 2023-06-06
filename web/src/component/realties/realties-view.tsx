@@ -139,7 +139,7 @@ const RealtiesView: React.FunctionComponent = () => {
     <EntityView<RealtyComposite, KooptianRealties>
       useStream={useFreshBookingStream}
       getEntities={(d) => getRealties(d)?.filter((r) => !r.archived && !!r.client)}
-      fields={["name", "client"]}
+      fields={["name", "address", "client"]}
       meta={meta}
     />
   )
