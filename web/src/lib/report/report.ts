@@ -281,6 +281,7 @@ export const toReport = async (
         income: centsToDollarStringUnadorned(totalFinancials.incomeCents),
         managementFees: centsToDollarStringUnadorned(totalFinancials.managementFeeCents),
         cleaningFees: centsToDollarStringUnadorned(totalFinancials.cleaningFeeCents),
+        ownerExpenseCents: centsToDollarStringUnadorned(totalFinancials.ownerExpenseCents),
       } as ReportRow,
     ])
   console.log(`constructed rows in ${moment().diff(beforeRows)}ms`)
@@ -292,6 +293,7 @@ export const toReport = async (
       { column: "managementFees", label: "Management Fees" },
       { column: "cleaningFees", label: "Cleaning Fees" },
       { column: "miscTaxesAndFees", label: "Taxes & Platform Fees" },
+      { column: "ownerExpenseCents", label: "Maintenance Expenses" },
       { column: "totalTaxesAndFees", label: "Total Taxes & Fees" },
       { column: "income", label: "Owner Income" },
     ],
