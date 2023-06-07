@@ -41,6 +41,7 @@ import moment from "moment"
 import { useAlerts } from "../../../../lib/alerts/alerts-context"
 import Confirm from "../../../confirm/confirm"
 import { useAuth } from "../../../../lib/auth/auth-context"
+import { AUTH0_BYPASS } from "../../../../lib/auth/auth-dev"
 
 Arrays.extend()
 
@@ -508,6 +509,10 @@ const InvoicePage: React.FunctionComponent = () => {
       return
     }
     setDidUpdateViewTs(id)
+    if (AUTH0_BYPASS && kooptian) {
+      // do not increase this counter when viewing as admin
+      return
+    }
     updateInvoice(invoice, { whenLastViewed: moment() }).catch((e) => {
       console.error("failed to update last-view timestamp for this invoice", { e })
     })
