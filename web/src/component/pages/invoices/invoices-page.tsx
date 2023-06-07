@@ -593,7 +593,7 @@ const InvoicesPage: React.FunctionComponent = () => {
     isNarrow ? noFields : mediumFields.concat(isWide ? wideFields : noFields)
   )
 
-  const showReports = hasBetaFeatures
+  const showReports = !!invoiceCount
   // has beta features, ya, but we should at some confirm it is not a new Kooptian, need to check
   // for that w/o causing flicker
   return (
