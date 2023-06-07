@@ -26,8 +26,9 @@ export type ReportRow = {
   payouts: string
   managementFees: string
   cleaningFees: string
-  miscOwnerExpenses: string
-  totalOwnerExpenses: string
+  miscTaxesAndFees: string
+  ownerExpenseCents: string
+  totalTaxesAndFees: string
   income: string
 }
 
@@ -43,7 +44,7 @@ type LineItemsByRealtyId = ReadonlyMap<
   { bookings: readonly BookingComposite[]; activities: readonly ActivityComposite[] }
 >
 
-const toPropertyLineItems = (
+export const toRealtyLineItems = (
   bookings: ReadonlyArray<BookingComposite>,
   activities: ReadonlyArray<ActivityComposite>
 ): { lineItemsByRealtyId: LineItemsByRealtyId; realtyById: Map<string, Realty> } => {
@@ -72,7 +73,8 @@ const toPropertyLineItems = (
 
 type Financials = {
   payoutCents: number
-  totalOwnerExpenseCents: number
+  totalTaxAndFeeCents: number
+  ownerExpenseCents: number
   incomeCents: number
   cleaningFeeCents: number
   managementFeeCents: number
@@ -87,7 +89,7 @@ export const toReport = async (
 ): Promise<Report | "cancelled"> => {
   const began = new Date().getTime()
   console.log("report gen: begin at", began)
-  const { lineItemsByRealtyId, realtyById } = toPropertyLineItems(bookings, activities)
+  const { lineItemsByRealtyId, realtyById } = toRealtyLineItems(bookings, activities)
   console.log("report gen: line items extracted at", new Date().getTime())
   const financialsByProperty = new Map<string, Financials>()
   const bookingIds = new Set(bookings.map((b) => b.id))
@@ -100,7 +102,8 @@ export const toReport = async (
       if (!financialsByProperty.has(realtyId)) {
         financialsByProperty.set(realtyId, {
           payoutCents: 0,
-          totalOwnerExpenseCents: 0,
+          ownerExpenseCents: 0,
+          totalTaxAndFeeCents: 0,
           incomeCents: 0,
           managementFeeCents: 0,
           cleaningFeeCents: 0,
@@ -123,7 +126,7 @@ export const toReport = async (
           const management =
             booking.valuation.computeFeeCents(MANAGEMENT_FEE, booking, context) || 0
           finances.payoutCents += payout
-          finances.totalOwnerExpenseCents += expenses
+          finances.totalTaxAndFeeCents += expenses
           finances.incomeCents += income
           finances.cleaningFeeCents += cleaning
           finances.managementFeeCents += management
@@ -137,7 +140,7 @@ export const toReport = async (
           isCancelledFn
         ),
         async (activity) => {
-          finances.totalOwnerExpenseCents += activity.costCents
+          finances.ownerExpenseCents += activity.costCents
           finances.incomeCents -= activity.costCents
         }
       )
@@ -156,16 +159,18 @@ export const toReport = async (
   }
   const beforeTotal = moment()
   const totalFinancials = Array.from(financialsByProperty.values()).reduce(
-    (a, b) => ({
+    (a: Financials, b: Financials) => ({
       managementFeeCents: a.managementFeeCents + b.managementFeeCents,
-      totalOwnerExpenseCents: a.totalOwnerExpenseCents + b.totalOwnerExpenseCents,
+      ownerExpenseCents: a.ownerExpenseCents + b.ownerExpenseCents,
+      totalTaxAndFeeCents: a.totalTaxAndFeeCents + b.totalTaxAndFeeCents,
       incomeCents: a.incomeCents + b.incomeCents,
       cleaningFeeCents: a.cleaningFeeCents + b.cleaningFeeCents,
       payoutCents: a.payoutCents + b.payoutCents,
     }),
     {
       managementFeeCents: 0,
-      totalOwnerExpenseCents: 0,
+      totalTaxAndFeeCents: 0,
+      ownerExpenseCents: 0,
       incomeCents: 0,
       cleaningFeeCents: 0,
       payoutCents: 0,
@@ -251,12 +256,13 @@ export const toReport = async (
       return {
         realty: realty.name,
         payouts: centsToDollarStringUnadorned(financials.payoutCents),
-        miscOwnerExpenses: centsToDollarStringUnadorned(
-          financials.totalOwnerExpenseCents -
+        miscTaxesAndFees: centsToDollarStringUnadorned(
+          financials.totalTaxAndFeeCents -
             financials.managementFeeCents -
             financials.cleaningFeeCents
         ),
-        totalOwnerExpenses: centsToDollarStringUnadorned(financials.totalOwnerExpenseCents),
+        ownerExpenseCents: centsToDollarStringUnadorned(financials.ownerExpenseCents),
+        totalTaxesAndFees: centsToDollarStringUnadorned(financials.totalTaxAndFeeCents),
         income: centsToDollarStringUnadorned(financials.incomeCents),
         managementFees: centsToDollarStringUnadorned(financials.managementFeeCents),
         cleaningFees: centsToDollarStringUnadorned(financials.cleaningFeeCents),
@@ -266,12 +272,12 @@ export const toReport = async (
       {
         realty: "Total",
         payouts: centsToDollarStringUnadorned(totalFinancials.payoutCents),
-        miscOwnerExpenses: centsToDollarStringUnadorned(
-          totalFinancials.totalOwnerExpenseCents -
+        miscTaxesAndFees: centsToDollarStringUnadorned(
+          totalFinancials.totalTaxAndFeeCents -
             totalFinancials.managementFeeCents -
             totalFinancials.cleaningFeeCents
         ),
-        totalOwnerExpenses: centsToDollarStringUnadorned(totalFinancials.totalOwnerExpenseCents),
+        totalTaxesAndFees: centsToDollarStringUnadorned(totalFinancials.totalTaxAndFeeCents),
         income: centsToDollarStringUnadorned(totalFinancials.incomeCents),
         managementFees: centsToDollarStringUnadorned(totalFinancials.managementFeeCents),
         cleaningFees: centsToDollarStringUnadorned(totalFinancials.cleaningFeeCents),
@@ -283,11 +289,11 @@ export const toReport = async (
     headers: [
       { column: "realty", label: "Property" },
       { column: "payouts", label: "Payouts" },
-      { column: "cleaningFees", label: "Cleaning Fees" },
       { column: "managementFees", label: "Management Fees" },
-      { column: "miscOwnerExpenses", label: "Owner Expenses (misc)" },
-      { column: "totalOwnerExpenses", label: "Owner Expenses (total)" },
-      { column: "income", label: "Net Owner Income" },
+      { column: "cleaningFees", label: "Cleaning Fees" },
+      { column: "miscTaxesAndFees", label: "Taxes & Platform Fees" },
+      { column: "totalTaxesAndFees", label: "Total Taxes & Fees" },
+      { column: "income", label: "Owner Income" },
     ],
   }
   const end = new Date().getTime()
@@ -372,12 +378,16 @@ export const downloadCsvOrTsv = async (
   const columnSuffix = mode === "csv" ? "\"" : ""
   const header =
     columnPrefix +
-    report.headers.map((h) => h.label.replaceAll(columnSeparator, "")).join(columnSeparator) +
+    report.headers
+      .map((h) => h.label.replaceAll(columnSeparator, "").replaceAll("\n", ""))
+      .join(columnSeparator) +
     columnSuffix
   const rows = report.rows.map(
     (r) =>
       columnPrefix +
-      report.headers.map((h) => r[h.column].replaceAll(columnSeparator, "")).join(columnSeparator) +
+      report.headers
+        .map((h) => r[h.column].replaceAll(columnSeparator, "").replaceAll("\n", ""))
+        .join(columnSeparator) +
       columnSuffix
   )
   const output = [header, rows.join("\n")].join("\n") + "\n"
