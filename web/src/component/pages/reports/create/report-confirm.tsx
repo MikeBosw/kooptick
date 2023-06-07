@@ -55,6 +55,7 @@ import { useTheme } from "@mui/styles"
 import CancelIcon from "@mui/icons-material/Cancel"
 import { sleep } from "../../../../lib/async/async"
 import { centsToDollarString } from "../../../../lib/money/money"
+import { useLoadingOverlayEffect } from "../../../../lib/loading/loading-context"
 
 const styles = (theme: Theme) => ({
   featureRowInnards: {
@@ -560,7 +561,7 @@ export const ReportConfirmView: React.FunctionComponent<{
 }> = ({ invoicesInRange, dates, clients, back }) => {
   const { alerter } = useAlerts()
   const { invoiceIds } = extractInvoiceIds(invoicesInRange, clients)
-  const { data } = useInvoicesHeavy("excludeDeleted", {
+  const { data, error } = useInvoicesHeavy("excludeDeleted", {
     id: {
       _in: Array.from(invoiceIds),
     },
@@ -581,6 +582,9 @@ export const ReportConfirmView: React.FunctionComponent<{
         },
       }
     )
+  })
+  useLoadingOverlayEffect("report-confirm page awaiting bookings and activity", {
+    loadingBookingsAndActivity: !data && !error,
   })
 
   const tally = tallyInvoices(data?.invoices ?? [], excludedInvoiceIds)
