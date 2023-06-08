@@ -109,6 +109,10 @@ const NoobieHelper: React.FunctionComponent<{ invoice?: InvoiceComposite }> = ({
     const { invoiceEditor: oldInvoiceEditor, ...oldViews } = views || {
       invoiceEditor: { hasEverEditedLogo: false, hasEverEditedManagementFee: false },
     }
+    if (AUTH0_BYPASS) {
+      console.log("not updating hasEverSeenWelcomePopUp because in admin mode")
+      return
+    }
     updatePrefs({
       ...oldPrefs,
       views: { ...oldViews, invoiceEditor: { ...oldInvoiceEditor, hasEverSeenWelcomePopUp: true } },
