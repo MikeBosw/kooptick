@@ -525,7 +525,11 @@ const InvoicePage: React.FunctionComponent = () => {
     if (!kooptian || !invoice) {
       return
     }
-    alerter.mentionToAdmin(`viewing invoice "${invoice.name}"`, "")
+    if (AUTH0_BYPASS) {
+      alerter.mentionToAdmin(`admin is examining invoice "${invoice.name}"`, "")
+    } else {
+      alerter.mentionToAdmin(`viewing invoice "${invoice.name}"`, "")
+    }
   }, [kooptian, invoice])
 
   return (
