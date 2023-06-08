@@ -282,22 +282,21 @@ Kooptick
                 """
 Hi,
 
-I see that you've imported several properties from Hostfully and successfully created five test \
-invoices, which is excellent. If you'll indulge me, I'd like to explain what's on offer for you as \
-an early adopter. My name is Michael, by the way 👋 I'm one of the founders.
+I see that you've successfully created five test invoices, which is excellent.
 
-Kooptick might work for you with its out-of-the-box settings. If so, great. If not, though, we can \
-help a great deal - and that's sort of the idea, in fact. Unlike with other accounting apps \
-(QuickBooks, Hostfully reports, etc), Kooptick can be configured on your behalf, tailored for your \
-specific practices. Feel free to chat with us about how you'd like invoices to be calculated - or \
-ask us for ideas if you're not sure - and we can configure things accordingly.
+Unlike with other accounting apps (QuickBooks, Hostfully reports, etc), Kooptick can be configured \
+<i>on your behalf</i>, tailored by us for your specific practices. Kooptick might work for you \
+with its out-of-the-box settings. If so, great. If not, though, we can help a great deal - and \
+that's sort of the idea. Feel free to chat with us about how you'd like invoices to be calculated \
+- or ask us for ideas if you're not sure - and we can configure Kooptick for you accordingly. My \
+name is Michael, by the way 👋 I'm one of the founders.
 
-When feasible, brand new features can also be added based on your needs. That is an advantage \
-exclusive to our early-bird clients. At this stage, it's a bit like having an in-house software \
-engineer working to automate your business, except that it's $99 a month. The reason for this of \
-course is that your feedback helps me to develop our product.
+In some cases we can even create new features based on your needs. That is an advantage exclusive \
+to our early-bird clients. At this stage, it's a bit like having an in-house software engineer \
+working to automate your business, except that it's $99 a month. The reason for this of course is \
+that your feedback helps me to develop our product.
 
-For instance, how is your business doing, and how do you track that, ideally? Thanks to feedback \
+For instance: how is your business doing, and how do you track that, ideally? Thanks to feedback \
 from my co-founder, whose 70+ properties have been invoiced via Kooptick for years, the app now \
 features exportable <a href="https://www.kooptick.com/reports/create">reports</a> based on past \
 invoices. The reports, again, we can tailor on your behalf so that they show the information you \
