@@ -263,7 +263,7 @@ export const toReport = async (
         ),
         maintenanceCents: centsToDollarStringUnadorned(financials.maintenanceCents),
         totalTaxesAndFees: centsToDollarStringUnadorned(
-          financials.totalTaxAndFeeCents + totalFinancials.maintenanceCents
+          financials.totalTaxAndFeeCents + financials.maintenanceCents
         ),
         income: centsToDollarStringUnadorned(financials.incomeCents),
         managementFees: centsToDollarStringUnadorned(financials.managementFeeCents),
