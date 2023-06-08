@@ -6,6 +6,7 @@ import makeStyles from "@mui/styles/makeStyles"
 import { MIDPOINT_COLOR } from "../lib/theme"
 import Gv from "../component/grid/gv"
 import { useLoadingRouterWithLoadingKey } from "../lib/route/loading-router"
+import { useInvoiceCount } from "../lib/data/invoice-ops"
 
 const styles = () => ({
   midColorIconButton: {
@@ -20,12 +21,16 @@ const useStyles = makeStyles(styles)
 
 const DashboardPage: React.FunctionComponent = () => {
   const classes = useStyles()
+  const { data: invoiceCount, loading } = useInvoiceCount({ where: {} })
   const { goToRoute } = useLoadingRouterWithLoadingKey("dashboard-to-entity-page")
   return (
     <Layout restricted={true} optimisticAuth={true}>
       <Gv>
         <IconButton
-          onClick={() => goToRoute("/invoices", "on-click")}
+          onClick={() =>
+            goToRoute(invoiceCount === 0 ? "/invoices/create-batch" : "/invoices", "on-click")
+          }
+          disabled={loading}
           className={classes.blackIconButton}
           size="large"
         >
@@ -34,6 +39,7 @@ const DashboardPage: React.FunctionComponent = () => {
         </IconButton>
         <IconButton
           onClick={() => goToRoute("/clients", "on-click")}
+          disabled={loading || invoiceCount === 0}
           className={classes.blackIconButton}
           size="large"
         >
@@ -42,6 +48,7 @@ const DashboardPage: React.FunctionComponent = () => {
         </IconButton>
         <IconButton
           onClick={() => goToRoute("/realties", "on-click")}
+          disabled={loading || invoiceCount === 0}
           className={classes.blackIconButton}
           size="large"
         >
