@@ -277,7 +277,9 @@ export const toReport = async (
             totalFinancials.managementFeeCents -
             totalFinancials.cleaningFeeCents
         ),
-        totalTaxesAndFees: centsToDollarStringUnadorned(totalFinancials.totalTaxAndFeeCents),
+        totalTaxesAndFees: centsToDollarStringUnadorned(
+          totalFinancials.totalTaxAndFeeCents + totalFinancials.maintenanceCents
+        ),
         income: centsToDollarStringUnadorned(totalFinancials.incomeCents),
         managementFees: centsToDollarStringUnadorned(totalFinancials.managementFeeCents),
         cleaningFees: centsToDollarStringUnadorned(totalFinancials.cleaningFeeCents),
@@ -293,7 +295,7 @@ export const toReport = async (
       { column: "managementFees", label: "Management Earnings" },
       { column: "cleaningFees", label: "Cleaning" },
       { column: "miscTaxesAndFees", label: "Taxes & Platform" },
-      { column: "maintenanceCents", label: "Maintenance" },
+      { column: "maintenanceCents", label: "Maintenance & Discounts" },
       { column: "totalTaxesAndFees", label: "Taxes & Fees (All)" },
       { column: "income", label: "Owner Income" },
     ],

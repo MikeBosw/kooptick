@@ -32,11 +32,12 @@ import { useRealtyStreamOfClient } from "../../../../lib/data/realty-ops"
 import Realty from "../../../../entity/realty"
 import Arrays from "../../../../lib/arrays"
 import { useAlerts } from "../../../../lib/alerts/alerts-context"
-import moment from "moment"
+import moment, { Moment } from "moment"
 
 Arrays.extend()
 
 const newInvoiceActivity = (
+  range: { start: Moment | null; end: Moment | null },
   meta: EntityMeta<ActivityComposite>,
   realty: Realty
 ): ActivityComposite => ({
@@ -44,7 +45,15 @@ const newInvoiceActivity = (
   kind: "activityComposite",
   name: "",
   details: "",
-  happenedTs: new Date().getTime(),
+  happenedTs:
+    !range.start || !range.end
+      ? new Date().getTime()
+      : range.start
+        .clone()
+        .add(range.end.diff(range.start, "milliseconds") / 2, "milliseconds")
+        .startOf("day")
+        .toDate()
+        .getTime(),
   costCents: 5000,
   realty: realty,
   invoiceActivityId: uuid4(),
@@ -82,7 +91,11 @@ const InvoiceSelectActivities: React.FunctionComponent<{
       if (!clientRealties?.first()) {
         return
       }
-      const blank = newInvoiceActivity(meta, be(clientRealties.first()))
+      const blank = newInvoiceActivity(
+        { start: invoice.intendedStartOfBookings, end: invoice.intendedEndOfBookings },
+        meta,
+        be(clientRealties.first())
+      )
       setRealtySelection(blank.realty)
       setActivity(blank)
       setActivityRendered(renderActivity(blank))
