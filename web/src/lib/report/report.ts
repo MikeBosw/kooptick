@@ -27,7 +27,7 @@ export type ReportRow = {
   managementFees: string
   cleaningFees: string
   miscTaxesAndFees: string
-  ownerExpenseCents: string
+  maintenanceCents: string
   totalTaxesAndFees: string
   income: string
 }
@@ -74,7 +74,7 @@ export const toRealtyLineItems = (
 type Financials = {
   payoutCents: number
   totalTaxAndFeeCents: number
-  ownerExpenseCents: number
+  maintenanceCents: number
   incomeCents: number
   cleaningFeeCents: number
   managementFeeCents: number
@@ -102,7 +102,7 @@ export const toReport = async (
       if (!financialsByProperty.has(realtyId)) {
         financialsByProperty.set(realtyId, {
           payoutCents: 0,
-          ownerExpenseCents: 0,
+          maintenanceCents: 0,
           totalTaxAndFeeCents: 0,
           incomeCents: 0,
           managementFeeCents: 0,
@@ -140,7 +140,8 @@ export const toReport = async (
           isCancelledFn
         ),
         async (activity) => {
-          finances.ownerExpenseCents += activity.costCents
+          finances.maintenanceCents += activity.costCents
+          finances.totalTaxAndFeeCents += activity.costCents
           finances.incomeCents -= activity.costCents
         }
       )
@@ -161,7 +162,7 @@ export const toReport = async (
   const totalFinancials = Array.from(financialsByProperty.values()).reduce(
     (a: Financials, b: Financials) => ({
       managementFeeCents: a.managementFeeCents + b.managementFeeCents,
-      ownerExpenseCents: a.ownerExpenseCents + b.ownerExpenseCents,
+      maintenanceCents: a.maintenanceCents + b.maintenanceCents,
       totalTaxAndFeeCents: a.totalTaxAndFeeCents + b.totalTaxAndFeeCents,
       incomeCents: a.incomeCents + b.incomeCents,
       cleaningFeeCents: a.cleaningFeeCents + b.cleaningFeeCents,
@@ -170,7 +171,7 @@ export const toReport = async (
     {
       managementFeeCents: 0,
       totalTaxAndFeeCents: 0,
-      ownerExpenseCents: 0,
+      maintenanceCents: 0,
       incomeCents: 0,
       cleaningFeeCents: 0,
       payoutCents: 0,
@@ -261,7 +262,7 @@ export const toReport = async (
             financials.managementFeeCents -
             financials.cleaningFeeCents
         ),
-        ownerExpenseCents: centsToDollarStringUnadorned(financials.ownerExpenseCents),
+        maintenanceCents: centsToDollarStringUnadorned(financials.maintenanceCents),
         totalTaxesAndFees: centsToDollarStringUnadorned(financials.totalTaxAndFeeCents),
         income: centsToDollarStringUnadorned(financials.incomeCents),
         managementFees: centsToDollarStringUnadorned(financials.managementFeeCents),
@@ -281,7 +282,7 @@ export const toReport = async (
         income: centsToDollarStringUnadorned(totalFinancials.incomeCents),
         managementFees: centsToDollarStringUnadorned(totalFinancials.managementFeeCents),
         cleaningFees: centsToDollarStringUnadorned(totalFinancials.cleaningFeeCents),
-        ownerExpenseCents: centsToDollarStringUnadorned(totalFinancials.ownerExpenseCents),
+        maintenanceCents: centsToDollarStringUnadorned(totalFinancials.maintenanceCents),
       } as ReportRow,
     ])
   console.log(`constructed rows in ${moment().diff(beforeRows)}ms`)
@@ -293,7 +294,7 @@ export const toReport = async (
       { column: "managementFees", label: "Management Earnings" },
       { column: "cleaningFees", label: "Cleaning" },
       { column: "miscTaxesAndFees", label: "Taxes & Platform" },
-      { column: "ownerExpenseCents", label: "Maintenance" },
+      { column: "maintenanceCents", label: "Maintenance" },
       { column: "totalTaxesAndFees", label: "Taxes & Fees (All)" },
       { column: "income", label: "Owner Income" },
     ],
