@@ -290,11 +290,11 @@ export const toReport = async (
     headers: [
       { column: "realty", label: "Property" },
       { column: "payouts", label: "Payouts" },
-      { column: "managementFees", label: "Management Fees" },
-      { column: "cleaningFees", label: "Cleaning Fees" },
-      { column: "miscTaxesAndFees", label: "Taxes & Platform Fees" },
-      { column: "ownerExpenseCents", label: "Maintenance Expenses" },
-      { column: "totalTaxesAndFees", label: "Total Taxes & Fees" },
+      { column: "managementFees", label: "Management Earnings" },
+      { column: "cleaningFees", label: "Cleaning" },
+      { column: "miscTaxesAndFees", label: "Taxes & Platform" },
+      { column: "ownerExpenseCents", label: "Maintenance" },
+      { column: "totalTaxesAndFees", label: "Taxes & Fees (All)" },
       { column: "income", label: "Owner Income" },
     ],
   }
