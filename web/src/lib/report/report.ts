@@ -141,7 +141,6 @@ export const toReport = async (
         ),
         async (activity) => {
           finances.maintenanceCents += activity.costCents
-          finances.totalTaxAndFeeCents += activity.costCents
           finances.incomeCents -= activity.costCents
         }
       )
