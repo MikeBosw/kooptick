@@ -24,6 +24,7 @@ const PricingGuestPage: React.FunctionComponent = () => {
           <SignInUpLink in />
           or
           <SignInUpLink up />
+          to continue.
         </Gh>
       </Gv>
     </Layout>
