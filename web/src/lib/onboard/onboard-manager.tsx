@@ -36,13 +36,16 @@ const useOnboardedStream = (): KtgResult<"onboarded" | "new" | undefined> =>
     "import_ever_succeeded",
     INIT_EVER_IMPORTED,
     STREAM_EVER_IMPORTED,
-    (data) => {
-      const everSucceeded = !!data.import_request.first()
-      if (!everSucceeded && everSucceeded) {
-        return undefined
-      }
-      return everSucceeded ? "onboarded" : "new"
-    }
+    {
+      reify: (data) => {
+        const everSucceeded = !!data.import_request.first()
+        if (!everSucceeded && everSucceeded) {
+          return undefined
+        }
+        return everSucceeded ? "onboarded" : "new"
+      },
+    },
+    undefined
   )
 
 export const OnboardManager: React.FunctionComponent = () => {

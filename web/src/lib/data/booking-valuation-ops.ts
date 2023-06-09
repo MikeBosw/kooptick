@@ -141,29 +141,32 @@ export const useDefaultBookingValuationStream = () => {
     "default booking valuation",
     INIT_DEFAULT_BOOKING_VALUATION,
     STREAM_DEFAULT_BOOKING_VALUATION,
-    (data) => {
-      const defaults = data.booking_valuation.filter((valuation) => valuation.is_default)
-      if (defaults.length > 1) {
-        alerter.alertAdmin(
-          "more than one default booking valuation exists for Kooptian",
-          `found default booking valuations with the following ids: ${defaults.map((v) => v.id)}`,
-          defaults
-        )
-      }
-      const valid = defaults.filter((v) => {
-        try {
-          bookingValuationFromKtg(v, "validate")
-          return true
-        } catch (e) {
-          alerter.alertAdmin("found invalid default booking valuation", `${JSON.stringify(v)}`, e)
-          return false
+    {
+      reify: (data) => {
+        const defaults = data.booking_valuation.filter((valuation) => valuation.is_default)
+        if (defaults.length > 1) {
+          alerter.alertAdmin(
+            "more than one default booking valuation exists for Kooptian",
+            `found default booking valuations with the following ids: ${defaults.map((v) => v.id)}`,
+            defaults
+          )
         }
-      })
-      if (valid.length === 0) {
-        return undefined
-      }
-      return bookingValuationFromKtg(valid[0], "validate")
-    }
+        const valid = defaults.filter((v) => {
+          try {
+            bookingValuationFromKtg(v, "validate")
+            return true
+          } catch (e) {
+            alerter.alertAdmin("found invalid default booking valuation", `${JSON.stringify(v)}`, e)
+            return false
+          }
+        })
+        if (valid.length === 0) {
+          return undefined
+        }
+        return bookingValuationFromKtg(valid[0], "validate")
+      },
+    },
+    undefined
   )
 }
 

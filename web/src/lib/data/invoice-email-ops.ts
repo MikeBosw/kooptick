@@ -127,8 +127,11 @@ export const useInvoiceEmailRequestCount = (): NamedKtgResult<number> => {
     "invoice email request count",
     INIT_EMAIL_REQUEST_COUNT,
     STREAM_EMAIL_REQUEST_COUNT,
-    (data) => {
-      return data.invoice_email_aggregate.aggregate?.count || -1
-    }
+    {
+      reify: (data) => {
+        return data.invoice_email_aggregate.aggregate?.count || -1
+      },
+    },
+    undefined
   )
 }

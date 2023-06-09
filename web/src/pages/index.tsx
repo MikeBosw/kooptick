@@ -78,9 +78,17 @@ const useLandingImportStream = (): KtgResult<
   return useStream<
     InitLandingImportStateQuery,
     { id: string; ever_succeeded: boolean; most_recent_terminated: boolean } | undefined
-  >("landing_import_state", INIT_LANDING_IMPORT_STATE, STREAM_LANDING_IMPORT_STATE, (data) => {
-    return data.import_request.first()
-  })
+  >(
+    "landing_import_state",
+    INIT_LANDING_IMPORT_STATE,
+    STREAM_LANDING_IMPORT_STATE,
+    {
+      reify: (data) => {
+        return data.import_request.first()
+      },
+    },
+    undefined
+  )
 }
 
 const Home = (): JSX.Element => (

@@ -233,11 +233,14 @@ export const useImportRefreshStream = (): KtgResult<ImportRefreshOrNot> => {
     "import_refreshes",
     INIT_IMPORT_REFRESH_REQUEST,
     STREAM_IMPORT_REFRESH_REQUEST,
-    (info: InitImportRefreshRequestQuery) => {
-      return {
-        refresh: info.import_refresh_request.first(),
-      }
-    }
+    {
+      reify: (info: InitImportRefreshRequestQuery) => {
+        return {
+          refresh: info.import_refresh_request.first(),
+        }
+      },
+    },
+    undefined
   )
 }
 
@@ -248,7 +251,8 @@ export const useImportStream = (): KtgResult<ImportOrNot> => {
     "import_request_lite",
     INIT_IMPORT_STATE,
     STREAM_IMPORT_STATE,
-    (info) => ({ import: info.kooptian.first()?.import_requests.first() })
+    { reify: (info) => ({ import: info.kooptian.first()?.import_requests.first() }) },
+    undefined
   )
 }
 

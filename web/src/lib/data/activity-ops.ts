@@ -45,7 +45,8 @@ export const useActivityBases = (): KtgResult<readonly ActivityBase[]> => {
     "activity_bases",
     INIT_ACTIVITIES,
     STREAM_ACTIVITIES,
-    (data) => data.activity.map((a) => activityTemplateFromKtg(a))
+    { reify: (data) => data.activity.map((a) => activityTemplateFromKtg(a)) },
+    undefined
   )
 }
 

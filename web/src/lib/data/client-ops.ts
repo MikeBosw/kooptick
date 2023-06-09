@@ -145,7 +145,8 @@ export const useClientStream = (): KtgResult<KooptianClients> => {
     "clients",
     INIT_CLIENTS,
     STREAM_CLIENTS,
-    mapToClients
+    { reify: mapToClients },
+    undefined
   )
 }
 
@@ -158,7 +159,7 @@ export const useClientStreamOf = (id?: string): KtgResult<KooptianClients> => {
     `client_${id}`,
     INIT_CLIENT,
     STREAM_CLIENT,
-    mapToClients,
+    { reify: mapToClients },
     { id }
   )
 }

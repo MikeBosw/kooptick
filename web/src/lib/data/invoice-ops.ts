@@ -35,7 +35,7 @@ import JsonSafe from "../json-safe"
 import { useAlerts } from "../alerts/alerts-context"
 import { Alerter, AlertError } from "../alerts/alerts"
 import { InvoiceValuation } from "../../entity/invoice-valuation"
-import { useStream, useStreamLazy } from "./data-ops"
+import { useStreamLazy, useStream } from "./data-ops"
 import ActivityComposite from "../../entity/activity-composite"
 import { IS_DEV } from "../env/env"
 import InvoiceStub from "../../entity/invoice-stub"
@@ -1259,7 +1259,7 @@ export const useInvoice = (invoiceId: string): KtgResult<InvoiceComposite> => {
     `invoice-${invoiceId}`,
     QUERY_ONE,
     SUBSCRIBE_ONE,
-    (info: GetInvoiceQuery) => mapToInvoice(info, alerter),
+    { reify: (info: GetInvoiceQuery) => mapToInvoice(info, alerter) },
     { id: invoiceId }
   )
 }
@@ -1270,7 +1270,7 @@ export const useInvoiceLazy = (invoiceId: string): LazyResult<InvoiceComposite> 
     `invoice-${invoiceId}`,
     QUERY_ONE,
     SUBSCRIBE_ONE,
-    (info: GetInvoiceQuery) => mapToInvoice(info, alerter),
+    { reify: (info: GetInvoiceQuery) => mapToInvoice(info, alerter) },
     { id: invoiceId }
   )
 }
@@ -1301,12 +1301,14 @@ export const useInvoiceBatches = (): KtgResult<readonly InvoiceBatch[]> => {
     "invoice-batches",
     INIT_INVOICE_BATCHES,
     STREAM_INVOICE_BATCHES,
-    (info: InitInvoiceBatchesQuery) =>
-      info.invoice.map((i) => ({
-        createdAt: moment(i.date),
-        start: moment(i.intended_start_of_bookings),
-        end: moment(i.intended_end_of_bookings),
-      })),
+    {
+      reify: (info: InitInvoiceBatchesQuery) =>
+        info.invoice.map((i) => ({
+          createdAt: moment(i.date),
+          start: moment(i.intended_start_of_bookings),
+          end: moment(i.intended_end_of_bookings),
+        })),
+    },
     {}
   )
 }
@@ -1322,7 +1324,7 @@ export const useInvoiceCount = ({
     "invoice-count",
     INIT_INVOICE_COUNT,
     STREAM_INVOICE_COUNT,
-    (info: InitInvoiceCountQuery) => info.invoice_aggregate.aggregate?.count || 0,
+    { reify: (info: InitInvoiceCountQuery) => info.invoice_aggregate.aggregate?.count || 0 },
     { where }
   )
 }
@@ -1336,12 +1338,14 @@ export const useInvoicesOfClient = (
     "invoices",
     INIT_INVOICES,
     STREAM_INVOICES,
-    (info: InitInvoicesQuery, kooptian: Kooptian) => {
-      const invoices = mapToInvoiceStubs(info, alerter)
-      return {
-        invoices: invoices.filter((i) => includeDeleted || !i.deleted),
-        kooptian,
-      }
+    {
+      reify: (info: InitInvoicesQuery, kooptian: Kooptian) => {
+        const invoices = mapToInvoiceStubs(info, alerter)
+        return {
+          invoices: invoices.filter((i) => includeDeleted || !i.deleted),
+          kooptian,
+        }
+      },
     },
     {
       where: {
@@ -1358,12 +1362,15 @@ export const useInvoices = (includeDeleted?: "includeDeleted"): KtgResult<Koopti
     "invoices",
     INIT_INVOICES,
     STREAM_INVOICES,
-    (info: InitInvoicesQuery, kooptian: Kooptian) => {
-      const invoices = mapToInvoiceStubs(info, alerter)
-      return {
-        invoices: invoices.filter((i) => includeDeleted || !i.deleted),
-        kooptian,
-      }
-    }
+    {
+      reify: (info: InitInvoicesQuery, kooptian: Kooptian) => {
+        const invoices = mapToInvoiceStubs(info, alerter)
+        return {
+          invoices: invoices.filter((i) => includeDeleted || !i.deleted),
+          kooptian,
+        }
+      },
+    },
+    undefined
   )
 }

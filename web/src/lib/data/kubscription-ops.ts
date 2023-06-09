@@ -117,17 +117,20 @@ export const useKubscription = (): NamedKtgResult<Kubscription | null> => {
     "kubscription",
     INIT_KUBSCRIPTION,
     STREAM_KUBSCRIPTION,
-    (data) => {
-      const kubscription = data.kooptian_subscription.first()
-      if (!kubscription) {
-        return null
-      }
-      const tierPreferred = kubscription.tier_preferred
-      return {
-        ...kubscription,
-        tier_preferred: kubscriptionTierFromDb(tierPreferred),
-      }
-    }
+    {
+      reify: (data) => {
+        const kubscription = data.kooptian_subscription.first()
+        if (!kubscription) {
+          return null
+        }
+        const tierPreferred = kubscription.tier_preferred
+        return {
+          ...kubscription,
+          tier_preferred: kubscriptionTierFromDb(tierPreferred),
+        }
+      },
+    },
+    undefined
   )
 }
 
@@ -141,9 +144,12 @@ export const useCheckoutSession = (): NamedKtgResult<CheckoutSession | null> => 
     "Stripe checkout session",
     INIT_CHECKOUT_SESSION,
     STREAM_CHECKOUT_SESSION,
-    (data) => {
-      return data.stripe_checkout_session.first() || null
-    }
+    {
+      reify: (data) => {
+        return data.stripe_checkout_session.first() || null
+      },
+    },
+    undefined
   )
 }
 
@@ -152,8 +158,10 @@ export const useKubscriptionPlans = (): NamedKtgResult<KubscriptionPlans> => {
     "kubscription tiers",
     INIT_KUBSCRIPTION_TIERS,
     STREAM_KUBSCRIPTION_TIERS,
-    (data) => {
-      return plansFromKtg(data.kubscription_tier)
+    {
+      reify: (data) => {
+        return plansFromKtg(data.kubscription_tier)
+      },
     },
     "no-username"
   )

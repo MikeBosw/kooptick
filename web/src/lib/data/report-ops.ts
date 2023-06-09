@@ -393,12 +393,14 @@ export const useInvoicesHeavy = (
     "invoices",
     INIT_INVOICES_HEAVY,
     STREAM_INVOICES_HEAVY,
-    (info: InitInvoicesHeavyQuery, kooptian: Kooptian) => {
-      const invoices = mapToInvoices(info, alerter)
-      return {
-        invoices: invoices.filter((i) => deleted === "includeDeleted" || !i.deleted),
-        kooptian,
-      }
+    {
+      reify: (info: InitInvoicesHeavyQuery, kooptian: Kooptian) => {
+        const invoices = mapToInvoices(info, alerter)
+        return {
+          invoices: invoices.filter((i) => deleted === "includeDeleted" || !i.deleted),
+          kooptian,
+        }
+      },
     },
     { includeDeleted: deleted === "includeDeleted", where }
   )

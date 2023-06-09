@@ -318,7 +318,7 @@ export const useRealtyStreamOfClient = (
       `realties_of_client_${client.id}`,
       INIT_REALTIES_OF_CLIENT,
       STREAM_REALTIES_OF_CLIENT,
-      mapToRealties,
+      { reify: mapToRealties },
       { clientId: client.id }
     )
   }
@@ -331,9 +331,12 @@ export const useRealtyClientCheckStream = (): KtgResult<RealtyClientCheck> => {
     "realty_client_check",
     INIT_REALTY_CLIENT_CHECK,
     STREAM_REALTY_CLIENT_CHECK,
-    (data) => ({
-      realties: data.realty,
-    })
+    {
+      reify: (data) => ({
+        realties: data.realty,
+      }),
+    },
+    undefined
   )
 }
 
@@ -355,7 +358,7 @@ export const useRealtyStream = (
     "all_realties",
     INIT_REALTIES,
     STREAM_REALTIES,
-    mapToRealties,
+    { reify: mapToRealties },
     { where }
   )
 }
@@ -370,8 +373,10 @@ export const useRealtyCount = (
     "count_realties",
     INIT_REALTY_COUNT,
     STREAM_REALTY_COUNT,
-    (data) => {
-      return data.realty_aggregate.aggregate?.count || -1
+    {
+      reify: (data) => {
+        return data.realty_aggregate.aggregate?.count || -1
+      },
     },
     { where }
   )

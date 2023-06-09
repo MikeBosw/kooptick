@@ -34,17 +34,25 @@ export const useStreamLazy = <
     name: string,
     init: TypedDocumentNode<InitQuery, V>,
     stream: TypedDocumentNode<SubscriptionFor<InitQuery>, { username: string }>,
-    transform: (data: InitQuery, kooptian: Kooptian) => T,
+    reification: Reification<InitQuery, T>,
     variables?: Omit<V, "username">
   ): LazyResult<T> => {
   return useStreamImpl(
     name,
     init,
     stream,
-    transform,
+    reification,
     { lazy: true, omitUsername: false },
     variables
   )
+}
+
+type Reification<InitQuery extends { readonly __typename?: "query_root" }, T> = {
+  reify: (data: InitQuery, kooptian: Kooptian) => T
+}
+
+type ReificationAsync<InitQuery extends { readonly __typename?: "query_root" }, T> = {
+  reify: (data: InitQuery) => Promise<T>
 }
 
 export const useStream = <
@@ -55,14 +63,14 @@ export const useStream = <
     name: string,
     init: TypedDocumentNode<InitQuery, V>,
     stream: TypedDocumentNode<SubscriptionFor<InitQuery>, { username: string }>,
-    transform: (data: InitQuery, kooptian: Kooptian) => T,
+    reification: Reification<InitQuery, T>,
     variables?: Omit<V, "username"> | "no-username"
   ): NamedKtgResult<T> => {
   const { result } = useStreamImpl(
     name,
     init,
     stream,
-    transform,
+    reification,
     { lazy: false, omitUsername: variables === "no-username" },
     variables === "no-username" ? undefined : variables
   )
@@ -77,7 +85,7 @@ const useStreamImpl = <
     name: string,
     init: TypedDocumentNode<InitQuery, V>,
     stream: TypedDocumentNode<SubscriptionFor<InitQuery>, { username: string }>,
-    transform: (data: InitQuery, kooptian: Kooptian) => T,
+    reification: Reification<InitQuery, T>,
     options: { lazy: boolean; omitUsername: boolean },
     variables?: Omit<V, "username">
   ): LazyResult<T> => {
@@ -120,7 +128,7 @@ const useStreamImpl = <
     queryResult = queryResultLazy
     fetch = () => {
       console.log(`fetching ${name} with vars`, variablesToUse)
-      fetchData({ variables: variablesToUse })
+      fetchData({ variables: variablesToUse }).then()
     }
   }
   const { data: info, error, loading, subscribeToMore } = queryResult
@@ -179,38 +187,90 @@ const useStreamImpl = <
       fetch: () => console.log("fetch called after loading already started, no-op"),
     }
   }
-  let data: T
-  if (info) {
-    try {
-      data = transform(info, kooptian)
-    } catch (e) {
-      console.error(`transformation failed: ${e}`, { info, kooptian })
-      let error: Error
-      if (e instanceof Error) {
-        error = e
-      } else {
-        error = new Error(`${e}`)
+  const reify = (): LazyResult<T> => {
+    let data: T
+    if (info) {
+      try {
+        data = reification.reify(info, kooptian)
+      } catch (e) {
+        console.error(`transformation failed: ${e}`, { info, kooptian })
+        let error: Error
+        if (e instanceof Error) {
+          error = e
+        } else {
+          error = new Error(`${e}`)
+        }
+        return { result: { name, loading: false, error }, fetch }
       }
-      return { result: { name, loading: false, error }, fetch }
-    }
-  } else {
-    if (!recentInfo) {
-      // not loading, no error... and yet, no data. maybe this happens when the query is initiated
-      // the very first time? in any case, it does happen.
-      return { result: { name, loading: true }, fetch }
     } else {
-      // this is just odd. I don't know how we go from having data to no data. use the most recent.
-      data = transform(recentInfo, kooptian)
+      if (!recentInfo) {
+        // not loading, no error... and yet, no data. maybe this happens when the query is initiated
+        // the very first time? in any case, it does happen.
+        return { result: { name, loading: true }, fetch }
+      } else {
+        // this is just odd. I don't know how we go from having data to no data. use the most recent.
+        data = reification.reify(recentInfo, kooptian)
+      }
+    }
+    return {
+      result: {
+        name,
+        data,
+        error,
+        loading,
+      },
+      fetch,
     }
   }
-  return {
-    result: {
-      name,
-      data,
-      error,
-      loading,
-    },
-    fetch,
+  return reify()
+}
+
+export const useStreamAsync = <
+  InitQuery extends { readonly __typename?: "query_root" },
+  T,
+  V extends OperationVariables = Record<string, never>
+>(
+    name: string,
+    init: TypedDocumentNode<InitQuery, V>,
+    stream: TypedDocumentNode<SubscriptionFor<InitQuery>, { username: string }>,
+    reification: ReificationAsync<InitQuery, T>,
+    variables?: Omit<V, "username">
+  ): LazyResult<T> => {
+  const intermediate = useStreamLazy<InitQuery, InitQuery, V>(
+    name,
+    init,
+    stream,
+    { reify: (v) => v },
+    variables
+  )
+  const [reified, setReified] = useState<T>()
+  const { result: resultIntermediate, fetch: fetchIntermediate } = intermediate
+  const [didBeginReification, setDidBeginReification] = useState(false)
+  useEffect(() => {
+    if (didBeginReification || !resultIntermediate.data) {
+      return
+    }
+    setDidBeginReification(true)
+    let cancelled = false
+    reification.reify(resultIntermediate.data).then((reified) => {
+      if (cancelled) {
+        return
+      }
+      setReified(reified)
+    })
+    return () => {
+      cancelled = true
+    }
+  }, [resultIntermediate, resultIntermediate.data, didBeginReification])
+  if (resultIntermediate.loading || reified === undefined || reified === null) {
+    return { result: { name, loading: true }, fetch: fetchIntermediate }
+  } else if (resultIntermediate.error) {
+    return {
+      result: { name, error: resultIntermediate.error, loading: false },
+      fetch: fetchIntermediate,
+    }
+  } else {
+    return { result: { name, data: reified as T, loading: false }, fetch: fetchIntermediate }
   }
 }
 

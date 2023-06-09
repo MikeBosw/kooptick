@@ -101,9 +101,17 @@ export const useCreateKooptianPrefsIfAbsent = (): (() => Promise<void>) => {
 }
 
 export const useKooptianPrefs = (): NamedKtgResult<KooptianPrefs> => {
-  return useStream<InitPrefsQuery, KooptianPrefs>("prefs", INIT_PREFS, STREAM_PREFS, (data) => {
-    return data.kooptian.map((k) => k.prefs).first() || createEmptyKooptianPrefs()
-  })
+  return useStream<InitPrefsQuery, KooptianPrefs>(
+    "prefs",
+    INIT_PREFS,
+    STREAM_PREFS,
+    {
+      reify: (data) => {
+        return data.kooptian.map((k) => k.prefs).first() || createEmptyKooptianPrefs()
+      },
+    },
+    undefined
+  )
 }
 
 export const useUpdateKooptianAttributes = (): ((value: {
@@ -156,17 +164,20 @@ export const useKooptianAttributes = (): NamedKtgResult<KooptianAttributes> => {
     "attributes",
     INIT_ATTRIBUTES,
     STREAM_ATTRIBUTES,
-    (data) => {
-      return (
-        data.kooptian
-          .map((k) => ({
-            waitlisted: k.waitlisted,
-            hasBetaFeatures: k.has_beta_features,
-            timeZone: k.time_zone || undefined,
-          }))
-          .first() || { waitlisted: false, hasBetaFeatures: false }
-      )
-    }
+    {
+      reify: (data) => {
+        return (
+          data.kooptian
+            .map((k) => ({
+              waitlisted: k.waitlisted,
+              hasBetaFeatures: k.has_beta_features,
+              timeZone: k.time_zone || undefined,
+            }))
+            .first() || { waitlisted: false, hasBetaFeatures: false }
+        )
+      },
+    },
+    undefined
   )
 }
 

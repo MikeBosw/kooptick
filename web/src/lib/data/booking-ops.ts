@@ -112,7 +112,7 @@ const STREAM_FRESH_BOOKINGS = gql`
 
 type RealtyRevision = Realty & { revision: number }
 
-const mapToRealties = (
+const mapFreshBookingsToRealties = (
   data: InitFreshBookingsQuery | undefined,
   kooptian: Kooptian
 ): KooptianRealties => {
@@ -198,7 +198,8 @@ export const useFreshBookingStream = (): KtgResult<KooptianRealties> => {
     "fresh_bookings",
     INIT_FRESH_BOOKINGS,
     STREAM_FRESH_BOOKINGS,
-    mapToRealties
+    { reify: mapFreshBookingsToRealties },
+    undefined
   )
 }
 
