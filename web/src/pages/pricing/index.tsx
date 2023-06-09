@@ -4,9 +4,15 @@ import { PricingTable } from "../../component/pricing-table"
 import { useAuth } from "../../lib/auth/auth-context"
 import { AUTH0_BYPASS } from "../../lib/auth/auth-dev"
 import { useAlerts } from "../../lib/alerts/alerts-context"
+import { Onboarded } from "../../lib/onboard/onboarded"
+import ContainedTextButton from "../../component/contained-text-button"
+import Gh from "../../component/grid/gh"
+import Gv from "../../component/grid/gv"
+import { useLoadingRouterWithLoadingKey } from "../../lib/route/loading-router"
 
 const PricingPage: React.FunctionComponent = () => {
   const { kooptian } = useAuth()
+  const router = useLoadingRouterWithLoadingKey("pricing page to onboard page")
   const { alerter } = useAlerts()
   useEffect(() => {
     if (!kooptian) {
@@ -19,9 +25,20 @@ const PricingPage: React.FunctionComponent = () => {
     }
   }, [kooptian])
 
+  const isNoob = Onboarded.getHint() !== "onboarded"
   return (
-    <Layout restricted redirectIfLoggedOut={"/pricing_guest"}>
-      <PricingTable boop={"Offerings"} />
+    <Layout restricted redirectIfLoggedOut={"/pricing_guest"} noControls={isNoob}>
+      <Gv>
+        <PricingTable boop={isNoob ? "" : "Offerings"} />
+        <div />
+        {isNoob && (
+          <Gh>
+            <ContainedTextButton onClick={() => router.goToRoute("/onboard/await", "on-click")}>
+              Continue
+            </ContainedTextButton>
+          </Gh>
+        )}
+      </Gv>
     </Layout>
   )
 }

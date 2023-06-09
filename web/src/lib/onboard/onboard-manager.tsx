@@ -63,7 +63,7 @@ export const OnboardManager: React.FunctionComponent = () => {
       }
       if (auth.getHint() === "signed-in" && !redirected) {
         setRedirected(true)
-        if (route.indexOf("/onboard") < 0) {
+        if (route.indexOf("/onboard") < 0 && route.indexOf("/pricing") < 0) {
           Routes.go(router, "/onboard/await", "non-click")
             .then(() => console.log("(_onboard-manager) went from landing page to /onboard/await"))
             .catch((error) =>
