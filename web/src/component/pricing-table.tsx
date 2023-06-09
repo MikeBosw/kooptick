@@ -86,7 +86,7 @@ const PlanDetails: React.FunctionComponent<{
               <b>{included}</b> Properties Included
             </FeatureRow>
             <FeatureRow mode={"b"}>
-              <b>${incremental}</b> per additional
+              <b>${incremental}</b> per additional property
             </FeatureRow>
             <FeatureRow mode={"a"}>
               <b>Unlimited</b> Bookings

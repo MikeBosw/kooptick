@@ -21,7 +21,7 @@ const PricingPage: React.FunctionComponent = () => {
 
   return (
     <Layout restricted redirectIfLoggedOut={"/pricing_guest"}>
-      <PricingTable boop={"Pricing Options"} />
+      <PricingTable boop={"Offerings"} />
     </Layout>
   )
 }
