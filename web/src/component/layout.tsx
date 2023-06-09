@@ -153,7 +153,8 @@ const Layout: React.FunctionComponent<{
   restricted: boolean
   optimisticAuth?: boolean
   noControls?: boolean
-}> = ({ restricted, optimisticAuth, noControls, children }) => {
+  redirectIfLoggedOut?: string
+}> = ({ restricted, optimisticAuth, noControls, redirectIfLoggedOut, children }) => {
   const classes = useStyles()
   const { alerts } = useAlerts()
   const { kooptian, ktg, loading: loadingAuth, signingIn, auth } = useAuth()
@@ -173,7 +174,7 @@ const Layout: React.FunctionComponent<{
         auth.setSignedInDestination(router.asPath)
       }
       console.log("cannot access this page when logged out; redirecting")
-      Routes.go(router, "/", "non-click").then()
+      Routes.go(router, redirectIfLoggedOut || "/", "non-click").then()
     }
   }, [signingIn, signedIn, loadingAuth])
   const showLoggedInFrame = restricted || signingIn || signedIn
