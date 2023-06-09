@@ -49,6 +49,7 @@ export const useStreamLazy = <
 
 type Reification<InitQuery extends { readonly __typename?: "query_root" }, T> = {
   reify: (data: InitQuery, kooptian: Kooptian) => T
+  getUniqueId?: (data: InitQuery) => { version: number; id: string }
 }
 
 type ReificationAsync<InitQuery extends { readonly __typename?: "query_root" }, T> = {
@@ -96,15 +97,9 @@ const useStreamImpl = <
     }
   }
   const { kooptian, ktg } = useAuth()
-  if (!kooptian) {
-    return {
-      result: { name, loading: false, error: NOT_SIGNED_IN },
-      fetch: () => console.log("fetch called imperatively but not logged in, no-op"),
-    }
-  }
   const [recentInfo, setRecentInfo] = useState<InitQuery>()
   const [subscribed, setSubscribed] = useState(false)
-  const { username } = kooptian
+  const { username } = kooptian || { username: undefined }
   type VariablesWithUsername = V & { username?: string }
   const variablesToUse = options.omitUsername
     ? (variables as VariablesWithUsername)
@@ -158,7 +153,6 @@ const useStreamImpl = <
         optimistic: true,
       })
     }
-    console.log(`subscribing to ${name} stream`)
     subscribeToMore<SubscriptionFor<InitQuery>, VariablesWithUsername>({
       document: stream,
       variables: variablesToUse,
@@ -175,19 +169,25 @@ const useStreamImpl = <
     })
     setSubscribed(true)
   }, [subscribed])
-  if (error) {
-    return {
-      result: { name, error, loading: false },
-      fetch: () => console.log("fetch called after error already returned, no-op"),
-    }
-  }
-  if (loading) {
-    return {
-      result: { name, error, loading },
-      fetch: () => console.log("fetch called after loading already started, no-op"),
-    }
-  }
   const reify = (): LazyResult<T> => {
+    if (!kooptian) {
+      return {
+        result: { name, loading: false, error: NOT_SIGNED_IN },
+        fetch: () => console.log("fetch called imperatively but not logged in, no-op"),
+      }
+    }
+    if (error) {
+      return {
+        result: { name, error, loading: false },
+        fetch: () => console.log("fetch called after error already returned, no-op"),
+      }
+    }
+    if (loading) {
+      return {
+        result: { name, error, loading },
+        fetch: () => console.log("fetch called after loading already started, no-op"),
+      }
+    }
     let data: T
     if (info) {
       try {

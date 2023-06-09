@@ -78,7 +78,6 @@ const NoobieHelper: React.FunctionComponent<{ invoice?: InvoiceComposite }> = ({
   const { data: prefs } = useKooptianPrefs()
   const updatePrefs = useUpdateKooptianPrefs()
   const { alerter } = useAlerts()
-
   useEffect(() => {
     if (!invoice || invoice.bookings.length === 0) {
       // if their invoice shows no bookings, there's no point explaining how formulas work
@@ -97,6 +96,28 @@ const NoobieHelper: React.FunctionComponent<{ invoice?: InvoiceComposite }> = ({
     }, 600)
     return () => clearTimeout(timer)
   }, [invoice, prefs])
+  useEffect(() => {
+    if (showDialog) {
+      // if the dialog is open, we don't want to show the bumper yet
+      return
+    }
+    if (!invoice || invoice.bookings.length === 0) {
+      // if their invoice shows no bookings, there's no point explaining how formulas work
+      return
+    }
+    if (views === undefined) {
+      // if we don't know how many times they've viewed their invoice, we can't make a decision
+      return
+    }
+    if (views > 3) {
+      // they have already seen a few different invoices, let's give it a rest
+      return
+    }
+    const timer = setTimeout(() => {
+      setShowBumper(true)
+    }, 500)
+    return () => clearTimeout(timer)
+  }, [invoice, views, showDialog])
   const classes = useStyles()
 
   const closeDialog = () => {
@@ -125,29 +146,6 @@ const NoobieHelper: React.FunctionComponent<{ invoice?: InvoiceComposite }> = ({
       )
     })
   }
-
-  useEffect(() => {
-    if (showDialog) {
-      // if the dialog is open, we don't want to show the bumper yet
-      return
-    }
-    if (!invoice || invoice.bookings.length === 0) {
-      // if their invoice shows no bookings, there's no point explaining how formulas work
-      return
-    }
-    if (views === undefined) {
-      // if we don't know how many times they've viewed their invoice, we can't make a decision
-      return
-    }
-    if (views > 3) {
-      // they have already seen a few different invoices, let's give it a rest
-      return
-    }
-    const timer = setTimeout(() => {
-      setShowBumper(true)
-    }, 500)
-    return () => clearTimeout(timer)
-  }, [invoice, views, showDialog])
 
   return (
     <span>
@@ -226,7 +224,6 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
   const setBookingToEditSoon = (bookingToEditSoon: string | undefined) => {
     setBookingToEdit(bookingToEditSoon)
   }
-
   if (invoice?.deleted || (!loadingInvoiceStream && !error && !invoice)) {
     return (
       <Card>
@@ -235,7 +232,6 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
       </Card>
     )
   }
-
   if (!defaultBookingValuation) {
     return <span />
   }
