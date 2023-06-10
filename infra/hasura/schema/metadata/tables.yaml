@@ -404,6 +404,7 @@
           kooptian:
             username:
               _eq: X-Hasura-User-Id
+        allow_aggregations: true
 - table:
     name: client
     schema: public
