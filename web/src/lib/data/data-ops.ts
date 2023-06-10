@@ -52,10 +52,6 @@ type Reification<InitQuery extends { readonly __typename?: "query_root" }, T> = 
   getUniqueId?: (data: InitQuery) => { version: number; id: string }
 }
 
-type ReificationAsync<InitQuery extends { readonly __typename?: "query_root" }, T> = {
-  reify: (data: InitQuery) => Promise<T>
-}
-
 export const useStream = <
   InitQuery extends { readonly __typename?: "query_root" },
   T,
@@ -223,55 +219,6 @@ const useStreamImpl = <
     }
   }
   return reify()
-}
-
-export const useStreamAsync = <
-  InitQuery extends { readonly __typename?: "query_root" },
-  T,
-  V extends OperationVariables = Record<string, never>
->(
-    name: string,
-    init: TypedDocumentNode<InitQuery, V>,
-    stream: TypedDocumentNode<SubscriptionFor<InitQuery>, { username: string }>,
-    reification: ReificationAsync<InitQuery, T>,
-    variables?: Omit<V, "username">
-  ): LazyResult<T> => {
-  const intermediate = useStreamLazy<InitQuery, InitQuery, V>(
-    name,
-    init,
-    stream,
-    { reify: (v) => v },
-    variables
-  )
-  const [reified, setReified] = useState<T>()
-  const { result: resultIntermediate, fetch: fetchIntermediate } = intermediate
-  const [didBeginReification, setDidBeginReification] = useState(false)
-  useEffect(() => {
-    if (didBeginReification || !resultIntermediate.data) {
-      return
-    }
-    setDidBeginReification(true)
-    let cancelled = false
-    reification.reify(resultIntermediate.data).then((reified) => {
-      if (cancelled) {
-        return
-      }
-      setReified(reified)
-    })
-    return () => {
-      cancelled = true
-    }
-  }, [resultIntermediate, resultIntermediate.data, didBeginReification])
-  if (resultIntermediate.loading || reified === undefined || reified === null) {
-    return { result: { name, loading: true }, fetch: fetchIntermediate }
-  } else if (resultIntermediate.error) {
-    return {
-      result: { name, error: resultIntermediate.error, loading: false },
-      fetch: fetchIntermediate,
-    }
-  } else {
-    return { result: { name, data: reified as T, loading: false }, fetch: fetchIntermediate }
-  }
 }
 
 type UpdateVars<T> = { kooptian_id?: string; username?: string; value: T }
