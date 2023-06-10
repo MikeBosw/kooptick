@@ -24700,6 +24700,7 @@ export type StreamBlobStorageUrlsSubscription = {
 
 export type InitFreshBookingsQueryVariables = Exact<{
   username: Scalars["String"]
+  where?: InputMaybe<BookingBoolExp>
 }>
 
 export type InitFreshBookingsQuery = {
@@ -24739,6 +24740,7 @@ export type InitFreshBookingsQuery = {
 
 export type StreamFreshBookingsSubscriptionVariables = Exact<{
   username: Scalars["String"]
+  where?: InputMaybe<BookingBoolExp>
 }>
 
 export type StreamFreshBookingsSubscription = {
@@ -27220,11 +27222,11 @@ export type StreamBlobStorageUrlsSubscriptionHookResult = ReturnType<
 export type StreamBlobStorageUrlsSubscriptionResult =
   Apollo.SubscriptionResult<StreamBlobStorageUrlsSubscription>
 export const InitFreshBookingsDocument = gql`
-  query InitFreshBookings($username: String!) {
+  query InitFreshBookings($username: String!, $where: booking_bool_exp = {}) {
     booking(
       where: {
         realty_version: { kooptian: { username: { _eq: $username } } }
-        _and: [{ status: { _nin: ["DECLINED", "BLOCKED", "CLOSED_HOLD"] } }]
+        _and: [{ status: { _nin: ["DECLINED", "BLOCKED", "CLOSED_HOLD"] } }, $where]
       }
     ) {
       id
@@ -27272,6 +27274,7 @@ export const InitFreshBookingsDocument = gql`
  * const { data, loading, error } = useInitFreshBookingsQuery({
  *   variables: {
  *      username: // value for 'username'
+ *      where: // value for 'where'
  *   },
  * });
  */
@@ -27300,7 +27303,7 @@ export type InitFreshBookingsQueryResult = Apollo.QueryResult<
   InitFreshBookingsQueryVariables
 >
 export const StreamFreshBookingsDocument = gql`
-  subscription StreamFreshBookings($username: String!) {
+  subscription StreamFreshBookings($username: String!, $where: booking_bool_exp = {}) {
     booking(
       where: {
         realty_version: { kooptian: { username: { _eq: $username } } }
@@ -27310,6 +27313,7 @@ export const StreamFreshBookingsDocument = gql`
               status: { _nin: ["DECLINED", "BLOCKED", "CLOSED_HOLD"] }
             }
           }
+          $where
         ]
       }
     ) {
@@ -27358,6 +27362,7 @@ export const StreamFreshBookingsDocument = gql`
  * const { data, loading, error } = useStreamFreshBookingsSubscription({
  *   variables: {
  *      username: // value for 'username'
+ *      where: // value for 'where'
  *   },
  * });
  */

@@ -1,5 +1,9 @@
 import { gql } from "@apollo/client"
-import { InitFreshBookingsQuery } from "../../generated/graphql"
+import {
+  BookingBoolExp,
+  InitFreshBookingsQuery,
+  InitFreshBookingsQueryVariables,
+} from "../../generated/graphql"
 import { KtgResult } from "../ktg/ktg"
 import { useStream } from "./data-ops"
 import { KooptianRealties, RealtyBookings } from "./realty-ops"
@@ -25,11 +29,11 @@ import { createComputationContext } from "../invoice/booking-computation"
 import { useDefaultBookingValuationStream } from "./booking-valuation-ops"
 
 const INIT_FRESH_BOOKINGS = gql`
-  query InitFreshBookings($username: String!) {
+  query InitFreshBookings($username: String!, $where: booking_bool_exp = {}) {
     booking(
       where: {
         realty_version: { kooptian: { username: { _eq: $username } } }
-        _and: [{ status: { _nin: ["DECLINED", "BLOCKED", "CLOSED_HOLD"] } }]
+        _and: [{ status: { _nin: ["DECLINED", "BLOCKED", "CLOSED_HOLD"] } }, $where]
       }
     ) {
       id
@@ -65,7 +69,7 @@ const INIT_FRESH_BOOKINGS = gql`
 `
 
 const STREAM_FRESH_BOOKINGS = gql`
-  subscription StreamFreshBookings($username: String!) {
+  subscription StreamFreshBookings($username: String!, $where: booking_bool_exp = {}) {
     booking(
       where: {
         realty_version: { kooptian: { username: { _eq: $username } } }
@@ -75,6 +79,7 @@ const STREAM_FRESH_BOOKINGS = gql`
               status: { _nin: ["DECLINED", "BLOCKED", "CLOSED_HOLD"] }
             }
           }
+          $where
         ]
       }
     ) {
@@ -116,6 +121,9 @@ const mapFreshBookingsToRealties = (
   data: InitFreshBookingsQuery | undefined,
   kooptian: Kooptian
 ): KooptianRealties => {
+  if (data) {
+    console.log("running mapFreshBookingsToRealties on", data.booking.length, "bookings")
+  }
   const realtyById = new Map<string, RealtyRevision>()
   const realtyByRevisionById = new Map<string, Map<number, Realty>>()
   const clientById = new Map<string, Client>()
@@ -193,13 +201,15 @@ const mapFreshBookingsToRealties = (
   }
 }
 
-export const useFreshBookingStream = (): KtgResult<KooptianRealties> => {
-  return useStream<InitFreshBookingsQuery, KooptianRealties>(
+export const useFreshBookingStream = (params?: {
+  where: BookingBoolExp
+}): KtgResult<KooptianRealties> => {
+  return useStream<InitFreshBookingsQuery, KooptianRealties, InitFreshBookingsQueryVariables>(
     "fresh_bookings",
     INIT_FRESH_BOOKINGS,
     STREAM_FRESH_BOOKINGS,
     { reify: mapFreshBookingsToRealties },
-    undefined
+    { where: params?.where || {} }
   )
 }
 
@@ -279,7 +289,18 @@ export const useFreshBookingsInRange = (
   end: Moment | undefined | null,
   client?: Client
 ): KtgResult<ReadonlyMap<Client, readonly BookingComposite[]>> => {
-  const realties = useFreshBookingStream()
+  const whereDates: BookingBoolExp =
+    (start &&
+      end && {
+      start_ts: {
+        _gte: start.clone().startOf("day").toISOString(true),
+        _lte: end.clone().endOf("day").toISOString(true),
+      },
+    }) ||
+    {}
+  const whereClient: BookingBoolExp =
+    (client && { realty_version: { client_id: { _eq: client.id } } }) || {}
+  const realties = useFreshBookingStream({ where: { ...whereClient, ...whereDates } })
   const { data: valuation } = useDefaultBookingValuationStream()
   const prefs = useKooptianPrefs()
   const loading = realties.loading || !valuation || prefs.loading
