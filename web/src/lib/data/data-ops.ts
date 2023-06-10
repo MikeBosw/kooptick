@@ -93,6 +93,12 @@ const useStreamImpl = <
     }
   }
   const { kooptian, ktg } = useAuth()
+  if (!kooptian) {
+    return {
+      result: { name, loading: false, error: NOT_SIGNED_IN },
+      fetch: () => console.log("fetch called imperatively but not logged in, no-op"),
+    }
+  }
   const [recentInfo, setRecentInfo] = useState<InitQuery>()
   const [subscribed, setSubscribed] = useState(false)
   const { username } = kooptian || { username: undefined }
@@ -166,12 +172,6 @@ const useStreamImpl = <
     setSubscribed(true)
   }, [subscribed])
   const reify = (): LazyResult<T> => {
-    if (!kooptian) {
-      return {
-        result: { name, loading: false, error: NOT_SIGNED_IN },
-        fetch: () => console.log("fetch called imperatively but not logged in, no-op"),
-      }
-    }
     if (error) {
       return {
         result: { name, error, loading: false },
