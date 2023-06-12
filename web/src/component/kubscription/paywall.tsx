@@ -39,8 +39,10 @@ import { KooptianSubscription } from "../../generated/graphql"
 import { KooptianPrefs } from "../../entity/kooptian-prefs"
 import { Insist } from "../insist/insist"
 import { Env } from "../../lib/env/env"
+import { AUTH0_BYPASS } from "../../lib/auth/auth-dev"
 
 const DEBUG_PAYWALL = Env.getStoredBoolean("DEBUG_PAYWALL")
+const NO_PAYWALL_FOR_ADMIN = Env.getStoredBoolean("NO_PAYWALL")
 
 const useStyles = makeStyles((theme: Theme) => ({
   checkoutFrame: {
@@ -519,6 +521,10 @@ export const Paywall: React.FunctionComponent = () => {
   const route = router.asPath
 
   if (kubscriptionMaybe.loading || kubscriptionMaybe.error || !plans || !prefs || !kooptian) {
+    return <span />
+  }
+
+  if (NO_PAYWALL_FOR_ADMIN && AUTH0_BYPASS) {
     return <span />
   }
 
