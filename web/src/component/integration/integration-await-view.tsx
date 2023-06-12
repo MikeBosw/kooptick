@@ -312,12 +312,6 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
           <div className={classes.awaitContainer}>
             <Typography>You requested a Hostfully import.</Typography>
             <p />
-            <Typography
-              className={failed ? (noProperties ? classes.warning : classes.errorMessage) : ""}
-            >
-              {failed ? status : "This can take several minutes if you have many properties."}
-            </Typography>
-            <p />
             <Collapse in={noProperties}>
               <Gv spacious>
                 <Divider />

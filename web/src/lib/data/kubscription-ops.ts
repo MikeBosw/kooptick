@@ -110,7 +110,11 @@ export type Kubscription = Omit<
 > & { tier_preferred: KubscriptionTier }
 
 const kubscriptionTierFromDb = (tierPreferred: string) =>
-  tierPreferred.toLowerCase().trim() === "starter" ? "starter" : "pro"
+  tierPreferred.toLowerCase().trim() === "basic"
+    ? "basic"
+    : tierPreferred.toLowerCase().trim() === "starter"
+      ? "starter"
+      : "pro"
 
 export const useKubscription = (): NamedKtgResult<Kubscription | null> => {
   return useStream<InitKubscriptionQuery, Kubscription | null>(

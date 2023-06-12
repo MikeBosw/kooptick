@@ -40,32 +40,33 @@ const PlanDetails: React.FunctionComponent<{
   included: number
   incremental: number
   base: number
-  side: "left" | "right"
+  side: "left" | "mid" | "right"
 }> = ({ name, included, incremental, base, side }) => {
   const classes = useStylesPricingTable()
   return (
     <div
       style={{
         width: "18em",
-        borderRight: name.toLowerCase() === "starter" ? "solid 1px rgb(0,0,0, 0.1)" : "",
+        borderRight: side === "left" || side === "mid" ? "solid 1px rgb(0,0,0, 0.1)" : "",
       }}
     >
       <img
         src={`/${name}-img.jpg`}
         alt={name}
         style={{
-          width: side === "left" ? "100%" : "101%",
+          width: side === "left" || side === "mid" ? "100%" : "101%",
           position: "relative",
-          top: "0px",
-          borderBottom: side === "left" ? "solid 2px white" : "none",
+          top: side === "right" ? "-1px" : "0px",
+          borderBottom:
+            side === "left" ? "solid 2px white" : side === "mid" ? "solid 2px white" : "none",
         }}
       />
       <Gv squish>
         <p />
         <Gh>
-          <Typography variant={"h6"}>{name}</Typography>
+          <Typography variant={"h5"}>{name}</Typography>
         </Gh>
-        <div style={{ height: "19px" }} />
+        <div style={{ height: "23px" }} />
         <Gv squish>
           <Gh>
             <Typography variant={"body2"} className={classes.fadedGrayText}>
@@ -88,12 +89,8 @@ const PlanDetails: React.FunctionComponent<{
             <FeatureRow mode={"b"}>
               <b>${incremental}</b> per additional property
             </FeatureRow>
-            <FeatureRow mode={"a"}>
-              <b>Unlimited</b> Bookings
-            </FeatureRow>
-            <FeatureRow mode={"b"}>
-              <b>Unlimited</b> Invoices
-            </FeatureRow>
+            <FeatureRow mode={"a"}>Unlimited Bookings</FeatureRow>
+            <FeatureRow mode={"b"}>Unlimited Invoices</FeatureRow>
             <FeatureRow mode={"a"}>Onboarding & Support</FeatureRow>
           </Gv>
           <div style={{ height: "20px" }} />
@@ -140,7 +137,7 @@ export const PricingTable: React.FunctionComponent<{ boop?: string }> = ({ boop 
       <Gh>
         <Card
           style={{
-            width: "36em",
+            width: "54em",
             margin: "1px",
             boxShadow: "0 0 0 1px rgba(0, 0, 0, 0.05)",
             borderRadius: "14px",
@@ -150,12 +147,13 @@ export const PricingTable: React.FunctionComponent<{ boop?: string }> = ({ boop 
           <CardContent style={{ padding: 0 }}>
             <Gv>
               <Gh squish>
+                <PlanDetails name={"Basic"} included={10} incremental={9} base={49} side={"left"} />
                 <PlanDetails
                   name={"Starter"}
                   included={20}
                   incremental={7}
                   base={99}
-                  side={"left"}
+                  side={"mid"}
                 />
                 <PlanDetails
                   name={"Premium"}

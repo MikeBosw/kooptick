@@ -184,6 +184,7 @@ const NoDecisionYet: ComponentWithSituation = ({
 
   const isPaywalledPage =
     !router.asPath.startsWith("/onboard") &&
+    !router.asPath.startsWith("/pricing") &&
     router.asPath !== "" &&
     router.asPath !== "/" &&
     router.asPath !== "/dashboard"
@@ -198,9 +199,12 @@ const NoDecisionYet: ComponentWithSituation = ({
     didEverCreateAnInvoice
   const tipPlan = plans === undefined || preference === undefined ? undefined : plans[preference]
   const tipEstimate = computeEstimateCents(tipPlan, realtyCount) / 100
+  const estimateBasic = computeEstimateCents(plans && plans["basic"], realtyCount)
   const estimateStarter = computeEstimateCents(plans && plans["starter"], realtyCount)
   const estimatePro = computeEstimateCents(plans && plans["pro"], realtyCount)
-  const costEffectiveTier: KubscriptionTier = estimateStarter > estimatePro ? "pro" : "starter"
+  const minEstimate = Math.min(estimateBasic, estimateStarter, estimatePro)
+  const costEffectiveTier: KubscriptionTier =
+    minEstimate === estimateBasic ? "basic" : minEstimate === estimateStarter ? "starter" : "pro"
   const ok: ButtonSpec = {
     title: "Continue",
     action: () => setSituation("justAfterPlanSelection"),
@@ -227,7 +231,7 @@ const NoDecisionYet: ComponentWithSituation = ({
         )}{" "}
         <div>
           <RadioGroup>
-            {(["starter", "pro"] as ReadonlyArray<KubscriptionTier>).map((p) => (
+            {(["basic", "starter", "pro"] as ReadonlyArray<KubscriptionTier>).map((p) => (
               <FormControlLabel
                 key={p}
                 control={

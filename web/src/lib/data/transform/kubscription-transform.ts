@@ -3,7 +3,7 @@ import Arrays from "../../arrays"
 
 Arrays.extend()
 
-export type KubscriptionTier = "starter" | "pro"
+export type KubscriptionTier = "basic" | "starter" | "pro"
 
 export type KubscriptionPlanFromKtg = Pick<
   KubscriptionTierFromKtg,
@@ -18,6 +18,17 @@ export type KubscriptionPlan = Pick<
 export type KubscriptionPlans = { [k in KubscriptionTier]: KubscriptionPlan }
 
 export const plansFromKtg = (defs: ReadonlyArray<KubscriptionPlanFromKtg>): KubscriptionPlans => {
+  const basic = defs
+    .filter((value) => value.id.toLowerCase() === "basic")
+    .map(
+      (value) =>
+        ({
+          ...value,
+          name: "Basic Plan",
+          id: "basic",
+        } as KubscriptionPlan)
+    )
+    .first()
   const starter = defs
     .filter((value) => value.id.toLowerCase() === "starter")
     .map(
@@ -35,13 +46,13 @@ export const plansFromKtg = (defs: ReadonlyArray<KubscriptionPlanFromKtg>): Kubs
       (value) =>
         ({
           ...value,
-          name: "Pro Plan",
+          name: "Premium Plan",
           id: "pro",
         } as KubscriptionPlan)
     )
     .first()
-  if (starter === undefined || pro === undefined) {
-    throw new Error(`missing one or both tiers: ${JSON.stringify(defs)}`)
+  if (basic === undefined || starter === undefined || pro === undefined) {
+    throw new Error(`missing one or more tiers: ${JSON.stringify(defs)}`)
   }
-  return { starter, pro }
+  return { basic, starter, pro }
 }
