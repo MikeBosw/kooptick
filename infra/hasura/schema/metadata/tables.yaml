@@ -1905,10 +1905,11 @@
     - role: kooptian
       permission:
         columns:
-          - id
-          - flat_rate_cents
-          - realties_included
           - cents_per_additional
+          - flat_rate_cents
+          - id
+          - name
+          - realties_included
         filter: {}
 - table:
     name: one_time_migration

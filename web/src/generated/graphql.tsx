@@ -14780,6 +14780,7 @@ export type KubscriptionTier = {
   /** The Kooptian pays at least this amount every month. */
   readonly flat_rate_cents: Scalars["Int"]
   readonly id: Scalars["String"]
+  readonly name: Scalars["String"]
   /** The number of realties included by the flat fee. */
   readonly realties_included: Scalars["Int"]
 }
@@ -14832,11 +14833,14 @@ export type KubscriptionTierBoolExp = {
   readonly cents_per_additional?: InputMaybe<IntComparisonExp>
   readonly flat_rate_cents?: InputMaybe<IntComparisonExp>
   readonly id?: InputMaybe<StringComparisonExp>
+  readonly name?: InputMaybe<StringComparisonExp>
   readonly realties_included?: InputMaybe<IntComparisonExp>
 }
 
 /** unique or primary key constraints on table "kubscription_tier" */
 export enum KubscriptionTierConstraint {
+  /** unique or primary key constraint on columns "name" */
+  KubscriptionTierNameKey = "kubscription_tier_name_key",
   /** unique or primary key constraint on columns "id" */
   KubscriptionTierPkey = "kubscription_tier_pkey",
 }
@@ -14858,6 +14862,7 @@ export type KubscriptionTierInsertInput = {
   /** The Kooptian pays at least this amount every month. */
   readonly flat_rate_cents?: InputMaybe<Scalars["Int"]>
   readonly id?: InputMaybe<Scalars["String"]>
+  readonly name?: InputMaybe<Scalars["String"]>
   /** The number of realties included by the flat fee. */
   readonly realties_included?: InputMaybe<Scalars["Int"]>
 }
@@ -14870,6 +14875,7 @@ export type KubscriptionTierMaxFields = {
   /** The Kooptian pays at least this amount every month. */
   readonly flat_rate_cents?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["String"]>
+  readonly name?: Maybe<Scalars["String"]>
   /** The number of realties included by the flat fee. */
   readonly realties_included?: Maybe<Scalars["Int"]>
 }
@@ -14882,6 +14888,7 @@ export type KubscriptionTierMinFields = {
   /** The Kooptian pays at least this amount every month. */
   readonly flat_rate_cents?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["String"]>
+  readonly name?: Maybe<Scalars["String"]>
   /** The number of realties included by the flat fee. */
   readonly realties_included?: Maybe<Scalars["Int"]>
 }
@@ -14907,6 +14914,7 @@ export type KubscriptionTierOrderBy = {
   readonly cents_per_additional?: InputMaybe<OrderBy>
   readonly flat_rate_cents?: InputMaybe<OrderBy>
   readonly id?: InputMaybe<OrderBy>
+  readonly name?: InputMaybe<OrderBy>
   readonly realties_included?: InputMaybe<OrderBy>
 }
 
@@ -14924,6 +14932,8 @@ export enum KubscriptionTierSelectColumn {
   /** column name */
   Id = "id",
   /** column name */
+  Name = "name",
+  /** column name */
   RealtiesIncluded = "realties_included",
 }
 
@@ -14934,6 +14944,7 @@ export type KubscriptionTierSetInput = {
   /** The Kooptian pays at least this amount every month. */
   readonly flat_rate_cents?: InputMaybe<Scalars["Int"]>
   readonly id?: InputMaybe<Scalars["String"]>
+  readonly name?: InputMaybe<Scalars["String"]>
   /** The number of realties included by the flat fee. */
   readonly realties_included?: InputMaybe<Scalars["Int"]>
 }
@@ -14986,6 +14997,7 @@ export type KubscriptionTierStreamCursorValueInput = {
   /** The Kooptian pays at least this amount every month. */
   readonly flat_rate_cents?: InputMaybe<Scalars["Int"]>
   readonly id?: InputMaybe<Scalars["String"]>
+  readonly name?: InputMaybe<Scalars["String"]>
   /** The number of realties included by the flat fee. */
   readonly realties_included?: InputMaybe<Scalars["Int"]>
 }
@@ -15009,6 +15021,8 @@ export enum KubscriptionTierUpdateColumn {
   FlatRateCents = "flat_rate_cents",
   /** column name */
   Id = "id",
+  /** column name */
+  Name = "name",
   /** column name */
   RealtiesIncluded = "realties_included",
 }
