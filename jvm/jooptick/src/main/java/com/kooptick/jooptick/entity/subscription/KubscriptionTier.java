@@ -1,16 +1,23 @@
 package com.kooptick.jooptick.entity.subscription;
 
+import com.google.common.collect.ImmutableList;
 import com.kooptick.jooptick.entity.HasId;
 import com.loopathena.scaffold.common.text.Text;
-import java.util.Optional;
+import java.util.Comparator;
 
 public enum KubscriptionTier implements HasId<String> {
+  BASIC,
   STARTER,
   PRO;
 
-  public boolean isSuperiorTo(Optional<KubscriptionTier> other) {
-    return other.isEmpty() || (this == PRO && other.get() == STARTER);
-  }
+  private static final Comparator<KubscriptionTier> LOWEST_TO_HIGHEST_COMPARATOR =
+      Comparator.comparingInt(KubscriptionTier::ordinal);
+
+  private static final Comparator<KubscriptionTier> HIGHEST_TO_LOWEST_COMPARATOR =
+      LOWEST_TO_HIGHEST_COMPARATOR.reversed();
+
+  public static final ImmutableList<KubscriptionTier> HIGHEST_TO_LOWEST =
+      ImmutableList.sortedCopyOf(HIGHEST_TO_LOWEST_COMPARATOR, ImmutableList.copyOf(values()));
 
   @Override
   public String toString() {

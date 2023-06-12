@@ -266,26 +266,16 @@ final class StripeEventEtlLoop {
             .filter(Optional::isPresent)
             .map(Optional::orElseThrow)
             .collect(toImmutableList());
-    if (tiers.contains(KubscriptionTier.PRO)) {
+    Optional<KubscriptionTier> activeTier =
+        KubscriptionTier.HIGHEST_TO_LOWEST.stream().filter(tiers::contains).findFirst();
+    if (activeTier.isPresent()) {
+      KubscriptionTier tier = activeTier.get();
       SubscriptionItem item =
           subscription.getItems().getData().stream()
-              .filter(
-                  i ->
-                      stripe.getTierFromPrice(i.getPrice().getId()).orElseThrow()
-                          == KubscriptionTier.PRO)
+              .filter(i -> stripe.getTierFromPrice(i.getPrice().getId()).orElseThrow() == tier)
               .findFirst()
               .orElseThrow();
-      ktdb.of(kooptian).activateSubscription(KubscriptionTier.PRO, item.getId());
-    } else if (tiers.contains(KubscriptionTier.STARTER)) {
-      SubscriptionItem item =
-          subscription.getItems().getData().stream()
-              .filter(
-                  i ->
-                      stripe.getTierFromPrice(i.getPrice().getId()).orElseThrow()
-                          == KubscriptionTier.STARTER)
-              .findFirst()
-              .orElseThrow();
-      ktdb.of(kooptian).activateSubscription(KubscriptionTier.STARTER, item.getId());
+      ktdb.of(kooptian).activateSubscription(tier, item.getId());
     }
     if (tiers.size() != activePrices.size()) {
       Alert.builder()

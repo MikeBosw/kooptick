@@ -53,6 +53,8 @@ import javax.inject.Singleton;
 public final class StripeHttpApi {
   private static final FluentLogger logger = forEnclosingClass();
   private final StripeHttp http;
+  private final AtomicReference<Optional<String>> priceIdBasic =
+      new AtomicReference<>(Optional.empty());
   private final AtomicReference<Optional<String>> priceIdStarter =
       new AtomicReference<>(Optional.empty());
   private final AtomicReference<Optional<String>> priceIdPro =
@@ -78,6 +80,7 @@ public final class StripeHttpApi {
   private String getPriceId(KubscriptionTier tier) {
     AtomicReference<Optional<String>> priceId =
         switch (tier) {
+          case BASIC -> priceIdBasic;
           case STARTER -> priceIdStarter;
           case PRO -> priceIdPro;
         };
@@ -186,15 +189,9 @@ public final class StripeHttpApi {
   }
 
   public Optional<KubscriptionTier> getTierFromPrice(String priceId) {
-    String starterId = getPriceId(KubscriptionTier.STARTER);
-    String proId = getPriceId(KubscriptionTier.PRO);
-    if (priceId.equals(starterId)) {
-      return Optional.of(KubscriptionTier.STARTER);
-    }
-    if (priceId.equals(proId)) {
-      return Optional.of(KubscriptionTier.PRO);
-    }
-    return Optional.empty();
+    return KubscriptionTier.HIGHEST_TO_LOWEST.stream()
+        .filter(tier -> getPriceId(tier).equals(priceId))
+        .findAny();
   }
 
   /** Creates Kooptick's product and price entities in Stripe, if necessary. */
@@ -264,6 +261,7 @@ Ktdb:
     Price price = http.getPrice(tier).orElseThrow();
     AtomicReference<Optional<String>> priceId =
         switch (tier) {
+          case BASIC -> priceIdBasic;
           case STARTER -> priceIdStarter;
           case PRO -> priceIdPro;
         };

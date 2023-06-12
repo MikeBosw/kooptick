@@ -7,6 +7,7 @@ import java.math.RoundingMode;
 public final class StripeConstants {
   // We have two separate Stripe products because it's the only way to display separate descriptions
   // on the Checkout page that Stripe serves to Kooptians.
+  static final String KOOPTICK_PRODUCT_ID_BASIC = "kooptick_basic_v000";
   static final String KOOPTICK_PRODUCT_ID_STARTER = "kooptick_starter_v000";
   static final String KOOPTICK_PRODUCT_ID_PRO = "kooptick_pro_v000";
 
@@ -24,6 +25,7 @@ public final class StripeConstants {
 
   public static String productId(KubscriptionTier tier) {
     return switch (tier) {
+      case BASIC -> KOOPTICK_PRODUCT_ID_BASIC;
       case STARTER -> KOOPTICK_PRODUCT_ID_STARTER;
       case PRO -> KOOPTICK_PRODUCT_ID_PRO;
     };
