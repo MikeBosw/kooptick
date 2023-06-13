@@ -2,13 +2,11 @@ import React, { FunctionComponent, useState } from "react"
 import { useCreateImportRefreshRequest, useImportStream } from "../../lib/data/integration-ops"
 import moment from "moment"
 import Gv from "../grid/gv"
-import { Checkbox, Collapse, FormControlLabel, Radio, RadioGroup, Typography } from "@mui/material"
+import { Typography } from "@mui/material"
 import Confirm from "../confirm/confirm"
 import { useAlerts } from "../../lib/alerts/alerts-context"
-import Gh from "../grid/gh"
-import { Help, QuestionMark } from "@mui/icons-material"
-import ContainedIconButton from "../contained-icon-button"
 import makeStyles from "@mui/styles/makeStyles"
+import Gh from "../grid/gh"
 
 const useStyles = makeStyles((theme) => ({
   helpButton: {
@@ -18,8 +16,6 @@ const useStyles = makeStyles((theme) => ({
     },
   },
 }))
-
-const ENABLE_INVOICE_REFRESH_MOCK_UP = new Date().getTime() < 0
 
 export const RefreshConfirmBox: FunctionComponent<{ open: boolean; onClose: () => void }> = ({
   open,
@@ -64,53 +60,23 @@ export const RefreshConfirmBox: FunctionComponent<{ open: boolean; onClose: () =
       title={"Refresh data from Hostfully?"}
     >
       <Gv>
-        {ENABLE_INVOICE_REFRESH_MOCK_UP && whenRefreshed && (
-          <Gv>
-            <Gh>
-              {" "}
-              <RadioGroup>
-                <FormControlLabel
-                  checked={!modifyInvoices}
-                  onClick={() => {
-                    setModifyInvoices(false)
-                  }}
-                  control={<Radio />}
-                  label={
-                    <Typography variant={"body1"}>Leave existing invoices untouched.</Typography>
-                  }
-                />
-                <FormControlLabel
-                  checked={modifyInvoices}
-                  onClick={() => {
-                    setModifyInvoices(true)
-                  }}
-                  control={<Radio color={"secondary"} />}
-                  label={
-                    <Gh>
-                      <Typography variant={"body1"}>Apply changes to existing invoices.</Typography>
-                      <ContainedIconButton
-                        wee={"slightly"}
-                        buttonClassName={classes.helpButton}
-                        onClick={(e) => {
-                          e.stopPropagation()
-                        }}
-                      >
-                        <QuestionMark />
-                      </ContainedIconButton>
-                    </Gh>
-                  }
-                />
-              </RadioGroup>
-            </Gh>
-            <div />
-            <div />
+        {whenRefreshed && (
+          <Gv spread>
+            <Typography variant={"body1"}>
+              All existing invoices are protected. They will not be modified.
+            </Typography>
+            <span />
+            <Typography variant={"body1"}>
+              Only future invoices that you create will reflect the new data.
+            </Typography>
+            <span />
+            <Typography
+              variant={"caption"}
+              style={{ color: "black" }}
+            >{`Your last refresh was at ${lastRefresh}.`}</Typography>
+            <span />
           </Gv>
         )}
-        <div>
-          {whenRefreshed && (
-            <Typography variant={"body1"}>{`Your last refresh was at ${lastRefresh}.`}</Typography>
-          )}
-        </div>
       </Gv>
     </Confirm>
   )
