@@ -168,7 +168,7 @@ public final class HostfullyImpStepper implements ImpStepper {
     }
     {
       ImmutableList<ImpTasklet> tasklets =
-          getPropertyTasklets(task, p -> true, this::initOwner, "get owner");
+          getPropertyTasklets(task, p -> p.owner().isEmpty(), this::initOwner, "get owner");
       if (!tasklets.isEmpty()) {
         if (skipFetch) {
           logger.atInfo().log("not initializing any realty owners because vendor fetch disabled");
