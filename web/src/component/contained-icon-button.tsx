@@ -11,6 +11,13 @@ const useStyles = makeStyles((theme: Theme) => ({
     paddingLeft: 0,
     paddingRight: 0,
   },
+  squareButtonSlightlyWee: {
+    height: theme.spacing(3.5),
+    width: theme.spacing(3.5),
+    minWidth: 0,
+    paddingLeft: 0,
+    paddingRight: 0,
+  },
   squareButtonWee: {
     height: theme.spacing(3),
     width: theme.spacing(3),
@@ -57,16 +64,18 @@ const useStyles = makeStyles((theme: Theme) => ({
 const ContainedIconButton: React.FunctionComponent<{
   onClick?: MouseEventHandler
   className?: string
+  buttonClassName?: string
   color?: "primary" | "secondary" | "inherit" | "default"
   disabled?: boolean
   disableElevation?: boolean
   hidden?: boolean
-  wee?: boolean
+  wee?: boolean | "slightly"
   caption?: string
   style?: CSSProperties
 }> = ({
   onClick,
   className,
+  buttonClassName,
   color,
   children,
   disabled,
@@ -77,7 +86,11 @@ const ContainedIconButton: React.FunctionComponent<{
   style,
 }) => {
   const classes = useStyles()
-  const buttonClass = wee ? classes.squareButtonWee : classes.squareButton
+  const buttonClass = wee
+    ? wee === "slightly"
+      ? classes.squareButtonSlightlyWee
+      : classes.squareButtonWee
+    : classes.squareButton
   const backgroundClass =
     color === "secondary" ? classes.secondaryBackground : classes.primaryBackground
   const cursorClass = disabled
@@ -93,7 +106,7 @@ const ContainedIconButton: React.FunctionComponent<{
         size={"small"}
         variant={"contained"}
         color={color === "default" ? undefined : color || "primary"}
-        className={joinTheTruthy([buttonClass, className, backgroundClass])}
+        className={joinTheTruthy([buttonClass, className, backgroundClass, buttonClassName])}
         disabled={disabled}
         disableElevation={disableElevation}
         onClick={onClick}
