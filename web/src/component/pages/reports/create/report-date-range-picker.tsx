@@ -85,6 +85,16 @@ const InvoiceBatchView: React.FunctionComponent<{
   return (
     <FormControl>
       <RadioGroup>
+        <div>
+          <FormControlLabel
+            checked={custom}
+            onClick={() => {
+              setIsUsingCustom(true)
+            }}
+            control={<Radio />}
+            label={"Custom date range"}
+          />
+        </div>
         {toDisplay.map((batch) => (
           <div key={batch.createdAt.unix()}>
             <FormControlLabel
@@ -105,16 +115,6 @@ const InvoiceBatchView: React.FunctionComponent<{
             />
           </div>
         ))}
-        <div>
-          <FormControlLabel
-            checked={custom}
-            onClick={() => {
-              setIsUsingCustom(true)
-            }}
-            control={<Radio />}
-            label={"Other date range"}
-          />
-        </div>
       </RadioGroup>
     </FormControl>
   )
@@ -211,7 +211,7 @@ export const ReportDateRangePicker: React.FunctionComponent<{
   return (
     <Gv spacious>
       <Gh>
-        <Typography variant={"h6"}>Select Billing Cycle</Typography>
+        <Typography variant={"h6"}>Select Billing Cycle / Date Range</Typography>
       </Gh>
       {!!timeZone && !!batches?.length && (
         <Gh>
