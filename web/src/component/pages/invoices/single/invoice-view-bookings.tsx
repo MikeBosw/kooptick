@@ -9,11 +9,7 @@ import makeStyles from "@mui/styles/makeStyles"
 import BookingComposite from "../../../../entity/booking-composite"
 import BookingCompositeRenderMeta from "../../../entity-render/booking-composite-render"
 import Gh from "../../../grid/gh"
-import {
-  CLEANING_FEE,
-  computeIncomeCents,
-  computePayoutCents,
-} from "../../../../lib/invoice/booking-computation"
+import { CLEANING_FEE, computeIncomeCents } from "../../../../lib/invoice/booking-computation"
 import { Warning } from "@mui/icons-material"
 import Announce from "../../../announce/announce"
 import { isCancellation } from "../../../../entity/booking"
