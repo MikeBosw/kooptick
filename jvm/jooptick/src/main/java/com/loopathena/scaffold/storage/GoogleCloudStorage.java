@@ -36,7 +36,7 @@ public final class GoogleCloudStorage {
     logger.atInfo().log("project %s, bucket %s, object %s", projectId, bucketName, objectName);
     return storage.signUrl(
         BlobInfo.newBuilder(bucketName, objectName).build(),
-        1,
+        3,
         TimeUnit.HOURS,
         SignUrlOption.withExtHeaders(ImmutableMap.of("X-Goog-Content-Length-Range", "0,6291456")),
         SignUrlOption.httpMethod(HttpMethod.PUT),

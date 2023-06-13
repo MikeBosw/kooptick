@@ -146,7 +146,7 @@ public final class JooptickIgniteBlobStorage {
                 .downloadUrl(get.toString())
                 .fileName(urlMaybe.map(BlobStorageUrls::fileName).orElse("logo.jpg"))
                 .whenCreated(clock.rightNow())
-                .whenExpires(clock.rightNow().plus(Duration.ofDays(3)))
+                .whenExpires(clock.rightNow().plus(Duration.ofHours(1)))
                 .build());
   }
 
