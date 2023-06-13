@@ -56,6 +56,7 @@ import CancelIcon from "@mui/icons-material/Cancel"
 import { sleep } from "../../../../lib/async/async"
 import { centsToDollarString } from "../../../../lib/money/money"
 import { useLoadingOverlayEffect } from "../../../../lib/loading/loading-context"
+import { AUTH0_BYPASS } from "../../../../lib/auth/auth-dev"
 
 const styles = (theme: Theme) => ({
   featureRowInnards: {
@@ -448,6 +449,14 @@ const DownloadIt: React.FunctionComponent<{
       }
     }
     go().then()
+    if (!AUTH0_BYPASS) {
+      alerter.mentionToAdmin(
+        "started generating report",
+        JSON.stringify({
+          dates: { from: startDate.toISOString(true), to: endDate.toISOString(true) },
+        })
+      )
+    }
   }
   const currentPhase = !progress?.generation.realtiesComputed
     ? 0
