@@ -63,7 +63,7 @@ const InvoiceViewBookings: React.FunctionComponent<{
     ] as readonly EntityField<BookingComposite>[]
   ).concat(new Set(invoice.bookings.map((b) => b.realty.id)).size > 1 ? ["realty"] : [])
   const meta = BookingCompositeRenderMeta.builder()
-    .withHeader("context", () => ({ value: "Owner Net", display: { align: "right" } }))
+    .withHeader("context", () => ({ value: "Owner", display: { align: "right" } }))
     .withRender("context", (ctx, b) => centsToDollarString(computeIncomeCents(b, b.valuation, ctx)))
     .withHeader("status", () => ({ value: "Status", display: { align: "right" } }))
     .withRender("status", (s, booking) => {

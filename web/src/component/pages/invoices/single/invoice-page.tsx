@@ -60,7 +60,7 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
   noHeight: {},
   invoicePageContentContainer: {
-    maxWidth: theme.spacing(80),
+    maxWidth: theme.spacing(100),
   },
   bookingEditorView: {
     maxHeight: "85vh",
