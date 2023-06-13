@@ -9,11 +9,16 @@ import makeStyles from "@mui/styles/makeStyles"
 import BookingComposite from "../../../../entity/booking-composite"
 import BookingCompositeRenderMeta from "../../../entity-render/booking-composite-render"
 import Gh from "../../../grid/gh"
-import { CLEANING_FEE } from "../../../../lib/invoice/booking-computation"
+import {
+  CLEANING_FEE,
+  computeIncomeCents,
+  computePayoutCents,
+} from "../../../../lib/invoice/booking-computation"
 import { Warning } from "@mui/icons-material"
 import Announce from "../../../announce/announce"
 import { isCancellation } from "../../../../entity/booking"
 import { EntityField } from "../../../../entity/entity"
+import { centsToDollarString } from "../../../../lib/money/money"
 
 const useStyles = makeStyles((theme: Theme) => ({
   noHeight: {},
@@ -53,10 +58,13 @@ const InvoiceViewBookings: React.FunctionComponent<{
       "range",
       "guestPaymentCentsImaginary",
       "feeCentsByName",
+      "context",
       "status",
     ] as readonly EntityField<BookingComposite>[]
   ).concat(new Set(invoice.bookings.map((b) => b.realty.id)).size > 1 ? ["realty"] : [])
   const meta = BookingCompositeRenderMeta.builder()
+    .withHeader("context", () => ({ value: "Owner Net", display: { align: "right" } }))
+    .withRender("context", (ctx, b) => centsToDollarString(computeIncomeCents(b, b.valuation, ctx)))
     .withHeader("status", () => ({ value: "Status", display: { align: "right" } }))
     .withRender("status", (s, booking) => {
       if (!isCancellation(booking)) {
