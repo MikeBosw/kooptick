@@ -24,7 +24,7 @@ const useStyles = makeStyles((theme: Theme) => ({
   noHeight: {},
   bookingTableContainer: {
     width: "100%",
-    maxWidth: theme.spacing(85),
+    maxWidth: theme.spacing(95),
     marginLeft: theme.spacing(0.375),
   },
   cancelWarningIcon: { paddingTop: theme.spacing(0.5), color: theme.palette.warning.dark },
