@@ -39,6 +39,7 @@ import com.loopathena.scaffold.common.json.Json;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.process.Startup;
 import com.loopathena.scaffold.common.time.testing.FakeClock;
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -332,14 +333,48 @@ id, invoice_id, batch_id, pdf_spec, terminated
   }
 
   @Test
-  void upsertClients_hostfullyBlobSignificantlyAltered_noEffect() {
+  void upsertClients_hostfullyBlobSignificantlyAltered_clientUpdated() {
     assertThat(k1db.getBookingHostfully(TestEntities.Hostfully.LEAD.id())).isEmpty();
     k1db.upsertClients(ImmutableMap.of(TestEntities.Hostfully.OWNER, TestEntities.CLIENT));
-    var expectedClient = TestEntities.CLIENT_ALT.cloneWithId(TestEntities.CLIENT.id());
-    var expectedOwner =
-        new HostfullyOwner(TestEntities.Hostfully.OWNER.blob().withProperty("commissionRate", 85));
-    k1db.upsertClients(ImmutableMap.of(expectedOwner, expectedClient));
+    HostfullyOwner expectedOwner =
+        new HostfullyOwner(TestEntities.Hostfully.OWNER.blob().withProperty("commissionRate", 58));
+    Client expectedClient =
+        ClientBuilder.from(TestEntities.CLIENT_ALT)
+            .with()
+            .id(TestEntities.CLIENT.id())
+            .commissionRate(Optional.of(new BigDecimal("0.42")))
+            .build();
 
+    k1db.upsertClients(ImmutableMap.of(expectedOwner, expectedClient));
+    ImmutableMap<HostfullyOwner, Client> result = k1db.getClientsHostfully();
+
+    assertThat(result).containsExactlyEntriesIn(ImmutableMap.of(expectedOwner, expectedClient));
+  }
+
+  @Test
+  void upsertClients_hostfullyBlobSignificantlyAltered_clientNameUpdated() {
+    assertThat(k1db.getBookingHostfully(TestEntities.Hostfully.LEAD.id())).isEmpty();
+    k1db.upsertClients(ImmutableMap.of(TestEntities.Hostfully.OWNER, TestEntities.CLIENT));
+    HostfullyOwner owner =
+        new HostfullyOwner(TestEntities.Hostfully.OWNER.blob().withProperty("firstName", "Hilda"));
+    Client client = ClientBuilder.from(TestEntities.CLIENT).withFirstName("Hilda");
+
+    k1db.upsertClients(ImmutableMap.of(owner, client));
+    ImmutableMap<HostfullyOwner, Client> result = k1db.getClientsHostfully();
+
+    assertThat(result).containsExactlyEntriesIn(ImmutableMap.of(owner, client));
+  }
+
+  @Test
+  void upsertClients_hostfullyBlobSignificantlyAlteredButClientNot_noEffect() {
+    assertThat(k1db.getBookingHostfully(TestEntities.Hostfully.LEAD.id())).isEmpty();
+    k1db.upsertClients(ImmutableMap.of(TestEntities.Hostfully.OWNER, TestEntities.CLIENT));
+    Client expectedClient =
+        ClientBuilder.from(TestEntities.CLIENT_ALT).with().id(TestEntities.CLIENT.id()).build();
+    HostfullyOwner expectedOwner =
+        new HostfullyOwner(TestEntities.Hostfully.OWNER.blob().withProperty("commissionRate", 85));
+
+    k1db.upsertClients(ImmutableMap.of(expectedOwner, expectedClient));
     ImmutableMap<HostfullyOwner, Client> result = k1db.getClientsHostfully();
 
     assertThat(result).containsExactlyEntriesIn(ImmutableMap.of(expectedOwner, expectedClient));

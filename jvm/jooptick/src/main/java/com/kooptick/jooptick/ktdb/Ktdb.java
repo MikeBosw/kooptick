@@ -1532,6 +1532,9 @@ WHERE c.hostfully_id = :owner_id AND kooptian_id = :kooptian_id
                                             .stream()
                                             .findFirst();
                                     if (existing.isPresent() && existing.get().equals(client)) {
+                                      logger.atInfo().log(
+                                          "skipping client upsert because no change: %s equals %s",
+                                          client, existing.get());
                                       return;
                                     }
                                     ht.createUpdate(
@@ -1560,7 +1563,14 @@ management_rate
 :hostfully_id,
 :management_rate
 )
-ON CONFLICT (id) DO UPDATE SET management_rate = :management_rate
+ON CONFLICT (id)
+DO UPDATE SET
+  management_rate = :management_rate,
+  first_name = :first_name,
+  last_name = :last_name,
+  email = :email,
+  mailing_address = :mailing_address,
+  phone_number = :phone_number
 ;\
 """)
                                         .bind("kooptian_id", kooptian.id())
