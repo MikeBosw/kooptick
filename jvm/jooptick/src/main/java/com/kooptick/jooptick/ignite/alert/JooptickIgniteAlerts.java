@@ -2,7 +2,6 @@ package com.kooptick.jooptick.ignite.alert;
 
 import com.kooptick.jooptick.entity.alert.Event;
 import com.loopathena.scaffold.common.alert.AlertSender;
-import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.process.Startup;
 import com.loopathena.scaffold.common.thread.async.StateMachineLoop;
 import com.loopathena.scaffold.common.time.WallClock;
@@ -32,12 +31,5 @@ public final class JooptickIgniteAlerts {
     loop.start();
   }
 
-  private void onStarted() {
-    Alert.builder()
-        .severity(Alert.Severity.BENIGN)
-        .affectingSomeone()
-        .about("started up")
-        .saying("")
-        .send(alerts);
-  }
+  private void onStarted() {}
 }

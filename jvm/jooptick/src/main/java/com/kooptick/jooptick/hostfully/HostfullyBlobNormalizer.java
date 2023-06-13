@@ -129,7 +129,7 @@ final class HostfullyBlobNormalizer {
       } else {
         severity = Alert.Severity.CRITICAL;
       }
-      String key = failures == 0 ? "import completed for %s" : "import partially completed for %s";
+      String key = failures == 0 ? "import completed" : "import partially completed";
       String missing =
           failures == 0
               ? null
@@ -141,7 +141,7 @@ final class HostfullyBlobNormalizer {
       Alert.builder()
           .severity(severity)
           .affecting(request.kooptian())
-          .about(AlertKey.of(key, request.kooptian()))
+          .about(AlertKey.of(key))
           .saying("Imported %s/%s properties' bookings.".formatted(successes, attempts) + details)
           .send(adminAlerter);
     } catch (RuntimeException e) {
