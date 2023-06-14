@@ -48,6 +48,7 @@ import {
 } from "../../../select-invoice-date-range/select-invoice-date-range"
 import { useDefaultBookingValuationStream } from "../../../../lib/data/booking-valuation-ops"
 import { DEFAULT_TIME_ZONE } from "../../../../lib/time/time"
+import { isCancellation } from "../../../../entity/booking"
 
 const styles = (theme: Theme) => ({
   createInvoicesCard: {
@@ -349,15 +350,21 @@ const BatchDateRangeView: React.FunctionComponent<SelectInvoiceDateRangeProps> =
   )
 }
 
-const filterBookingsByClients = (
+const filterBookings = (
   bookingsInRangeAllClients: ReadonlyMap<Client, readonly BookingComposite[]>,
-  clients: readonly Client[]
+  clientsChosen: readonly Client[],
+  includeCancellations: boolean
 ): ReadonlyMap<Client, readonly BookingComposite[]> => {
   const copy = new Map(bookingsInRangeAllClients)
-  const clientIds = new Set(clients.map((c) => c.id))
+  const clientIdsChosen = new Set(clientsChosen.map((c) => c.id))
   bookingsInRangeAllClients.forEach((bookings, client) => {
-    if (!clientIds.has(client.id)) {
+    if (clientsChosen.length > 0 && !clientIdsChosen.has(client.id)) {
       copy.delete(client)
+    } else {
+      copy.set(
+        client,
+        bookings.filter((booking) => includeCancellations || !isCancellation(booking))
+      )
     }
   })
   return copy
@@ -383,12 +390,12 @@ const CreateBatchPage: React.FunctionComponent = () => {
   )
   const [endDate, setEndDate] = useState<Moment | null>(datesFromHash?.to || sensibleEndDate)
   const [clients, setClients] = useState<readonly Client[]>([])
+  const [doIncludeCancellations, setDoIncludeCancellations] = useState(true)
   // since we're creating brand-new invoices, it's ok to use the latest (non-versioned) realty data
   const { loading, data: bookingsInRangeAllClients } = useFreshBookingsInRange(startDate, endDate)
   const bookingsInRange =
-    bookingsInRangeAllClients && clients.length
-      ? filterBookingsByClients(bookingsInRangeAllClients, clients)
-      : bookingsInRangeAllClients
+    bookingsInRangeAllClients &&
+    filterBookings(bookingsInRangeAllClients, clients, doIncludeCancellations)
   useLoadingOverlayEffect("create-invoices-page-batch-range-view-loading", {
     loadingBookings: loading,
   })
@@ -409,6 +416,10 @@ const CreateBatchPage: React.FunctionComponent = () => {
           bookingsInRange={bookingsInRange || new Map()}
           loading={loading}
           clientState={{ clients, setClients }}
+          cancellationState={{
+            doIncludeCancellations,
+            setDoIncludeCancellations,
+          }}
         />
       )}
     </Layout>

@@ -55,4 +55,7 @@ export const BookingMeta = entityMetaFactory<Booking>(() => ({
 }))
 
 export const isCancellation = (booking: HasBookingFields): boolean =>
+  !booking.hasFinancials || booking.status.toLowerCase().indexOf("cancel") >= 0
+
+export const isCancellationBelowV5 = (booking: HasBookingFields): boolean =>
   !booking.hasFinancials || booking.status.toLowerCase().startsWith("cancel")

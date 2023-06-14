@@ -89,6 +89,10 @@ const SelectDatesView: React.FunctionComponent<{
       title={"New Invoice"}
       subtitle={`for ${client.name}`}
       confirmButtonText={"Create"}
+      cancellationState={{
+        doIncludeCancellations: true,
+        setDoIncludeCancellations: () => undefined,
+      }}
     />
   )
 }

@@ -9,6 +9,9 @@ import {
   CardContent,
   CardHeader,
   Collapse,
+  FormControlLabel,
+  Radio,
+  RadioGroup,
   TextField,
   Theme,
   Typography,
@@ -40,6 +43,31 @@ const styles = (theme: Theme) => ({
 })
 
 const useStyles = makeStyles(styles)
+
+const SelectBookingKindView: React.FunctionComponent<{
+  doIncludeCancellations: boolean
+  setDoIncludeCancellations: (value: boolean) => void
+}> = ({ doIncludeCancellations, setDoIncludeCancellations }) => {
+  return (
+    <Gv>
+      <span />
+      <RadioGroup>
+        <FormControlLabel
+          control={<Radio />}
+          label={"Include cancellations"}
+          checked={doIncludeCancellations}
+          onClick={() => setDoIncludeCancellations(true)}
+        />
+        <FormControlLabel
+          control={<Radio />}
+          label={"Exclude cancellations"}
+          checked={!doIncludeCancellations}
+          onClick={() => setDoIncludeCancellations(false)}
+        />
+      </RadioGroup>
+    </Gv>
+  )
+}
 
 const SelectClientView: React.FunctionComponent<{
   setClients: (value: ReadonlyArray<Client>) => void
@@ -183,6 +211,10 @@ export type SelectInvoiceDateRangeProps = {
     clients: ReadonlyArray<Client>
     setClients: (value: ReadonlyArray<Client>) => void
   }
+  cancellationState: {
+    doIncludeCancellations: boolean
+    setDoIncludeCancellations: (value: boolean) => void
+  }
 }
 
 export const SelectInvoiceDateRange: React.FunctionComponent<
@@ -204,6 +236,7 @@ export const SelectInvoiceDateRange: React.FunctionComponent<
   subtitle,
   confirmButtonText,
   clientState,
+  cancellationState,
 }) => {
   const classes = useStyles()
   const { data: timeZoneMaybe } = useKooptianTimeZone(DEFAULT_TIME_ZONE)
@@ -293,18 +326,28 @@ export const SelectInvoiceDateRange: React.FunctionComponent<
                 </Gh>
               </Collapse>
             )}
+            <Collapse in={(invoiceCount || 0) > 0}>
+              <Gh>
+                <SelectBookingKindView
+                  doIncludeCancellations={cancellationState.doIncludeCancellations}
+                  setDoIncludeCancellations={cancellationState.setDoIncludeCancellations}
+                />
+              </Gh>
+            </Collapse>{" "}
             {selected && (
               <Gh>
-                <Typography>{`There ${ifPlural(
-                  numBookings,
-                  "are",
-                  "is"
-                )} ${numBookings} check-in${ifPlural(numBookings, "s")} or cancellation${ifPlural(
-                  numBookings,
-                  "s"
-                )} ${
-                  clientState?.clients?.length ? "matching this filter" : "in this date range"
-                }.`}</Typography>
+                <Typography>
+                  {`There ${ifPlural(numBookings, "are", "is")} ${numBookings} check-in${ifPlural(
+                    numBookings,
+                    "s"
+                  )}` +
+                    (cancellationState.doIncludeCancellations
+                      ? ` or cancellation${ifPlural(numBookings, "s")}`
+                      : "") +
+                    ` ${
+                      clientState?.clients?.length ? "matching this filter" : "in this date range"
+                    }.`}
+                </Typography>
               </Gh>
             )}
             <p />

@@ -2,6 +2,7 @@ import Booking, {
   AIRBNB_HOST_SERVICE_FEE,
   HasBookingFields,
   isCancellation,
+  isCancellationBelowV5,
   SYNTHETIC_MYSTERY_FEE,
 } from "../../entity/booking"
 import BookingValuation, {
@@ -157,7 +158,7 @@ export const createComputationContext = (
   )
   let cleaningFeeCents: number
   if (codeVersion >= 4) {
-    cleaningFeeCents = isCancellation(booking)
+    cleaningFeeCents = (codeVersion >= 5 ? isCancellation(booking) : isCancellationBelowV5(booking))
       ? 0
       : beOrElse(bookingCleaningFeeCents, nonBookingCleaningFeeCents)
   } else if (codeVersion >= 1) {
