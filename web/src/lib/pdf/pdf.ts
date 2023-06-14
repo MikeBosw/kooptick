@@ -3,7 +3,7 @@ import { joinTheTruthy } from "../text/text"
 import Kooptian from "../../entity/kooptian"
 import download from "../download/download"
 import { JOOPTICK_URL } from "../jt/jt"
-import { computePayoutCents, TAXES_FOR_PDF_FEE } from "../invoice/booking-computation"
+import { computePayoutCents } from "../invoice/booking-computation"
 import Arrays from "../arrays"
 import BookingComposite from "../../entity/booking-composite"
 import ActivityComposite from "../../entity/activity-composite"
@@ -11,8 +11,6 @@ import { Env } from "../env/env"
 import { centsToDollarString } from "../money/money"
 import { computeInvoiceAmountCentsNoCache } from "../invoice/invoice-computation"
 import { Alerter } from "../alerts/alerts"
-
-const DEBUG_PDF = Env.getStoredBoolean("DEBUG_PDF")
 
 type InvoiceLineItem = {
   readonly name: string
@@ -83,66 +81,29 @@ export const toInvoicePdf = (
         ]
       }
       const booking = activityOrBooking
-      const { valuation: valuationAsGiven, context } = booking
-      const valuation =
-        (valuationAsGiven.netIncome.codeVersion || 0) >= 4
-          ? valuationAsGiven.withNewFee(TAXES_FOR_PDF_FEE)
-          : valuationAsGiven
+      const { valuation, context } = booking
       const start = new Date(booking.startTs)
-      const end = new Date(booking.endTs)
       const checkInDate = `${start.getMonth() + 1}/${start.getDate()}`
-      const checkOutDate = `${end.getMonth() + 1}/${end.getDate()}`
       const payoutCents = computePayoutCents(booking, valuation, context)
       const incomeCents = valuation.computeIncomeCents(booking, context)
       const feesDefault: readonly InvoiceLineItem[] = valuation.namedFees
         .filter(
-          (fee) =>
-            (!fee.advanced && !fee.omitFromIncomeExplanation && !fee.omitFromClientExplanation) ||
-            fee.mustShowInPdfIfNonZero
+          (fee) => !fee.advanced && !fee.omitFromIncomeExplanation && !fee.omitFromClientExplanation
         )
         .filter((fee) => {
           const cents = valuation.computeFeeCents(fee.getId(), booking, context)
-          const skip = cents !== undefined && Math.round(cents) !== 0
-          if (DEBUG_PDF) {
-            if (skip) {
-              console.log("skipping fee because it computes to 0", { fee })
-            } else {
-              console.log("including fee because it computes to non-0", { fee })
-            }
-          }
-          return skip
+          return cents !== undefined && Math.round(cents) !== 0
         })
         .filter((fee) => {
           const incomeCentsWithoutThisFee = valuation
             .withFeeOverride(fee, { value: 0 })
             .computeIncomeCents(booking, context)
-          if (DEBUG_PDF) {
-            if (fee.mustShowInPdfIfNonZero) {
-              console.log("must show fee because it is marked as such", {
-                incomeCents,
-                incomeCentsWithoutThisFee,
-                fee,
-              })
-            } else if (incomeCents === incomeCentsWithoutThisFee) {
-              console.log("safe to skip fee because it makes no difference to the income", {
-                incomeCents,
-                incomeCentsWithoutThisFee,
-                fee,
-              })
-            } else {
-              console.log("must include fee because it changes the income", {
-                incomeCents,
-                incomeCentsWithoutThisFee,
-                fee,
-              })
-            }
-          }
-          // if this fee makes no difference to the income, don't show it unless it's obligatory
-          return fee.mustShowInPdfIfNonZero || incomeCents !== incomeCentsWithoutThisFee
+          // if this fee makes no difference to the income, don't show it
+          return incomeCents !== incomeCentsWithoutThisFee
         })
         .map((fee) => {
           const cents = kooptianGets(valuation.computeFeeCents(fee.getId(), booking, context) || 0)
-          const name = `${fee.displayNameForPdf || fee.displayName}`
+          const name = `${fee.displayName}`
           return { name, cents }
         })
       const feesDefaultSumCents = Math.round(
@@ -150,34 +111,7 @@ export const toInvoicePdf = (
       )
       const expectedFeesSumCents = Math.round(payoutCents - incomeCents)
       const fees: string[] = []
-      const allFeesAvailable: Record<string, number | undefined> = {}
-      const allFeeExpressions: Record<string, string> = {}
-      valuation.namedFees.forEach((fee) => {
-        allFeesAvailable[fee.getId()] = valuation.computeFeeCents(fee.getId(), booking, context)
-        if (fee.kind === "fee-kooptian") {
-          allFeeExpressions[fee.getId()] = fee.expression
-        } else {
-          allFeeExpressions[fee.getId()] = fee.getId()
-        }
-      })
       if (feesDefaultSumCents !== expectedFeesSumCents) {
-        console.info(
-          "rolling all fees into one bucket because they don't add up, " +
-            `booking = ${booking.id} v${booking.revision}, invoice = ${invoice.id}`,
-          {
-            feesDefaultSumCents,
-            expectedFeesSumCents,
-            feesUsed: feesDefault,
-            allFeesAvailable,
-            allFeeExpressions,
-            booking: booking.name,
-          }
-        )
-        if (DEBUG_PDF && Env.browser) {
-          const global = window as unknown as { fees?: unknown; expressions?: unknown }
-          global.fees = allFeesAvailable
-          global.expressions = allFeeExpressions
-        }
         fees.push(
           `Fees (cleaning, management, etc.) of ${centsToDollarString(
             kooptianGets(Math.round(expectedFeesSumCents))
@@ -191,9 +125,7 @@ export const toInvoicePdf = (
       )}\n${fees.join(", ")}`
       const result: InvoiceLineItem[] = [
         {
-          name: `${
-            clientGets(incomeCents) === 0 ? "Cancellation" : "Check-In"
-          } ${checkInDate} to ${checkOutDate}`,
+          name: `${checkInDate} Check-In`,
           cents: clientGets(incomeCents),
           description,
         },
@@ -266,7 +198,7 @@ export const toInvoicePdf = (
     date: new Date().toLocaleDateString(),
     logo: logo || "",
   }
-  if (DEBUG_PDF && Env.browser) {
+  if (Env.browser) {
     const global = window as unknown as { pdf?: unknown }
     global.pdf = pdf
   }
