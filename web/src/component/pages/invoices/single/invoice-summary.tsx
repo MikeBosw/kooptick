@@ -27,6 +27,9 @@ import ActivityBase, { ActivityBaseMeta } from "../../../../entity/activity-base
 import { Routes } from "../../../../lib/route/route"
 import { useAlerts } from "../../../../lib/alerts/alerts-context"
 import { useBlobStorage } from "../../../../lib/data/blob-storage-ops"
+import { AlertError } from "../../../../lib/alerts/alerts"
+import { toSentenceCase } from "../../../../lib/text/text"
+import { useLoadingOverlayEffect } from "../../../../lib/loading/loading-context"
 
 const useStyles = makeStyles((theme: Theme) => ({
   summaryTable: {
@@ -68,6 +71,7 @@ const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
   const [showEditLogoConfirmation, setShowEditLogoConfirmation] = useState(false)
   const { data: prefs } = useKooptianPrefs()
   const { data: blobStorage, loading: loadingBlobStorage } = useBlobStorage()
+  const [downloading, setDownloading] = useState(false)
   const [didPdfCheckOn, setDidPdfCheckOn] = useState<{ id: string; revision: number }>()
   const router = useRouter()
   const updatePrefs = useUpdateKooptianPrefs()
@@ -83,6 +87,7 @@ const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
     toInvoicePdf(kooptian, invoice, alerter)
     setDidPdfCheckOn(invoiceKey)
   }, [invoice, kooptian, alerter])
+  useLoadingOverlayEffect("downloading PDF via invoice summary download button", { downloading })
 
   if (!prefs || !kooptian) {
     return <span />
@@ -178,9 +183,20 @@ const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
                 <Gh>
                   <ContainedTextButton
                     hidden={!invoiceAmountCents}
-                    onClick={() => downloadPdf(kooptian, invoice, alerter, logo)}
+                    onClick={() => {
+                      setDownloading(true)
+                      downloadPdf(kooptian, invoice, alerter, logo)
+                        .catch((e) =>
+                          alerter.tellKooptian(
+                            e instanceof AlertError
+                              ? toSentenceCase(e.message)
+                              : "Oh no! An error occurred.\nPlease try again in a minute."
+                          )
+                        )
+                        .finally(() => setDownloading(false))
+                    }}
                     color={"secondary"}
-                    disabled={loadingBlobStorage}
+                    disabled={loadingBlobStorage || downloading}
                   >
                     Download &nbsp; <PictureAsPdf />
                   </ContainedTextButton>
