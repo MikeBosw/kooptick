@@ -55,6 +55,9 @@ export const toInvoicePdf = (
   logo?: string
 ): InvoicePdf => {
   if (TAXES_FOR_PDF_FEE === undefined) {
+    // for the life of me I don't know why, maybe this is necessary to avoid a circular dependency.
+    // but when we initialized TAXES_FOR_PDF_FEE in the global scope, Netlify build failed, even
+    // though local production-mode build succeeded.
     TAXES_FOR_PDF_FEE = createBookingFee({
       kind: "fee-kooptian",
       displayName: "Taxes",
