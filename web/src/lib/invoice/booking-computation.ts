@@ -32,7 +32,7 @@ Arrays.extend()
 // the business logic itself is changed in this file, bump the CURRENT_CODE_VERSION and gate the
 // changes behind it.
 
-export const CURRENT_CODE_VERSION = 4
+export const CURRENT_CODE_VERSION = 5
 
 export const VRBO_PROCESSING_FEE_RATE = 0.03
 export const VRBO_PLATFORM_FEE_RATE = 0.05
@@ -80,6 +80,24 @@ export const MANAGEMENT_FEE = "management_fee"
  * platform. Hostfully is NOT aware of all fees. This is why PROCESSING_FEE_OWED and
  * PLATFORM_FEE_OWED are separate. */
 export const REGULATORY_AND_PLATFORM_FEES = "regulatory_and_platform_fees"
+/** Used to display taxes + regulatory_and_platform_fees in one bucket in the invoice PDFs. */
+export const TAXES_FOR_PDF = "taxes_for_pdf"
+
+// We don't include this in the booking valuation formula by default because it's not used by the UX
+// and I see some performance issues that may be related to computation of fees.
+export const TAXES_FOR_PDF_FEE = createBookingFee({
+  kind: "fee-kooptian",
+  displayName: "Taxes",
+  id: TAXES_FOR_PDF,
+  expression: `(${TAXES} + ${REGULATORY_AND_PLATFORM_FEES}) - (${WITHHOLDING_TOGGLE} * (${TAXES} + ${REGULATORY_AND_PLATFORM_FEES}))`,
+  description: "Regulatory and platform fees paid by the guest, if any.",
+  overridable: true,
+  omitFromIncomeExplanation: true,
+  omitFromClientExplanation: true,
+  indelible: true,
+  valueFormat: "dollar",
+  mustShowInPdfIfNonZero: true,
+})
 
 const isVrbo = (booking: HasBookingFields) => {
   return (booking.feeCentsByName.get("taxAmount") || 0) !== 0
@@ -200,6 +218,14 @@ export const bookingValuationsDoSameThing = (
   const feesA = [...a.namedFees].sortStable((x, y) => x.getId().localeCompare(y.getId()))
   const feesB = [...b.namedFees].sortStable((x, y) => x.getId().localeCompare(y.getId()))
   if (feesA.length !== feesB.length) {
+    return false
+  }
+  const idsA = new Set(feesA)
+  const idsB = new Set(feesB)
+  if (feesB.filter((x) => !idsA.has(x)).length > 0) {
+    return false
+  }
+  if (feesA.filter((x) => !idsB.has(x)).length > 0) {
     return false
   }
   return feesA
@@ -741,6 +767,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
         ...createBookingFee({
           kind: "fee-kooptian",
           displayName: "Processing Fee Owed",
+          displayNameForPdf: "Payment Processor",
           id: PROCESSING_FEE_OWED,
           expression: `${PROCESSING_FEE_RATE} * ${GUEST_PAYMENT}`,
           description: "Fee owed, if any, to the payment processor.",
@@ -750,6 +777,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
           valueFormat: "dollar",
           overridable: true,
           omitFromClientExplanation: true,
+          mustShowInPdfIfNonZero: true,
         }),
       },
       {
@@ -771,6 +799,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
         ...createBookingFee({
           kind: "fee-kooptian",
           displayName: "Platform Fee Owed",
+          displayNameForPdf: "Platform Fee",
           id: PLATFORM_FEE_OWED,
           // let's try to remove the SUBTOTAL term from this, as it's a very confusing term.
           // need to figure out what we can use to replace it.
@@ -782,6 +811,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
           valueFormat: "dollar",
           overridable: true,
           omitFromClientExplanation: true,
+          mustShowInPdfIfNonZero: true,
         }),
       },
       {

@@ -1,41 +1,34 @@
 import { HasBookingFields } from "./booking"
 
-export type KooptianFee = {
-  kind: "fee-kooptian"
+type BookingFieldCommon = {
   getId: () => string
+  /** The way this fee is displayed outside of formulas */
   displayName: string
   displayNamePlural?: string
-  expression: string
+  displayNameForPdf?: string
   description: string
-  uneditable?: boolean
-  cannotRename?: boolean
   indelible?: boolean
   advanced?: boolean
   omitFromIncomeExplanation?: boolean
   omitFromClientExplanation?: boolean
   mustShowDefinitionInBookingEditor?: boolean
+  mustShowInPdfIfNonZero?: boolean
   overridable?: boolean
   overrideValue?: number
   valueFormat: "percentage" | "dollar"
 }
 
-export type VendorFee = {
+export type KooptianFee = BookingFieldCommon & {
+  kind: "fee-kooptian"
+  expression: string
+  uneditable?: boolean
+  cannotRename?: boolean
+}
+
+export type VendorFee = BookingFieldCommon & {
   kind: "fee-vendor"
-  getId: () => string
-  /** The way this fee is displayed outside of formulas */
-  displayName: string
-  displayNamePlural?: string
   /** The name of this fee as chosen by Hostfully; cannot be user-defined */
   vendorFeeName: string
-  description: string
-  indelible?: boolean
-  advanced?: boolean
-  omitFromIncomeExplanation?: boolean
-  omitFromClientExplanation?: boolean
-  mustShowDefinitionInBookingEditor?: boolean
-  overridable?: boolean
-  overrideValue?: number
-  valueFormat: "percentage" | "dollar"
 }
 
 export type RentalPlatform = "vrbo" | "airbnb"

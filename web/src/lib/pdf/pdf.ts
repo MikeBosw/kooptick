@@ -3,7 +3,11 @@ import { joinTheTruthy } from "../text/text"
 import Kooptian from "../../entity/kooptian"
 import download from "../download/download"
 import { JOOPTICK_URL } from "../jt/jt"
-import { computePayoutCents } from "../invoice/booking-computation"
+import {
+  computePayoutCents,
+  MANAGEMENT_RATE,
+  TAXES_FOR_PDF_FEE,
+} from "../invoice/booking-computation"
 import Arrays from "../arrays"
 import BookingComposite from "../../entity/booking-composite"
 import ActivityComposite from "../../entity/activity-composite"
@@ -81,29 +85,57 @@ export const toInvoicePdf = (
         ]
       }
       const booking = activityOrBooking
-      const { valuation, context } = booking
+      const { valuation: valuationAsGiven, context } = booking
+      const valuation = valuationAsGiven.withNewFee(TAXES_FOR_PDF_FEE)
       const start = new Date(booking.startTs)
       const checkInDate = `${start.getMonth() + 1}/${start.getDate()}`
       const payoutCents = computePayoutCents(booking, valuation, context)
       const incomeCents = valuation.computeIncomeCents(booking, context)
       const feesDefault: readonly InvoiceLineItem[] = valuation.namedFees
         .filter(
-          (fee) => !fee.advanced && !fee.omitFromIncomeExplanation && !fee.omitFromClientExplanation
+          (fee) =>
+            (!fee.advanced && !fee.omitFromIncomeExplanation && !fee.omitFromClientExplanation) ||
+            fee.mustShowInPdfIfNonZero
         )
         .filter((fee) => {
           const cents = valuation.computeFeeCents(fee.getId(), booking, context)
-          return cents !== undefined && Math.round(cents) !== 0
+          const skip = cents !== undefined && Math.round(cents) !== 0
+          if (skip) {
+            console.log("skipping fee because it computes to 0", { fee })
+          } else {
+            console.log("including fee because it computes to non-0", { fee })
+          }
+          return skip
         })
         .filter((fee) => {
           const incomeCentsWithoutThisFee = valuation
             .withFeeOverride(fee, { value: 0 })
             .computeIncomeCents(booking, context)
-          // if this fee makes no difference to the income, don't show it
-          return incomeCents !== incomeCentsWithoutThisFee
+          if (fee.mustShowInPdfIfNonZero) {
+            console.log("must show fee because it is marked as such", {
+              incomeCents,
+              incomeCentsWithoutThisFee,
+              fee,
+            })
+          } else if (incomeCents === incomeCentsWithoutThisFee) {
+            console.log("safe to skip fee because it makes no difference to the income", {
+              incomeCents,
+              incomeCentsWithoutThisFee,
+              fee,
+            })
+          } else {
+            console.log("must include fee because it changes the income", {
+              incomeCents,
+              incomeCentsWithoutThisFee,
+              fee,
+            })
+          }
+          // if this fee makes no difference to the income, don't show it unless it's obligatory
+          return fee.mustShowInPdfIfNonZero || incomeCents !== incomeCentsWithoutThisFee
         })
         .map((fee) => {
           const cents = kooptianGets(valuation.computeFeeCents(fee.getId(), booking, context) || 0)
-          const name = `${fee.displayName}`
+          const name = `${fee.displayNameForPdf || fee.displayName}`
           return { name, cents }
         })
       const feesDefaultSumCents = Math.round(
@@ -111,7 +143,29 @@ export const toInvoicePdf = (
       )
       const expectedFeesSumCents = Math.round(payoutCents - incomeCents)
       const fees: string[] = []
+      const allFeesAvailable: Record<string, number | undefined> = {}
+      const allFeeExpressions: Record<string, string> = {}
+      valuation.namedFees.forEach((fee) => {
+        allFeesAvailable[fee.getId()] = valuation.computeFeeCents(fee.getId(), booking, context)
+        if (fee.kind === "fee-kooptian") {
+          allFeeExpressions[fee.getId()] = fee.expression
+        } else {
+          allFeeExpressions[fee.getId()] = fee.getId()
+        }
+      })
       if (feesDefaultSumCents !== expectedFeesSumCents) {
+        console.log("rolling all fees into one bucket because they don't add up", {
+          feesDefaultSumCents,
+          expectedFeesSumCents,
+          feesUsed: feesDefault,
+          allFeesAvailable,
+          allFeeExpressions,
+        })
+        if (Env.browser) {
+          const global = window as unknown as { fees?: unknown; expressions?: unknown }
+          global.fees = allFeesAvailable
+          global.expressions = allFeeExpressions
+        }
         fees.push(
           `Fees (cleaning, management, etc.) of ${centsToDollarString(
             kooptianGets(Math.round(expectedFeesSumCents))
