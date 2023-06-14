@@ -103,10 +103,12 @@ export const toInvoicePdf = (
         .filter((fee) => {
           const cents = valuation.computeFeeCents(fee.getId(), booking, context)
           const skip = cents !== undefined && Math.round(cents) !== 0
-          if (skip) {
-            console.log("skipping fee because it computes to 0", { fee })
-          } else {
-            console.log("including fee because it computes to non-0", { fee })
+          if (DEBUG_PDF) {
+            if (skip) {
+              console.log("skipping fee because it computes to 0", { fee })
+            } else {
+              console.log("including fee because it computes to non-0", { fee })
+            }
           }
           return skip
         })
@@ -159,14 +161,18 @@ export const toInvoicePdf = (
         }
       })
       if (feesDefaultSumCents !== expectedFeesSumCents) {
-        DEBUG_PDF &&
-          console.log("rolling all fees into one bucket because they don't add up", {
+        console.info(
+          "rolling all fees into one bucket because they don't add up, " +
+            `booking = ${booking.id} v${booking.revision}, invoice = ${invoice.id}`,
+          {
             feesDefaultSumCents,
             expectedFeesSumCents,
             feesUsed: feesDefault,
             allFeesAvailable,
             allFeeExpressions,
-          })
+            booking: booking.name,
+          }
+        )
         if (DEBUG_PDF && Env.browser) {
           const global = window as unknown as { fees?: unknown; expressions?: unknown }
           global.fees = allFeesAvailable
