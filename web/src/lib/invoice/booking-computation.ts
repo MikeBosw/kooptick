@@ -265,14 +265,6 @@ export const bookingValuationsDoSameThing = (
   if (feesA.length !== feesB.length) {
     return false
   }
-  const idsA = new Set(feesA)
-  const idsB = new Set(feesB)
-  if (feesB.filter((x) => !idsA.has(x)).length > 0) {
-    return false
-  }
-  if (feesA.filter((x) => !idsB.has(x)).length > 0) {
-    return false
-  }
   return feesA
     .map((x, index) => [x, feesB[index]])
     .every(([x, y]) => {
