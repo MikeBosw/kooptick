@@ -34,6 +34,7 @@ interface TextFieldWithActionsProps<T> {
     numeric?: boolean
     placeholder?: string
     multiline?: boolean
+    width?: number
   } & Adornable
   helperMessage?: string | false
   className?: string

@@ -3,6 +3,7 @@ import { InputAdornment, TextField, Theme } from "@mui/material"
 import makeStyles from "@mui/styles/makeStyles"
 import CommonCss from "../styles/Common.module.css"
 import { joinTheTruthy } from "../lib/text/text"
+import { useTheme } from "@mui/styles"
 
 const useStyles = makeStyles((theme: Theme) => ({
   smallText: {
@@ -55,6 +56,7 @@ const TextFieldLikeLabel: FunctionComponent<
     onChange?: (value: string) => void
     inputRef?: MutableRefObject<unknown>
     error?: boolean
+    width?: number
   } & Adornable
 > = ({
   multiline,
@@ -77,7 +79,9 @@ const TextFieldLikeLabel: FunctionComponent<
   inputRef,
   error,
   placeholder,
+  width,
 }) => {
+  const theme = useTheme()
   const classes = useStyles()
   const [isFocused, setIsFocused] = useState(false)
   const numericFieldClass = numeric
@@ -155,6 +159,7 @@ const TextFieldLikeLabel: FunctionComponent<
       FormHelperTextProps={{}}
       error={error}
       placeholder={placeholder}
+      style={width ? { width: theme.spacing(width) } : {}}
     />
   )
 }

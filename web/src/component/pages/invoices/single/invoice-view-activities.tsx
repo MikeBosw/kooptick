@@ -26,7 +26,7 @@ const useStyles = makeStyles((theme: Theme) => ({
     marginLeft: theme.spacing(0.375),
   },
   editableCentsField: { width: "15em", maxHeight: "4em" },
-  editableNameField: { width: "20em", maxHeight: "4em" },
+  editableNameField: { width: "22em", maxHeight: "4em" },
 }))
 
 export const InvoiceViewActivities: React.FunctionComponent<{
@@ -161,6 +161,7 @@ export const InvoiceViewActivities: React.FunctionComponent<{
                       weeButtons
                       className={classes.editableNameField}
                       showErrorsAsPopUp
+                      textFieldProps={{ width: 23 }}
                     />
                   ))
                   .withRender("costCents", (value, entity) => (
