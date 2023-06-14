@@ -49,6 +49,7 @@ const INIT_REALTIES = gql`
         guest_first_name
         guest_last_name
         revenue_cents
+        platform
         named_fees_blob {
           blob
         }
@@ -89,6 +90,7 @@ const STREAM_REALTIES = gql`
         guest_first_name
         guest_last_name
         revenue_cents
+        platform
         named_fees_blob {
           blob
         }
@@ -150,6 +152,7 @@ const INIT_REALTIES_OF_CLIENT = gql`
         guest_first_name
         guest_last_name
         revenue_cents
+        platform
         named_fees_blob {
           blob
         }
@@ -207,6 +210,7 @@ const STREAM_REALTIES_OF_CLIENT = gql`
         guest_first_name
         guest_last_name
         revenue_cents
+        platform
         named_fees_blob {
           blob
         }

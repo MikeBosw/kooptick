@@ -32,7 +32,29 @@ export type VendorFee = BookingFieldCommon & {
   vendorFeeName: string
 }
 
-export type RentalPlatform = "vrbo" | "airbnb"
+export type RentalPlatform =
+  | "airbnb"
+  | "vrbo"
+  | "Booking.com"
+  | "Google"
+  | "Marriott"
+  | "Home To Go"
+  | "Other / Non-Airbnb"
+  | "Tripadviser"
+  | "Hostfully"
+
+export const prettyPlatformName = (platform: RentalPlatform, codeVersion: number) => {
+  if (platform === "airbnb") {
+    return "Airbnb"
+  } else if (platform === "vrbo") {
+    if (codeVersion < 5) {
+      return "Other / Non-Airbnb"
+    }
+    return "VRBO"
+  } else {
+    return platform
+  }
+}
 
 export type BookingValuationContext = {
   cleaningFeeCents: number

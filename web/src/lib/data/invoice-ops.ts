@@ -305,6 +305,7 @@ const QUERY_ONE = gql`
           guest_first_name
           guest_last_name
           revenue_cents
+          platform
           named_fees_blob {
             blob
           }
@@ -435,6 +436,7 @@ const SUBSCRIBE_ONE = gql`
           guest_first_name
           guest_last_name
           revenue_cents
+          platform
           named_fees_blob {
             blob
           }
@@ -582,6 +584,7 @@ const CREATE_ONE = gql`
             guest_first_name
             guest_last_name
             revenue_cents
+            platform
             named_fees_blob {
               blob
             }

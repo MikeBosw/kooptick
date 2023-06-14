@@ -43,6 +43,7 @@ const INIT_FRESH_BOOKINGS = gql`
       guest_first_name
       guest_last_name
       revenue_cents
+      platform
       named_fees_blob {
         blob
       }
@@ -90,6 +91,7 @@ const STREAM_FRESH_BOOKINGS = gql`
       guest_first_name
       guest_last_name
       revenue_cents
+      platform
       named_fees_blob {
         blob
       }

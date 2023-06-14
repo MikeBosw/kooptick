@@ -168,6 +168,7 @@ const INIT_INVOICES_HEAVY = gql`
           guest_first_name
           guest_last_name
           revenue_cents
+          platform
           named_fees_blob {
             blob
           }
@@ -309,6 +310,7 @@ const STREAM_INVOICES_HEAVY = gql`
           guest_first_name
           guest_last_name
           revenue_cents
+          platform
           named_fees_blob {
             blob
           }

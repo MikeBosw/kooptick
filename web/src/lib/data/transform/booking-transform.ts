@@ -29,7 +29,14 @@ const getFees = (b: BookingFromKtg): ReadonlyMap<string, number> => {
 
 type BookingFromKtg = Pick<
   BookingKtg,
-  "id" | "start_ts" | "end_ts" | "revenue_cents" | "guest_first_name" | "guest_last_name" | "status"
+  | "id"
+  | "start_ts"
+  | "end_ts"
+  | "revenue_cents"
+  | "guest_first_name"
+  | "guest_last_name"
+  | "status"
+  | "platform"
 > & {
   revision?: number
   revision_ts?: number
@@ -82,5 +89,6 @@ export const bookingFromKtg = (b: BookingFromKtg): Booking => {
       b,
     },
     revision: b.revision,
+    platform: b.platform || "",
   }
 }

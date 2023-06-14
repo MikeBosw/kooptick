@@ -12,6 +12,7 @@ import BookingValuation, {
   BookingValuationFormulaHydrated,
   createBookingFee,
   KooptianFee,
+  RentalPlatform,
 } from "../../entity/booking-valuation"
 import { AlertError } from "../alerts/alerts"
 import Maths from "../math/maths"
@@ -83,8 +84,63 @@ export const REGULATORY_AND_PLATFORM_FEES = "regulatory_and_platform_fees"
 /** Used to display taxes + regulatory_and_platform_fees in one bucket in the invoice PDFs. */
 export const TAXES_FOR_PDF = "taxes_for_pdf"
 
-const isVrbo = (booking: HasBookingFields) => {
+const isNonAirbnb = (booking: HasBookingFields) => {
   return (booking.feeCentsByName.get("taxAmount") || 0) !== 0
+}
+
+const getPlatform = (booking: Booking): RentalPlatform => {
+  const known: Record<string, RentalPlatform> = {
+    AIRBNB_BLOCK_IMPORT: "airbnb",
+    DIRECT_AIRBNB: "airbnb",
+    DIRECT_BOOKINGDOTCOM: "Booking.com",
+    DIRECT_GOOGLE: "Google",
+    DIRECT_HOMEAWAY: "vrbo",
+    DIRECT_HOMETOGO: "Home To Go",
+    DIRECT_HVMI: "Marriott",
+    IMPORT_AIRBNB: "airbnb",
+    IMPORT_HOMEAWAY: "vrbo",
+    IMPORT_OTHER_PROVIDER: "Other / Non-Airbnb",
+    IMPORT_TRIPADVISOR: "Tripadviser",
+    IMPORT_VRBO: "vrbo",
+    ORBIRENTAL_API: "Hostfully",
+    ORBIRENTAL_FORM: "Hostfully",
+    ORBIRENTAL_LINKED: "Hostfully",
+    ORBIRENTAL_WIDGET: "Hostfully",
+  }
+  const found = known[booking.platform]
+  if (found !== undefined) {
+    return found
+  }
+  if (booking.platform.toLowerCase().indexOf("airbnb") >= 0) {
+    return "airbnb"
+  } else if (
+    booking.platform.toLowerCase().indexOf("vrbo") ||
+    booking.platform.toLowerCase().indexOf("homeaway") >= 0
+  ) {
+    return "vrbo"
+  } else if (
+    booking.platform.toLowerCase().indexOf("trip advisor") >= 0 ||
+    booking.platform.toLowerCase().indexOf("tripadvisor") >= 0
+  ) {
+    return "Tripadviser"
+  } else if (booking.platform.toLowerCase().indexOf("google") >= 0) {
+    return "Google"
+  } else if (
+    booking.platform.toLowerCase().indexOf("hvmi") >= 0 ||
+    booking.platform.toLowerCase().indexOf("marriott") >= 0
+  ) {
+    return "Marriott"
+  } else if (booking.platform.toLowerCase().indexOf("hometogo") >= 0) {
+    return "Home To Go"
+  } else if (booking.platform.toLowerCase().indexOf("bookingdotcom") >= 0) {
+    return "Booking.com"
+  } else {
+    if (isNonAirbnb(booking)) {
+      return "Other / Non-Airbnb"
+    } else {
+      return "airbnb"
+    }
+  }
 }
 
 export const createComputationContext = (
@@ -109,7 +165,12 @@ export const createComputationContext = (
   } else {
     cleaningFeeCents = nonBookingCleaningFeeCents
   }
-  const platform = isVrbo(booking) ? "vrbo" : "airbnb"
+  let platform: RentalPlatform
+  if (codeVersion >= 5) {
+    platform = getPlatform(booking)
+  } else {
+    platform = isNonAirbnb(booking) ? "vrbo" : "airbnb"
+  }
   const managementRate = beOrElse(client.vendorManagementRate, prefs.clients.managementRate)
   return {
     managementRate,

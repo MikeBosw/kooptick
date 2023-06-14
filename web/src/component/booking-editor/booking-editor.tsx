@@ -11,6 +11,7 @@ import InvoiceComposite from "../../entity/invoice-composite"
 import { useUpdateInvoice } from "../../lib/data/invoice-ops"
 import { useDefaultBookingValuationStream } from "../../lib/data/booking-valuation-ops"
 import { timeRangeToDateStr } from "../../lib/time/time"
+import { prettyPlatformName } from "../../entity/booking-valuation"
 
 const styles = (theme: Theme) => ({
   formHelperHeader: {
@@ -136,7 +137,12 @@ const BookingEditor: React.FunctionComponent<{
         <div style={{ width: "100%" }}>
           <Gh right>
             <Typography variant={"body2"}>
-              Platform: {booking.context.platform === "airbnb" ? "Airbnb" : "non-Airbnb"}.
+              Platform:{" "}
+              {prettyPlatformName(
+                booking.context.platform,
+                booking.valuation.netIncome.codeVersion || 0
+              )}
+              .
             </Typography>
           </Gh>
           <p />

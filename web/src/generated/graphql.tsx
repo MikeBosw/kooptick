@@ -24764,6 +24764,7 @@ export type InitFreshBookingsQuery = {
     readonly guest_first_name?: string | null
     readonly guest_last_name?: string | null
     readonly revenue_cents?: number | null
+    readonly platform: string
     readonly named_fees_blob?: { readonly __typename?: "raw_json"; readonly blob: any } | null
     readonly realty_version?: {
       readonly __typename?: "realty_revision"
@@ -24804,6 +24805,7 @@ export type StreamFreshBookingsSubscription = {
     readonly guest_first_name?: string | null
     readonly guest_last_name?: string | null
     readonly revenue_cents?: number | null
+    readonly platform: string
     readonly named_fees_blob?: { readonly __typename?: "raw_json"; readonly blob: any } | null
     readonly realty_version?: {
       readonly __typename?: "realty_revision"
@@ -25605,6 +25607,7 @@ export type GetInvoiceQuery = {
         readonly guest_first_name?: string | null
         readonly guest_last_name?: string | null
         readonly revenue_cents?: number | null
+        readonly platform: string
         readonly named_fees_blob?: { readonly __typename?: "raw_json"; readonly blob: any } | null
         readonly realty_version?: {
           readonly __typename?: "realty_revision"
@@ -25750,6 +25753,7 @@ export type StreamInvoiceSubscription = {
         readonly guest_first_name?: string | null
         readonly guest_last_name?: string | null
         readonly revenue_cents?: number | null
+        readonly platform: string
         readonly named_fees_blob?: { readonly __typename?: "raw_json"; readonly blob: any } | null
         readonly realty_version?: {
           readonly __typename?: "realty_revision"
@@ -25902,6 +25906,7 @@ export type CreateInvoiceMutation = {
           readonly guest_first_name?: string | null
           readonly guest_last_name?: string | null
           readonly revenue_cents?: number | null
+          readonly platform: string
           readonly named_fees_blob?: { readonly __typename?: "raw_json"; readonly blob: any } | null
           readonly realty_version?: {
             readonly __typename?: "realty_revision"
@@ -26345,6 +26350,7 @@ export type InitRealtiesQuery = {
       readonly guest_first_name?: string | null
       readonly guest_last_name?: string | null
       readonly revenue_cents?: number | null
+      readonly platform: string
       readonly named_fees_blob?: { readonly __typename?: "raw_json"; readonly blob: any } | null
     }>
   }>
@@ -26384,6 +26390,7 @@ export type StreamRealtiesSubscription = {
       readonly guest_first_name?: string | null
       readonly guest_last_name?: string | null
       readonly revenue_cents?: number | null
+      readonly platform: string
       readonly named_fees_blob?: { readonly __typename?: "raw_json"; readonly blob: any } | null
     }>
   }>
@@ -26447,6 +26454,7 @@ export type InitRealtiesOfClientQuery = {
       readonly guest_first_name?: string | null
       readonly guest_last_name?: string | null
       readonly revenue_cents?: number | null
+      readonly platform: string
       readonly named_fees_blob?: { readonly __typename?: "raw_json"; readonly blob: any } | null
       readonly hostfully_booking_lead_version?: {
         readonly __typename?: "hostfully_booking_lead_revision"
@@ -26499,6 +26507,7 @@ export type StreamRealtiesOfClientSubscription = {
       readonly guest_first_name?: string | null
       readonly guest_last_name?: string | null
       readonly revenue_cents?: number | null
+      readonly platform: string
       readonly named_fees_blob?: { readonly __typename?: "raw_json"; readonly blob: any } | null
       readonly hostfully_booking_lead_version?: {
         readonly __typename?: "hostfully_booking_lead_revision"
@@ -26661,6 +26670,7 @@ export type InitInvoicesHeavyQuery = {
         readonly guest_first_name?: string | null
         readonly guest_last_name?: string | null
         readonly revenue_cents?: number | null
+        readonly platform: string
         readonly named_fees_blob?: { readonly __typename?: "raw_json"; readonly blob: any } | null
         readonly realty_version?: {
           readonly __typename?: "realty_revision"
@@ -26807,6 +26817,7 @@ export type StreamInvoicesHeavySubscription = {
         readonly guest_first_name?: string | null
         readonly guest_last_name?: string | null
         readonly revenue_cents?: number | null
+        readonly platform: string
         readonly named_fees_blob?: { readonly __typename?: "raw_json"; readonly blob: any } | null
         readonly realty_version?: {
           readonly __typename?: "realty_revision"
@@ -27286,6 +27297,7 @@ export const InitFreshBookingsDocument = gql`
       guest_first_name
       guest_last_name
       revenue_cents
+      platform
       named_fees_blob {
         blob
       }
@@ -27374,6 +27386,7 @@ export const StreamFreshBookingsDocument = gql`
       guest_first_name
       guest_last_name
       revenue_cents
+      platform
       named_fees_blob {
         blob
       }
@@ -29213,6 +29226,7 @@ export const GetInvoiceDocument = gql`
           guest_first_name
           guest_last_name
           revenue_cents
+          platform
           named_fees_blob {
             blob
           }
@@ -29375,6 +29389,7 @@ export const StreamInvoiceDocument = gql`
           guest_first_name
           guest_last_name
           revenue_cents
+          platform
           named_fees_blob {
             blob
           }
@@ -29553,6 +29568,7 @@ export const CreateInvoiceDocument = gql`
             guest_first_name
             guest_last_name
             revenue_cents
+            platform
             named_fees_blob {
               blob
             }
@@ -30887,6 +30903,7 @@ export const InitRealtiesDocument = gql`
         guest_first_name
         guest_last_name
         revenue_cents
+        platform
         named_fees_blob {
           blob
         }
@@ -30968,6 +30985,7 @@ export const StreamRealtiesDocument = gql`
         guest_first_name
         guest_last_name
         revenue_cents
+        platform
         named_fees_blob {
           blob
         }
@@ -31142,6 +31160,7 @@ export const InitRealtiesOfClientDocument = gql`
         guest_first_name
         guest_last_name
         revenue_cents
+        platform
         named_fees_blob {
           blob
         }
@@ -31248,6 +31267,7 @@ export const StreamRealtiesOfClientDocument = gql`
         guest_first_name
         guest_last_name
         revenue_cents
+        platform
         named_fees_blob {
           blob
         }
@@ -31571,6 +31591,7 @@ export const InitInvoicesHeavyDocument = gql`
           guest_first_name
           guest_last_name
           revenue_cents
+          platform
           named_fees_blob {
             blob
           }
@@ -31755,6 +31776,7 @@ export const StreamInvoicesHeavyDocument = gql`
           guest_first_name
           guest_last_name
           revenue_cents
+          platform
           named_fees_blob {
             blob
           }

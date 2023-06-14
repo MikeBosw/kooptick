@@ -24,6 +24,7 @@ export interface HasBookingFields {
   readonly feeCentsByName: ReadonlyMap<string, number>
   readonly guest: string
   readonly hasFinancials: boolean
+  readonly platform: string
   readonly revision?: number
 }
 
@@ -49,6 +50,7 @@ export const BookingMeta = entityMetaFactory<Booking>(() => ({
     feeCentsByName: { name: "Fees", contentType: "cents" },
     hasFinancials: { name: "Payment Known" },
     revision: { name: "Version" },
+    platform: { name: "Platform" },
   },
 }))
 
