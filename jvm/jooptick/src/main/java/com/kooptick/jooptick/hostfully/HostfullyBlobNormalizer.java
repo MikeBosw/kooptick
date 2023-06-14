@@ -294,6 +294,7 @@ final class HostfullyBlobNormalizer {
     String checkIn = leadJson.getString("checkInDate").orElseThrow();
     String checkOut = leadJson.getString("checkOutDate").orElseThrow();
     Optional<String> status = leadJson.getString("status");
+    String platform = leadJson.getString("source").orElse("");
 
     if (status.isEmpty()) {
       logger.atWarning().atMostEvery(30, TimeUnit.MINUTES).log(
@@ -304,7 +305,8 @@ final class HostfullyBlobNormalizer {
         parseChrono(zoneId, checkIn),
         parseChrono(zoneId, checkOut).minus(Duration.ofSeconds(1)),
         status,
-        leadAndOrder.normalized().guestPaymentCentsImaginary());
+        leadAndOrder.normalized().guestPaymentCentsImaginary(),
+        platform);
   }
 
   private Instant parseChrono(ZoneId zoneId, String chrono) {

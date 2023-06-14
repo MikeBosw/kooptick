@@ -101,6 +101,7 @@ public record HostfullyLeadAndOrder(HostfullyLead lead, Optional<HostfullyOrder>
         new HostfullyFee(
             "regulatoryAndPlatformFees",
             orderFees.stream().map(HostfullyFee::cents).reduce(Integer::sum).orElse(0));
+    String platform = Json.from(lead().blob()).getString("source").orElse("");
     return new HostfullyBookingNormalized(
         checkInDate,
         checkOutDate,
@@ -112,7 +113,8 @@ public record HostfullyLeadAndOrder(HostfullyLead lead, Optional<HostfullyOrder>
                 topLevelFees.stream(),
                 orderFees.stream(),
                 Stream.of(sumOfOrderFees))
-            .collect(toImmutableList()));
+            .collect(toImmutableList()),
+        platform);
   }
 
   private static int dollarStringToAbsCents(ImmutableJsonElement total) {

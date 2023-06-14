@@ -10,7 +10,8 @@ public record HostfullyBookingNormalized(
     HostfullyGuest guest,
     Optional<String> status,
     Optional<Integer> guestPaymentCentsImaginary,
-    ImmutableList<HostfullyFee> fees) {
+    ImmutableList<HostfullyFee> fees,
+    String platform) {
 
   public record HostfullyGuest(Optional<String> firstName, Optional<String> lastName) {}
 

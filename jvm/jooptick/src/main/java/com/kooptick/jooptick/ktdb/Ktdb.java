@@ -2028,7 +2028,8 @@ guest_first_name,
 guest_last_name,
 revenue_cents,
 named_fees_blob_id,
-status
+status,
+platform
 )
 VALUES (
 :id,
@@ -2041,7 +2042,8 @@ VALUES (
 :guest_last_name,
 :revenue_cents,
 encode(sha512(:named_fees::jsonb::text::bytea), 'hex'),
-:status
+:status,
+:platform
 )
 ON CONFLICT (realty_id, hostfully_lead_id) DO UPDATE SET
 start_ts = :start_ts,
@@ -2051,7 +2053,8 @@ guest_first_name = :guest_first_name,
 guest_last_name = :guest_last_name,
 revenue_cents = :revenue_cents,
 named_fees_blob_id = encode(sha512(:named_fees::jsonb::text::bytea), 'hex'),
-status = :status
+status = :status,
+platform = :platform
 ;
 """);
             upsertableBookingByLeadId.forEach(
@@ -2083,6 +2086,7 @@ status = :status
                       .bind("revenue_cents", normalized.guestPaymentCentsImaginary())
                       .bind("named_fees", namedFees)
                       .bind("status", useOld ? oldStatus : normalized.status())
+                      .bind("platform", normalized.platform())
                       .add();
                 });
             bookingBatch.execute();
@@ -2119,7 +2123,8 @@ SELECT b.id AS id,
   o.hostfully_id as order_id,
   o.blob::text AS order_blob,
   l.hostfully_id as lead_id,
-  l.blob::text AS lead_blob
+  l.blob::text AS lead_blob,
+  platform
 FROM hostfully_booking_lead_revision l
 INNER JOIN booking b
   ON b.hostfully_lead_id = l.hostfully_id
@@ -2166,6 +2171,7 @@ AND r.id = :realty_id
       Instant end = row.getTimestamp("end_ts").toInstant();
       String revenueCents = row.getString("revenue_cents");
       Optional<String> status = Optional.ofNullable(row.getString("status"));
+      String platform = row.getString("platform");
       Optional<HostfullyOrder> order =
           Optional.ofNullable(row.getObject("order_blob", String.class))
               .map(o -> new HostfullyOrder(JsonParser.parseString(o).getAsJsonObject()));
@@ -2174,7 +2180,12 @@ AND r.id = :realty_id
               JsonParser.parseString(row.getObject("lead_blob", String.class)).getAsJsonObject());
       return new FromDb.BookingHostfully(
           new Booking(
-              id, start, end, status, Optional.ofNullable(revenueCents).map(Integer::parseInt)),
+              id,
+              start,
+              end,
+              status,
+              Optional.ofNullable(revenueCents).map(Integer::parseInt),
+              platform),
           lead,
           order);
     }
@@ -2236,7 +2247,8 @@ SELECT b.id AS id,
   o.hostfully_id as order_id,
   o.blob::text AS order_blob,
   l.hostfully_id as lead_id,
-  l.blob::text AS lead_blob
+  l.blob::text AS lead_blob,
+  platform
 FROM hostfully_booking_lead_revision l
 INNER JOIN booking b
   ON b.hostfully_lead_id = l.hostfully_id
@@ -2270,7 +2282,8 @@ SELECT b.id AS id,
   o.hostfully_id as order_id,
   o.blob::text AS order_blob,
   l.hostfully_id as lead_id,
-  l.blob::text AS lead_blob
+  l.blob::text AS lead_blob,
+  platform
 FROM hostfully_booking_lead_revision l
 INNER JOIN booking b
   ON b.hostfully_lead_id = l.hostfully_id

@@ -129,7 +129,8 @@ public final class TestEntities {
           Instant.EPOCH.plus(Duration.of(50 * 365 + 30, ChronoUnit.DAYS)),
           Instant.EPOCH.plus(Duration.of(50 * 365 + 40, ChronoUnit.DAYS)),
           Optional.empty(),
-          Optional.empty());
+          Optional.empty(),
+          "DIRECT_AIRBNB");
 
   public static final Booking BOOKING_CANCELLED =
       new Booking(
@@ -137,7 +138,8 @@ public final class TestEntities {
           Instant.EPOCH.plus(Duration.of(50 * 365 + 30, ChronoUnit.DAYS)),
           Instant.EPOCH.plus(Duration.of(50 * 365 + 40, ChronoUnit.DAYS)),
           "CANCELLED",
-          Optional.empty());
+          Optional.empty(),
+          "DIRECT_AIRBNB");
 
   public static final Booking BOOKING_ARCHIVED =
       new Booking(
@@ -145,7 +147,8 @@ public final class TestEntities {
           Instant.EPOCH.plus(Duration.of(50 * 365 + 30, ChronoUnit.DAYS)),
           Instant.EPOCH.plus(Duration.of(50 * 365 + 40, ChronoUnit.DAYS)),
           "ARCHIVED",
-          Optional.empty());
+          Optional.empty(),
+          "DIRECT_AIRBNB");
 
   public static final Event EVENT_KOOPTIAN =
       new Event(
@@ -324,7 +327,7 @@ public final class TestEntities {
         new HostfullyLead(
             JsonParser.parseString(
                     """
-{"uid": "%s", "checkInDate": "2020-12-26", "checkOutDate": "2020-12-26"}
+{"uid": "%s", "checkInDate": "2020-12-26", "checkOutDate": "2020-12-26", "source": "DIRECT_AIRBNB"}
       """
                         .formatted(TestIds.HOSTFULLY_LEAD_UUID_A))
                 .getAsJsonObject());
@@ -333,7 +336,7 @@ public final class TestEntities {
         new HostfullyLead(
             JsonParser.parseString(
                     """
-{"uid": "%s", "checkInDate": "2020-12-26", "checkOutDate": "2020-12-26", "status": "CANCELLED"}
+{"uid": "%s", "checkInDate": "2020-12-26", "checkOutDate": "2020-12-26", "status": "CANCELLED", "source": "DIRECT_AIRBNB"}
       """
                         .formatted(TestIds.HOSTFULLY_LEAD_UUID_A))
                 .getAsJsonObject());
