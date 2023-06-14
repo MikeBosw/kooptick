@@ -3,11 +3,7 @@ import { joinTheTruthy } from "../text/text"
 import Kooptian from "../../entity/kooptian"
 import download from "../download/download"
 import { JOOPTICK_URL } from "../jt/jt"
-import {
-  computePayoutCents,
-  MANAGEMENT_RATE,
-  TAXES_FOR_PDF_FEE,
-} from "../invoice/booking-computation"
+import { computePayoutCents, TAXES_FOR_PDF_FEE } from "../invoice/booking-computation"
 import Arrays from "../arrays"
 import BookingComposite from "../../entity/booking-composite"
 import ActivityComposite from "../../entity/activity-composite"
@@ -15,6 +11,8 @@ import { Env } from "../env/env"
 import { centsToDollarString } from "../money/money"
 import { computeInvoiceAmountCentsNoCache } from "../invoice/invoice-computation"
 import { Alerter } from "../alerts/alerts"
+
+const DEBUG_PDF = Env.getStoredBoolean("DEBUG_PDF")
 
 type InvoiceLineItem = {
   readonly name: string
@@ -86,7 +84,10 @@ export const toInvoicePdf = (
       }
       const booking = activityOrBooking
       const { valuation: valuationAsGiven, context } = booking
-      const valuation = valuationAsGiven.withNewFee(TAXES_FOR_PDF_FEE)
+      const valuation =
+        (valuationAsGiven.netIncome.codeVersion || 0) >= 4
+          ? valuationAsGiven.withNewFee(TAXES_FOR_PDF_FEE)
+          : valuationAsGiven
       const start = new Date(booking.startTs)
       const checkInDate = `${start.getMonth() + 1}/${start.getDate()}`
       const payoutCents = computePayoutCents(booking, valuation, context)
@@ -111,24 +112,26 @@ export const toInvoicePdf = (
           const incomeCentsWithoutThisFee = valuation
             .withFeeOverride(fee, { value: 0 })
             .computeIncomeCents(booking, context)
-          if (fee.mustShowInPdfIfNonZero) {
-            console.log("must show fee because it is marked as such", {
-              incomeCents,
-              incomeCentsWithoutThisFee,
-              fee,
-            })
-          } else if (incomeCents === incomeCentsWithoutThisFee) {
-            console.log("safe to skip fee because it makes no difference to the income", {
-              incomeCents,
-              incomeCentsWithoutThisFee,
-              fee,
-            })
-          } else {
-            console.log("must include fee because it changes the income", {
-              incomeCents,
-              incomeCentsWithoutThisFee,
-              fee,
-            })
+          if (DEBUG_PDF) {
+            if (fee.mustShowInPdfIfNonZero) {
+              console.log("must show fee because it is marked as such", {
+                incomeCents,
+                incomeCentsWithoutThisFee,
+                fee,
+              })
+            } else if (incomeCents === incomeCentsWithoutThisFee) {
+              console.log("safe to skip fee because it makes no difference to the income", {
+                incomeCents,
+                incomeCentsWithoutThisFee,
+                fee,
+              })
+            } else {
+              console.log("must include fee because it changes the income", {
+                incomeCents,
+                incomeCentsWithoutThisFee,
+                fee,
+              })
+            }
           }
           // if this fee makes no difference to the income, don't show it unless it's obligatory
           return fee.mustShowInPdfIfNonZero || incomeCents !== incomeCentsWithoutThisFee
@@ -154,14 +157,15 @@ export const toInvoicePdf = (
         }
       })
       if (feesDefaultSumCents !== expectedFeesSumCents) {
-        console.log("rolling all fees into one bucket because they don't add up", {
-          feesDefaultSumCents,
-          expectedFeesSumCents,
-          feesUsed: feesDefault,
-          allFeesAvailable,
-          allFeeExpressions,
-        })
-        if (Env.browser) {
+        DEBUG_PDF &&
+          console.log("rolling all fees into one bucket because they don't add up", {
+            feesDefaultSumCents,
+            expectedFeesSumCents,
+            feesUsed: feesDefault,
+            allFeesAvailable,
+            allFeeExpressions,
+          })
+        if (DEBUG_PDF && Env.browser) {
           const global = window as unknown as { fees?: unknown; expressions?: unknown }
           global.fees = allFeesAvailable
           global.expressions = allFeeExpressions
@@ -252,7 +256,7 @@ export const toInvoicePdf = (
     date: new Date().toLocaleDateString(),
     logo: logo || "",
   }
-  if (Env.browser) {
+  if (DEBUG_PDF && Env.browser) {
     const global = window as unknown as { pdf?: unknown }
     global.pdf = pdf
   }
