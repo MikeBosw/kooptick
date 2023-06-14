@@ -136,11 +136,7 @@ const BookingEditor: React.FunctionComponent<{
         <div style={{ width: "100%" }}>
           <Gh right>
             <Typography variant={"body2"}>
-              Platform:{" "}
-              {booking.context.platform === "airbnb"
-                ? "Airbnb"
-                : `${booking.context.platform}`.toUpperCase() || "non-Airbnb"}
-              .
+              Platform: {booking.context.platform === "airbnb" ? "Airbnb" : "non-Airbnb"}.
             </Typography>
           </Gh>
           <p />
