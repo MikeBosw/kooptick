@@ -536,15 +536,15 @@ class BookingValuationImpl implements BookingValuation {
         return
       }
       if (this.netIncome.codeVersion >= 1) {
-        if (f.getId() === PROCESSING_FEE_RATE && context?.platform === "vrbo") {
+        if (f.getId() === PROCESSING_FEE_RATE && context?.platform !== "airbnb") {
           scope[f.getId()] = VRBO_PROCESSING_FEE_RATE
           return
         }
-        if (f.getId() === PLATFORM_FEE_RATE && context?.platform === "vrbo") {
+        if (f.getId() === PLATFORM_FEE_RATE && context?.platform !== "airbnb") {
           scope[f.getId()] = VRBO_PLATFORM_FEE_RATE
           return
         }
-        if (f.getId() === WITHHOLDING_TOGGLE && context?.platform === "vrbo") {
+        if (f.getId() === WITHHOLDING_TOGGLE && context?.platform !== "airbnb") {
           scope[f.getId()] = 0
           return
         }
