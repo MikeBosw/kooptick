@@ -36,7 +36,14 @@ public final class PdfService {
   public InputStream generate(InvoicePdf invoice) {
     try {
       Thread.sleep(backoff.get().toMillis());
-      String json = gson.toJson(new InvoicePdfJsonizable(invoice));
+      String json;
+      try {
+        json = gson.toJson(new InvoicePdfJsonizable(invoice));
+      } catch (RuntimeException parseError) {
+        logger.atSevere().log("failed to parse invoice to JSON: %s", invoice);
+        throw parseError;
+      }
+      logger.atInfo().log("generating PDF: %s", json);
       HttpResponse<byte[]> response =
           http.send(
               HttpRequest.newBuilder()

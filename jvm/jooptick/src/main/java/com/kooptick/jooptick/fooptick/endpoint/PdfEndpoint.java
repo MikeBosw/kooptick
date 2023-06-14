@@ -43,7 +43,6 @@ public final class PdfEndpoint implements Endpoint {
   @Consumes(MediaType.APPLICATION_JSON)
   @Produces({"application/pdf"})
   public StreamingOutput generate(InvoicePdf invoice) {
-    logger.atInfo().log("generating PDF: %s", invoice);
     return output -> {
       InputStream result = pdfService.generate(invoice);
       ByteStreams.copy(result, output);
