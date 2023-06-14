@@ -211,6 +211,7 @@
           - hostfully_order_revision
           - id
           - named_fees_blob_id
+          - platform
           - realty_id
           - realty_revision
           - revenue_cents
@@ -274,6 +275,7 @@
           - hostfully_order_revision
           - id
           - named_fees_blob_id
+          - platform
           - realty_id
           - realty_revision
           - revenue_cents

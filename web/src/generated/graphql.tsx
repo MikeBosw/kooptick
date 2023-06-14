@@ -1231,6 +1231,8 @@ export type Booking = {
   /** An object relationship */
   readonly named_fees_blob?: Maybe<RawJson>
   readonly named_fees_blob_id?: Maybe<Scalars["String"]>
+  /** Where this booking was booked. */
+  readonly platform: Scalars["String"]
   readonly realty_id: Scalars["uuid"]
   readonly realty_revision: Scalars["Int"]
   /** An object relationship */
@@ -1376,6 +1378,7 @@ export type BookingBoolExp = {
   readonly invoice_bookings_aggregate?: InputMaybe<InvoiceBookingAggregateBoolExp>
   readonly named_fees_blob?: InputMaybe<RawJsonBoolExp>
   readonly named_fees_blob_id?: InputMaybe<StringComparisonExp>
+  readonly platform?: InputMaybe<StringComparisonExp>
   readonly realty_id?: InputMaybe<UuidComparisonExp>
   readonly realty_revision?: InputMaybe<IntComparisonExp>
   readonly realty_version?: InputMaybe<RealtyRevisionBoolExp>
@@ -1416,6 +1419,8 @@ export type BookingInsertInput = {
   readonly invoice_bookings?: InputMaybe<InvoiceBookingArrRelInsertInput>
   readonly named_fees_blob?: InputMaybe<RawJsonObjRelInsertInput>
   readonly named_fees_blob_id?: InputMaybe<Scalars["String"]>
+  /** Where this booking was booked. */
+  readonly platform?: InputMaybe<Scalars["String"]>
   readonly realty_id?: InputMaybe<Scalars["uuid"]>
   readonly realty_revision?: InputMaybe<Scalars["Int"]>
   readonly realty_version?: InputMaybe<RealtyRevisionObjRelInsertInput>
@@ -1436,6 +1441,8 @@ export type BookingMaxFields = {
   readonly hostfully_order_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly named_fees_blob_id?: Maybe<Scalars["String"]>
+  /** Where this booking was booked. */
+  readonly platform?: Maybe<Scalars["String"]>
   readonly realty_id?: Maybe<Scalars["uuid"]>
   readonly realty_revision?: Maybe<Scalars["Int"]>
   readonly revenue_cents?: Maybe<Scalars["Int"]>
@@ -1454,6 +1461,8 @@ export type BookingMaxOrderBy = {
   readonly hostfully_order_revision?: InputMaybe<OrderBy>
   readonly id?: InputMaybe<OrderBy>
   readonly named_fees_blob_id?: InputMaybe<OrderBy>
+  /** Where this booking was booked. */
+  readonly platform?: InputMaybe<OrderBy>
   readonly realty_id?: InputMaybe<OrderBy>
   readonly realty_revision?: InputMaybe<OrderBy>
   readonly revenue_cents?: InputMaybe<OrderBy>
@@ -1473,6 +1482,8 @@ export type BookingMinFields = {
   readonly hostfully_order_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly named_fees_blob_id?: Maybe<Scalars["String"]>
+  /** Where this booking was booked. */
+  readonly platform?: Maybe<Scalars["String"]>
   readonly realty_id?: Maybe<Scalars["uuid"]>
   readonly realty_revision?: Maybe<Scalars["Int"]>
   readonly revenue_cents?: Maybe<Scalars["Int"]>
@@ -1491,6 +1502,8 @@ export type BookingMinOrderBy = {
   readonly hostfully_order_revision?: InputMaybe<OrderBy>
   readonly id?: InputMaybe<OrderBy>
   readonly named_fees_blob_id?: InputMaybe<OrderBy>
+  /** Where this booking was booked. */
+  readonly platform?: InputMaybe<OrderBy>
   readonly realty_id?: InputMaybe<OrderBy>
   readonly realty_revision?: InputMaybe<OrderBy>
   readonly revenue_cents?: InputMaybe<OrderBy>
@@ -1537,6 +1550,7 @@ export type BookingOrderBy = {
   readonly invoice_bookings_aggregate?: InputMaybe<InvoiceBookingAggregateOrderBy>
   readonly named_fees_blob?: InputMaybe<RawJsonOrderBy>
   readonly named_fees_blob_id?: InputMaybe<OrderBy>
+  readonly platform?: InputMaybe<OrderBy>
   readonly realty_id?: InputMaybe<OrderBy>
   readonly realty_revision?: InputMaybe<OrderBy>
   readonly realty_version?: InputMaybe<RealtyRevisionOrderBy>
@@ -1570,6 +1584,7 @@ export type BookingRevision = {
   /** An object relationship */
   readonly named_fees_blob?: Maybe<RawJson>
   readonly named_fees_blob_id?: Maybe<Scalars["String"]>
+  readonly platform: Scalars["String"]
   readonly realty_id: Scalars["uuid"]
   readonly realty_revision: Scalars["Int"]
   /** An object relationship */
@@ -1680,6 +1695,7 @@ export type BookingRevisionBoolExp = {
   readonly id?: InputMaybe<UuidComparisonExp>
   readonly named_fees_blob?: InputMaybe<RawJsonBoolExp>
   readonly named_fees_blob_id?: InputMaybe<StringComparisonExp>
+  readonly platform?: InputMaybe<StringComparisonExp>
   readonly realty_id?: InputMaybe<UuidComparisonExp>
   readonly realty_revision?: InputMaybe<IntComparisonExp>
   readonly realty_version?: InputMaybe<RealtyRevisionBoolExp>
@@ -1720,6 +1736,7 @@ export type BookingRevisionInsertInput = {
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly named_fees_blob?: InputMaybe<RawJsonObjRelInsertInput>
   readonly named_fees_blob_id?: InputMaybe<Scalars["String"]>
+  readonly platform?: InputMaybe<Scalars["String"]>
   readonly realty_id?: InputMaybe<Scalars["uuid"]>
   readonly realty_revision?: InputMaybe<Scalars["Int"]>
   readonly realty_version?: InputMaybe<RealtyRevisionObjRelInsertInput>
@@ -1742,6 +1759,7 @@ export type BookingRevisionMaxFields = {
   readonly hostfully_order_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly named_fees_blob_id?: Maybe<Scalars["String"]>
+  readonly platform?: Maybe<Scalars["String"]>
   readonly realty_id?: Maybe<Scalars["uuid"]>
   readonly realty_revision?: Maybe<Scalars["Int"]>
   readonly revenue_cents?: Maybe<Scalars["Int"]>
@@ -1762,6 +1780,7 @@ export type BookingRevisionMaxOrderBy = {
   readonly hostfully_order_revision?: InputMaybe<OrderBy>
   readonly id?: InputMaybe<OrderBy>
   readonly named_fees_blob_id?: InputMaybe<OrderBy>
+  readonly platform?: InputMaybe<OrderBy>
   readonly realty_id?: InputMaybe<OrderBy>
   readonly realty_revision?: InputMaybe<OrderBy>
   readonly revenue_cents?: InputMaybe<OrderBy>
@@ -1783,6 +1802,7 @@ export type BookingRevisionMinFields = {
   readonly hostfully_order_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly named_fees_blob_id?: Maybe<Scalars["String"]>
+  readonly platform?: Maybe<Scalars["String"]>
   readonly realty_id?: Maybe<Scalars["uuid"]>
   readonly realty_revision?: Maybe<Scalars["Int"]>
   readonly revenue_cents?: Maybe<Scalars["Int"]>
@@ -1803,6 +1823,7 @@ export type BookingRevisionMinOrderBy = {
   readonly hostfully_order_revision?: InputMaybe<OrderBy>
   readonly id?: InputMaybe<OrderBy>
   readonly named_fees_blob_id?: InputMaybe<OrderBy>
+  readonly platform?: InputMaybe<OrderBy>
   readonly realty_id?: InputMaybe<OrderBy>
   readonly realty_revision?: InputMaybe<OrderBy>
   readonly revenue_cents?: InputMaybe<OrderBy>
@@ -1850,6 +1871,7 @@ export type BookingRevisionOrderBy = {
   readonly id?: InputMaybe<OrderBy>
   readonly named_fees_blob?: InputMaybe<RawJsonOrderBy>
   readonly named_fees_blob_id?: InputMaybe<OrderBy>
+  readonly platform?: InputMaybe<OrderBy>
   readonly realty_id?: InputMaybe<OrderBy>
   readonly realty_revision?: InputMaybe<OrderBy>
   readonly realty_version?: InputMaybe<RealtyRevisionOrderBy>
@@ -1887,6 +1909,8 @@ export enum BookingRevisionSelectColumn {
   /** column name */
   NamedFeesBlobId = "named_fees_blob_id",
   /** column name */
+  Platform = "platform",
+  /** column name */
   RealtyId = "realty_id",
   /** column name */
   RealtyRevision = "realty_revision",
@@ -1913,6 +1937,7 @@ export type BookingRevisionSetInput = {
   readonly hostfully_order_revision?: InputMaybe<Scalars["Int"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly named_fees_blob_id?: InputMaybe<Scalars["String"]>
+  readonly platform?: InputMaybe<Scalars["String"]>
   readonly realty_id?: InputMaybe<Scalars["uuid"]>
   readonly realty_revision?: InputMaybe<Scalars["Int"]>
   readonly revenue_cents?: InputMaybe<Scalars["Int"]>
@@ -1998,6 +2023,7 @@ export type BookingRevisionStreamCursorValueInput = {
   readonly hostfully_order_revision?: InputMaybe<Scalars["Int"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly named_fees_blob_id?: InputMaybe<Scalars["String"]>
+  readonly platform?: InputMaybe<Scalars["String"]>
   readonly realty_id?: InputMaybe<Scalars["uuid"]>
   readonly realty_revision?: InputMaybe<Scalars["Int"]>
   readonly revenue_cents?: InputMaybe<Scalars["Int"]>
@@ -2046,6 +2072,8 @@ export enum BookingRevisionUpdateColumn {
   Id = "id",
   /** column name */
   NamedFeesBlobId = "named_fees_blob_id",
+  /** column name */
+  Platform = "platform",
   /** column name */
   RealtyId = "realty_id",
   /** column name */
@@ -2149,6 +2177,8 @@ export enum BookingSelectColumn {
   /** column name */
   NamedFeesBlobId = "named_fees_blob_id",
   /** column name */
+  Platform = "platform",
+  /** column name */
   RealtyId = "realty_id",
   /** column name */
   RealtyRevision = "realty_revision",
@@ -2171,6 +2201,8 @@ export type BookingSetInput = {
   readonly hostfully_order_revision?: InputMaybe<Scalars["Int"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly named_fees_blob_id?: InputMaybe<Scalars["String"]>
+  /** Where this booking was booked. */
+  readonly platform?: InputMaybe<Scalars["String"]>
   readonly realty_id?: InputMaybe<Scalars["uuid"]>
   readonly realty_revision?: InputMaybe<Scalars["Int"]>
   readonly revenue_cents?: InputMaybe<Scalars["Int"]>
@@ -2248,6 +2280,8 @@ export type BookingStreamCursorValueInput = {
   readonly hostfully_order_revision?: InputMaybe<Scalars["Int"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly named_fees_blob_id?: InputMaybe<Scalars["String"]>
+  /** Where this booking was booked. */
+  readonly platform?: InputMaybe<Scalars["String"]>
   readonly realty_id?: InputMaybe<Scalars["uuid"]>
   readonly realty_revision?: InputMaybe<Scalars["Int"]>
   readonly revenue_cents?: InputMaybe<Scalars["Int"]>
@@ -2292,6 +2326,8 @@ export enum BookingUpdateColumn {
   Id = "id",
   /** column name */
   NamedFeesBlobId = "named_fees_blob_id",
+  /** column name */
+  Platform = "platform",
   /** column name */
   RealtyId = "realty_id",
   /** column name */
