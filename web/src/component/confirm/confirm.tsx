@@ -41,10 +41,21 @@ const Confirm: React.FunctionComponent<{
   onConfirm: MouseEventHandler
   onCancel: MouseEventHandler
   title: string
+  footer?: React.ReactNode
   canConfirm?: boolean
   warning?: boolean
   hideCancelButton?: boolean
-}> = ({ title, children, open, onConfirm, onCancel, warning, canConfirm, hideCancelButton }) => {
+}> = ({
+  title,
+  footer,
+  children,
+  open,
+  onConfirm,
+  onCancel,
+  warning,
+  canConfirm,
+  hideCancelButton,
+}) => {
   const classes = useStyles()
   return (
     <div>
@@ -75,18 +86,32 @@ const Confirm: React.FunctionComponent<{
           </div>
         </DialogContent>
         <DialogActions>
-          {!hideCancelButton && (
-            <ContainedTextButton onClick={onCancel} color="primary">
-              Cancel
-            </ContainedTextButton>
-          )}
-          <ContainedTextButton
-            onClick={onConfirm}
-            color="secondary"
-            disabled={canConfirm === false}
-          >
-            OK
-          </ContainedTextButton>
+          <Gh spread>
+            <div style={{ width: "18em" }}>
+              <Gv>
+                <span />
+                <Gh left>
+                  <span />
+                  <span />
+                  <Gv>{footer}</Gv>
+                </Gh>
+              </Gv>
+            </div>{" "}
+            <Gh right>
+              {!hideCancelButton && (
+                <ContainedTextButton onClick={onCancel} color="primary">
+                  Cancel
+                </ContainedTextButton>
+              )}
+              <ContainedTextButton
+                onClick={onConfirm}
+                color="secondary"
+                disabled={canConfirm === false}
+              >
+                OK
+              </ContainedTextButton>
+            </Gh>
+          </Gh>
         </DialogActions>
       </Dialog>
     </div>

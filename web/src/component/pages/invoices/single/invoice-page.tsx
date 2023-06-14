@@ -42,6 +42,7 @@ import { useAlerts } from "../../../../lib/alerts/alerts-context"
 import Confirm from "../../../confirm/confirm"
 import { useAuth } from "../../../../lib/auth/auth-context"
 import { AUTH0_BYPASS } from "../../../../lib/auth/auth-dev"
+import { Env } from "../../../../lib/env/env"
 
 Arrays.extend()
 
@@ -130,8 +131,8 @@ const NoobieHelper: React.FunctionComponent<{ invoice?: InvoiceComposite }> = ({
     const { invoiceEditor: oldInvoiceEditor, ...oldViews } = views || {
       invoiceEditor: { hasEverEditedLogo: false, hasEverEditedManagementFee: false },
     }
-    if (AUTH0_BYPASS) {
-      console.log("not updating hasEverSeenWelcomePopUp because in admin mode")
+    if (AUTH0_BYPASS && !Env.dev) {
+      console.log("not updating hasEverSeenWelcomePopUp because in admin mode in prod")
       return
     }
     updatePrefs({

@@ -15,6 +15,9 @@ const useStyles = makeStyles((theme) => ({
       backgroundColor: theme.palette.success.dark,
     },
   },
+  lastRefreshNotice: {
+    color: theme.palette.primary.dark,
+  },
 }))
 
 export const RefreshConfirmBox: FunctionComponent<{ open: boolean; onClose: () => void }> = ({
@@ -58,6 +61,13 @@ export const RefreshConfirmBox: FunctionComponent<{ open: boolean; onClose: () =
       onConfirm={onConfirm}
       onCancel={onClose}
       title={"Refresh data from Hostfully?"}
+      footer={
+        <Typography variant={"body2"}>
+          <span
+            className={classes.lastRefreshNotice}
+          >{`Your last refresh was at ${lastRefresh}.`}</span>
+        </Typography>
+      }
     >
       <Gv>
         {whenRefreshed && (
@@ -66,14 +76,11 @@ export const RefreshConfirmBox: FunctionComponent<{ open: boolean; onClose: () =
               All existing invoices are protected. They will not be modified.
             </Typography>
             <span />
-            <Typography variant={"body1"}>
-              Only future invoices that you create will reflect the new data.
-            </Typography>
-            <span />
-            <Typography
-              variant={"caption"}
-              style={{ color: "black" }}
-            >{`Your last refresh was at ${lastRefresh}.`}</Typography>
+            <Gh left>
+              <Typography variant={"body1"}>
+                Only future invoices that you create will reflect the new data.
+              </Typography>
+            </Gh>
             <span />
           </Gv>
         )}

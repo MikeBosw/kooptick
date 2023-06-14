@@ -358,9 +358,7 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
               </Gv>
             </Collapse>
             <Collapse in={!failed}>
-              <Typography>
-                Fear not: if you close this tab, the import will still progress.
-              </Typography>
+              <Typography>If you close this tab, the import will still make progress.</Typography>
             </Collapse>
             <p />
             <Collapse in={!failed && phase >= 0}>
