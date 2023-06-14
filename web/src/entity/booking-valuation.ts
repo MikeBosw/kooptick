@@ -1,4 +1,5 @@
 import { HasBookingFields } from "./booking"
+import JsonSafe from "../lib/json-safe"
 
 type BookingFieldCommon = {
   getId: () => string
@@ -89,6 +90,12 @@ export type BookingFeeInit =
 export const createBookingFee = (fields: BookingFeeInit): KooptianFee | VendorFee => {
   const displayNameRaw =
     fields.kind === "fee-kooptian" ? fields.displayName : fields.displayName || fields.vendorFeeName
+  if (`${typeof displayNameRaw}` !== "string" || !displayNameRaw) {
+    console.error(
+      "createBookingFee: displayName must be a string; got:",
+      JsonSafe.stringifyIfPossible({ fields }) || { fields }
+    )
+  }
   const displayName = displayNameRaw.replaceAll(/[\s]+/g, " ").trim()
   const id = fields.id || displayName.replaceAll(" ", "_").toLowerCase()
   return {

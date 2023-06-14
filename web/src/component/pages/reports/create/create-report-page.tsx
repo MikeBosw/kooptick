@@ -12,6 +12,7 @@ import { useKooptianTimeZone } from "../../../../lib/data/kooptian-ops"
 import { DEFAULT_TIME_ZONE } from "../../../../lib/time/time"
 import { useRouter } from "next/router"
 import { InvoicesInRange } from "../../../../lib/data/transform/report-transform"
+import { Env } from "../../../../lib/env/env"
 
 const CreateReportPage: React.FunctionComponent = () => {
   const router = useRouter()
@@ -24,12 +25,13 @@ const CreateReportPage: React.FunctionComponent = () => {
   const pickDate = !datesFromHash
   const pickClients = !pickDate && (!clientsSelected || !didConfirmClients)
   const pickFinalDetails = !pickDate && !pickClients && !!invoicesInRange && !!clientsSelected
-  console.log("the story so far", {
-    datesFromHash,
-    invoicesInRange,
-    clientsSelected,
-    didConfirmClients,
-  })
+  Env.browser &&
+    console.log("the story so far", {
+      datesFromHash,
+      invoicesInRange,
+      clientsSelected,
+      didConfirmClients,
+    })
   const title = pickDate
     ? "What should be included?"
     : pickClients
