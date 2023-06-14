@@ -89,7 +89,9 @@ export const toInvoicePdf = (
           ? valuationAsGiven.withNewFee(TAXES_FOR_PDF_FEE)
           : valuationAsGiven
       const start = new Date(booking.startTs)
+      const end = new Date(booking.endTs)
       const checkInDate = `${start.getMonth() + 1}/${start.getDate()}`
+      const checkOutDate = `${end.getMonth() + 1}/${end.getDate()}`
       const payoutCents = computePayoutCents(booking, valuation, context)
       const incomeCents = valuation.computeIncomeCents(booking, context)
       const feesDefault: readonly InvoiceLineItem[] = valuation.namedFees
@@ -183,7 +185,9 @@ export const toInvoicePdf = (
       )}\n${fees.join(", ")}`
       const result: InvoiceLineItem[] = [
         {
-          name: `${checkInDate} Check-In`,
+          name: `${
+            clientGets(incomeCents) === 0 ? "Cancellation" : "Check-In"
+          } ${checkInDate} to ${checkOutDate}`,
           cents: clientGets(incomeCents),
           description,
         },
