@@ -22,7 +22,7 @@ if (Env.browser) {
 
 export type HorizontalScale = "cramped" | "narrow" | "medium" | "wide"
 
-export const useHorizontalScale = (): HorizontalScale => {
+export const useHorizontalSize = (): { scale: HorizontalScale; widthInPx: number } => {
   const theme = useTheme()
   const [scale, setScale] = useState(getHorizontalScale(theme))
   useEffect(() => {
@@ -46,32 +46,36 @@ export const useHorizontalScale = (): HorizontalScale => {
 }
 
 export const useIsCramped = (): boolean => {
-  return useHorizontalScale() === "cramped"
+  return useHorizontalSize().scale === "cramped"
 }
 
 export const useIsNarrow = (): boolean => {
-  return useHorizontalScale() === "narrow"
+  return useHorizontalSize().scale === "narrow"
 }
 
 export const useIsWide = (): boolean => {
-  return useHorizontalScale() === "wide"
+  return useHorizontalSize().scale === "wide"
 }
 
-const getHorizontalScale = (theme: Theme): HorizontalScale => {
-  if (!Env.browser) {
-    return "medium"
+const getHorizontalScale = (theme: Theme): { scale: HorizontalScale; widthInPx: number } => {
+  const widthInPx = Math.max(document.documentElement.clientWidth, window.innerWidth || 0)
+  const getHorizontalScaleImpl = (): HorizontalScale => {
+    if (!Env.browser) {
+      return "medium"
+    }
+    const fromPx = (width: string): number => {
+      return Number(width.replace("px", ""))
+    }
+    if (widthInPx < fromPx(theme.spacing(60))) {
+      return "cramped"
+    } else if (widthInPx < fromPx(theme.spacing(90))) {
+      return "narrow"
+    } else if (widthInPx < fromPx(theme.spacing(120))) {
+      return "medium"
+    } else {
+      return "wide"
+    }
   }
-  const fromPx = (width: string): number => {
-    return Number(width.replace("px", ""))
-  }
-  const width = Math.max(document.documentElement.clientWidth, window.innerWidth || 0)
-  if (width < fromPx(theme.spacing(60))) {
-    return "cramped"
-  } else if (width < fromPx(theme.spacing(90))) {
-    return "narrow"
-  } else if (width < fromPx(theme.spacing(120))) {
-    return "medium"
-  } else {
-    return "wide"
-  }
+  const scale = getHorizontalScaleImpl()
+  return { scale, widthInPx }
 }

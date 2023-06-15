@@ -331,7 +331,9 @@ const SignedOutElement: React.FunctionComponent = () => {
             style={{ marginBlockStart: "0.87em", marginBlockEnd: "1em" }}
             className={descriptionClass}
           >
-            Compute invoices based on your bookings, automatically.
+            {cramped
+              ? "Auto-create invoices from your bookings."
+              : "Create invoices based on your bookings, automatically."}
           </div>
           <div
             style={{ marginBlockStart: "0.87em", marginBlockEnd: "1em" }}
@@ -408,7 +410,9 @@ const SignedOutElement: React.FunctionComponent = () => {
             }}
             className={descriptionClass}
           >
-            Generate all invoices at once for any date range.
+            {cramped
+              ? "Generate invoices for any date range."
+              : "Generate all invoices at once for any date range."}
           </div>
           <VisibilitySensor
             onChange={(isVisible) => {
@@ -440,7 +444,11 @@ const SignedOutElement: React.FunctionComponent = () => {
             }}
             className={descriptionClass}
           >
-            <Gh>We can do the configuration so you don&apos;t have to.</Gh>
+            <Gh>
+              {cramped
+                ? "We can tailor the app accordingly."
+                : "We can do the configuration so you don't have to."}
+            </Gh>
           </div>
         </div>
         <div className={classes.spacerMid} style={{ height: "28vh", width: "100%" }} />
@@ -459,8 +467,11 @@ const SignedOutElement: React.FunctionComponent = () => {
             }}
             className={descriptionClass}
           >
+            <Gv>
+              <p />
+            </Gv>
             <Gh>
-              Kooptick is now available! <SignInUpLink up /> or <SignInUpLink in /> to continue.
+              <SignInUpLink up /> or <SignInUpLink in />
             </Gh>
           </div>
         </div>

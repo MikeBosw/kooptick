@@ -3,6 +3,7 @@ import { Card, CardContent, Theme, Typography } from "@mui/material"
 import React from "react"
 import Gh from "./grid/gh"
 import Gv from "./grid/gv"
+import { useHorizontalSize } from "../lib/screen"
 
 const useStylesPricingTable = makeStyles((theme: Theme) => ({
   transparentPricingBoop: {
@@ -40,26 +41,37 @@ const PlanDetails: React.FunctionComponent<{
   included: number
   incremental: number
   base: number
-  side: "left" | "mid" | "right"
+  side: "left" | "mid" | "right" | "top" | "bottom" | "center"
 }> = ({ name, included, incremental, base, side }) => {
+  const isVertical = side === "top" || side === "bottom" || side === "center"
   const classes = useStylesPricingTable()
   return (
     <div
       style={{
         width: "18em",
-        borderRight: side === "left" || side === "mid" ? "solid 1px rgb(0,0,0, 0.1)" : "",
+        borderLeft: isVertical ? "solid 1px rgb(0,0,0, 0.1)" : "",
+        borderBottom: isVertical ? "solid 1px rgb(0,0,0, 0.1)" : "",
+        borderTop: isVertical ? "solid 1px rgb(0,0,0, 0.1)" : "",
+        borderRight:
+          isVertical || side === "left" || side === "mid" ? "solid 1px rgb(0,0,0, 0.1)" : "",
+        boxShadow: isVertical ? "0 0 0 1px rgba(0, 0, 0, 0.05)" : "",
+        borderRadius: isVertical ? "14px" : "",
       }}
     >
       <img
         src={`/${name}-img.jpg`}
         alt={name}
-        style={{
-          width: side === "left" || side === "mid" ? "100%" : "101%",
-          position: "relative",
-          top: side === "right" ? "-1px" : "0px",
-          borderBottom:
-            side === "left" ? "solid 2px white" : side === "mid" ? "solid 2px white" : "none",
-        }}
+        style={
+          isVertical
+            ? { width: "100%", borderTopLeftRadius: "14px", borderTopRightRadius: "14px" }
+            : {
+              width: side === "left" || side === "mid" ? "100%" : "101%",
+              position: "relative",
+              top: side === "right" ? "-1px" : "0px",
+              borderBottom:
+                  side === "left" ? "solid 2px white" : side === "mid" ? "solid 2px white" : "none",
+            }
+        }
       />
       <Gv squish>
         <p />
@@ -120,8 +132,33 @@ const PlanDetails: React.FunctionComponent<{
     </div>
   )
 }
+
+const PlanTables: React.FunctionComponent = () => {
+  const { widthInPx } = useHorizontalSize()
+  if (widthInPx < 900) {
+    return (
+      <Gv spacious>
+        <PlanDetails name={"Basic"} included={10} incremental={9} base={49} side={"top"} />
+        <span />
+        <PlanDetails name={"Starter"} included={20} incremental={7} base={99} side={"center"} />
+        <span />
+        <PlanDetails name={"Premium"} included={40} incremental={4} base={199} side={"bottom"} />
+      </Gv>
+    )
+  }
+  return (
+    <Gh squish>
+      <PlanDetails name={"Basic"} included={10} incremental={9} base={49} side={"left"} />
+      <PlanDetails name={"Starter"} included={20} incremental={7} base={99} side={"mid"} />
+      <PlanDetails name={"Premium"} included={40} incremental={4} base={199} side={"right"} />
+    </Gh>
+  )
+}
+
 export const PricingTable: React.FunctionComponent<{ boop?: string }> = ({ boop }) => {
   const classes = useStylesPricingTable()
+  const { scale } = useHorizontalSize()
+  const isSmall = scale !== "wide"
   return (
     <Gv>
       {boop !== "" && (
@@ -136,33 +173,21 @@ export const PricingTable: React.FunctionComponent<{ boop?: string }> = ({ boop 
       {boop !== "" && <p />}
       <Gh>
         <Card
-          style={{
-            width: "54em",
-            margin: "1px",
-            boxShadow: "0 0 0 1px rgba(0, 0, 0, 0.05)",
-            borderRadius: "14px",
-          }}
+          style={
+            isSmall
+              ? {}
+              : {
+                width: "54em",
+                margin: "1px",
+                boxShadow: "0 0 0 1px rgba(0, 0, 0, 0.05)",
+                borderRadius: "14px",
+              }
+          }
           elevation={0}
         >
           <CardContent style={{ padding: 0 }}>
             <Gv>
-              <Gh squish>
-                <PlanDetails name={"Basic"} included={10} incremental={9} base={49} side={"left"} />
-                <PlanDetails
-                  name={"Starter"}
-                  included={20}
-                  incremental={7}
-                  base={99}
-                  side={"mid"}
-                />
-                <PlanDetails
-                  name={"Premium"}
-                  included={40}
-                  incremental={4}
-                  base={199}
-                  side={"right"}
-                />
-              </Gh>
+              <PlanTables />
             </Gv>
           </CardContent>
         </Card>
