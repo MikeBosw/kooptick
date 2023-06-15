@@ -201,13 +201,8 @@ const SignedOutElement: React.FunctionComponent = () => {
     if (showScrollForMore) {
       return
     }
-    const t = setTimeout(() => {
-      console.log("showing")
-      setShowScrollForMore(true)
-    }, 1000)
-    return () => {
-      clearTimeout(t)
-    }
+    const t = setTimeout(() => setShowScrollForMore(true), 1000)
+    return () => clearTimeout(t)
   }, [showScrollForMore])
 
   return (
