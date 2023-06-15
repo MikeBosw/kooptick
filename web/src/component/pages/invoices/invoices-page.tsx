@@ -58,7 +58,7 @@ import { useBlobStorage } from "../../../lib/data/blob-storage-ops"
 import { useKubscription, useKubscriptionPlans } from "../../../lib/data/kubscription-ops"
 import { useGoToCheckout } from "../../kubscription/go-to-checkout"
 import { LoadingBar } from "../../loading/loading-bar"
-import { useIsNarrow, useIsWide } from "../../../lib/screen"
+import { useHorizontalSize, useIsNarrow, useIsWide } from "../../../lib/screen"
 import { EntityField } from "../../../entity/entity"
 import { Env } from "../../../lib/env/env"
 import { useRouter } from "next/router"
@@ -516,6 +516,7 @@ const InvoicesPage: React.FunctionComponent = () => {
   const [shouldShowConfirmation, setShouldShowConfirmation] = useState<
     "archive" | "delete" | false
   >()
+  const { widthInPx } = useHorizontalSize()
   const isWide = useIsWide()
   const isNarrow = useIsNarrow()
   const { data: kooptianAttributes } = useKooptianAttributes()
@@ -600,7 +601,11 @@ const InvoicesPage: React.FunctionComponent = () => {
     <Layout restricted={true}>
       <Gv noStretch>
         <Card
-          style={{ marginLeft: "2em", marginRight: "2em", maxWidth: isWide ? "" : "32.5em" }}
+          style={{
+            marginLeft: "2em",
+            marginRight: "2em",
+            maxWidth: widthInPx > 1200 ? "" : "32.5em",
+          }}
           elevation={3}
         >
           <CardContent>
