@@ -52,12 +52,12 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
   middleGrid: {
     height: "calc(100vh - 150px)",
-    width: "100vw",
+    width: "100vw !important",
     overflowY: "scroll",
   },
   middleGridWithoutHeader: {
     height: "calc(100vh - 50px)",
-    width: "100vw",
+    width: "100vw !important",
     overflowY: "scroll",
   },
   floatingRight: {

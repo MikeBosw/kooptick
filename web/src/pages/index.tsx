@@ -5,7 +5,7 @@ import Layout from "../component/layout"
 import { useAuth } from "../lib/auth/auth-context"
 import Logo from "../component/logo"
 import WhenReady from "../component/when-ready"
-import { Divider, Fade, Grid, Theme } from "@mui/material"
+import { Divider, Fade, Grid, Theme, Typography } from "@mui/material"
 import { useLoadingRouterWithLoadingKey } from "../lib/route/loading-router"
 import Gv from "../component/grid/gv"
 import Gh from "../component/grid/gh"
@@ -25,6 +25,12 @@ import { Env } from "../lib/env/env"
 import { PricingTable } from "../component/pricing-table"
 
 const useStyles = makeStyles((theme: Theme) => ({
+  primaryText: {
+    color: theme.palette.primary.main,
+  },
+  lightGrayText: {
+    color: "rgba(0, 0, 0, 0.5)",
+  },
   ribbon: {
     backgroundColor: theme.palette.primary.main,
     color: theme.palette.getContrastText(theme.palette.primary.main),
@@ -189,7 +195,34 @@ const SignedOutElement: React.FunctionComponent = () => {
     setLoading(auth.loading)
   }, [auth.loading])
   const [showBookingsForAnyDateRange, setShowBookingsForAnyDateRange] = useState(false)
+  const [showScrollForMore, setShowScrollForMore] = useState(false)
+  const [didShowScrollForMore, setDidShowScrollForMore] = useState(false)
   const descriptionClass = cramped ? styles.descriptionCramped : styles.description
+  useEffect(() => {
+    if (didShowScrollForMore || showScrollForMore) {
+      return
+    }
+    const t = setTimeout(() => {
+      console.log("showing")
+      setDidShowScrollForMore(true)
+      setShowScrollForMore(true)
+    }, 1000)
+    return () => {
+      clearTimeout(t)
+    }
+  }, [showScrollForMore, didShowScrollForMore])
+  useEffect(() => {
+    if (!showScrollForMore) {
+      return
+    }
+    const t = setTimeout(() => {
+      console.log("hiding")
+      setShowScrollForMore(false)
+    }, 9000)
+    return () => {
+      clearTimeout(t)
+    }
+  }, [showScrollForMore])
 
   return (
     <div>
@@ -248,9 +281,8 @@ const SignedOutElement: React.FunctionComponent = () => {
                   style={{ marginBlockStart: "0", marginBlockEnd: "0" }}
                   className={descriptionClass}
                 >
-                  Time is money • Save yours
+                  Time is precious • Save yours
                 </div>
-
                 <Fade in={!loading && !auth.kooptian}>
                   {/* add this span tag as it may fix the Material UI 5.x bug, scrollTop undefined */}
                   <span>
@@ -268,6 +300,19 @@ const SignedOutElement: React.FunctionComponent = () => {
                 </Fade>
               </Gv>
             </div>
+            <div style={{ height: "2.5em" }} />
+            <Gh>
+              <div className={classes.lightGrayText} style={{}}>
+                <Fade in={showScrollForMore} timeout={2500}>
+                  <span>
+                    <Gh squish>
+                      <Typography variant={"button"}>Scroll for more</Typography>
+                    </Gh>
+                  </span>
+                </Fade>
+              </div>
+            </Gh>
+            <div style={{ height: "3em" }} />
           </div>
         </div>
         <div className={classes.spacerMid} style={{ height: "28vh", width: "100%" }} />
@@ -292,7 +337,8 @@ const SignedOutElement: React.FunctionComponent = () => {
             style={{ marginBlockStart: "0.87em", marginBlockEnd: "1em" }}
             className={descriptionClass}
           >
-            Eliminate manual error.
+            Generate financial reports <b className={classes.primaryText}>simply</b> and{" "}
+            <b className={classes.primaryText}>easily</b>.
           </div>
         </div>
         <div className={classes.spacerMid} style={{ height: "28vh", width: "100%" }} />
@@ -336,13 +382,12 @@ const SignedOutElement: React.FunctionComponent = () => {
           >
             Send out emails right from the app.
           </div>
-        </div>
-        <div className={classes.spacerMid} style={{ height: "28vh", width: "100%" }} />
-        <div
-          className={classes.backgroundMain}
-          style={{ width: "100%", paddingTop: "5vh", paddingBottom: "0" }}
-        >
-          <PricingTable />
+          <div
+            style={{ marginBlockStart: "0.87em", marginBlockEnd: "1em" }}
+            className={descriptionClass}
+          >
+            Eliminate manual error.
+          </div>
         </div>
         <div className={classes.spacerMid} style={{ height: "28vh", width: "100%" }} />
         <div
@@ -357,10 +402,13 @@ const SignedOutElement: React.FunctionComponent = () => {
             />
           </div>
           <div
-            style={{ marginBlockStart: "0.87em", marginBlockEnd: "1em" }}
+            style={{
+              marginBlockStart: "0.87em",
+              marginBlockEnd: "1em",
+            }}
             className={descriptionClass}
           >
-            Create multiple invoices at once.
+            Generate all invoices at once for any date range.
           </div>
           <VisibilitySensor
             onChange={(isVisible) => {
@@ -374,30 +422,47 @@ const SignedOutElement: React.FunctionComponent = () => {
                 marginBlockStart: "0.87em",
                 marginBlockEnd: "1em",
                 transition: "opacity 1000ms",
-                transitionDelay: "1000ms",
+                transitionDelay: "500ms",
                 opacity: showBookingsForAnyDateRange ? 1 : 0,
               }}
               className={descriptionClass}
             >
-              Include bookings for any date range.
+              <Gh>Need something very specific?</Gh>
             </div>
           </VisibilitySensor>
-          <VisibilitySensor>
-            <div
-              style={{
-                marginBlockStart: "0.87em",
-                marginBlockEnd: "1em",
-                transition: "opacity 1000ms",
-                transitionDelay: "2250ms",
-                opacity: showBookingsForAnyDateRange ? 1 : 0,
-              }}
-              className={descriptionClass}
-            >
-              <Gh>
-                Registration is now open: <SignInUpLink up />
-              </Gh>
-            </div>
-          </VisibilitySensor>
+          <div
+            style={{
+              marginBlockStart: "0.87em",
+              marginBlockEnd: "1em",
+              transition: "opacity 1000ms",
+              transitionDelay: "2000ms",
+              opacity: showBookingsForAnyDateRange ? 1 : 0,
+            }}
+            className={descriptionClass}
+          >
+            <Gh>We can do the configuration so you don&apos;t have to.</Gh>
+          </div>
+        </div>
+        <div className={classes.spacerMid} style={{ height: "28vh", width: "100%" }} />
+        <div
+          className={classes.backgroundMain}
+          style={{ width: "100%", paddingTop: "5vh", paddingBottom: "0" }}
+        >
+          <PricingTable />
+          <div
+            style={{
+              marginBlockStart: "0.87em",
+              marginBlockEnd: "1em",
+              transition: "opacity 1000ms",
+              transitionDelay: "2250ms",
+              opacity: showBookingsForAnyDateRange ? 1 : 0,
+            }}
+            className={descriptionClass}
+          >
+            <Gh>
+              Kooptick is now available! <SignInUpLink up /> or <SignInUpLink in /> to continue.
+            </Gh>
+          </div>
         </div>
         <div
           className={classes.spacerBottom}
