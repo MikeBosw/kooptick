@@ -157,8 +157,8 @@ const PlanTables: React.FunctionComponent = () => {
 
 export const PricingTable: React.FunctionComponent<{ boop?: string }> = ({ boop }) => {
   const classes = useStylesPricingTable()
-  const { scale } = useHorizontalSize()
-  const isSmall = scale !== "wide"
+  const { widthInPx } = useHorizontalSize()
+  const isSmall = widthInPx < 900
   return (
     <Gv>
       {boop !== "" && (

@@ -58,11 +58,11 @@ export const useIsWide = (): boolean => {
 }
 
 const getHorizontalScale = (theme: Theme): { scale: HorizontalScale; widthInPx: number } => {
+  if (!Env.browser) {
+    return { scale: "medium", widthInPx: 1024 }
+  }
   const widthInPx = Math.max(document.documentElement.clientWidth, window.innerWidth || 0)
   const getHorizontalScaleImpl = (): HorizontalScale => {
-    if (!Env.browser) {
-      return "medium"
-    }
     const fromPx = (width: string): number => {
       return Number(width.replace("px", ""))
     }
