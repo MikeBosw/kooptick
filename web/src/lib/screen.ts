@@ -24,7 +24,9 @@ export type HorizontalScale = "cramped" | "narrow" | "medium" | "wide"
 
 export const useHorizontalSize = (): { scale: HorizontalScale; widthInPx: number } => {
   const theme = useTheme()
-  const [scale, setScale] = useState(getHorizontalScale(theme))
+  const initial = getHorizontalSize(theme)
+  const [scale, setScale] = useState(initial.scale)
+  const [widthInPx, setWidthInPx] = useState(initial.widthInPx)
   useEffect(() => {
     const callbackId = getCallbackId()
     let didDismount = false
@@ -32,8 +34,9 @@ export const useHorizontalSize = (): { scale: HorizontalScale; widthInPx: number
       if (didDismount) {
         return
       }
-      const scale = getHorizontalScale(theme)
+      const { scale, widthInPx } = getHorizontalSize(theme)
       setScale(scale)
+      setWidthInPx(widthInPx)
     }
     callbacks.set(callbackId, handleResize)
     handleResize()
@@ -42,7 +45,7 @@ export const useHorizontalSize = (): { scale: HorizontalScale; widthInPx: number
       didDismount = true
     }
   })
-  return scale
+  return { scale, widthInPx }
 }
 
 export const useIsCramped = (): boolean => {
@@ -57,7 +60,7 @@ export const useIsWide = (): boolean => {
   return useHorizontalSize().scale === "wide"
 }
 
-const getHorizontalScale = (theme: Theme): { scale: HorizontalScale; widthInPx: number } => {
+const getHorizontalSize = (theme: Theme): { scale: HorizontalScale; widthInPx: number } => {
   if (!Env.browser) {
     return { scale: "medium", widthInPx: 1024 }
   }
