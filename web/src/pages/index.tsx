@@ -196,29 +196,15 @@ const SignedOutElement: React.FunctionComponent = () => {
   }, [auth.loading])
   const [showBookingsForAnyDateRange, setShowBookingsForAnyDateRange] = useState(false)
   const [showScrollForMore, setShowScrollForMore] = useState(false)
-  const [didShowScrollForMore, setDidShowScrollForMore] = useState(false)
   const descriptionClass = cramped ? styles.descriptionCramped : styles.description
   useEffect(() => {
-    if (didShowScrollForMore || showScrollForMore) {
+    if (showScrollForMore) {
       return
     }
     const t = setTimeout(() => {
       console.log("showing")
-      setDidShowScrollForMore(true)
       setShowScrollForMore(true)
     }, 1000)
-    return () => {
-      clearTimeout(t)
-    }
-  }, [showScrollForMore, didShowScrollForMore])
-  useEffect(() => {
-    if (!showScrollForMore) {
-      return
-    }
-    const t = setTimeout(() => {
-      console.log("hiding")
-      setShowScrollForMore(false)
-    }, 9000)
     return () => {
       clearTimeout(t)
     }
@@ -426,7 +412,7 @@ const SignedOutElement: React.FunctionComponent = () => {
                 marginBlockStart: "0.87em",
                 marginBlockEnd: "1em",
                 transition: "opacity 1000ms",
-                transitionDelay: "350ms",
+                transitionDelay: "150ms",
                 opacity: showBookingsForAnyDateRange ? 1 : 0,
               }}
               className={descriptionClass}
