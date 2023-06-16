@@ -38,6 +38,13 @@ const styles = (theme: Theme) => ({
     width: theme.spacing(75),
     minHeight: theme.spacing(30),
   },
+  createInvoicesCardNoobie: {
+    minHeight: theme.spacing(35),
+    width: theme.spacing(60),
+  },
+  dateRangePickerContainerNoobie: {
+    width: theme.spacing(60),
+  },
   createInvoicesCardContent: {
     minHeight: theme.spacing(20),
   },
@@ -267,7 +274,9 @@ export const SelectInvoiceDateRange: React.FunctionComponent<
         : `${clients.length} clients`
 
   return (
-    <Card className={classes.createInvoicesCard}>
+    <Card
+      className={invoiceCount === 0 ? classes.createInvoicesCardNoobie : classes.createInvoicesCard}
+    >
       <CardHeader title={title} subheader={subtitle} />
       <CardContent>
         <Gv>
@@ -285,10 +294,17 @@ export const SelectInvoiceDateRange: React.FunctionComponent<
             </Gh>
             <p />
             <Gh>
-              <div className={classes.dateRangePickerContainer}>
+              <div
+                className={
+                  invoiceCount === 0
+                    ? classes.dateRangePickerContainerNoobie
+                    : classes.dateRangePickerContainer
+                }
+              >
                 <Gv>
                   <Gh>
                     <DateRangePicker
+                      withPortal={invoiceCount === 0}
                       openDirection={"down"}
                       initialVisibleMonth={initialVisibleMonth}
                       startDate={startDate}
