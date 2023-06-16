@@ -381,10 +381,10 @@ const CreateBatchPage: React.FunctionComponent = () => {
     moment.tz(timeZone).subtract(1, "day").month() !== moment.tz(timeZone).month()
   const sensibleStartDate = isLastDayOfMonth
     ? null
-    : moment.tz(timeZone).subtract(1, "month").set({ date: 1 })
+    : moment.tz(timeZone).subtract(1, "month").set({ date: 1 }).startOf("day")
   const sensibleEndDate = isLastDayOfMonth
     ? null
-    : moment.tz(timeZone).subtract(1, "month").endOf("month").add(1, "day").subtract(2, "seconds")
+    : moment.tz(timeZone).subtract(1, "month").endOf("month").startOf("day")
   const [startDate, setStartDate] = useState<Moment | null>(
     datesFromHash?.from || sensibleStartDate
   )

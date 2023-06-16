@@ -32,10 +32,11 @@ import { DEFAULT_TIME_ZONE, normalizeToYearMonthDate } from "../../lib/time/time
 const styles = (theme: Theme) => ({
   createInvoicesCard: {
     minHeight: theme.spacing(35),
-    width: theme.spacing(60),
+    width: theme.spacing(75),
   },
   dateRangePickerContainer: {
-    width: theme.spacing(60),
+    width: theme.spacing(75),
+    minHeight: theme.spacing(30),
   },
   createInvoicesCardContent: {
     minHeight: theme.spacing(20),
@@ -285,30 +286,39 @@ export const SelectInvoiceDateRange: React.FunctionComponent<
             <p />
             <Gh>
               <div className={classes.dateRangePickerContainer}>
-                <Gh>
-                  <DateRangePicker
-                    openDirection={"up"}
-                    withPortal
-                    initialVisibleMonth={initialVisibleMonth}
-                    startDate={startDate}
-                    endDate={endDate}
-                    // start date and end date "ids" are actually labels that help with accessibility
-                    startDateId="start_date_of_invoices_to_include"
-                    endDateId="end_date_of_invoices_to_include"
-                    onDatesChange={({ startDate, endDate }) => {
-                      setStartDate(normalizeToYearMonthDate(startDate, timeZone, "start"))
-                      setEndDate(normalizeToYearMonthDate(endDate, timeZone, "end"))
-                    }}
-                    focusedInput={focusedInput}
-                    onFocusChange={(focusedInput) => {
-                      setFocusedInput(focusedInput)
-                    }}
-                    numberOfMonths={1}
-                    isOutsideRange={() => false}
-                    small
-                    disabled={loading}
-                  />
-                </Gh>
+                <Gv>
+                  <Gh>
+                    <DateRangePicker
+                      openDirection={"down"}
+                      initialVisibleMonth={initialVisibleMonth}
+                      startDate={startDate}
+                      endDate={endDate}
+                      // start date and end date "ids" are actually labels that help with accessibility
+                      startDateId="start_date_of_invoices_to_include"
+                      endDateId="end_date_of_invoices_to_include"
+                      onDatesChange={({ startDate, endDate }) => {
+                        setStartDate(normalizeToYearMonthDate(startDate, timeZone, "start"))
+                        setEndDate(normalizeToYearMonthDate(endDate, timeZone, "end"))
+                      }}
+                      focusedInput={focusedInput}
+                      onFocusChange={(focusedInput) => {
+                        setFocusedInput(focusedInput)
+                      }}
+                      numberOfMonths={1}
+                      isOutsideRange={() => false}
+                      small
+                      disabled={loading}
+                    />
+                  </Gh>
+                  <Collapse in={(invoiceCount || 0) > 0}>
+                    <Gh>
+                      <SelectBookingKindView
+                        doIncludeCancellations={cancellationState.doIncludeCancellations}
+                        setDoIncludeCancellations={cancellationState.setDoIncludeCancellations}
+                      />
+                    </Gh>
+                  </Collapse>{" "}
+                </Gv>
               </div>
             </Gh>
             <p />
@@ -326,14 +336,6 @@ export const SelectInvoiceDateRange: React.FunctionComponent<
                 </Gh>
               </Collapse>
             )}
-            <Collapse in={(invoiceCount || 0) > 0}>
-              <Gh>
-                <SelectBookingKindView
-                  doIncludeCancellations={cancellationState.doIncludeCancellations}
-                  setDoIncludeCancellations={cancellationState.setDoIncludeCancellations}
-                />
-              </Gh>
-            </Collapse>{" "}
             {selected && (
               <Gh>
                 <Typography>
