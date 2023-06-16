@@ -25,7 +25,7 @@ import { KtgResultWithData } from "../../../../lib/ktg/ktg"
 import { Moment } from "moment"
 import { SelectInvoiceDateRange } from "../../../select-invoice-date-range/select-invoice-date-range"
 import { useFreshBookingsInRange } from "../../../../lib/data/booking-ops"
-import Booking from "../../../../entity/booking"
+import Booking, { isCancellation } from "../../../../entity/booking"
 import BookingComposite from "../../../../entity/booking-composite"
 import { useDefaultBookingValuationStream } from "../../../../lib/data/booking-valuation-ops"
 
@@ -61,7 +61,18 @@ const SelectDatesView: React.FunctionComponent<{
 }> = ({ client, startDate, endDate, setStartDate, setEndDate, createInvoice }) => {
   const classes = useStyles()
   // since we're creating a brand-new invoice, it's ok to use the latest (non-versioned) realty data
-  const { loading, data: bookingsInRange } = useFreshBookingsInRange(startDate, endDate, client)
+  const { loading, data: bookingsInDateRange } = useFreshBookingsInRange(startDate, endDate, client)
+  const [doIncludeCancellations, setDoIncludeCancellations] = useState(true)
+  const bookingsInRange =
+    bookingsInDateRange &&
+    (doIncludeCancellations
+      ? bookingsInDateRange
+      : new Map(
+        Array.from(bookingsInDateRange.entries() || []).map(([client, bookings]) => [
+          client,
+          bookings.filter((booking) => !isCancellation(booking)),
+        ])
+      ))
   useLoadingOverlayEffect("create-invoices-page-batch-range-view-loading", {
     loadingBookings: loading,
   })
@@ -90,8 +101,8 @@ const SelectDatesView: React.FunctionComponent<{
       subtitle={`for ${client.name}`}
       confirmButtonText={"Create"}
       cancellationState={{
-        doIncludeCancellations: true,
-        setDoIncludeCancellations: () => undefined,
+        doIncludeCancellations,
+        setDoIncludeCancellations,
       }}
     />
   )
