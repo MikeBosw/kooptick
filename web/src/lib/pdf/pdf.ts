@@ -296,8 +296,9 @@ export const toInvoicePdf = (
     logo: logo || "",
   }
   if (DEBUG_PDF && Env.browser) {
-    const global = window as unknown as { pdf?: unknown }
+    const global = window as unknown as { pdf?: unknown; checks?: unknown }
     global.pdf = pdf
+    global.pdfChecks = { totalCentsExpected, totalCentsPdf, totalCentsPdfRounded, totalCentsDiff }
   }
   return pdf
 }
