@@ -338,7 +338,11 @@ const NamedFeesView: React.FunctionComponent<{
               </TableHead>
               <TableBody>
                 {(awaitingUpdate || valuation).namedFees
-                  .filter((n) => n.kind === "fee-kooptian" && !n.uneditable && !n.advanced)
+                  .filter(
+                    (n) =>
+                      n.kind === "fee-kooptian" &&
+                      (n.uneditable === false || (!n.uneditable && !n.advanced))
+                  )
                   .map((f) => {
                     if (f.kind !== "fee-kooptian") {
                       return
