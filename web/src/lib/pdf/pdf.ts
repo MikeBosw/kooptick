@@ -235,7 +235,10 @@ export const toInvoicePdf = (
   // compute the rounding error and adjust accordingly.
   const totalCentsPdf = lineItemsNameCents.map((item) => item.cents).reduce((a, b) => a + b, 0)
   const totalCentsPdfRounded = lineItemsNameCents
-    .map((item) => Math.round(item.cents))
+    .map((item) => {
+      const sign = item.cents < 0 ? -1 : 1
+      return sign * Math.round(Math.abs(item.cents))
+    })
     .reduce((a, b) => a + b, 0)
   const totalCentsExpected = computeInvoiceAmountCentsNoCache(invoice)
   if (totalCentsPdf !== totalCentsPdfRounded) {
