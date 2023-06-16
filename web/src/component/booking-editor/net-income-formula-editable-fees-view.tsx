@@ -283,6 +283,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
   const payoutExpression =
     payout?.kind === "fee-kooptian" ? payout.expression : "What the platform paid out."
 
+  const incomeCents = valuation.computeIncomeCents(booking, context)
   return (
     <Gv>
       <div />
@@ -290,7 +291,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
         style={{ border: "solid 1px rgb(0, 0, 0, 0.09)", background: "rgb(0,0,0,0.06)" }}
         underBorder={false}
       >
-        Net Client Income: {centsToDollarString(valuation.computeIncomeCents(booking, context))}
+        Client {incomeCents < 0 ? "Gets" : "Owes"}: {centsToDollarString(incomeCents)}
       </CardDescription>
       <div />
       <Gh>
