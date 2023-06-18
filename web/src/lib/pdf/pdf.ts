@@ -234,6 +234,14 @@ export const toInvoicePdf = (
         )
       } else {
         fees.push(...feesDefault.map((fee) => `${fee.name}: ${centsToDollarString(fee.cents)}`))
+        if (Math.round(payoutCents - expectedFeesSumCents) !== Math.round(incomeCents)) {
+          fees.push(
+            "Rounding: " +
+              centsToDollarString(
+                Math.round(incomeCents) - Math.round(payoutCents - expectedFeesSumCents)
+              )
+          )
+        }
       }
       const description = `${activityOrBooking.realty.name}, payout of ${centsToDollarString(
         payoutCents
