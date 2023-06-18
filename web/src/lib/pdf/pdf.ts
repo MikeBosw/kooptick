@@ -175,9 +175,13 @@ export const toInvoicePdf = (
           return { name, cents }
         })
       const feesDefaultSumCents = Math.round(
-        feesDefault.map((fee) => fee.cents).reduce((a, b) => a + b, 0)
+        feesDefault
+          .map((fee) => fee.cents)
+          .reduce((a, b) => Math.round(a * 10000) / 10000 + Math.round(b * 10000) / 10000, 0)
       )
-      const expectedFeesSumCents = Math.round(payoutCents - incomeCents)
+      const expectedFeesSumCents = Math.round(
+        Math.round(payoutCents * 1000) / 1000 - Math.round(incomeCents * 1000) / 1000
+      )
       const fees: string[] = []
       const allFeesAvailable: Record<string, number | undefined> = {}
       const allFeeExpressions: Record<string, string> = {}
