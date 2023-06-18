@@ -200,6 +200,8 @@ export const toInvoicePdf = (
             allFeesAvailable,
             allFeeExpressions,
             booking: booking.name,
+            payoutCents,
+            incomeCents,
           }
         )
         if (DEBUG_PDF && Env.browser) {
