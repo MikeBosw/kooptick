@@ -78,6 +78,18 @@ export const toInvoicePdf = (
   const kooptianGets = (n: number): number => {
     return (invoice && invoice.valuation.formula.direction === "disbursement" ? 1 : -1) * n
   }
+  const debugInfoByBookingId: {
+    [bookingId: string]: {
+      allFeeExpressions: Record<string, string>
+      booking: string
+      payoutCents: number
+      feesDefaultSumCents: number
+      expectedFeesSumCents: number
+      allFeesAvailable: Record<string, number | undefined>
+      incomeCents: number
+      feesUsed: readonly InvoiceLineItem[]
+    }
+  } = {}
   const lineItemsNameCents: InvoiceLineItem[] = (
     [] as ReadonlyArray<BookingComposite | ActivityComposite>
   )
@@ -193,20 +205,22 @@ export const toInvoicePdf = (
           allFeeExpressions[fee.getId()] = fee.getId()
         }
       })
+      const debugInfo = {
+        feesDefaultSumCents,
+        expectedFeesSumCents,
+        feesUsed: feesDefault,
+        allFeesAvailable,
+        allFeeExpressions,
+        booking: booking.name,
+        payoutCents,
+        incomeCents,
+      }
+      debugInfoByBookingId[booking.id] = debugInfo
       if (feesDefaultSumCents !== expectedFeesSumCents) {
         console.info(
           "rolling all fees into one bucket because they don't add up, " +
             `booking = ${booking.id} v${booking.revision}, invoice = ${invoice.id}`,
-          {
-            feesDefaultSumCents,
-            expectedFeesSumCents,
-            feesUsed: feesDefault,
-            allFeesAvailable,
-            allFeeExpressions,
-            booking: booking.name,
-            payoutCents,
-            incomeCents,
-          }
+          debugInfo
         )
         if (DEBUG_PDF && Env.browser) {
           const global = window as unknown as { fees?: unknown; expressions?: unknown }
@@ -307,7 +321,14 @@ export const toInvoicePdf = (
   if (DEBUG_PDF && Env.browser) {
     const global = window as unknown as { pdf?: unknown; pdfChecks?: unknown }
     global.pdf = pdf
-    global.pdfChecks = { totalCentsExpected, totalCentsPdf, totalCentsPdfRounded, totalCentsDiff }
+    global.pdfChecks = {
+      totalCentsExpected,
+      totalCentsPdf,
+      totalCentsPdfRounded,
+      totalCentsDiff,
+      lineItemsNameCents,
+      debugInfoByBookingId,
+    }
   }
   return pdf
 }
