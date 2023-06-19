@@ -63,9 +63,7 @@ export const RefreshConfirmBox: FunctionComponent<{ open: boolean; onClose: () =
       title={"Refresh data from Hostfully?"}
       footer={
         <Typography variant={"body2"}>
-          <span
-            className={classes.lastRefreshNotice}
-          >{`Your last refresh was at ${lastRefresh}.`}</span>
+          <span className={classes.lastRefreshNotice}>{`Last refreshed at ${lastRefresh}.`}</span>
         </Typography>
       }
     >
