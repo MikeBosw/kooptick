@@ -10,7 +10,7 @@ Arrays.extend()
 const InvoiceStubRenderMeta = entityMetaFactory(() =>
   InvoiceStubMeta.builder()
     .withRender("name", (value, entity) => <KtLink href={`/invoices/${entity.id}`}>{value}</KtLink>)
-    .withRender("client", (value) => value.name || value.email)
+    .withRender("client", (value) => (value.name || "").trim() || value.email)
     .withRender("archived", (value) => (value ? "Yes" : "No"))
     .withRender("date", (value) => moment(value).toDate().toLocaleDateString())
     .withRender("intendedStartOfBookings", (value) => moment(value).toDate().toLocaleDateString())
