@@ -184,7 +184,7 @@ export const PricingTable: React.FunctionComponent<{ boop?: string }> = ({ boop 
         <Gh>
           <Card className={classes.transparentPricingBoop}>
             <Gh>
-              <Typography variant={"body1"}>{boop || "Flexible Pricing"}</Typography>
+              <Typography variant={"body1"}>{boop || "Available Plans"}</Typography>
             </Gh>
           </Card>
         </Gh>
