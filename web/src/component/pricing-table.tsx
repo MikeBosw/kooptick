@@ -6,6 +6,15 @@ import Gv from "./grid/gv"
 import { useHorizontalSize } from "../lib/screen"
 
 const useStylesPricingTable = makeStyles((theme: Theme) => ({
+  largeScreenTable: {
+    width: "54em",
+    margin: "1px",
+    boxShadow: "0 0 0 1px rgba(0, 0, 0, 0.05)",
+    borderRadius: "14px",
+  },
+  smallScreenTable: {
+    background: "transparent",
+  },
   transparentPricingBoop: {
     width: theme.spacing(22),
     padding: "5px 6px",
@@ -20,6 +29,19 @@ const useStylesPricingTable = makeStyles((theme: Theme) => ({
   },
   fadedGrayTextLite: {
     color: "rgb(0,0,0, 0.5)",
+  },
+  planDetailsVertical: {
+    width: "18em",
+    borderLeft: "solid 1px rgb(0,0,0, 0.1)",
+    borderBottom: "solid 1px rgb(0,0,0, 0.1)",
+    borderTop: "solid 1px rgb(0,0,0, 0.1)",
+    boxShadow: "0 0 0 1px rgba(0, 0, 0, 0.05)",
+    borderRadius: "14px",
+    background: "white",
+  },
+  planDetailsHorizontal: {
+    width: "18em",
+    background: "white",
   },
 }))
 const FeatureRow: React.FunctionComponent<{ mode: "a" | "b" }> = ({ mode, children }) => (
@@ -47,15 +69,10 @@ const PlanDetails: React.FunctionComponent<{
   const classes = useStylesPricingTable()
   return (
     <div
+      className={isVertical ? classes.planDetailsVertical : classes.planDetailsHorizontal}
       style={{
-        width: "18em",
-        borderLeft: isVertical ? "solid 1px rgb(0,0,0, 0.1)" : "",
-        borderBottom: isVertical ? "solid 1px rgb(0,0,0, 0.1)" : "",
-        borderTop: isVertical ? "solid 1px rgb(0,0,0, 0.1)" : "",
         borderRight:
           isVertical || side === "left" || side === "mid" ? "solid 1px rgb(0,0,0, 0.1)" : "",
-        boxShadow: isVertical ? "0 0 0 1px rgba(0, 0, 0, 0.05)" : "",
-        borderRadius: isVertical ? "14px" : "",
       }}
     >
       <img
@@ -173,16 +190,7 @@ export const PricingTable: React.FunctionComponent<{ boop?: string }> = ({ boop 
       {boop !== "" && <p />}
       <Gh>
         <Card
-          style={
-            isSmall
-              ? {}
-              : {
-                width: "54em",
-                margin: "1px",
-                boxShadow: "0 0 0 1px rgba(0, 0, 0, 0.05)",
-                borderRadius: "14px",
-              }
-          }
+          className={isSmall ? classes.smallScreenTable : classes.largeScreenTable}
           elevation={0}
         >
           <CardContent style={{ padding: 0 }}>
