@@ -235,7 +235,10 @@ export const PricingTable: React.FunctionComponent<{ boop?: string }> = ({ boop 
                 </Typography>
               </Gh>
               <Gh>
-                <Typography>First two months 100% refunded unless satisfactory.</Typography>
+                <Typography>
+                  First {isTiny ? "2" : "two"} months 100% refunded{" "}
+                  {isTiny ? "if not satisfied" : "unless satisfactory"}.
+                </Typography>
               </Gh>
             </Gv>
           </CardContent>
