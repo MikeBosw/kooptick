@@ -176,6 +176,7 @@ export const PricingTable: React.FunctionComponent<{ boop?: string }> = ({ boop 
   const classes = useStylesPricingTable()
   const { widthInPx } = useHorizontalSize()
   const isSmall = widthInPx < 900
+  const isTiny = widthInPx < 500
   return (
     <Gv>
       {boop !== "" && (
@@ -196,6 +197,45 @@ export const PricingTable: React.FunctionComponent<{ boop?: string }> = ({ boop 
           <CardContent style={{ padding: 0 }}>
             <Gv>
               <PlanTables />
+            </Gv>
+          </CardContent>
+        </Card>
+      </Gh>
+      <div style={{ height: "2em" }} />
+      <Gh>
+        <Card
+          variant={"outlined"}
+          square
+          style={
+            isTiny
+              ? {
+                width: "100vw",
+                borderLeft: "none",
+                borderRight: "none",
+                background: "rgba(155, 255, 0, .4)",
+              }
+              : {
+                background: "rgba(155, 255, 0, .3)",
+              }
+          }
+        >
+          <CardContent
+            style={{
+              padding: "8px",
+              ...(isTiny
+                ? { paddingLeft: "8px", paddingRight: "8px" }
+                : { paddingLeft: "14px", paddingRight: "14px" }),
+            }}
+          >
+            <Gv>
+              <Gh>
+                <Typography variant={"h6"} style={{ fontWeight: "400" }}>
+                  Strong Money-Back Guarantee
+                </Typography>
+              </Gh>
+              <Gh>
+                <Typography>First two months 100% refunded unless satisfactory.</Typography>
+              </Gh>
             </Gv>
           </CardContent>
         </Card>
