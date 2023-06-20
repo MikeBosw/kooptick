@@ -29,8 +29,8 @@ const PricingPage: React.FunctionComponent = () => {
   return (
     <Layout restricted redirectIfLoggedOut={"/pricing_guest"} noControls={isNoob}>
       <Gv>
-        <PricingTable boop={isNoob ? "" : "Offerings"} />
-        <div />
+        <PricingTable boop={isNoob ? "" : "Available Plans"} />
+        <div style={{ height: "2em" }} />
         {isNoob && (
           <Gh>
             <ContainedTextButton onClick={() => router.goToRoute("/onboard/await", "on-click")}>

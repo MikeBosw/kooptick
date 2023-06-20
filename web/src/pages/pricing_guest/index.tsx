@@ -19,7 +19,7 @@ const PricingGuestPage: React.FunctionComponent = () => {
     <Layout restricted={false}>
       <Gv>
         <div style={{ height: "2em" }} />
-        <PricingTable boop={"Subscription Tiers"} />
+        <PricingTable boop={"Available Plans"} />
         <div style={{ height: "2em" }} />
         <Gh>
           <SignInUpLink in />

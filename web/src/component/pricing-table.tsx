@@ -179,6 +179,7 @@ export const PricingTable: React.FunctionComponent<{ boop?: string }> = ({ boop 
   const isTiny = widthInPx < 500
   return (
     <Gv>
+      <div style={{ height: "2em" }} />
       {boop !== "" && (
         <Gh>
           <Card className={classes.transparentPricingBoop}>
