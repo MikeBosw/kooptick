@@ -41,13 +41,13 @@ class StripeCheckoutStateMachine implements StateMachine<Kooptian> {
     if (!kooptian.enabled() || kooptian.stripeCustomer().isEmpty()) {
       return;
     }
-    if (ktdb.of(ref)
+    if (ktdb.of(kooptian)
         .getCheckoutSession()
         .filter(s -> s.isStillLiveAsOf(clock.rightNow()))
         .isPresent()) {
       return;
     }
-    Optional<Kubscription> subscriptionOrNot = ktdb.of(ref).getSubscription();
+    Optional<Kubscription> subscriptionOrNot = ktdb.of(kooptian).getSubscription();
     if (subscriptionOrNot.isEmpty()) {
       // this will be created by the front-end when the Kooptian selects a tier
       return;
@@ -57,7 +57,7 @@ class StripeCheckoutStateMachine implements StateMachine<Kooptian> {
       // The checkout session is just for creating the subscription, not for modifications.
       return;
     }
-    stripeCheckout.createSession(ref, subscription.tierPreferred(), onNeedsFurtherAttention);
+    stripeCheckout.createSession(kooptian, subscription.tierPreferred(), onNeedsFurtherAttention);
   }
 
   @Override
