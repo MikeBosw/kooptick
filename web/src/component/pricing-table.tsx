@@ -230,12 +230,12 @@ export const PricingTable: React.FunctionComponent<{ boop?: string }> = ({ boop 
           >
             <Gv>
               <Gh>
-                <Typography variant={"h6"} style={{ fontWeight: "400" }}>
-                  Strong Money-Back Guarantee
+                <Typography variant={"body1"} style={{ fontWeight: "400" }}>
+                  Money-Back Guarantee
                 </Typography>
               </Gh>
               <Gh>
-                <Typography variant={isTiny ? "body2" : "body1"}>
+                <Typography variant={"body2"}>
                   100% {isTiny ? "refund" : "refundable"} in the first {isTiny ? "2" : "two"} months
                   if not satisfactory.
                 </Typography>
