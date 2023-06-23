@@ -1,0 +1,4 @@
+-- Could not auto-generate a down migration.
+-- Please write an appropriate down migration for the SQL below:
+-- alter table "public"."booking_invoice_schedule_revision" add column "when_first_occurrence" timestamptz
+--  not null;

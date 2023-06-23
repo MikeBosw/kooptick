@@ -1,0 +1,18 @@
+-- Could not auto-generate a down migration.
+-- Please write an appropriate down migration for the SQL below:
+-- CREATE OR REPLACE FUNCTION booking_invoice_schedule__validate_kooptian() RETURNS TRIGGER AS $booking_invoice_schedule$
+-- BEGIN
+--   IF NOT EXISTS (
+--       SELECT k.id FROM kooptian k
+--         INNER JOIN booking b ON b.id = NEW.booking_id
+--         INNER JOIN realty r ON r.id = b.realty_id WHERE k.id = NEW.kooptian_id
+--     ) THEN
+--     RAISE EXCEPTION 'Kooptian[id=%] does not own booking[id=%]', NEW.kooptian_id, NEW.booking_id;
+--   END IF;
+--   RETURN NEW;
+-- END;
+-- $booking_invoice_schedule$ LANGUAGE plpgsql;
+--
+-- CREATE TRIGGER booking_invoice_schedule_trigger
+--   BEFORE INSERT ON import_request
+--   FOR EACH ROW EXECUTE PROCEDURE booking_invoice_schedule__validate_kooptian();

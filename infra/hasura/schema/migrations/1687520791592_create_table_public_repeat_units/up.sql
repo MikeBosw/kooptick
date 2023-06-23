@@ -1,0 +1,1 @@
+CREATE TABLE "public"."repeat_units" ("repeat_unit" text NOT NULL, PRIMARY KEY ("repeat_unit") , UNIQUE ("repeat_unit"));COMMENT ON TABLE "public"."repeat_units" IS E'An enum representing time interval units such as days, weeks, and months.';
