@@ -1,0 +1,1 @@
+comment on table "public"."realty_email" is E'For some realties, invoices should be sent out to additional email addresses apart from just the owner. Note that this table is ignored in the case of Kooptians who send emails directly to their guests (i.e., Kooptians who aren\'t real property managers and just manage their own properties).';
