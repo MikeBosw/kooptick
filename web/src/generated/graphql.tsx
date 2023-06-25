@@ -11523,6 +11523,8 @@ export type InvoiceBoolExp = {
 export enum InvoiceConstraint {
   /** unique or primary key constraint on columns "deleted", "client_id", "name" */
   InvoiceClientIdNameDeletedKey = "invoice_client_id_name_deleted_key",
+  /** unique or primary key constraint on columns "id", "invoice_series_id" */
+  InvoiceIdInvoiceSeriesIdKey = "invoice_id_invoice_series_id_key",
   /** unique or primary key constraint on columns "id" */
   InvoicePkey = "invoice_pkey",
 }
@@ -13499,7 +13501,7 @@ export enum InvoiceSelectColumnInvoiceAggregateBoolExpBoolOrArgumentsColumns {
   Reportable = "reportable",
 }
 
-/** Lets us ensure that invoice.invoice_series_id and invoice_booking.invoice_series_id belong to the same set of ids. This table exists merely as a way to create foreign key constraints that would otherwise be impossible to have added due to the lack of a unique index on invoice_series_id in the other tables where said column appears. */
+/** Lets us ensure that invoice.invoice_series_id and invoice_booking.invoice_series_id belong to the same set of ids. This table exists merely as a way to create foreign key constraints that would otherwise be impossible to have added due to the lack of a unique index on invoice_series_id in the other tables where said column appears. This doesn't have a 1-to-1 relationship with booking_invoice_schedule just in case one day we have multiple long-term bookings on the same invoice. */
 export type InvoiceSeries = {
   readonly __typename?: "invoice_series"
   readonly id: Scalars["uuid"]
