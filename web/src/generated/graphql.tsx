@@ -1429,7 +1429,7 @@ export type BookingInsertInput = {
   readonly status?: InputMaybe<Scalars["String"]>
 }
 
-/** Simply a store of record for debugging purposes, for when Kooptians want to split a long-term booking across multiple invoices. */
+/** Indicates that the Kooptian wants to split a long-term booking across multiple invoices. Currently used for debugging purposes. */
 export type BookingInvoiceSchedule = {
   readonly __typename?: "booking_invoice_schedule"
   /** An object relationship */
@@ -1450,7 +1450,7 @@ export type BookingInvoiceSchedule = {
   readonly when_first_occurrence: Scalars["timestamptz"]
 }
 
-/** Simply a store of record for debugging purposes, for when Kooptians want to split a long-term booking across multiple invoices. */
+/** Indicates that the Kooptian wants to split a long-term booking across multiple invoices. Currently used for debugging purposes. */
 export type BookingInvoiceScheduleBookingInvoiceScheduleRevisionsArgs = {
   distinct_on?: InputMaybe<ReadonlyArray<BookingInvoiceScheduleRevisionSelectColumn>>
   limit?: InputMaybe<Scalars["Int"]>
@@ -1459,7 +1459,7 @@ export type BookingInvoiceScheduleBookingInvoiceScheduleRevisionsArgs = {
   where?: InputMaybe<BookingInvoiceScheduleRevisionBoolExp>
 }
 
-/** Simply a store of record for debugging purposes, for when Kooptians want to split a long-term booking across multiple invoices. */
+/** Indicates that the Kooptian wants to split a long-term booking across multiple invoices. Currently used for debugging purposes. */
 export type BookingInvoiceScheduleBookingInvoiceScheduleRevisionsAggregateArgs = {
   distinct_on?: InputMaybe<ReadonlyArray<BookingInvoiceScheduleRevisionSelectColumn>>
   limit?: InputMaybe<Scalars["Int"]>
@@ -11411,6 +11411,10 @@ export type InvoiceEmail = {
   readonly invoice_version?: Maybe<InvoiceRevision>
   /** The recipe that should be used to generate a PDF for this invoice. */
   readonly pdf_spec: Scalars["jsonb"]
+  /** If specified, overrides the default choice of recipient(s). By default the owner of the realty is used, but that can be overridden by realty_email, which in turn can be overridden by this here column. */
+  readonly recipient_emails: Scalars["_text"]
+  /** If specified, this is used for the greeting of the email. */
+  readonly recipient_first_name?: Maybe<Scalars["String"]>
   readonly rejection_remark?: Maybe<Scalars["String"]>
   /** although this field is redundant, given when_succeeded and when_failed, we need this to implement the only-one-unacked-per-invoice-id constraint. Null values are skipped by the unique index we would use for that, so we need something non-nullable. */
   readonly terminated: Scalars["Boolean"]
@@ -11533,6 +11537,8 @@ export type InvoiceEmailBoolExp = {
   readonly invoice_revision?: InputMaybe<IntComparisonExp>
   readonly invoice_version?: InputMaybe<InvoiceRevisionBoolExp>
   readonly pdf_spec?: InputMaybe<JsonbComparisonExp>
+  readonly recipient_emails?: InputMaybe<TextComparisonExp>
+  readonly recipient_first_name?: InputMaybe<StringComparisonExp>
   readonly rejection_remark?: InputMaybe<StringComparisonExp>
   readonly terminated?: InputMaybe<BooleanComparisonExp>
   readonly when_acked?: InputMaybe<TimestamptzComparisonExp>
@@ -11585,6 +11591,10 @@ export type InvoiceEmailInsertInput = {
   readonly invoice_version?: InputMaybe<InvoiceRevisionObjRelInsertInput>
   /** The recipe that should be used to generate a PDF for this invoice. */
   readonly pdf_spec?: InputMaybe<Scalars["jsonb"]>
+  /** If specified, overrides the default choice of recipient(s). By default the owner of the realty is used, but that can be overridden by realty_email, which in turn can be overridden by this here column. */
+  readonly recipient_emails?: InputMaybe<Scalars["_text"]>
+  /** If specified, this is used for the greeting of the email. */
+  readonly recipient_first_name?: InputMaybe<Scalars["String"]>
   readonly rejection_remark?: InputMaybe<Scalars["String"]>
   /** although this field is redundant, given when_succeeded and when_failed, we need this to implement the only-one-unacked-per-invoice-id constraint. Null values are skipped by the unique index we would use for that, so we need something non-nullable. */
   readonly terminated?: InputMaybe<Scalars["Boolean"]>
@@ -11602,6 +11612,8 @@ export type InvoiceEmailMaxFields = {
   readonly id?: Maybe<Scalars["uuid"]>
   readonly invoice_id?: Maybe<Scalars["uuid"]>
   readonly invoice_revision?: Maybe<Scalars["Int"]>
+  /** If specified, this is used for the greeting of the email. */
+  readonly recipient_first_name?: Maybe<Scalars["String"]>
   readonly rejection_remark?: Maybe<Scalars["String"]>
   readonly when_acked?: Maybe<Scalars["timestamptz"]>
   readonly when_failed?: Maybe<Scalars["timestamptz"]>
@@ -11616,6 +11628,8 @@ export type InvoiceEmailMaxOrderBy = {
   readonly id?: InputMaybe<OrderBy>
   readonly invoice_id?: InputMaybe<OrderBy>
   readonly invoice_revision?: InputMaybe<OrderBy>
+  /** If specified, this is used for the greeting of the email. */
+  readonly recipient_first_name?: InputMaybe<OrderBy>
   readonly rejection_remark?: InputMaybe<OrderBy>
   readonly when_acked?: InputMaybe<OrderBy>
   readonly when_failed?: InputMaybe<OrderBy>
@@ -11631,6 +11645,8 @@ export type InvoiceEmailMinFields = {
   readonly id?: Maybe<Scalars["uuid"]>
   readonly invoice_id?: Maybe<Scalars["uuid"]>
   readonly invoice_revision?: Maybe<Scalars["Int"]>
+  /** If specified, this is used for the greeting of the email. */
+  readonly recipient_first_name?: Maybe<Scalars["String"]>
   readonly rejection_remark?: Maybe<Scalars["String"]>
   readonly when_acked?: Maybe<Scalars["timestamptz"]>
   readonly when_failed?: Maybe<Scalars["timestamptz"]>
@@ -11645,6 +11661,8 @@ export type InvoiceEmailMinOrderBy = {
   readonly id?: InputMaybe<OrderBy>
   readonly invoice_id?: InputMaybe<OrderBy>
   readonly invoice_revision?: InputMaybe<OrderBy>
+  /** If specified, this is used for the greeting of the email. */
+  readonly recipient_first_name?: InputMaybe<OrderBy>
   readonly rejection_remark?: InputMaybe<OrderBy>
   readonly when_acked?: InputMaybe<OrderBy>
   readonly when_failed?: InputMaybe<OrderBy>
@@ -11678,6 +11696,8 @@ export type InvoiceEmailOrderBy = {
   readonly invoice_revision?: InputMaybe<OrderBy>
   readonly invoice_version?: InputMaybe<InvoiceRevisionOrderBy>
   readonly pdf_spec?: InputMaybe<OrderBy>
+  readonly recipient_emails?: InputMaybe<OrderBy>
+  readonly recipient_first_name?: InputMaybe<OrderBy>
   readonly rejection_remark?: InputMaybe<OrderBy>
   readonly terminated?: InputMaybe<OrderBy>
   readonly when_acked?: InputMaybe<OrderBy>
@@ -11711,6 +11731,10 @@ export enum InvoiceEmailSelectColumn {
   InvoiceRevision = "invoice_revision",
   /** column name */
   PdfSpec = "pdf_spec",
+  /** column name */
+  RecipientEmails = "recipient_emails",
+  /** column name */
+  RecipientFirstName = "recipient_first_name",
   /** column name */
   RejectionRemark = "rejection_remark",
   /** column name */
@@ -11746,6 +11770,10 @@ export type InvoiceEmailSetInput = {
   readonly invoice_revision?: InputMaybe<Scalars["Int"]>
   /** The recipe that should be used to generate a PDF for this invoice. */
   readonly pdf_spec?: InputMaybe<Scalars["jsonb"]>
+  /** If specified, overrides the default choice of recipient(s). By default the owner of the realty is used, but that can be overridden by realty_email, which in turn can be overridden by this here column. */
+  readonly recipient_emails?: InputMaybe<Scalars["_text"]>
+  /** If specified, this is used for the greeting of the email. */
+  readonly recipient_first_name?: InputMaybe<Scalars["String"]>
   readonly rejection_remark?: InputMaybe<Scalars["String"]>
   /** although this field is redundant, given when_succeeded and when_failed, we need this to implement the only-one-unacked-per-invoice-id constraint. Null values are skipped by the unique index we would use for that, so we need something non-nullable. */
   readonly terminated?: InputMaybe<Scalars["Boolean"]>
@@ -11805,6 +11833,10 @@ export type InvoiceEmailStreamCursorValueInput = {
   readonly invoice_revision?: InputMaybe<Scalars["Int"]>
   /** The recipe that should be used to generate a PDF for this invoice. */
   readonly pdf_spec?: InputMaybe<Scalars["jsonb"]>
+  /** If specified, overrides the default choice of recipient(s). By default the owner of the realty is used, but that can be overridden by realty_email, which in turn can be overridden by this here column. */
+  readonly recipient_emails?: InputMaybe<Scalars["_text"]>
+  /** If specified, this is used for the greeting of the email. */
+  readonly recipient_first_name?: InputMaybe<Scalars["String"]>
   readonly rejection_remark?: InputMaybe<Scalars["String"]>
   /** although this field is redundant, given when_succeeded and when_failed, we need this to implement the only-one-unacked-per-invoice-id constraint. Null values are skipped by the unique index we would use for that, so we need something non-nullable. */
   readonly terminated?: InputMaybe<Scalars["Boolean"]>
@@ -11839,6 +11871,10 @@ export enum InvoiceEmailUpdateColumn {
   InvoiceRevision = "invoice_revision",
   /** column name */
   PdfSpec = "pdf_spec",
+  /** column name */
+  RecipientEmails = "recipient_emails",
+  /** column name */
+  RecipientFirstName = "recipient_first_name",
   /** column name */
   RejectionRemark = "rejection_remark",
   /** column name */

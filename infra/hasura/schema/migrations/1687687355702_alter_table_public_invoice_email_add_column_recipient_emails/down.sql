@@ -1,0 +1,4 @@
+-- Could not auto-generate a down migration.
+-- Please write an appropriate down migration for the SQL below:
+-- alter table "public"."invoice_email" add column "recipient_emails" Text[]
+--  not null default '{}';
