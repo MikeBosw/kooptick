@@ -1585,6 +1585,72 @@
             - when_succeeded:
                 _is_null: true
 - table:
+    name: invoice_email_draft
+    schema: public
+  object_relationships:
+    - name: invoice
+      using:
+        manual_configuration:
+          column_mapping:
+            invoice_id: id
+          insertion_order: null
+          remote_table:
+            name: invoice
+            schema: public
+    - name: invoice_version
+      using:
+        foreign_key_constraint_on:
+          - invoice_revision
+          - invoice_id
+  insert_permissions:
+    - role: kooptian
+      permission:
+        check:
+          invoice:
+            client_latest:
+              kooptian:
+                username:
+                  _eq: X-Hasura-User-Id
+        columns:
+          - invoice_revision
+          - id
+          - invoice_id
+          - recipient_emails
+          - recipient_first_name
+          - pdf_spec
+          - when_composed
+  select_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - invoice_revision
+          - id
+          - invoice_id
+          - recipient_emails
+          - recipient_first_name
+          - pdf_spec
+          - when_composed
+        filter:
+          invoice:
+            client_latest:
+              kooptian:
+                username:
+                  _eq: X-Hasura-User-Id
+  update_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - pdf_spec
+          - recipient_emails
+          - recipient_first_name
+        filter:
+          invoice:
+            client_latest:
+              kooptian:
+                username:
+                  _eq: X-Hasura-User-Id
+        check: null
+- table:
     name: invoice_no_revision
     schema: public
   object_relationships:

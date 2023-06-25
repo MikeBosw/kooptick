@@ -1,0 +1,1 @@
+comment on column "public"."invoice_email"."batch_id" is E'Indicates which batch of emails this email belongs to. Currently unused as we don\'t have a bulk-email button yet. I\'m not sure why the unique key is on (invoice_id, batch_id) instead of (invoice_id, invoice_revision, batch_id).';

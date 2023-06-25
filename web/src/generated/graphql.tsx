@@ -17,6 +17,7 @@ export type Scalars = {
   _text: any
   jsonb: any
   numeric: any
+  timestamp: any
   timestamptz: any
   uuid: any
 }
@@ -11400,6 +11401,7 @@ export enum InvoiceConstraint {
 /** The RWH (RPC watering hole) for emailing of invoice PDFs to clients. */
 export type InvoiceEmail = {
   readonly __typename?: "invoice_email"
+  /** Indicates which batch of emails this email belongs to. Currently unused as we don't have a bulk-email button yet. I'm not sure why the unique key is on (invoice_id, batch_id) instead of (invoice_id, invoice_revision, batch_id). */
   readonly batch_id: Scalars["uuid"]
   readonly error_remark?: Maybe<Scalars["String"]>
   readonly id: Scalars["uuid"]
@@ -11575,6 +11577,333 @@ export type InvoiceEmailDeleteKeyInput = {
   readonly pdf_spec?: InputMaybe<Scalars["String"]>
 }
 
+/** Allows the frontend to pre-create an email that can later be sent out at some scheduled time. */
+export type InvoiceEmailDraft = {
+  readonly __typename?: "invoice_email_draft"
+  readonly id: Scalars["uuid"]
+  /** An object relationship */
+  readonly invoice?: Maybe<Invoice>
+  readonly invoice_id: Scalars["uuid"]
+  readonly invoice_revision: Scalars["Int"]
+  /** An object relationship */
+  readonly invoice_version: InvoiceRevision
+  /** The recipe that should be used to generate a PDF for this invoice. */
+  readonly pdf_spec: Scalars["jsonb"]
+  /** If specified, overrides the default choice of recipient(s). By default the owner of the realty is used, but that can be overridden by realty_email, which in turn can be overridden by this here column. */
+  readonly recipient_emails: Scalars["_text"]
+  /** If specified, this is used for the greeting of the email. */
+  readonly recipient_first_name?: Maybe<Scalars["String"]>
+  /** When this draft was first composed. */
+  readonly when_composed: Scalars["timestamp"]
+}
+
+/** Allows the frontend to pre-create an email that can later be sent out at some scheduled time. */
+export type InvoiceEmailDraftPdfSpecArgs = {
+  path?: InputMaybe<Scalars["String"]>
+}
+
+/** aggregated selection of "invoice_email_draft" */
+export type InvoiceEmailDraftAggregate = {
+  readonly __typename?: "invoice_email_draft_aggregate"
+  readonly aggregate?: Maybe<InvoiceEmailDraftAggregateFields>
+  readonly nodes: ReadonlyArray<InvoiceEmailDraft>
+}
+
+/** aggregate fields of "invoice_email_draft" */
+export type InvoiceEmailDraftAggregateFields = {
+  readonly __typename?: "invoice_email_draft_aggregate_fields"
+  readonly avg?: Maybe<InvoiceEmailDraftAvgFields>
+  readonly count: Scalars["Int"]
+  readonly max?: Maybe<InvoiceEmailDraftMaxFields>
+  readonly min?: Maybe<InvoiceEmailDraftMinFields>
+  readonly stddev?: Maybe<InvoiceEmailDraftStddevFields>
+  readonly stddev_pop?: Maybe<InvoiceEmailDraftStddevPopFields>
+  readonly stddev_samp?: Maybe<InvoiceEmailDraftStddevSampFields>
+  readonly sum?: Maybe<InvoiceEmailDraftSumFields>
+  readonly var_pop?: Maybe<InvoiceEmailDraftVarPopFields>
+  readonly var_samp?: Maybe<InvoiceEmailDraftVarSampFields>
+  readonly variance?: Maybe<InvoiceEmailDraftVarianceFields>
+}
+
+/** aggregate fields of "invoice_email_draft" */
+export type InvoiceEmailDraftAggregateFieldsCountArgs = {
+  columns?: InputMaybe<ReadonlyArray<InvoiceEmailDraftSelectColumn>>
+  distinct?: InputMaybe<Scalars["Boolean"]>
+}
+
+/** append existing jsonb value of filtered columns with new jsonb value */
+export type InvoiceEmailDraftAppendInput = {
+  /** The recipe that should be used to generate a PDF for this invoice. */
+  readonly pdf_spec?: InputMaybe<Scalars["jsonb"]>
+}
+
+/** aggregate avg on columns */
+export type InvoiceEmailDraftAvgFields = {
+  readonly __typename?: "invoice_email_draft_avg_fields"
+  readonly invoice_revision?: Maybe<Scalars["Float"]>
+}
+
+/** Boolean expression to filter rows from the table "invoice_email_draft". All fields are combined with a logical 'AND'. */
+export type InvoiceEmailDraftBoolExp = {
+  readonly _and?: InputMaybe<ReadonlyArray<InvoiceEmailDraftBoolExp>>
+  readonly _not?: InputMaybe<InvoiceEmailDraftBoolExp>
+  readonly _or?: InputMaybe<ReadonlyArray<InvoiceEmailDraftBoolExp>>
+  readonly id?: InputMaybe<UuidComparisonExp>
+  readonly invoice?: InputMaybe<InvoiceBoolExp>
+  readonly invoice_id?: InputMaybe<UuidComparisonExp>
+  readonly invoice_revision?: InputMaybe<IntComparisonExp>
+  readonly invoice_version?: InputMaybe<InvoiceRevisionBoolExp>
+  readonly pdf_spec?: InputMaybe<JsonbComparisonExp>
+  readonly recipient_emails?: InputMaybe<TextComparisonExp>
+  readonly recipient_first_name?: InputMaybe<StringComparisonExp>
+  readonly when_composed?: InputMaybe<TimestampComparisonExp>
+}
+
+/** unique or primary key constraints on table "invoice_email_draft" */
+export enum InvoiceEmailDraftConstraint {
+  /** unique or primary key constraint on columns "id" */
+  InvoiceEmailDraftPkey = "invoice_email_draft_pkey",
+}
+
+/** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+export type InvoiceEmailDraftDeleteAtPathInput = {
+  /** The recipe that should be used to generate a PDF for this invoice. */
+  readonly pdf_spec?: InputMaybe<ReadonlyArray<Scalars["String"]>>
+}
+
+/** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+export type InvoiceEmailDraftDeleteElemInput = {
+  /** The recipe that should be used to generate a PDF for this invoice. */
+  readonly pdf_spec?: InputMaybe<Scalars["Int"]>
+}
+
+/** delete key/value pair or string element. key/value pairs are matched based on their key value */
+export type InvoiceEmailDraftDeleteKeyInput = {
+  /** The recipe that should be used to generate a PDF for this invoice. */
+  readonly pdf_spec?: InputMaybe<Scalars["String"]>
+}
+
+/** input type for incrementing numeric columns in table "invoice_email_draft" */
+export type InvoiceEmailDraftIncInput = {
+  readonly invoice_revision?: InputMaybe<Scalars["Int"]>
+}
+
+/** input type for inserting data into table "invoice_email_draft" */
+export type InvoiceEmailDraftInsertInput = {
+  readonly id?: InputMaybe<Scalars["uuid"]>
+  readonly invoice?: InputMaybe<InvoiceObjRelInsertInput>
+  readonly invoice_id?: InputMaybe<Scalars["uuid"]>
+  readonly invoice_revision?: InputMaybe<Scalars["Int"]>
+  readonly invoice_version?: InputMaybe<InvoiceRevisionObjRelInsertInput>
+  /** The recipe that should be used to generate a PDF for this invoice. */
+  readonly pdf_spec?: InputMaybe<Scalars["jsonb"]>
+  /** If specified, overrides the default choice of recipient(s). By default the owner of the realty is used, but that can be overridden by realty_email, which in turn can be overridden by this here column. */
+  readonly recipient_emails?: InputMaybe<Scalars["_text"]>
+  /** If specified, this is used for the greeting of the email. */
+  readonly recipient_first_name?: InputMaybe<Scalars["String"]>
+  /** When this draft was first composed. */
+  readonly when_composed?: InputMaybe<Scalars["timestamp"]>
+}
+
+/** aggregate max on columns */
+export type InvoiceEmailDraftMaxFields = {
+  readonly __typename?: "invoice_email_draft_max_fields"
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly invoice_id?: Maybe<Scalars["uuid"]>
+  readonly invoice_revision?: Maybe<Scalars["Int"]>
+  /** If specified, this is used for the greeting of the email. */
+  readonly recipient_first_name?: Maybe<Scalars["String"]>
+  /** When this draft was first composed. */
+  readonly when_composed?: Maybe<Scalars["timestamp"]>
+}
+
+/** aggregate min on columns */
+export type InvoiceEmailDraftMinFields = {
+  readonly __typename?: "invoice_email_draft_min_fields"
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly invoice_id?: Maybe<Scalars["uuid"]>
+  readonly invoice_revision?: Maybe<Scalars["Int"]>
+  /** If specified, this is used for the greeting of the email. */
+  readonly recipient_first_name?: Maybe<Scalars["String"]>
+  /** When this draft was first composed. */
+  readonly when_composed?: Maybe<Scalars["timestamp"]>
+}
+
+/** response of any mutation on the table "invoice_email_draft" */
+export type InvoiceEmailDraftMutationResponse = {
+  readonly __typename?: "invoice_email_draft_mutation_response"
+  /** number of rows affected by the mutation */
+  readonly affected_rows: Scalars["Int"]
+  /** data from the rows affected by the mutation */
+  readonly returning: ReadonlyArray<InvoiceEmailDraft>
+}
+
+/** on_conflict condition type for table "invoice_email_draft" */
+export type InvoiceEmailDraftOnConflict = {
+  readonly constraint: InvoiceEmailDraftConstraint
+  readonly update_columns?: ReadonlyArray<InvoiceEmailDraftUpdateColumn>
+  readonly where?: InputMaybe<InvoiceEmailDraftBoolExp>
+}
+
+/** Ordering options when selecting data from "invoice_email_draft". */
+export type InvoiceEmailDraftOrderBy = {
+  readonly id?: InputMaybe<OrderBy>
+  readonly invoice?: InputMaybe<InvoiceOrderBy>
+  readonly invoice_id?: InputMaybe<OrderBy>
+  readonly invoice_revision?: InputMaybe<OrderBy>
+  readonly invoice_version?: InputMaybe<InvoiceRevisionOrderBy>
+  readonly pdf_spec?: InputMaybe<OrderBy>
+  readonly recipient_emails?: InputMaybe<OrderBy>
+  readonly recipient_first_name?: InputMaybe<OrderBy>
+  readonly when_composed?: InputMaybe<OrderBy>
+}
+
+/** primary key columns input for table: invoice_email_draft */
+export type InvoiceEmailDraftPkColumnsInput = {
+  readonly id: Scalars["uuid"]
+}
+
+/** prepend existing jsonb value of filtered columns with new jsonb value */
+export type InvoiceEmailDraftPrependInput = {
+  /** The recipe that should be used to generate a PDF for this invoice. */
+  readonly pdf_spec?: InputMaybe<Scalars["jsonb"]>
+}
+
+/** select columns of table "invoice_email_draft" */
+export enum InvoiceEmailDraftSelectColumn {
+  /** column name */
+  Id = "id",
+  /** column name */
+  InvoiceId = "invoice_id",
+  /** column name */
+  InvoiceRevision = "invoice_revision",
+  /** column name */
+  PdfSpec = "pdf_spec",
+  /** column name */
+  RecipientEmails = "recipient_emails",
+  /** column name */
+  RecipientFirstName = "recipient_first_name",
+  /** column name */
+  WhenComposed = "when_composed",
+}
+
+/** input type for updating data in table "invoice_email_draft" */
+export type InvoiceEmailDraftSetInput = {
+  readonly id?: InputMaybe<Scalars["uuid"]>
+  readonly invoice_id?: InputMaybe<Scalars["uuid"]>
+  readonly invoice_revision?: InputMaybe<Scalars["Int"]>
+  /** The recipe that should be used to generate a PDF for this invoice. */
+  readonly pdf_spec?: InputMaybe<Scalars["jsonb"]>
+  /** If specified, overrides the default choice of recipient(s). By default the owner of the realty is used, but that can be overridden by realty_email, which in turn can be overridden by this here column. */
+  readonly recipient_emails?: InputMaybe<Scalars["_text"]>
+  /** If specified, this is used for the greeting of the email. */
+  readonly recipient_first_name?: InputMaybe<Scalars["String"]>
+  /** When this draft was first composed. */
+  readonly when_composed?: InputMaybe<Scalars["timestamp"]>
+}
+
+/** aggregate stddev on columns */
+export type InvoiceEmailDraftStddevFields = {
+  readonly __typename?: "invoice_email_draft_stddev_fields"
+  readonly invoice_revision?: Maybe<Scalars["Float"]>
+}
+
+/** aggregate stddev_pop on columns */
+export type InvoiceEmailDraftStddevPopFields = {
+  readonly __typename?: "invoice_email_draft_stddev_pop_fields"
+  readonly invoice_revision?: Maybe<Scalars["Float"]>
+}
+
+/** aggregate stddev_samp on columns */
+export type InvoiceEmailDraftStddevSampFields = {
+  readonly __typename?: "invoice_email_draft_stddev_samp_fields"
+  readonly invoice_revision?: Maybe<Scalars["Float"]>
+}
+
+/** Streaming cursor of the table "invoice_email_draft" */
+export type InvoiceEmailDraftStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: InvoiceEmailDraftStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: InputMaybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type InvoiceEmailDraftStreamCursorValueInput = {
+  readonly id?: InputMaybe<Scalars["uuid"]>
+  readonly invoice_id?: InputMaybe<Scalars["uuid"]>
+  readonly invoice_revision?: InputMaybe<Scalars["Int"]>
+  /** The recipe that should be used to generate a PDF for this invoice. */
+  readonly pdf_spec?: InputMaybe<Scalars["jsonb"]>
+  /** If specified, overrides the default choice of recipient(s). By default the owner of the realty is used, but that can be overridden by realty_email, which in turn can be overridden by this here column. */
+  readonly recipient_emails?: InputMaybe<Scalars["_text"]>
+  /** If specified, this is used for the greeting of the email. */
+  readonly recipient_first_name?: InputMaybe<Scalars["String"]>
+  /** When this draft was first composed. */
+  readonly when_composed?: InputMaybe<Scalars["timestamp"]>
+}
+
+/** aggregate sum on columns */
+export type InvoiceEmailDraftSumFields = {
+  readonly __typename?: "invoice_email_draft_sum_fields"
+  readonly invoice_revision?: Maybe<Scalars["Int"]>
+}
+
+/** update columns of table "invoice_email_draft" */
+export enum InvoiceEmailDraftUpdateColumn {
+  /** column name */
+  Id = "id",
+  /** column name */
+  InvoiceId = "invoice_id",
+  /** column name */
+  InvoiceRevision = "invoice_revision",
+  /** column name */
+  PdfSpec = "pdf_spec",
+  /** column name */
+  RecipientEmails = "recipient_emails",
+  /** column name */
+  RecipientFirstName = "recipient_first_name",
+  /** column name */
+  WhenComposed = "when_composed",
+}
+
+export type InvoiceEmailDraftUpdates = {
+  /** append existing jsonb value of filtered columns with new jsonb value */
+  readonly _append?: InputMaybe<InvoiceEmailDraftAppendInput>
+  /** delete the field or element with specified path (for JSON arrays, negative integers count from the end) */
+  readonly _delete_at_path?: InputMaybe<InvoiceEmailDraftDeleteAtPathInput>
+  /** delete the array element with specified index (negative integers count from the end). throws an error if top level container is not an array */
+  readonly _delete_elem?: InputMaybe<InvoiceEmailDraftDeleteElemInput>
+  /** delete key/value pair or string element. key/value pairs are matched based on their key value */
+  readonly _delete_key?: InputMaybe<InvoiceEmailDraftDeleteKeyInput>
+  /** increments the numeric columns with given value of the filtered values */
+  readonly _inc?: InputMaybe<InvoiceEmailDraftIncInput>
+  /** prepend existing jsonb value of filtered columns with new jsonb value */
+  readonly _prepend?: InputMaybe<InvoiceEmailDraftPrependInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: InputMaybe<InvoiceEmailDraftSetInput>
+  /** filter the rows which have to be updated */
+  readonly where: InvoiceEmailDraftBoolExp
+}
+
+/** aggregate var_pop on columns */
+export type InvoiceEmailDraftVarPopFields = {
+  readonly __typename?: "invoice_email_draft_var_pop_fields"
+  readonly invoice_revision?: Maybe<Scalars["Float"]>
+}
+
+/** aggregate var_samp on columns */
+export type InvoiceEmailDraftVarSampFields = {
+  readonly __typename?: "invoice_email_draft_var_samp_fields"
+  readonly invoice_revision?: Maybe<Scalars["Float"]>
+}
+
+/** aggregate variance on columns */
+export type InvoiceEmailDraftVarianceFields = {
+  readonly __typename?: "invoice_email_draft_variance_fields"
+  readonly invoice_revision?: Maybe<Scalars["Float"]>
+}
+
 /** input type for incrementing numeric columns in table "invoice_email" */
 export type InvoiceEmailIncInput = {
   readonly invoice_revision?: InputMaybe<Scalars["Int"]>
@@ -11582,6 +11911,7 @@ export type InvoiceEmailIncInput = {
 
 /** input type for inserting data into table "invoice_email" */
 export type InvoiceEmailInsertInput = {
+  /** Indicates which batch of emails this email belongs to. Currently unused as we don't have a bulk-email button yet. I'm not sure why the unique key is on (invoice_id, batch_id) instead of (invoice_id, invoice_revision, batch_id). */
   readonly batch_id?: InputMaybe<Scalars["uuid"]>
   readonly error_remark?: InputMaybe<Scalars["String"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
@@ -11607,6 +11937,7 @@ export type InvoiceEmailInsertInput = {
 /** aggregate max on columns */
 export type InvoiceEmailMaxFields = {
   readonly __typename?: "invoice_email_max_fields"
+  /** Indicates which batch of emails this email belongs to. Currently unused as we don't have a bulk-email button yet. I'm not sure why the unique key is on (invoice_id, batch_id) instead of (invoice_id, invoice_revision, batch_id). */
   readonly batch_id?: Maybe<Scalars["uuid"]>
   readonly error_remark?: Maybe<Scalars["String"]>
   readonly id?: Maybe<Scalars["uuid"]>
@@ -11623,6 +11954,7 @@ export type InvoiceEmailMaxFields = {
 
 /** order by max() on columns of table "invoice_email" */
 export type InvoiceEmailMaxOrderBy = {
+  /** Indicates which batch of emails this email belongs to. Currently unused as we don't have a bulk-email button yet. I'm not sure why the unique key is on (invoice_id, batch_id) instead of (invoice_id, invoice_revision, batch_id). */
   readonly batch_id?: InputMaybe<OrderBy>
   readonly error_remark?: InputMaybe<OrderBy>
   readonly id?: InputMaybe<OrderBy>
@@ -11640,6 +11972,7 @@ export type InvoiceEmailMaxOrderBy = {
 /** aggregate min on columns */
 export type InvoiceEmailMinFields = {
   readonly __typename?: "invoice_email_min_fields"
+  /** Indicates which batch of emails this email belongs to. Currently unused as we don't have a bulk-email button yet. I'm not sure why the unique key is on (invoice_id, batch_id) instead of (invoice_id, invoice_revision, batch_id). */
   readonly batch_id?: Maybe<Scalars["uuid"]>
   readonly error_remark?: Maybe<Scalars["String"]>
   readonly id?: Maybe<Scalars["uuid"]>
@@ -11656,6 +11989,7 @@ export type InvoiceEmailMinFields = {
 
 /** order by min() on columns of table "invoice_email" */
 export type InvoiceEmailMinOrderBy = {
+  /** Indicates which batch of emails this email belongs to. Currently unused as we don't have a bulk-email button yet. I'm not sure why the unique key is on (invoice_id, batch_id) instead of (invoice_id, invoice_revision, batch_id). */
   readonly batch_id?: InputMaybe<OrderBy>
   readonly error_remark?: InputMaybe<OrderBy>
   readonly id?: InputMaybe<OrderBy>
@@ -11763,6 +12097,7 @@ export enum InvoiceEmailSelectColumnInvoiceEmailAggregateBoolExpBoolOrArgumentsC
 
 /** input type for updating data in table "invoice_email" */
 export type InvoiceEmailSetInput = {
+  /** Indicates which batch of emails this email belongs to. Currently unused as we don't have a bulk-email button yet. I'm not sure why the unique key is on (invoice_id, batch_id) instead of (invoice_id, invoice_revision, batch_id). */
   readonly batch_id?: InputMaybe<Scalars["uuid"]>
   readonly error_remark?: InputMaybe<Scalars["String"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
@@ -11826,6 +12161,7 @@ export type InvoiceEmailStreamCursorInput = {
 
 /** Initial value of the column from where the streaming should start */
 export type InvoiceEmailStreamCursorValueInput = {
+  /** Indicates which batch of emails this email belongs to. Currently unused as we don't have a bulk-email button yet. I'm not sure why the unique key is on (invoice_id, batch_id) instead of (invoice_id, invoice_revision, batch_id). */
   readonly batch_id?: InputMaybe<Scalars["uuid"]>
   readonly error_remark?: InputMaybe<Scalars["String"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
@@ -15993,6 +16329,10 @@ export type MutationRoot = {
   readonly delete_invoice_email?: Maybe<InvoiceEmailMutationResponse>
   /** delete single row from the table: "invoice_email" */
   readonly delete_invoice_email_by_pk?: Maybe<InvoiceEmail>
+  /** delete data from the table: "invoice_email_draft" */
+  readonly delete_invoice_email_draft?: Maybe<InvoiceEmailDraftMutationResponse>
+  /** delete single row from the table: "invoice_email_draft" */
+  readonly delete_invoice_email_draft_by_pk?: Maybe<InvoiceEmailDraft>
   /** delete data from the table: "invoice_no_revision" */
   readonly delete_invoice_no_revision?: Maybe<InvoiceNoRevisionMutationResponse>
   /** delete single row from the table: "invoice_no_revision" */
@@ -16199,6 +16539,10 @@ export type MutationRoot = {
   readonly insert_invoice_booking_revision_one?: Maybe<InvoiceBookingRevision>
   /** insert data into the table: "invoice_email" */
   readonly insert_invoice_email?: Maybe<InvoiceEmailMutationResponse>
+  /** insert data into the table: "invoice_email_draft" */
+  readonly insert_invoice_email_draft?: Maybe<InvoiceEmailDraftMutationResponse>
+  /** insert a single row into the table: "invoice_email_draft" */
+  readonly insert_invoice_email_draft_one?: Maybe<InvoiceEmailDraft>
   /** insert a single row into the table: "invoice_email" */
   readonly insert_invoice_email_one?: Maybe<InvoiceEmail>
   /** insert data into the table: "invoice_no_revision" */
@@ -16509,6 +16853,14 @@ export type MutationRoot = {
   readonly update_invoice_email?: Maybe<InvoiceEmailMutationResponse>
   /** update single row of the table: "invoice_email" */
   readonly update_invoice_email_by_pk?: Maybe<InvoiceEmail>
+  /** update data of the table: "invoice_email_draft" */
+  readonly update_invoice_email_draft?: Maybe<InvoiceEmailDraftMutationResponse>
+  /** update single row of the table: "invoice_email_draft" */
+  readonly update_invoice_email_draft_by_pk?: Maybe<InvoiceEmailDraft>
+  /** update multiples rows of table: "invoice_email_draft" */
+  readonly update_invoice_email_draft_many?: Maybe<
+    ReadonlyArray<Maybe<InvoiceEmailDraftMutationResponse>>
+  >
   /** update multiples rows of table: "invoice_email" */
   readonly update_invoice_email_many?: Maybe<ReadonlyArray<Maybe<InvoiceEmailMutationResponse>>>
   /** update multiples rows of table: "invoice" */
@@ -16987,6 +17339,16 @@ export type MutationRootDeleteInvoiceEmailArgs = {
 
 /** mutation root */
 export type MutationRootDeleteInvoiceEmailByPkArgs = {
+  id: Scalars["uuid"]
+}
+
+/** mutation root */
+export type MutationRootDeleteInvoiceEmailDraftArgs = {
+  where: InvoiceEmailDraftBoolExp
+}
+
+/** mutation root */
+export type MutationRootDeleteInvoiceEmailDraftByPkArgs = {
   id: Scalars["uuid"]
 }
 
@@ -17568,6 +17930,18 @@ export type MutationRootInsertInvoiceBookingRevisionOneArgs = {
 export type MutationRootInsertInvoiceEmailArgs = {
   objects: ReadonlyArray<InvoiceEmailInsertInput>
   on_conflict?: InputMaybe<InvoiceEmailOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertInvoiceEmailDraftArgs = {
+  objects: ReadonlyArray<InvoiceEmailDraftInsertInput>
+  on_conflict?: InputMaybe<InvoiceEmailDraftOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertInvoiceEmailDraftOneArgs = {
+  object: InvoiceEmailDraftInsertInput
+  on_conflict?: InputMaybe<InvoiceEmailDraftOnConflict>
 }
 
 /** mutation root */
@@ -18544,6 +18918,35 @@ export type MutationRootUpdateInvoiceEmailByPkArgs = {
 }
 
 /** mutation root */
+export type MutationRootUpdateInvoiceEmailDraftArgs = {
+  _append?: InputMaybe<InvoiceEmailDraftAppendInput>
+  _delete_at_path?: InputMaybe<InvoiceEmailDraftDeleteAtPathInput>
+  _delete_elem?: InputMaybe<InvoiceEmailDraftDeleteElemInput>
+  _delete_key?: InputMaybe<InvoiceEmailDraftDeleteKeyInput>
+  _inc?: InputMaybe<InvoiceEmailDraftIncInput>
+  _prepend?: InputMaybe<InvoiceEmailDraftPrependInput>
+  _set?: InputMaybe<InvoiceEmailDraftSetInput>
+  where: InvoiceEmailDraftBoolExp
+}
+
+/** mutation root */
+export type MutationRootUpdateInvoiceEmailDraftByPkArgs = {
+  _append?: InputMaybe<InvoiceEmailDraftAppendInput>
+  _delete_at_path?: InputMaybe<InvoiceEmailDraftDeleteAtPathInput>
+  _delete_elem?: InputMaybe<InvoiceEmailDraftDeleteElemInput>
+  _delete_key?: InputMaybe<InvoiceEmailDraftDeleteKeyInput>
+  _inc?: InputMaybe<InvoiceEmailDraftIncInput>
+  _prepend?: InputMaybe<InvoiceEmailDraftPrependInput>
+  _set?: InputMaybe<InvoiceEmailDraftSetInput>
+  pk_columns: InvoiceEmailDraftPkColumnsInput
+}
+
+/** mutation root */
+export type MutationRootUpdateInvoiceEmailDraftManyArgs = {
+  updates: ReadonlyArray<InvoiceEmailDraftUpdates>
+}
+
+/** mutation root */
 export type MutationRootUpdateInvoiceEmailManyArgs = {
   updates: ReadonlyArray<InvoiceEmailUpdates>
 }
@@ -19431,6 +19834,12 @@ export type QueryRoot = {
   readonly invoice_email_aggregate: InvoiceEmailAggregate
   /** fetch data from the table: "invoice_email" using primary key columns */
   readonly invoice_email_by_pk?: Maybe<InvoiceEmail>
+  /** fetch data from the table: "invoice_email_draft" */
+  readonly invoice_email_draft: ReadonlyArray<InvoiceEmailDraft>
+  /** fetch aggregated fields from the table: "invoice_email_draft" */
+  readonly invoice_email_draft_aggregate: InvoiceEmailDraftAggregate
+  /** fetch data from the table: "invoice_email_draft" using primary key columns */
+  readonly invoice_email_draft_by_pk?: Maybe<InvoiceEmailDraft>
   /** fetch data from the table: "invoice_no_revision" */
   readonly invoice_no_revision: ReadonlyArray<InvoiceNoRevision>
   /** fetch aggregated fields from the table: "invoice_no_revision" */
@@ -20197,6 +20606,26 @@ export type QueryRootInvoiceEmailAggregateArgs = {
 }
 
 export type QueryRootInvoiceEmailByPkArgs = {
+  id: Scalars["uuid"]
+}
+
+export type QueryRootInvoiceEmailDraftArgs = {
+  distinct_on?: InputMaybe<ReadonlyArray<InvoiceEmailDraftSelectColumn>>
+  limit?: InputMaybe<Scalars["Int"]>
+  offset?: InputMaybe<Scalars["Int"]>
+  order_by?: InputMaybe<ReadonlyArray<InvoiceEmailDraftOrderBy>>
+  where?: InputMaybe<InvoiceEmailDraftBoolExp>
+}
+
+export type QueryRootInvoiceEmailDraftAggregateArgs = {
+  distinct_on?: InputMaybe<ReadonlyArray<InvoiceEmailDraftSelectColumn>>
+  limit?: InputMaybe<Scalars["Int"]>
+  offset?: InputMaybe<Scalars["Int"]>
+  order_by?: InputMaybe<ReadonlyArray<InvoiceEmailDraftOrderBy>>
+  where?: InputMaybe<InvoiceEmailDraftBoolExp>
+}
+
+export type QueryRootInvoiceEmailDraftByPkArgs = {
   id: Scalars["uuid"]
 }
 
@@ -23731,6 +24160,14 @@ export type SubscriptionRoot = {
   readonly invoice_email_aggregate: InvoiceEmailAggregate
   /** fetch data from the table: "invoice_email" using primary key columns */
   readonly invoice_email_by_pk?: Maybe<InvoiceEmail>
+  /** fetch data from the table: "invoice_email_draft" */
+  readonly invoice_email_draft: ReadonlyArray<InvoiceEmailDraft>
+  /** fetch aggregated fields from the table: "invoice_email_draft" */
+  readonly invoice_email_draft_aggregate: InvoiceEmailDraftAggregate
+  /** fetch data from the table: "invoice_email_draft" using primary key columns */
+  readonly invoice_email_draft_by_pk?: Maybe<InvoiceEmailDraft>
+  /** fetch data from the table in a streaming manner: "invoice_email_draft" */
+  readonly invoice_email_draft_stream: ReadonlyArray<InvoiceEmailDraft>
   /** fetch data from the table in a streaming manner: "invoice_email" */
   readonly invoice_email_stream: ReadonlyArray<InvoiceEmail>
   /** fetch data from the table: "invoice_no_revision" */
@@ -24726,6 +25163,32 @@ export type SubscriptionRootInvoiceEmailByPkArgs = {
   id: Scalars["uuid"]
 }
 
+export type SubscriptionRootInvoiceEmailDraftArgs = {
+  distinct_on?: InputMaybe<ReadonlyArray<InvoiceEmailDraftSelectColumn>>
+  limit?: InputMaybe<Scalars["Int"]>
+  offset?: InputMaybe<Scalars["Int"]>
+  order_by?: InputMaybe<ReadonlyArray<InvoiceEmailDraftOrderBy>>
+  where?: InputMaybe<InvoiceEmailDraftBoolExp>
+}
+
+export type SubscriptionRootInvoiceEmailDraftAggregateArgs = {
+  distinct_on?: InputMaybe<ReadonlyArray<InvoiceEmailDraftSelectColumn>>
+  limit?: InputMaybe<Scalars["Int"]>
+  offset?: InputMaybe<Scalars["Int"]>
+  order_by?: InputMaybe<ReadonlyArray<InvoiceEmailDraftOrderBy>>
+  where?: InputMaybe<InvoiceEmailDraftBoolExp>
+}
+
+export type SubscriptionRootInvoiceEmailDraftByPkArgs = {
+  id: Scalars["uuid"]
+}
+
+export type SubscriptionRootInvoiceEmailDraftStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<InputMaybe<InvoiceEmailDraftStreamCursorInput>>
+  where?: InputMaybe<InvoiceEmailDraftBoolExp>
+}
+
 export type SubscriptionRootInvoiceEmailStreamArgs = {
   batch_size: Scalars["Int"]
   cursor: ReadonlyArray<InputMaybe<InvoiceEmailStreamCursorInput>>
@@ -25585,6 +26048,19 @@ export type TimeZoneVarianceFields = {
   readonly __typename?: "time_zone_variance_fields"
   readonly latitude?: Maybe<Scalars["Float"]>
   readonly longitude?: Maybe<Scalars["Float"]>
+}
+
+/** Boolean expression to compare columns of type "timestamp". All fields are combined with logical 'AND'. */
+export type TimestampComparisonExp = {
+  readonly _eq?: InputMaybe<Scalars["timestamp"]>
+  readonly _gt?: InputMaybe<Scalars["timestamp"]>
+  readonly _gte?: InputMaybe<Scalars["timestamp"]>
+  readonly _in?: InputMaybe<ReadonlyArray<Scalars["timestamp"]>>
+  readonly _is_null?: InputMaybe<Scalars["Boolean"]>
+  readonly _lt?: InputMaybe<Scalars["timestamp"]>
+  readonly _lte?: InputMaybe<Scalars["timestamp"]>
+  readonly _neq?: InputMaybe<Scalars["timestamp"]>
+  readonly _nin?: InputMaybe<ReadonlyArray<Scalars["timestamp"]>>
 }
 
 /** Boolean expression to compare columns of type "timestamptz". All fields are combined with logical 'AND'. */
