@@ -1125,9 +1125,12 @@
           - id
           - intended_end_of_bookings
           - intended_start_of_bookings
+          - invoice_series_id
           - invoice_valuation_id
           - invoice_valuation_revision
           - name
+          - when_begins_to_exist
+          - when_to_auto_send
   select_permissions:
     - role: kooptian
       permission:
@@ -1142,10 +1145,13 @@
           - id
           - intended_end_of_bookings
           - intended_start_of_bookings
+          - invoice_series_id
           - invoice_valuation_id
           - invoice_valuation_revision
           - name
           - reportable
+          - when_begins_to_exist
+          - when_to_auto_send
         filter:
           client_latest:
             kooptian:
@@ -1759,12 +1765,15 @@
           - id
           - intended_end_of_bookings
           - intended_start_of_bookings
+          - invoice_series_id
           - invoice_valuation_id
           - invoice_valuation_revision
           - name
           - reportable
           - revision
           - revision_ts
+          - when_begins_to_exist
+          - when_to_auto_send
         filter:
           client:
             kooptian:

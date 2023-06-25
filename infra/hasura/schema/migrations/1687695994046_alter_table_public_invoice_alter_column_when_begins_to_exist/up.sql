@@ -1,0 +1,1 @@
+comment on column "public"."invoice"."when_begins_to_exist" is E'If present, indicates that, for frontend and reporting purposes, the invoice does not exist until this point in time. It\'s as though the deleted flag were set to true up until this point and false afterwards.';

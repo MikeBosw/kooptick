@@ -8862,6 +8862,8 @@ export type Invoice = {
   readonly invoice_revisions: ReadonlyArray<InvoiceRevision>
   /** An aggregate relationship */
   readonly invoice_revisions_aggregate: InvoiceRevisionAggregate
+  /** Tracks the existence of a relationship between invoices created all together as part of a series for the same long-term booking. */
+  readonly invoice_series_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_id: Scalars["uuid"]
   readonly invoice_valuation_revision: Scalars["Int"]
   /** An object relationship */
@@ -8869,6 +8871,8 @@ export type Invoice = {
   readonly name: Scalars["String"]
   /** Sometimes we archive reports to hide them from view. Sometimes we do so because they're not valid and should be disregarded. This field allows us to distinguish between the two cases. Note: if an invoice is deleted, it should be treated as non-reportable by the front-end, regardless of the value of this field. */
   readonly reportable: Scalars["Boolean"]
+  /** If present, indicates that, for frontend and reporting purposes, the invoice does not exist until this point in time. It's as though the deleted flag were set to true up until this point and false afterwards. (If deleted is actually set to true, however, the invoice is deleted. Period.) Useful when multiple invoices need to be created all at once for the same long-term booking, ready to be sent out at a future date. We don't want to clutter up the frontend with invoices from, say, three months in the future. This column gives us a way to know what to show and what to hide. */
+  readonly when_begins_to_exist?: Maybe<Scalars["timestamptz"]>
   /** If present, indicates when this invoice should be automatically sent out via email by Kooptick. */
   readonly when_to_auto_send?: Maybe<Scalars["timestamptz"]>
 }
@@ -11505,11 +11509,13 @@ export type InvoiceBoolExp = {
   readonly invoice_no_revision?: InputMaybe<InvoiceNoRevisionBoolExp>
   readonly invoice_revisions?: InputMaybe<InvoiceRevisionBoolExp>
   readonly invoice_revisions_aggregate?: InputMaybe<InvoiceRevisionAggregateBoolExp>
+  readonly invoice_series_id?: InputMaybe<UuidComparisonExp>
   readonly invoice_valuation_id?: InputMaybe<UuidComparisonExp>
   readonly invoice_valuation_revision?: InputMaybe<IntComparisonExp>
   readonly invoice_valuation_version?: InputMaybe<InvoiceValuationRevisionBoolExp>
   readonly name?: InputMaybe<StringComparisonExp>
   readonly reportable?: InputMaybe<BooleanComparisonExp>
+  readonly when_begins_to_exist?: InputMaybe<TimestamptzComparisonExp>
   readonly when_to_auto_send?: InputMaybe<TimestamptzComparisonExp>
 }
 
@@ -12430,12 +12436,16 @@ export type InvoiceInsertInput = {
   readonly invoice_emails?: InputMaybe<InvoiceEmailArrRelInsertInput>
   readonly invoice_no_revision?: InputMaybe<InvoiceNoRevisionObjRelInsertInput>
   readonly invoice_revisions?: InputMaybe<InvoiceRevisionArrRelInsertInput>
+  /** Tracks the existence of a relationship between invoices created all together as part of a series for the same long-term booking. */
+  readonly invoice_series_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly invoice_valuation_version?: InputMaybe<InvoiceValuationRevisionObjRelInsertInput>
   readonly name?: InputMaybe<Scalars["String"]>
   /** Sometimes we archive reports to hide them from view. Sometimes we do so because they're not valid and should be disregarded. This field allows us to distinguish between the two cases. Note: if an invoice is deleted, it should be treated as non-reportable by the front-end, regardless of the value of this field. */
   readonly reportable?: InputMaybe<Scalars["Boolean"]>
+  /** If present, indicates that, for frontend and reporting purposes, the invoice does not exist until this point in time. It's as though the deleted flag were set to true up until this point and false afterwards. (If deleted is actually set to true, however, the invoice is deleted. Period.) Useful when multiple invoices need to be created all at once for the same long-term booking, ready to be sent out at a future date. We don't want to clutter up the frontend with invoices from, say, three months in the future. This column gives us a way to know what to show and what to hide. */
+  readonly when_begins_to_exist?: InputMaybe<Scalars["timestamptz"]>
   /** If present, indicates when this invoice should be automatically sent out via email by Kooptick. */
   readonly when_to_auto_send?: InputMaybe<Scalars["timestamptz"]>
 }
@@ -12454,9 +12464,13 @@ export type InvoiceMaxFields = {
   readonly intended_end_of_bookings?: Maybe<Scalars["timestamptz"]>
   /** The date range for which the Kooptian intends to be charging the client. "Intended" because we won't require that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st. */
   readonly intended_start_of_bookings?: Maybe<Scalars["timestamptz"]>
+  /** Tracks the existence of a relationship between invoices created all together as part of a series for the same long-term booking. */
+  readonly invoice_series_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
   readonly name?: Maybe<Scalars["String"]>
+  /** If present, indicates that, for frontend and reporting purposes, the invoice does not exist until this point in time. It's as though the deleted flag were set to true up until this point and false afterwards. (If deleted is actually set to true, however, the invoice is deleted. Period.) Useful when multiple invoices need to be created all at once for the same long-term booking, ready to be sent out at a future date. We don't want to clutter up the frontend with invoices from, say, three months in the future. This column gives us a way to know what to show and what to hide. */
+  readonly when_begins_to_exist?: Maybe<Scalars["timestamptz"]>
   /** If present, indicates when this invoice should be automatically sent out via email by Kooptick. */
   readonly when_to_auto_send?: Maybe<Scalars["timestamptz"]>
 }
@@ -12474,9 +12488,13 @@ export type InvoiceMaxOrderBy = {
   readonly intended_end_of_bookings?: InputMaybe<OrderBy>
   /** The date range for which the Kooptian intends to be charging the client. "Intended" because we won't require that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st. */
   readonly intended_start_of_bookings?: InputMaybe<OrderBy>
+  /** Tracks the existence of a relationship between invoices created all together as part of a series for the same long-term booking. */
+  readonly invoice_series_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
   readonly name?: InputMaybe<OrderBy>
+  /** If present, indicates that, for frontend and reporting purposes, the invoice does not exist until this point in time. It's as though the deleted flag were set to true up until this point and false afterwards. (If deleted is actually set to true, however, the invoice is deleted. Period.) Useful when multiple invoices need to be created all at once for the same long-term booking, ready to be sent out at a future date. We don't want to clutter up the frontend with invoices from, say, three months in the future. This column gives us a way to know what to show and what to hide. */
+  readonly when_begins_to_exist?: InputMaybe<OrderBy>
   /** If present, indicates when this invoice should be automatically sent out via email by Kooptick. */
   readonly when_to_auto_send?: InputMaybe<OrderBy>
 }
@@ -12495,9 +12513,13 @@ export type InvoiceMinFields = {
   readonly intended_end_of_bookings?: Maybe<Scalars["timestamptz"]>
   /** The date range for which the Kooptian intends to be charging the client. "Intended" because we won't require that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st. */
   readonly intended_start_of_bookings?: Maybe<Scalars["timestamptz"]>
+  /** Tracks the existence of a relationship between invoices created all together as part of a series for the same long-term booking. */
+  readonly invoice_series_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
   readonly name?: Maybe<Scalars["String"]>
+  /** If present, indicates that, for frontend and reporting purposes, the invoice does not exist until this point in time. It's as though the deleted flag were set to true up until this point and false afterwards. (If deleted is actually set to true, however, the invoice is deleted. Period.) Useful when multiple invoices need to be created all at once for the same long-term booking, ready to be sent out at a future date. We don't want to clutter up the frontend with invoices from, say, three months in the future. This column gives us a way to know what to show and what to hide. */
+  readonly when_begins_to_exist?: Maybe<Scalars["timestamptz"]>
   /** If present, indicates when this invoice should be automatically sent out via email by Kooptick. */
   readonly when_to_auto_send?: Maybe<Scalars["timestamptz"]>
 }
@@ -12515,9 +12537,13 @@ export type InvoiceMinOrderBy = {
   readonly intended_end_of_bookings?: InputMaybe<OrderBy>
   /** The date range for which the Kooptian intends to be charging the client. "Intended" because we won't require that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st. */
   readonly intended_start_of_bookings?: InputMaybe<OrderBy>
+  /** Tracks the existence of a relationship between invoices created all together as part of a series for the same long-term booking. */
+  readonly invoice_series_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
   readonly name?: InputMaybe<OrderBy>
+  /** If present, indicates that, for frontend and reporting purposes, the invoice does not exist until this point in time. It's as though the deleted flag were set to true up until this point and false afterwards. (If deleted is actually set to true, however, the invoice is deleted. Period.) Useful when multiple invoices need to be created all at once for the same long-term booking, ready to be sent out at a future date. We don't want to clutter up the frontend with invoices from, say, three months in the future. This column gives us a way to know what to show and what to hide. */
+  readonly when_begins_to_exist?: InputMaybe<OrderBy>
   /** If present, indicates when this invoice should be automatically sent out via email by Kooptick. */
   readonly when_to_auto_send?: InputMaybe<OrderBy>
 }
@@ -12710,11 +12736,13 @@ export type InvoiceOrderBy = {
   readonly invoice_emails_aggregate?: InputMaybe<InvoiceEmailAggregateOrderBy>
   readonly invoice_no_revision?: InputMaybe<InvoiceNoRevisionOrderBy>
   readonly invoice_revisions_aggregate?: InputMaybe<InvoiceRevisionAggregateOrderBy>
+  readonly invoice_series_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
   readonly invoice_valuation_version?: InputMaybe<InvoiceValuationRevisionOrderBy>
   readonly name?: InputMaybe<OrderBy>
   readonly reportable?: InputMaybe<OrderBy>
+  readonly when_begins_to_exist?: InputMaybe<OrderBy>
   readonly when_to_auto_send?: InputMaybe<OrderBy>
 }
 
@@ -12752,12 +12780,14 @@ export type InvoiceRevision = {
   readonly invoice_emails: ReadonlyArray<InvoiceEmail>
   /** An aggregate relationship */
   readonly invoice_emails_aggregate: InvoiceEmailAggregate
+  readonly invoice_series_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_id: Scalars["uuid"]
   readonly invoice_valuation_revision: Scalars["Int"]
   readonly name: Scalars["String"]
   readonly reportable: Scalars["Boolean"]
   readonly revision: Scalars["Int"]
   readonly revision_ts: Scalars["timestamptz"]
+  readonly when_begins_to_exist?: Maybe<Scalars["timestamptz"]>
   readonly when_to_auto_send?: Maybe<Scalars["timestamptz"]>
 }
 
@@ -12933,12 +12963,14 @@ export type InvoiceRevisionBoolExp = {
   readonly invoice_bookings_aggregate?: InputMaybe<InvoiceBookingAggregateBoolExp>
   readonly invoice_emails?: InputMaybe<InvoiceEmailBoolExp>
   readonly invoice_emails_aggregate?: InputMaybe<InvoiceEmailAggregateBoolExp>
+  readonly invoice_series_id?: InputMaybe<UuidComparisonExp>
   readonly invoice_valuation_id?: InputMaybe<UuidComparisonExp>
   readonly invoice_valuation_revision?: InputMaybe<IntComparisonExp>
   readonly name?: InputMaybe<StringComparisonExp>
   readonly reportable?: InputMaybe<BooleanComparisonExp>
   readonly revision?: InputMaybe<IntComparisonExp>
   readonly revision_ts?: InputMaybe<TimestamptzComparisonExp>
+  readonly when_begins_to_exist?: InputMaybe<TimestamptzComparisonExp>
   readonly when_to_auto_send?: InputMaybe<TimestamptzComparisonExp>
 }
 
@@ -12973,12 +13005,14 @@ export type InvoiceRevisionInsertInput = {
   readonly invoice_activities?: InputMaybe<InvoiceActivityArrRelInsertInput>
   readonly invoice_bookings?: InputMaybe<InvoiceBookingArrRelInsertInput>
   readonly invoice_emails?: InputMaybe<InvoiceEmailArrRelInsertInput>
+  readonly invoice_series_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly name?: InputMaybe<Scalars["String"]>
   readonly reportable?: InputMaybe<Scalars["Boolean"]>
   readonly revision?: InputMaybe<Scalars["Int"]>
   readonly revision_ts?: InputMaybe<Scalars["timestamptz"]>
+  readonly when_begins_to_exist?: InputMaybe<Scalars["timestamptz"]>
   readonly when_to_auto_send?: InputMaybe<Scalars["timestamptz"]>
 }
 
@@ -12993,11 +13027,13 @@ export type InvoiceRevisionMaxFields = {
   readonly id?: Maybe<Scalars["uuid"]>
   readonly intended_end_of_bookings?: Maybe<Scalars["timestamptz"]>
   readonly intended_start_of_bookings?: Maybe<Scalars["timestamptz"]>
+  readonly invoice_series_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
   readonly name?: Maybe<Scalars["String"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
+  readonly when_begins_to_exist?: Maybe<Scalars["timestamptz"]>
   readonly when_to_auto_send?: Maybe<Scalars["timestamptz"]>
 }
 
@@ -13011,11 +13047,13 @@ export type InvoiceRevisionMaxOrderBy = {
   readonly id?: InputMaybe<OrderBy>
   readonly intended_end_of_bookings?: InputMaybe<OrderBy>
   readonly intended_start_of_bookings?: InputMaybe<OrderBy>
+  readonly invoice_series_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
   readonly name?: InputMaybe<OrderBy>
   readonly revision?: InputMaybe<OrderBy>
   readonly revision_ts?: InputMaybe<OrderBy>
+  readonly when_begins_to_exist?: InputMaybe<OrderBy>
   readonly when_to_auto_send?: InputMaybe<OrderBy>
 }
 
@@ -13030,11 +13068,13 @@ export type InvoiceRevisionMinFields = {
   readonly id?: Maybe<Scalars["uuid"]>
   readonly intended_end_of_bookings?: Maybe<Scalars["timestamptz"]>
   readonly intended_start_of_bookings?: Maybe<Scalars["timestamptz"]>
+  readonly invoice_series_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
   readonly name?: Maybe<Scalars["String"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
+  readonly when_begins_to_exist?: Maybe<Scalars["timestamptz"]>
   readonly when_to_auto_send?: Maybe<Scalars["timestamptz"]>
 }
 
@@ -13048,11 +13088,13 @@ export type InvoiceRevisionMinOrderBy = {
   readonly id?: InputMaybe<OrderBy>
   readonly intended_end_of_bookings?: InputMaybe<OrderBy>
   readonly intended_start_of_bookings?: InputMaybe<OrderBy>
+  readonly invoice_series_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
   readonly name?: InputMaybe<OrderBy>
   readonly revision?: InputMaybe<OrderBy>
   readonly revision_ts?: InputMaybe<OrderBy>
+  readonly when_begins_to_exist?: InputMaybe<OrderBy>
   readonly when_to_auto_send?: InputMaybe<OrderBy>
 }
 
@@ -13096,12 +13138,14 @@ export type InvoiceRevisionOrderBy = {
   readonly invoice_activities_aggregate?: InputMaybe<InvoiceActivityAggregateOrderBy>
   readonly invoice_bookings_aggregate?: InputMaybe<InvoiceBookingAggregateOrderBy>
   readonly invoice_emails_aggregate?: InputMaybe<InvoiceEmailAggregateOrderBy>
+  readonly invoice_series_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
   readonly name?: InputMaybe<OrderBy>
   readonly reportable?: InputMaybe<OrderBy>
   readonly revision?: InputMaybe<OrderBy>
   readonly revision_ts?: InputMaybe<OrderBy>
+  readonly when_begins_to_exist?: InputMaybe<OrderBy>
   readonly when_to_auto_send?: InputMaybe<OrderBy>
 }
 
@@ -13134,6 +13178,8 @@ export enum InvoiceRevisionSelectColumn {
   /** column name */
   IntendedStartOfBookings = "intended_start_of_bookings",
   /** column name */
+  InvoiceSeriesId = "invoice_series_id",
+  /** column name */
   InvoiceValuationId = "invoice_valuation_id",
   /** column name */
   InvoiceValuationRevision = "invoice_valuation_revision",
@@ -13145,6 +13191,8 @@ export enum InvoiceRevisionSelectColumn {
   Revision = "revision",
   /** column name */
   RevisionTs = "revision_ts",
+  /** column name */
+  WhenBeginsToExist = "when_begins_to_exist",
   /** column name */
   WhenToAutoSend = "when_to_auto_send",
 }
@@ -13181,12 +13229,14 @@ export type InvoiceRevisionSetInput = {
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly intended_end_of_bookings?: InputMaybe<Scalars["timestamptz"]>
   readonly intended_start_of_bookings?: InputMaybe<Scalars["timestamptz"]>
+  readonly invoice_series_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly name?: InputMaybe<Scalars["String"]>
   readonly reportable?: InputMaybe<Scalars["Boolean"]>
   readonly revision?: InputMaybe<Scalars["Int"]>
   readonly revision_ts?: InputMaybe<Scalars["timestamptz"]>
+  readonly when_begins_to_exist?: InputMaybe<Scalars["timestamptz"]>
   readonly when_to_auto_send?: InputMaybe<Scalars["timestamptz"]>
 }
 
@@ -13261,12 +13311,14 @@ export type InvoiceRevisionStreamCursorValueInput = {
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly intended_end_of_bookings?: InputMaybe<Scalars["timestamptz"]>
   readonly intended_start_of_bookings?: InputMaybe<Scalars["timestamptz"]>
+  readonly invoice_series_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly name?: InputMaybe<Scalars["String"]>
   readonly reportable?: InputMaybe<Scalars["Boolean"]>
   readonly revision?: InputMaybe<Scalars["Int"]>
   readonly revision_ts?: InputMaybe<Scalars["timestamptz"]>
+  readonly when_begins_to_exist?: InputMaybe<Scalars["timestamptz"]>
   readonly when_to_auto_send?: InputMaybe<Scalars["timestamptz"]>
 }
 
@@ -13310,6 +13362,8 @@ export enum InvoiceRevisionUpdateColumn {
   /** column name */
   IntendedStartOfBookings = "intended_start_of_bookings",
   /** column name */
+  InvoiceSeriesId = "invoice_series_id",
+  /** column name */
   InvoiceValuationId = "invoice_valuation_id",
   /** column name */
   InvoiceValuationRevision = "invoice_valuation_revision",
@@ -13321,6 +13375,8 @@ export enum InvoiceRevisionUpdateColumn {
   Revision = "revision",
   /** column name */
   RevisionTs = "revision_ts",
+  /** column name */
+  WhenBeginsToExist = "when_begins_to_exist",
   /** column name */
   WhenToAutoSend = "when_to_auto_send",
 }
@@ -13408,6 +13464,8 @@ export enum InvoiceSelectColumn {
   /** column name */
   IntendedStartOfBookings = "intended_start_of_bookings",
   /** column name */
+  InvoiceSeriesId = "invoice_series_id",
+  /** column name */
   InvoiceValuationId = "invoice_valuation_id",
   /** column name */
   InvoiceValuationRevision = "invoice_valuation_revision",
@@ -13415,6 +13473,8 @@ export enum InvoiceSelectColumn {
   Name = "name",
   /** column name */
   Reportable = "reportable",
+  /** column name */
+  WhenBeginsToExist = "when_begins_to_exist",
   /** column name */
   WhenToAutoSend = "when_to_auto_send",
 }
@@ -13454,11 +13514,15 @@ export type InvoiceSetInput = {
   readonly intended_end_of_bookings?: InputMaybe<Scalars["timestamptz"]>
   /** The date range for which the Kooptian intends to be charging the client. "Intended" because we won't require that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st. */
   readonly intended_start_of_bookings?: InputMaybe<Scalars["timestamptz"]>
+  /** Tracks the existence of a relationship between invoices created all together as part of a series for the same long-term booking. */
+  readonly invoice_series_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly name?: InputMaybe<Scalars["String"]>
   /** Sometimes we archive reports to hide them from view. Sometimes we do so because they're not valid and should be disregarded. This field allows us to distinguish between the two cases. Note: if an invoice is deleted, it should be treated as non-reportable by the front-end, regardless of the value of this field. */
   readonly reportable?: InputMaybe<Scalars["Boolean"]>
+  /** If present, indicates that, for frontend and reporting purposes, the invoice does not exist until this point in time. It's as though the deleted flag were set to true up until this point and false afterwards. (If deleted is actually set to true, however, the invoice is deleted. Period.) Useful when multiple invoices need to be created all at once for the same long-term booking, ready to be sent out at a future date. We don't want to clutter up the frontend with invoices from, say, three months in the future. This column gives us a way to know what to show and what to hide. */
+  readonly when_begins_to_exist?: InputMaybe<Scalars["timestamptz"]>
   /** If present, indicates when this invoice should be automatically sent out via email by Kooptick. */
   readonly when_to_auto_send?: InputMaybe<Scalars["timestamptz"]>
 }
@@ -13531,11 +13595,15 @@ export type InvoiceStreamCursorValueInput = {
   readonly intended_end_of_bookings?: InputMaybe<Scalars["timestamptz"]>
   /** The date range for which the Kooptian intends to be charging the client. "Intended" because we won't require that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st. */
   readonly intended_start_of_bookings?: InputMaybe<Scalars["timestamptz"]>
+  /** Tracks the existence of a relationship between invoices created all together as part of a series for the same long-term booking. */
+  readonly invoice_series_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly name?: InputMaybe<Scalars["String"]>
   /** Sometimes we archive reports to hide them from view. Sometimes we do so because they're not valid and should be disregarded. This field allows us to distinguish between the two cases. Note: if an invoice is deleted, it should be treated as non-reportable by the front-end, regardless of the value of this field. */
   readonly reportable?: InputMaybe<Scalars["Boolean"]>
+  /** If present, indicates that, for frontend and reporting purposes, the invoice does not exist until this point in time. It's as though the deleted flag were set to true up until this point and false afterwards. (If deleted is actually set to true, however, the invoice is deleted. Period.) Useful when multiple invoices need to be created all at once for the same long-term booking, ready to be sent out at a future date. We don't want to clutter up the frontend with invoices from, say, three months in the future. This column gives us a way to know what to show and what to hide. */
+  readonly when_begins_to_exist?: InputMaybe<Scalars["timestamptz"]>
   /** If present, indicates when this invoice should be automatically sent out via email by Kooptick. */
   readonly when_to_auto_send?: InputMaybe<Scalars["timestamptz"]>
 }
@@ -13578,6 +13646,8 @@ export enum InvoiceUpdateColumn {
   /** column name */
   IntendedStartOfBookings = "intended_start_of_bookings",
   /** column name */
+  InvoiceSeriesId = "invoice_series_id",
+  /** column name */
   InvoiceValuationId = "invoice_valuation_id",
   /** column name */
   InvoiceValuationRevision = "invoice_valuation_revision",
@@ -13585,6 +13655,8 @@ export enum InvoiceUpdateColumn {
   Name = "name",
   /** column name */
   Reportable = "reportable",
+  /** column name */
+  WhenBeginsToExist = "when_begins_to_exist",
   /** column name */
   WhenToAutoSend = "when_to_auto_send",
 }
