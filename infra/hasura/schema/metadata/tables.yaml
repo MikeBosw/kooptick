@@ -1406,7 +1406,7 @@
           - booking_valuation_revision
           - deleted_from_invoice
           - id
-          - invoice_chunk_batch_id
+          - invoice_series_id
           - invoice_chunk_position
           - invoice_id
           - starting_at_invoice_revision
@@ -1420,7 +1420,7 @@
           - booking_valuation_revision
           - deleted_from_invoice
           - id
-          - invoice_chunk_batch_id
+          - invoice_series_id
           - invoice_chunk_position
           - invoice_id
           - starting_at_invoice_revision
@@ -1780,6 +1780,15 @@
               username:
                 _eq: X-Hasura-User-Id
         allow_aggregations: true
+- table:
+    name: invoice_series
+    schema: public
+  insert_permissions:
+    - role: kooptian
+      permission:
+        check: {}
+        columns:
+          - id
 - table:
     name: invoice_valuation
     schema: public
