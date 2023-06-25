@@ -10221,6 +10221,10 @@ export type InvoiceBooking = {
   readonly invoice_booking_revisions: ReadonlyArray<InvoiceBookingRevision>
   /** An aggregate relationship */
   readonly invoice_booking_revisions_aggregate: InvoiceBookingRevisionAggregate
+  /** An identifier created along with this invoice_booking entry that groups it together with the other chunks of the same series. This column along with invoice_chunk_position allows a booking to be included bit by bit across multiple invoices. Note that the total number of chunks associated with a given invoice_chunk_batch_id is implicitly the max value of invoice_chunk_position for those chunks, an invariant that, due to its complexity, is not currently enforced at the database level. */
+  readonly invoice_chunk_batch_id?: Maybe<Scalars["uuid"]>
+  /** Indicates which chunk of this booking should be included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id. This column along with invoice_chunk_batch_id allows a booking to be included bit by bit across multiple invoices. Immutable. */
+  readonly invoice_chunk_position?: Maybe<Scalars["Int"]>
   readonly invoice_id: Scalars["uuid"]
   /** An object relationship */
   readonly invoice_version?: Maybe<InvoiceRevision>
@@ -10328,6 +10332,8 @@ export type InvoiceBookingAvgFields = {
   readonly __typename?: "invoice_booking_avg_fields"
   readonly booking_revision?: Maybe<Scalars["Float"]>
   readonly booking_valuation_revision?: Maybe<Scalars["Float"]>
+  /** Indicates which chunk of this booking should be included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id. This column along with invoice_chunk_batch_id allows a booking to be included bit by bit across multiple invoices. Immutable. */
+  readonly invoice_chunk_position?: Maybe<Scalars["Float"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Float"]>
 }
 
@@ -10335,6 +10341,8 @@ export type InvoiceBookingAvgFields = {
 export type InvoiceBookingAvgOrderBy = {
   readonly booking_revision?: InputMaybe<OrderBy>
   readonly booking_valuation_revision?: InputMaybe<OrderBy>
+  /** Indicates which chunk of this booking should be included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id. This column along with invoice_chunk_batch_id allows a booking to be included bit by bit across multiple invoices. Immutable. */
+  readonly invoice_chunk_position?: InputMaybe<OrderBy>
   readonly starting_at_invoice_revision?: InputMaybe<OrderBy>
 }
 
@@ -10353,6 +10361,8 @@ export type InvoiceBookingBoolExp = {
   readonly id?: InputMaybe<UuidComparisonExp>
   readonly invoice_booking_revisions?: InputMaybe<InvoiceBookingRevisionBoolExp>
   readonly invoice_booking_revisions_aggregate?: InputMaybe<InvoiceBookingRevisionAggregateBoolExp>
+  readonly invoice_chunk_batch_id?: InputMaybe<UuidComparisonExp>
+  readonly invoice_chunk_position?: InputMaybe<IntComparisonExp>
   readonly invoice_id?: InputMaybe<UuidComparisonExp>
   readonly invoice_version?: InputMaybe<InvoiceRevisionBoolExp>
   readonly starting_at_invoice_revision?: InputMaybe<IntComparisonExp>
@@ -10370,6 +10380,8 @@ export enum InvoiceBookingConstraint {
 export type InvoiceBookingIncInput = {
   readonly booking_revision?: InputMaybe<Scalars["Int"]>
   readonly booking_valuation_revision?: InputMaybe<Scalars["Int"]>
+  /** Indicates which chunk of this booking should be included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id. This column along with invoice_chunk_batch_id allows a booking to be included bit by bit across multiple invoices. Immutable. */
+  readonly invoice_chunk_position?: InputMaybe<Scalars["Int"]>
   readonly starting_at_invoice_revision?: InputMaybe<Scalars["Int"]>
 }
 
@@ -10384,6 +10396,10 @@ export type InvoiceBookingInsertInput = {
   readonly deleted_from_invoice?: InputMaybe<Scalars["Boolean"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_booking_revisions?: InputMaybe<InvoiceBookingRevisionArrRelInsertInput>
+  /** An identifier created along with this invoice_booking entry that groups it together with the other chunks of the same series. This column along with invoice_chunk_position allows a booking to be included bit by bit across multiple invoices. Note that the total number of chunks associated with a given invoice_chunk_batch_id is implicitly the max value of invoice_chunk_position for those chunks, an invariant that, due to its complexity, is not currently enforced at the database level. */
+  readonly invoice_chunk_batch_id?: InputMaybe<Scalars["uuid"]>
+  /** Indicates which chunk of this booking should be included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id. This column along with invoice_chunk_batch_id allows a booking to be included bit by bit across multiple invoices. Immutable. */
+  readonly invoice_chunk_position?: InputMaybe<Scalars["Int"]>
   readonly invoice_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_version?: InputMaybe<InvoiceRevisionObjRelInsertInput>
   readonly starting_at_invoice_revision?: InputMaybe<Scalars["Int"]>
@@ -10397,6 +10413,10 @@ export type InvoiceBookingMaxFields = {
   readonly booking_valuation_id?: Maybe<Scalars["uuid"]>
   readonly booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
+  /** An identifier created along with this invoice_booking entry that groups it together with the other chunks of the same series. This column along with invoice_chunk_position allows a booking to be included bit by bit across multiple invoices. Note that the total number of chunks associated with a given invoice_chunk_batch_id is implicitly the max value of invoice_chunk_position for those chunks, an invariant that, due to its complexity, is not currently enforced at the database level. */
+  readonly invoice_chunk_batch_id?: Maybe<Scalars["uuid"]>
+  /** Indicates which chunk of this booking should be included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id. This column along with invoice_chunk_batch_id allows a booking to be included bit by bit across multiple invoices. Immutable. */
+  readonly invoice_chunk_position?: Maybe<Scalars["Int"]>
   readonly invoice_id?: Maybe<Scalars["uuid"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Int"]>
 }
@@ -10408,6 +10428,10 @@ export type InvoiceBookingMaxOrderBy = {
   readonly booking_valuation_id?: InputMaybe<OrderBy>
   readonly booking_valuation_revision?: InputMaybe<OrderBy>
   readonly id?: InputMaybe<OrderBy>
+  /** An identifier created along with this invoice_booking entry that groups it together with the other chunks of the same series. This column along with invoice_chunk_position allows a booking to be included bit by bit across multiple invoices. Note that the total number of chunks associated with a given invoice_chunk_batch_id is implicitly the max value of invoice_chunk_position for those chunks, an invariant that, due to its complexity, is not currently enforced at the database level. */
+  readonly invoice_chunk_batch_id?: InputMaybe<OrderBy>
+  /** Indicates which chunk of this booking should be included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id. This column along with invoice_chunk_batch_id allows a booking to be included bit by bit across multiple invoices. Immutable. */
+  readonly invoice_chunk_position?: InputMaybe<OrderBy>
   readonly invoice_id?: InputMaybe<OrderBy>
   readonly starting_at_invoice_revision?: InputMaybe<OrderBy>
 }
@@ -10420,6 +10444,10 @@ export type InvoiceBookingMinFields = {
   readonly booking_valuation_id?: Maybe<Scalars["uuid"]>
   readonly booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
+  /** An identifier created along with this invoice_booking entry that groups it together with the other chunks of the same series. This column along with invoice_chunk_position allows a booking to be included bit by bit across multiple invoices. Note that the total number of chunks associated with a given invoice_chunk_batch_id is implicitly the max value of invoice_chunk_position for those chunks, an invariant that, due to its complexity, is not currently enforced at the database level. */
+  readonly invoice_chunk_batch_id?: Maybe<Scalars["uuid"]>
+  /** Indicates which chunk of this booking should be included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id. This column along with invoice_chunk_batch_id allows a booking to be included bit by bit across multiple invoices. Immutable. */
+  readonly invoice_chunk_position?: Maybe<Scalars["Int"]>
   readonly invoice_id?: Maybe<Scalars["uuid"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Int"]>
 }
@@ -10431,6 +10459,10 @@ export type InvoiceBookingMinOrderBy = {
   readonly booking_valuation_id?: InputMaybe<OrderBy>
   readonly booking_valuation_revision?: InputMaybe<OrderBy>
   readonly id?: InputMaybe<OrderBy>
+  /** An identifier created along with this invoice_booking entry that groups it together with the other chunks of the same series. This column along with invoice_chunk_position allows a booking to be included bit by bit across multiple invoices. Note that the total number of chunks associated with a given invoice_chunk_batch_id is implicitly the max value of invoice_chunk_position for those chunks, an invariant that, due to its complexity, is not currently enforced at the database level. */
+  readonly invoice_chunk_batch_id?: InputMaybe<OrderBy>
+  /** Indicates which chunk of this booking should be included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id. This column along with invoice_chunk_batch_id allows a booking to be included bit by bit across multiple invoices. Immutable. */
+  readonly invoice_chunk_position?: InputMaybe<OrderBy>
   readonly invoice_id?: InputMaybe<OrderBy>
   readonly starting_at_invoice_revision?: InputMaybe<OrderBy>
 }
@@ -10469,6 +10501,8 @@ export type InvoiceBookingOrderBy = {
   readonly deleted_from_invoice?: InputMaybe<OrderBy>
   readonly id?: InputMaybe<OrderBy>
   readonly invoice_booking_revisions_aggregate?: InputMaybe<InvoiceBookingRevisionAggregateOrderBy>
+  readonly invoice_chunk_batch_id?: InputMaybe<OrderBy>
+  readonly invoice_chunk_position?: InputMaybe<OrderBy>
   readonly invoice_id?: InputMaybe<OrderBy>
   readonly invoice_version?: InputMaybe<InvoiceRevisionOrderBy>
   readonly starting_at_invoice_revision?: InputMaybe<OrderBy>
@@ -10494,6 +10528,8 @@ export type InvoiceBookingRevision = {
   readonly id: Scalars["uuid"]
   /** An object relationship */
   readonly invoice_booking: InvoiceBooking
+  readonly invoice_chunk_batch_id?: Maybe<Scalars["uuid"]>
+  readonly invoice_chunk_position?: Maybe<Scalars["Int"]>
   readonly invoice_id: Scalars["uuid"]
   /** An object relationship */
   readonly invoice_version?: Maybe<InvoiceRevision>
@@ -10585,6 +10621,7 @@ export type InvoiceBookingRevisionAvgFields = {
   readonly __typename?: "invoice_booking_revision_avg_fields"
   readonly booking_revision?: Maybe<Scalars["Float"]>
   readonly booking_valuation_revision?: Maybe<Scalars["Float"]>
+  readonly invoice_chunk_position?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Float"]>
 }
@@ -10593,6 +10630,7 @@ export type InvoiceBookingRevisionAvgFields = {
 export type InvoiceBookingRevisionAvgOrderBy = {
   readonly booking_revision?: InputMaybe<OrderBy>
   readonly booking_valuation_revision?: InputMaybe<OrderBy>
+  readonly invoice_chunk_position?: InputMaybe<OrderBy>
   readonly revision?: InputMaybe<OrderBy>
   readonly starting_at_invoice_revision?: InputMaybe<OrderBy>
 }
@@ -10611,6 +10649,8 @@ export type InvoiceBookingRevisionBoolExp = {
   readonly deleted_from_invoice?: InputMaybe<BooleanComparisonExp>
   readonly id?: InputMaybe<UuidComparisonExp>
   readonly invoice_booking?: InputMaybe<InvoiceBookingBoolExp>
+  readonly invoice_chunk_batch_id?: InputMaybe<UuidComparisonExp>
+  readonly invoice_chunk_position?: InputMaybe<IntComparisonExp>
   readonly invoice_id?: InputMaybe<UuidComparisonExp>
   readonly invoice_version?: InputMaybe<InvoiceRevisionBoolExp>
   readonly revision?: InputMaybe<IntComparisonExp>
@@ -10628,6 +10668,7 @@ export enum InvoiceBookingRevisionConstraint {
 export type InvoiceBookingRevisionIncInput = {
   readonly booking_revision?: InputMaybe<Scalars["Int"]>
   readonly booking_valuation_revision?: InputMaybe<Scalars["Int"]>
+  readonly invoice_chunk_position?: InputMaybe<Scalars["Int"]>
   readonly revision?: InputMaybe<Scalars["Int"]>
   readonly starting_at_invoice_revision?: InputMaybe<Scalars["Int"]>
 }
@@ -10643,6 +10684,8 @@ export type InvoiceBookingRevisionInsertInput = {
   readonly deleted_from_invoice?: InputMaybe<Scalars["Boolean"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_booking?: InputMaybe<InvoiceBookingObjRelInsertInput>
+  readonly invoice_chunk_batch_id?: InputMaybe<Scalars["uuid"]>
+  readonly invoice_chunk_position?: InputMaybe<Scalars["Int"]>
   readonly invoice_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_version?: InputMaybe<InvoiceRevisionObjRelInsertInput>
   readonly revision?: InputMaybe<Scalars["Int"]>
@@ -10658,6 +10701,8 @@ export type InvoiceBookingRevisionMaxFields = {
   readonly booking_valuation_id?: Maybe<Scalars["uuid"]>
   readonly booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
+  readonly invoice_chunk_batch_id?: Maybe<Scalars["uuid"]>
+  readonly invoice_chunk_position?: Maybe<Scalars["Int"]>
   readonly invoice_id?: Maybe<Scalars["uuid"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
@@ -10671,6 +10716,8 @@ export type InvoiceBookingRevisionMaxOrderBy = {
   readonly booking_valuation_id?: InputMaybe<OrderBy>
   readonly booking_valuation_revision?: InputMaybe<OrderBy>
   readonly id?: InputMaybe<OrderBy>
+  readonly invoice_chunk_batch_id?: InputMaybe<OrderBy>
+  readonly invoice_chunk_position?: InputMaybe<OrderBy>
   readonly invoice_id?: InputMaybe<OrderBy>
   readonly revision?: InputMaybe<OrderBy>
   readonly revision_ts?: InputMaybe<OrderBy>
@@ -10685,6 +10732,8 @@ export type InvoiceBookingRevisionMinFields = {
   readonly booking_valuation_id?: Maybe<Scalars["uuid"]>
   readonly booking_valuation_revision?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
+  readonly invoice_chunk_batch_id?: Maybe<Scalars["uuid"]>
+  readonly invoice_chunk_position?: Maybe<Scalars["Int"]>
   readonly invoice_id?: Maybe<Scalars["uuid"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
@@ -10698,6 +10747,8 @@ export type InvoiceBookingRevisionMinOrderBy = {
   readonly booking_valuation_id?: InputMaybe<OrderBy>
   readonly booking_valuation_revision?: InputMaybe<OrderBy>
   readonly id?: InputMaybe<OrderBy>
+  readonly invoice_chunk_batch_id?: InputMaybe<OrderBy>
+  readonly invoice_chunk_position?: InputMaybe<OrderBy>
   readonly invoice_id?: InputMaybe<OrderBy>
   readonly revision?: InputMaybe<OrderBy>
   readonly revision_ts?: InputMaybe<OrderBy>
@@ -10731,6 +10782,8 @@ export type InvoiceBookingRevisionOrderBy = {
   readonly deleted_from_invoice?: InputMaybe<OrderBy>
   readonly id?: InputMaybe<OrderBy>
   readonly invoice_booking?: InputMaybe<InvoiceBookingOrderBy>
+  readonly invoice_chunk_batch_id?: InputMaybe<OrderBy>
+  readonly invoice_chunk_position?: InputMaybe<OrderBy>
   readonly invoice_id?: InputMaybe<OrderBy>
   readonly invoice_version?: InputMaybe<InvoiceRevisionOrderBy>
   readonly revision?: InputMaybe<OrderBy>
@@ -10758,6 +10811,10 @@ export enum InvoiceBookingRevisionSelectColumn {
   DeletedFromInvoice = "deleted_from_invoice",
   /** column name */
   Id = "id",
+  /** column name */
+  InvoiceChunkBatchId = "invoice_chunk_batch_id",
+  /** column name */
+  InvoiceChunkPosition = "invoice_chunk_position",
   /** column name */
   InvoiceId = "invoice_id",
   /** column name */
@@ -10788,6 +10845,8 @@ export type InvoiceBookingRevisionSetInput = {
   readonly booking_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly deleted_from_invoice?: InputMaybe<Scalars["Boolean"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
+  readonly invoice_chunk_batch_id?: InputMaybe<Scalars["uuid"]>
+  readonly invoice_chunk_position?: InputMaybe<Scalars["Int"]>
   readonly invoice_id?: InputMaybe<Scalars["uuid"]>
   readonly revision?: InputMaybe<Scalars["Int"]>
   readonly revision_ts?: InputMaybe<Scalars["timestamptz"]>
@@ -10799,6 +10858,7 @@ export type InvoiceBookingRevisionStddevFields = {
   readonly __typename?: "invoice_booking_revision_stddev_fields"
   readonly booking_revision?: Maybe<Scalars["Float"]>
   readonly booking_valuation_revision?: Maybe<Scalars["Float"]>
+  readonly invoice_chunk_position?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Float"]>
 }
@@ -10807,6 +10867,7 @@ export type InvoiceBookingRevisionStddevFields = {
 export type InvoiceBookingRevisionStddevOrderBy = {
   readonly booking_revision?: InputMaybe<OrderBy>
   readonly booking_valuation_revision?: InputMaybe<OrderBy>
+  readonly invoice_chunk_position?: InputMaybe<OrderBy>
   readonly revision?: InputMaybe<OrderBy>
   readonly starting_at_invoice_revision?: InputMaybe<OrderBy>
 }
@@ -10816,6 +10877,7 @@ export type InvoiceBookingRevisionStddevPopFields = {
   readonly __typename?: "invoice_booking_revision_stddev_pop_fields"
   readonly booking_revision?: Maybe<Scalars["Float"]>
   readonly booking_valuation_revision?: Maybe<Scalars["Float"]>
+  readonly invoice_chunk_position?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Float"]>
 }
@@ -10824,6 +10886,7 @@ export type InvoiceBookingRevisionStddevPopFields = {
 export type InvoiceBookingRevisionStddevPopOrderBy = {
   readonly booking_revision?: InputMaybe<OrderBy>
   readonly booking_valuation_revision?: InputMaybe<OrderBy>
+  readonly invoice_chunk_position?: InputMaybe<OrderBy>
   readonly revision?: InputMaybe<OrderBy>
   readonly starting_at_invoice_revision?: InputMaybe<OrderBy>
 }
@@ -10833,6 +10896,7 @@ export type InvoiceBookingRevisionStddevSampFields = {
   readonly __typename?: "invoice_booking_revision_stddev_samp_fields"
   readonly booking_revision?: Maybe<Scalars["Float"]>
   readonly booking_valuation_revision?: Maybe<Scalars["Float"]>
+  readonly invoice_chunk_position?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Float"]>
 }
@@ -10841,6 +10905,7 @@ export type InvoiceBookingRevisionStddevSampFields = {
 export type InvoiceBookingRevisionStddevSampOrderBy = {
   readonly booking_revision?: InputMaybe<OrderBy>
   readonly booking_valuation_revision?: InputMaybe<OrderBy>
+  readonly invoice_chunk_position?: InputMaybe<OrderBy>
   readonly revision?: InputMaybe<OrderBy>
   readonly starting_at_invoice_revision?: InputMaybe<OrderBy>
 }
@@ -10861,6 +10926,8 @@ export type InvoiceBookingRevisionStreamCursorValueInput = {
   readonly booking_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly deleted_from_invoice?: InputMaybe<Scalars["Boolean"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
+  readonly invoice_chunk_batch_id?: InputMaybe<Scalars["uuid"]>
+  readonly invoice_chunk_position?: InputMaybe<Scalars["Int"]>
   readonly invoice_id?: InputMaybe<Scalars["uuid"]>
   readonly revision?: InputMaybe<Scalars["Int"]>
   readonly revision_ts?: InputMaybe<Scalars["timestamptz"]>
@@ -10872,6 +10939,7 @@ export type InvoiceBookingRevisionSumFields = {
   readonly __typename?: "invoice_booking_revision_sum_fields"
   readonly booking_revision?: Maybe<Scalars["Int"]>
   readonly booking_valuation_revision?: Maybe<Scalars["Int"]>
+  readonly invoice_chunk_position?: Maybe<Scalars["Int"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Int"]>
 }
@@ -10880,6 +10948,7 @@ export type InvoiceBookingRevisionSumFields = {
 export type InvoiceBookingRevisionSumOrderBy = {
   readonly booking_revision?: InputMaybe<OrderBy>
   readonly booking_valuation_revision?: InputMaybe<OrderBy>
+  readonly invoice_chunk_position?: InputMaybe<OrderBy>
   readonly revision?: InputMaybe<OrderBy>
   readonly starting_at_invoice_revision?: InputMaybe<OrderBy>
 }
@@ -10898,6 +10967,10 @@ export enum InvoiceBookingRevisionUpdateColumn {
   DeletedFromInvoice = "deleted_from_invoice",
   /** column name */
   Id = "id",
+  /** column name */
+  InvoiceChunkBatchId = "invoice_chunk_batch_id",
+  /** column name */
+  InvoiceChunkPosition = "invoice_chunk_position",
   /** column name */
   InvoiceId = "invoice_id",
   /** column name */
@@ -10922,6 +10995,7 @@ export type InvoiceBookingRevisionVarPopFields = {
   readonly __typename?: "invoice_booking_revision_var_pop_fields"
   readonly booking_revision?: Maybe<Scalars["Float"]>
   readonly booking_valuation_revision?: Maybe<Scalars["Float"]>
+  readonly invoice_chunk_position?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Float"]>
 }
@@ -10930,6 +11004,7 @@ export type InvoiceBookingRevisionVarPopFields = {
 export type InvoiceBookingRevisionVarPopOrderBy = {
   readonly booking_revision?: InputMaybe<OrderBy>
   readonly booking_valuation_revision?: InputMaybe<OrderBy>
+  readonly invoice_chunk_position?: InputMaybe<OrderBy>
   readonly revision?: InputMaybe<OrderBy>
   readonly starting_at_invoice_revision?: InputMaybe<OrderBy>
 }
@@ -10939,6 +11014,7 @@ export type InvoiceBookingRevisionVarSampFields = {
   readonly __typename?: "invoice_booking_revision_var_samp_fields"
   readonly booking_revision?: Maybe<Scalars["Float"]>
   readonly booking_valuation_revision?: Maybe<Scalars["Float"]>
+  readonly invoice_chunk_position?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Float"]>
 }
@@ -10947,6 +11023,7 @@ export type InvoiceBookingRevisionVarSampFields = {
 export type InvoiceBookingRevisionVarSampOrderBy = {
   readonly booking_revision?: InputMaybe<OrderBy>
   readonly booking_valuation_revision?: InputMaybe<OrderBy>
+  readonly invoice_chunk_position?: InputMaybe<OrderBy>
   readonly revision?: InputMaybe<OrderBy>
   readonly starting_at_invoice_revision?: InputMaybe<OrderBy>
 }
@@ -10956,6 +11033,7 @@ export type InvoiceBookingRevisionVarianceFields = {
   readonly __typename?: "invoice_booking_revision_variance_fields"
   readonly booking_revision?: Maybe<Scalars["Float"]>
   readonly booking_valuation_revision?: Maybe<Scalars["Float"]>
+  readonly invoice_chunk_position?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Float"]>
 }
@@ -10964,6 +11042,7 @@ export type InvoiceBookingRevisionVarianceFields = {
 export type InvoiceBookingRevisionVarianceOrderBy = {
   readonly booking_revision?: InputMaybe<OrderBy>
   readonly booking_valuation_revision?: InputMaybe<OrderBy>
+  readonly invoice_chunk_position?: InputMaybe<OrderBy>
   readonly revision?: InputMaybe<OrderBy>
   readonly starting_at_invoice_revision?: InputMaybe<OrderBy>
 }
@@ -10982,6 +11061,10 @@ export enum InvoiceBookingSelectColumn {
   DeletedFromInvoice = "deleted_from_invoice",
   /** column name */
   Id = "id",
+  /** column name */
+  InvoiceChunkBatchId = "invoice_chunk_batch_id",
+  /** column name */
+  InvoiceChunkPosition = "invoice_chunk_position",
   /** column name */
   InvoiceId = "invoice_id",
   /** column name */
@@ -11008,6 +11091,10 @@ export type InvoiceBookingSetInput = {
   readonly booking_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly deleted_from_invoice?: InputMaybe<Scalars["Boolean"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
+  /** An identifier created along with this invoice_booking entry that groups it together with the other chunks of the same series. This column along with invoice_chunk_position allows a booking to be included bit by bit across multiple invoices. Note that the total number of chunks associated with a given invoice_chunk_batch_id is implicitly the max value of invoice_chunk_position for those chunks, an invariant that, due to its complexity, is not currently enforced at the database level. */
+  readonly invoice_chunk_batch_id?: InputMaybe<Scalars["uuid"]>
+  /** Indicates which chunk of this booking should be included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id. This column along with invoice_chunk_batch_id allows a booking to be included bit by bit across multiple invoices. Immutable. */
+  readonly invoice_chunk_position?: InputMaybe<Scalars["Int"]>
   readonly invoice_id?: InputMaybe<Scalars["uuid"]>
   readonly starting_at_invoice_revision?: InputMaybe<Scalars["Int"]>
 }
@@ -11017,6 +11104,8 @@ export type InvoiceBookingStddevFields = {
   readonly __typename?: "invoice_booking_stddev_fields"
   readonly booking_revision?: Maybe<Scalars["Float"]>
   readonly booking_valuation_revision?: Maybe<Scalars["Float"]>
+  /** Indicates which chunk of this booking should be included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id. This column along with invoice_chunk_batch_id allows a booking to be included bit by bit across multiple invoices. Immutable. */
+  readonly invoice_chunk_position?: Maybe<Scalars["Float"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Float"]>
 }
 
@@ -11024,6 +11113,8 @@ export type InvoiceBookingStddevFields = {
 export type InvoiceBookingStddevOrderBy = {
   readonly booking_revision?: InputMaybe<OrderBy>
   readonly booking_valuation_revision?: InputMaybe<OrderBy>
+  /** Indicates which chunk of this booking should be included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id. This column along with invoice_chunk_batch_id allows a booking to be included bit by bit across multiple invoices. Immutable. */
+  readonly invoice_chunk_position?: InputMaybe<OrderBy>
   readonly starting_at_invoice_revision?: InputMaybe<OrderBy>
 }
 
@@ -11032,6 +11123,8 @@ export type InvoiceBookingStddevPopFields = {
   readonly __typename?: "invoice_booking_stddev_pop_fields"
   readonly booking_revision?: Maybe<Scalars["Float"]>
   readonly booking_valuation_revision?: Maybe<Scalars["Float"]>
+  /** Indicates which chunk of this booking should be included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id. This column along with invoice_chunk_batch_id allows a booking to be included bit by bit across multiple invoices. Immutable. */
+  readonly invoice_chunk_position?: Maybe<Scalars["Float"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Float"]>
 }
 
@@ -11039,6 +11132,8 @@ export type InvoiceBookingStddevPopFields = {
 export type InvoiceBookingStddevPopOrderBy = {
   readonly booking_revision?: InputMaybe<OrderBy>
   readonly booking_valuation_revision?: InputMaybe<OrderBy>
+  /** Indicates which chunk of this booking should be included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id. This column along with invoice_chunk_batch_id allows a booking to be included bit by bit across multiple invoices. Immutable. */
+  readonly invoice_chunk_position?: InputMaybe<OrderBy>
   readonly starting_at_invoice_revision?: InputMaybe<OrderBy>
 }
 
@@ -11047,6 +11142,8 @@ export type InvoiceBookingStddevSampFields = {
   readonly __typename?: "invoice_booking_stddev_samp_fields"
   readonly booking_revision?: Maybe<Scalars["Float"]>
   readonly booking_valuation_revision?: Maybe<Scalars["Float"]>
+  /** Indicates which chunk of this booking should be included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id. This column along with invoice_chunk_batch_id allows a booking to be included bit by bit across multiple invoices. Immutable. */
+  readonly invoice_chunk_position?: Maybe<Scalars["Float"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Float"]>
 }
 
@@ -11054,6 +11151,8 @@ export type InvoiceBookingStddevSampFields = {
 export type InvoiceBookingStddevSampOrderBy = {
   readonly booking_revision?: InputMaybe<OrderBy>
   readonly booking_valuation_revision?: InputMaybe<OrderBy>
+  /** Indicates which chunk of this booking should be included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id. This column along with invoice_chunk_batch_id allows a booking to be included bit by bit across multiple invoices. Immutable. */
+  readonly invoice_chunk_position?: InputMaybe<OrderBy>
   readonly starting_at_invoice_revision?: InputMaybe<OrderBy>
 }
 
@@ -11073,6 +11172,10 @@ export type InvoiceBookingStreamCursorValueInput = {
   readonly booking_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly deleted_from_invoice?: InputMaybe<Scalars["Boolean"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
+  /** An identifier created along with this invoice_booking entry that groups it together with the other chunks of the same series. This column along with invoice_chunk_position allows a booking to be included bit by bit across multiple invoices. Note that the total number of chunks associated with a given invoice_chunk_batch_id is implicitly the max value of invoice_chunk_position for those chunks, an invariant that, due to its complexity, is not currently enforced at the database level. */
+  readonly invoice_chunk_batch_id?: InputMaybe<Scalars["uuid"]>
+  /** Indicates which chunk of this booking should be included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id. This column along with invoice_chunk_batch_id allows a booking to be included bit by bit across multiple invoices. Immutable. */
+  readonly invoice_chunk_position?: InputMaybe<Scalars["Int"]>
   readonly invoice_id?: InputMaybe<Scalars["uuid"]>
   readonly starting_at_invoice_revision?: InputMaybe<Scalars["Int"]>
 }
@@ -11082,6 +11185,8 @@ export type InvoiceBookingSumFields = {
   readonly __typename?: "invoice_booking_sum_fields"
   readonly booking_revision?: Maybe<Scalars["Int"]>
   readonly booking_valuation_revision?: Maybe<Scalars["Int"]>
+  /** Indicates which chunk of this booking should be included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id. This column along with invoice_chunk_batch_id allows a booking to be included bit by bit across multiple invoices. Immutable. */
+  readonly invoice_chunk_position?: Maybe<Scalars["Int"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Int"]>
 }
 
@@ -11089,6 +11194,8 @@ export type InvoiceBookingSumFields = {
 export type InvoiceBookingSumOrderBy = {
   readonly booking_revision?: InputMaybe<OrderBy>
   readonly booking_valuation_revision?: InputMaybe<OrderBy>
+  /** Indicates which chunk of this booking should be included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id. This column along with invoice_chunk_batch_id allows a booking to be included bit by bit across multiple invoices. Immutable. */
+  readonly invoice_chunk_position?: InputMaybe<OrderBy>
   readonly starting_at_invoice_revision?: InputMaybe<OrderBy>
 }
 
@@ -11106,6 +11213,10 @@ export enum InvoiceBookingUpdateColumn {
   DeletedFromInvoice = "deleted_from_invoice",
   /** column name */
   Id = "id",
+  /** column name */
+  InvoiceChunkBatchId = "invoice_chunk_batch_id",
+  /** column name */
+  InvoiceChunkPosition = "invoice_chunk_position",
   /** column name */
   InvoiceId = "invoice_id",
   /** column name */
@@ -11126,6 +11237,8 @@ export type InvoiceBookingVarPopFields = {
   readonly __typename?: "invoice_booking_var_pop_fields"
   readonly booking_revision?: Maybe<Scalars["Float"]>
   readonly booking_valuation_revision?: Maybe<Scalars["Float"]>
+  /** Indicates which chunk of this booking should be included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id. This column along with invoice_chunk_batch_id allows a booking to be included bit by bit across multiple invoices. Immutable. */
+  readonly invoice_chunk_position?: Maybe<Scalars["Float"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Float"]>
 }
 
@@ -11133,6 +11246,8 @@ export type InvoiceBookingVarPopFields = {
 export type InvoiceBookingVarPopOrderBy = {
   readonly booking_revision?: InputMaybe<OrderBy>
   readonly booking_valuation_revision?: InputMaybe<OrderBy>
+  /** Indicates which chunk of this booking should be included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id. This column along with invoice_chunk_batch_id allows a booking to be included bit by bit across multiple invoices. Immutable. */
+  readonly invoice_chunk_position?: InputMaybe<OrderBy>
   readonly starting_at_invoice_revision?: InputMaybe<OrderBy>
 }
 
@@ -11141,6 +11256,8 @@ export type InvoiceBookingVarSampFields = {
   readonly __typename?: "invoice_booking_var_samp_fields"
   readonly booking_revision?: Maybe<Scalars["Float"]>
   readonly booking_valuation_revision?: Maybe<Scalars["Float"]>
+  /** Indicates which chunk of this booking should be included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id. This column along with invoice_chunk_batch_id allows a booking to be included bit by bit across multiple invoices. Immutable. */
+  readonly invoice_chunk_position?: Maybe<Scalars["Float"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Float"]>
 }
 
@@ -11148,6 +11265,8 @@ export type InvoiceBookingVarSampFields = {
 export type InvoiceBookingVarSampOrderBy = {
   readonly booking_revision?: InputMaybe<OrderBy>
   readonly booking_valuation_revision?: InputMaybe<OrderBy>
+  /** Indicates which chunk of this booking should be included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id. This column along with invoice_chunk_batch_id allows a booking to be included bit by bit across multiple invoices. Immutable. */
+  readonly invoice_chunk_position?: InputMaybe<OrderBy>
   readonly starting_at_invoice_revision?: InputMaybe<OrderBy>
 }
 
@@ -11156,6 +11275,8 @@ export type InvoiceBookingVarianceFields = {
   readonly __typename?: "invoice_booking_variance_fields"
   readonly booking_revision?: Maybe<Scalars["Float"]>
   readonly booking_valuation_revision?: Maybe<Scalars["Float"]>
+  /** Indicates which chunk of this booking should be included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id. This column along with invoice_chunk_batch_id allows a booking to be included bit by bit across multiple invoices. Immutable. */
+  readonly invoice_chunk_position?: Maybe<Scalars["Float"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Float"]>
 }
 
@@ -11163,6 +11284,8 @@ export type InvoiceBookingVarianceFields = {
 export type InvoiceBookingVarianceOrderBy = {
   readonly booking_revision?: InputMaybe<OrderBy>
   readonly booking_valuation_revision?: InputMaybe<OrderBy>
+  /** Indicates which chunk of this booking should be included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id. This column along with invoice_chunk_batch_id allows a booking to be included bit by bit across multiple invoices. Immutable. */
+  readonly invoice_chunk_position?: InputMaybe<OrderBy>
   readonly starting_at_invoice_revision?: InputMaybe<OrderBy>
 }
 

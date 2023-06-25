@@ -1394,26 +1394,30 @@
                 username:
                   _eq: X-Hasura-User-Id
         columns:
-          - id
-          - invoice_id
           - booking_id
           - booking_revision
-          - deleted_from_invoice
-          - starting_at_invoice_revision
           - booking_valuation_id
           - booking_valuation_revision
+          - deleted_from_invoice
+          - id
+          - invoice_chunk_batch_id
+          - invoice_chunk_position
+          - invoice_id
+          - starting_at_invoice_revision
   select_permissions:
     - role: kooptian
       permission:
         columns:
-          - deleted_from_invoice
-          - booking_revision
-          - booking_valuation_revision
-          - starting_at_invoice_revision
           - booking_id
+          - booking_revision
           - booking_valuation_id
+          - booking_valuation_revision
+          - deleted_from_invoice
           - id
+          - invoice_chunk_batch_id
+          - invoice_chunk_position
           - invoice_id
+          - starting_at_invoice_revision
         filter:
           invoice_version:
             client:

@@ -1,0 +1,1 @@
+alter table "public"."invoice_booking" add constraint "invoice_chunk_columns_all_null_or_all_specified" check ((invoice_chunk_position IS NULL AND invoice_chunk_batch_id IS NULL) OR (invoice_chunk_position IS NOT NULL AND invoice_chunk_batch_id IS NOT NULL));

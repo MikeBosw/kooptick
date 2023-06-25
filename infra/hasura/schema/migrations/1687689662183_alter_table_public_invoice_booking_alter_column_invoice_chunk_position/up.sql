@@ -1,0 +1,1 @@
+comment on column "public"."invoice_booking"."invoice_chunk_position" is E'Indicates which chunk of the booking should be included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id.';
