@@ -8862,7 +8862,7 @@ export type Invoice = {
   readonly invoice_revisions: ReadonlyArray<InvoiceRevision>
   /** An aggregate relationship */
   readonly invoice_revisions_aggregate: InvoiceRevisionAggregate
-  /** Tracks the existence of a relationship between invoices created all together as part of a series for the same long-term booking. */
+  /** Tracks the existence of a relationship between invoices created all together as part of a series for the same long-term booking(s). */
   readonly invoice_series_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_id: Scalars["uuid"]
   readonly invoice_valuation_revision: Scalars["Int"]
@@ -12438,7 +12438,7 @@ export type InvoiceInsertInput = {
   readonly invoice_emails?: InputMaybe<InvoiceEmailArrRelInsertInput>
   readonly invoice_no_revision?: InputMaybe<InvoiceNoRevisionObjRelInsertInput>
   readonly invoice_revisions?: InputMaybe<InvoiceRevisionArrRelInsertInput>
-  /** Tracks the existence of a relationship between invoices created all together as part of a series for the same long-term booking. */
+  /** Tracks the existence of a relationship between invoices created all together as part of a series for the same long-term booking(s). */
   readonly invoice_series_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
@@ -12466,7 +12466,7 @@ export type InvoiceMaxFields = {
   readonly intended_end_of_bookings?: Maybe<Scalars["timestamptz"]>
   /** The date range for which the Kooptian intends to be charging the client. "Intended" because we won't require that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st. */
   readonly intended_start_of_bookings?: Maybe<Scalars["timestamptz"]>
-  /** Tracks the existence of a relationship between invoices created all together as part of a series for the same long-term booking. */
+  /** Tracks the existence of a relationship between invoices created all together as part of a series for the same long-term booking(s). */
   readonly invoice_series_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
@@ -12490,7 +12490,7 @@ export type InvoiceMaxOrderBy = {
   readonly intended_end_of_bookings?: InputMaybe<OrderBy>
   /** The date range for which the Kooptian intends to be charging the client. "Intended" because we won't require that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st. */
   readonly intended_start_of_bookings?: InputMaybe<OrderBy>
-  /** Tracks the existence of a relationship between invoices created all together as part of a series for the same long-term booking. */
+  /** Tracks the existence of a relationship between invoices created all together as part of a series for the same long-term booking(s). */
   readonly invoice_series_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
@@ -12515,7 +12515,7 @@ export type InvoiceMinFields = {
   readonly intended_end_of_bookings?: Maybe<Scalars["timestamptz"]>
   /** The date range for which the Kooptian intends to be charging the client. "Intended" because we won't require that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st. */
   readonly intended_start_of_bookings?: Maybe<Scalars["timestamptz"]>
-  /** Tracks the existence of a relationship between invoices created all together as part of a series for the same long-term booking. */
+  /** Tracks the existence of a relationship between invoices created all together as part of a series for the same long-term booking(s). */
   readonly invoice_series_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
@@ -12539,7 +12539,7 @@ export type InvoiceMinOrderBy = {
   readonly intended_end_of_bookings?: InputMaybe<OrderBy>
   /** The date range for which the Kooptian intends to be charging the client. "Intended" because we won't require that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st. */
   readonly intended_start_of_bookings?: InputMaybe<OrderBy>
-  /** Tracks the existence of a relationship between invoices created all together as part of a series for the same long-term booking. */
+  /** Tracks the existence of a relationship between invoices created all together as part of a series for the same long-term booking(s). */
   readonly invoice_series_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
@@ -13649,7 +13649,7 @@ export type InvoiceSetInput = {
   readonly intended_end_of_bookings?: InputMaybe<Scalars["timestamptz"]>
   /** The date range for which the Kooptian intends to be charging the client. "Intended" because we won't require that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st. */
   readonly intended_start_of_bookings?: InputMaybe<Scalars["timestamptz"]>
-  /** Tracks the existence of a relationship between invoices created all together as part of a series for the same long-term booking. */
+  /** Tracks the existence of a relationship between invoices created all together as part of a series for the same long-term booking(s). */
   readonly invoice_series_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
@@ -13730,7 +13730,7 @@ export type InvoiceStreamCursorValueInput = {
   readonly intended_end_of_bookings?: InputMaybe<Scalars["timestamptz"]>
   /** The date range for which the Kooptian intends to be charging the client. "Intended" because we won't require that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st. */
   readonly intended_start_of_bookings?: InputMaybe<Scalars["timestamptz"]>
-  /** Tracks the existence of a relationship between invoices created all together as part of a series for the same long-term booking. */
+  /** Tracks the existence of a relationship between invoices created all together as part of a series for the same long-term booking(s). */
   readonly invoice_series_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
