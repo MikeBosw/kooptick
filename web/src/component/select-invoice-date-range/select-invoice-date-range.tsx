@@ -325,15 +325,7 @@ export const SelectInvoiceDateRange: React.FunctionComponent<
                       small
                       disabled={loading}
                     />
-                  </Gh>
-                  <Collapse in={(invoiceCount || 0) > 0}>
-                    <Gh>
-                      <SelectBookingKindView
-                        doIncludeCancellations={cancellationState.doIncludeCancellations}
-                        setDoIncludeCancellations={cancellationState.setDoIncludeCancellations}
-                      />
-                    </Gh>
-                  </Collapse>{" "}
+                  </Gh>{" "}
                 </Gv>
               </div>
             </Gh>
@@ -352,6 +344,14 @@ export const SelectInvoiceDateRange: React.FunctionComponent<
                 </Gh>
               </Collapse>
             )}
+            <Collapse in={(invoiceCount || 0) > 0}>
+              <Gh>
+                <SelectBookingKindView
+                  doIncludeCancellations={cancellationState.doIncludeCancellations}
+                  setDoIncludeCancellations={cancellationState.setDoIncludeCancellations}
+                />
+              </Gh>
+            </Collapse>{" "}
             {selected && (
               <Gh>
                 <Typography>
