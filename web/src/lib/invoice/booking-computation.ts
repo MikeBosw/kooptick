@@ -34,10 +34,12 @@ Arrays.extend()
 // the business logic itself is changed in this file, bump the CURRENT_CODE_VERSION and gate the
 // changes behind it.
 
-export const CURRENT_CODE_VERSION = 5
+export const CURRENT_CODE_VERSION = 6
 
-export const VRBO_PROCESSING_FEE_RATE = 0.03
+export const VRBO_AND_DIRECT_PROCESSING_FEE_RATE = 0.03
 export const VRBO_PLATFORM_FEE_RATE = 0.05
+/** The platform fee charged by people who use Hostfully to book. */
+export const DIRECT_PLATFORM_FEE_RATE = 0
 
 /** What Airbnb charged. Due to legacy code we sometimes only know the absolute value of this fee,
  * whereas REGULATORY_AND_PLATFORM_FEES, which includes the Airbnb fee, respects the sign. */
@@ -591,12 +593,22 @@ class BookingValuationImpl implements BookingValuation {
       }
       if (this.netIncome.codeVersion >= 1) {
         if (f.getId() === PROCESSING_FEE_RATE && context?.platform !== "airbnb") {
-          scope[f.getId()] = VRBO_PROCESSING_FEE_RATE
+          scope[f.getId()] = VRBO_AND_DIRECT_PROCESSING_FEE_RATE
           return
         }
         if (f.getId() === PLATFORM_FEE_RATE && context?.platform !== "airbnb") {
-          scope[f.getId()] = VRBO_PLATFORM_FEE_RATE
-          return
+          if (this.netIncome.codeVersion < 6) {
+            // up until v6, we wrongly treated ALL non-Airbnb bookings as having a platform fee
+            scope[f.getId()] = VRBO_PLATFORM_FEE_RATE
+            return
+          }
+          if (context?.platform === "vrbo") {
+            scope[f.getId()] = VRBO_PLATFORM_FEE_RATE
+            return
+          } else {
+            scope[f.getId()] = DIRECT_PLATFORM_FEE_RATE
+            return
+          }
         }
         if (f.getId() === WITHHOLDING_TOGGLE && context?.platform !== "airbnb") {
           scope[f.getId()] = 0
