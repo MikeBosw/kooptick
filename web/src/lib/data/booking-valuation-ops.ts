@@ -304,6 +304,9 @@ export const useUpdateBookingValuation = (): ((
     },
   })
   return async (valuation: BookingValuation) => {
+    if (valuation.netIncome.codeVersion === undefined) {
+      throw new Error("cannot update booking valuation without code version")
+    }
     const { data, errors } = await update({
       variables: {
         id: valuation.id,

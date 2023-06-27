@@ -9,7 +9,11 @@ import makeStyles from "@mui/styles/makeStyles"
 import BookingComposite from "../../../../entity/booking-composite"
 import BookingCompositeRenderMeta from "../../../entity-render/booking-composite-render"
 import Gh from "../../../grid/gh"
-import { CLEANING_FEE, computeIncomeCents } from "../../../../lib/invoice/booking-computation"
+import {
+  CLEANING_FEE,
+  computeIncomeCents,
+  getPlatform,
+} from "../../../../lib/invoice/booking-computation"
 import { Warning } from "@mui/icons-material"
 import Announce from "../../../announce/announce"
 import { isCancellation } from "../../../../entity/booking"
@@ -106,7 +110,10 @@ const InvoiceViewBookings: React.FunctionComponent<{
             getEntities={() => invoice.bookings}
             embed
             onRowClick={(b) => {
-              console.log({ booking: b })
+              console.log({
+                booking: b,
+                platform: getPlatform(b, b.valuation.netIncome.codeVersion || 0),
+              })
               console.log({ valuation: b.valuation.computeFeeCents(CLEANING_FEE, b, b.context) })
               if (typeof window !== "undefined") {
                 const globals = window as { booking?: unknown }

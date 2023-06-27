@@ -50,10 +50,12 @@ export class ValuationStore {
     const valuationStateParent = MUTATION_STATE[kind]
     let valuationState: ValuationState
     if (kind === "invoice") {
-      valuationState = (valuationStateParent as {
-        disbursement: ValuationState
-        chargeback: ValuationState
-      })[tag as "disbursement" | "chargeback"]
+      valuationState = (
+        valuationStateParent as {
+          disbursement: ValuationState
+          chargeback: ValuationState
+        }
+      )[tag as "disbursement" | "chargeback"]
     } else {
       valuationState = (valuationStateParent as { default: ValuationState })["default"]
     }
@@ -116,11 +118,7 @@ const isEqual = <T extends InvoiceValuation | BookingValuation>(
   if (!v2) {
     return false
   }
-  const equal = JSON.stringify(v1) === JSON.stringify(v2)
-  if (!equal && (v1.isDefault || v2.isDefault)) {
-    console.log("default valuation was modified")
-  }
-  return equal
+  return JSON.stringify(v1) === JSON.stringify(v2)
 }
 
 const useEnsureUniqueExists = <T extends InvoiceValuation | BookingValuation>(
@@ -155,6 +153,7 @@ const useEnsureUniqueExists = <T extends InvoiceValuation | BookingValuation>(
     if (currentDefault) {
       debug && console.log(`found default ${name} valuation:`, currentDefault)
       if (!isEqual(currentDefault, defaultValuation)) {
+        console.log("setting default valuation to", { newDefaultValuation: currentDefault })
         setDefaultValuation(currentDefault)
       }
       return

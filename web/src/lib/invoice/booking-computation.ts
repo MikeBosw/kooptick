@@ -91,7 +91,7 @@ const isNonAirbnb = (booking: HasBookingFields) => {
   return (booking.feeCentsByName.get("taxAmount") || 0) !== 0
 }
 
-const getPlatform = (booking: Booking): RentalPlatform => {
+export const getPlatform = (booking: HasBookingFields, codeVersion: number): RentalPlatform => {
   const known: Record<string, RentalPlatform> = {
     AIRBNB_BLOCK_IMPORT: "airbnb",
     DIRECT_AIRBNB: "airbnb",
@@ -137,6 +137,8 @@ const getPlatform = (booking: Booking): RentalPlatform => {
     return "Home To Go"
   } else if (booking.platform.toLowerCase().indexOf("bookingdotcom") >= 0) {
     return "Booking.com"
+  } else if (codeVersion >= 6 && booking.platform.toLowerCase().indexOf("orbirental") >= 0) {
+    return "Hostfully"
   } else {
     if (isNonAirbnb(booking)) {
       return "Other / Non-Airbnb"
@@ -170,7 +172,7 @@ export const createComputationContext = (
   }
   let platform: RentalPlatform
   if (codeVersion >= 5) {
-    platform = getPlatform(booking)
+    platform = getPlatform(booking, codeVersion)
   } else {
     platform = isNonAirbnb(booking) ? "vrbo" : "airbnb"
   }
@@ -253,7 +255,9 @@ type BookingValuationParam = keyof Pick<
   "id" | "isDefault" | "netIncome" | "namedFees"
 >
 
-type BookingValuationArgs = { [K in BookingValuationParam]?: BookingValuation[K] }
+type BookingValuationArgs = {
+  [K in BookingValuationParam]?: BookingValuation[K]
+} & { netIncome?: BookingValuationFormula & { codeVersion: number } }
 
 export const bookingValuationsDoSameThing = (
   a: BookingValuation,
@@ -299,7 +303,7 @@ export const bookingValuationCopy = (
   function getArg<K extends BookingValuationParam>(k: K): BookingValuation[K] {
     return beOrElse(args[k] as BookingValuation[K] | undefined, valuation[k])
   }
-  return new BookingValuationImpl(
+  const copy = new BookingValuationImpl(
     getArg("isDefault"),
     getArg("id"),
     { ...getArg("netIncome") },
@@ -307,6 +311,14 @@ export const bookingValuationCopy = (
     skipValidation === true || skipValidation === "skipValidation",
     placeholder ? "placeholder" : "non-placeholder"
   )
+  if (copy.netIncome.codeVersion !== valuation.netIncome.codeVersion) {
+    console.warn("code version changed on cloned booking valuation", {
+      args,
+      old: valuation.netIncome,
+      new: { ...getArg("netIncome") },
+    })
+  }
+  return copy
 }
 
 /** What the guest paid (money that left their bank account), minus cleaning and deposit. */

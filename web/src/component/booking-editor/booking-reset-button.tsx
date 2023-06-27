@@ -27,6 +27,7 @@ const BookingResetButton: React.FunctionComponent<{
   if (!defaultBookingValuation) {
     return <span />
   }
+  console.log({ defaultBookingValuation })
   const { valuation } = booking
   const reset = () => {
     setIsUpdating(true)
@@ -40,6 +41,10 @@ const BookingResetButton: React.FunctionComponent<{
               {
                 ...defaultBookingValuation,
                 isDefault: false,
+                netIncome: {
+                  ...defaultBookingValuation.netIncome,
+                  codeVersion: defaultBookingValuation.netIncome.codeVersion || 0,
+                },
               },
               "skipValidation",
               "placeholder"
@@ -50,7 +55,7 @@ const BookingResetButton: React.FunctionComponent<{
       )
       await updateInvoice(invoice, {
         ...invoice,
-        bookings: invoice.bookings.map((b) => (b.id === booking.id ? booking : b)),
+        bookings: invoice.bookings.map((old) => (old.id === booking.id ? booking : old)),
       })
     }
     doPersist().finally(() => {

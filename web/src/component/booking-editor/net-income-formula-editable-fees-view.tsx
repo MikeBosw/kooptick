@@ -200,6 +200,9 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
         setFeeBeingEdited(undefined)
       })
       .catch((e) => {
+        if (!(e instanceof AlertError)) {
+          console.error("error updating was:", e)
+        }
         alerter.tellKooptian(
           e instanceof AlertError
             ? toSentenceCase(e.message)
@@ -217,7 +220,9 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
     }
     let newValuation: BookingValuation
     try {
-      newValuation = bookingValuationCopy(valuation, { netIncome: { expression } })
+      newValuation = bookingValuationCopy(valuation, {
+        netIncome: { expression, codeVersion: valuation.netIncome.codeVersion || 0 },
+      })
     } catch (e) {
       textFieldRef?.focus()
       const error = `${(e instanceof AlertError ? e.cause : (e as { message?: unknown }))?.message}`

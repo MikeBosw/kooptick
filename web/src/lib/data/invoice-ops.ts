@@ -1028,7 +1028,12 @@ export const useUpdateInvoice = (): ((
     const oldJson = JsonSafe.stringify(old)
     const newJson = JsonSafe.stringify(updated)
     if (oldJson !== undefined && newJson !== undefined && oldJson === newJson) {
-      console.log("not updating invoice's versioned fields because nothing changed whatsoever")
+      console.log("not updating invoice's versioned fields because nothing changed whatsoever:", {
+        oldJson: JSON.parse(oldJson),
+        newJson: JSON.parse(newJson),
+        old,
+        updated,
+      })
       return updated
     }
 

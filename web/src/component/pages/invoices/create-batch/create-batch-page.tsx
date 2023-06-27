@@ -390,7 +390,7 @@ const CreateBatchPage: React.FunctionComponent = () => {
   )
   const [endDate, setEndDate] = useState<Moment | null>(datesFromHash?.to || sensibleEndDate)
   const [clients, setClients] = useState<readonly Client[]>([])
-  const [doIncludeCancellations, setDoIncludeCancellations] = useState(true)
+  const [doIncludeCancellations, setDoIncludeCancellations] = useState(false)
   // since we're creating brand-new invoices, it's ok to use the latest (non-versioned) realty data
   const { loading, data: bookingsInRangeAllClients } = useFreshBookingsInRange(startDate, endDate)
   const bookingsInRange =

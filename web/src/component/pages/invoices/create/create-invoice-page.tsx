@@ -62,7 +62,7 @@ const SelectDatesView: React.FunctionComponent<{
   const classes = useStyles()
   // since we're creating a brand-new invoice, it's ok to use the latest (non-versioned) realty data
   const { loading, data: bookingsInDateRange } = useFreshBookingsInRange(startDate, endDate, client)
-  const [doIncludeCancellations, setDoIncludeCancellations] = useState(true)
+  const [doIncludeCancellations, setDoIncludeCancellations] = useState(false)
   const bookingsInRange =
     bookingsInDateRange &&
     (doIncludeCancellations
