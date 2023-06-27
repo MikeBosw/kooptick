@@ -614,6 +614,10 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                   </TableRow>
                 )
               })}
+            <TableRow>
+              <TableCell>Computation Version</TableCell>
+              <TableCell>{booking.valuation.netIncome.codeVersion}</TableCell>
+            </TableRow>
           </TableBody>
         </Table>
       </Collapse>
