@@ -32,7 +32,7 @@ const BookingResetButton: React.FunctionComponent<{
   const reset = () => {
     setIsUpdating(true)
     const doPersist = async () => {
-      await updateBookingValuation(
+      const newValuation = await updateBookingValuation(
         cloneValuationForOverriding(
           {
             ...booking,
@@ -55,7 +55,9 @@ const BookingResetButton: React.FunctionComponent<{
       )
       await updateInvoice(invoice, {
         ...invoice,
-        bookings: invoice.bookings.map((old) => (old.id === booking.id ? booking : old)),
+        bookings: invoice.bookings.map((old) =>
+          old.id === booking.id ? { ...booking, valuation: newValuation } : old
+        ),
       })
     }
     doPersist().finally(() => {
