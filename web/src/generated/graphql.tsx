@@ -10228,7 +10228,7 @@ export type InvoiceBooking = {
   /** Indicates which chunk of this booking should be included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id. This column along with invoice_chunk_batch_id allows a booking to be included bit by bit across multiple invoices. Immutable. */
   readonly invoice_chunk_position?: Maybe<Scalars["Int"]>
   readonly invoice_id: Scalars["uuid"]
-  /** An identifier created along with this invoice_booking entry that groups it together with the other chunks of the same series. This column along with invoice_chunk_position allows a booking to be included bit by bit across multiple invoices. Note that the total number of chunks associated with this id is implicitly the max value of invoice_chunk_position for those chunks, which is an invariant that, due to its complexity, we do not currently enforce at the database level. */
+  /** An identifier created along with this invoice_booking entry that groups it together with the other chunks of the same series. This column along with invoice_chunk_position allows a booking to be included bit by bit across multiple invoices. Note that the total number of chunks associated with this id is implicitly the max value of invoice_chunk_position for those chunks, which is an invariant that, due to its complexity, we do not currently enforce at the database level. This exists for convenience as duplicate information; it could as easily be retrieved from the invoice table related by invoice_id. */
   readonly invoice_series_id?: Maybe<Scalars["uuid"]>
   /** An object relationship */
   readonly invoice_version?: Maybe<InvoiceRevision>
@@ -10403,7 +10403,7 @@ export type InvoiceBookingInsertInput = {
   /** Indicates which chunk of this booking should be included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id. This column along with invoice_chunk_batch_id allows a booking to be included bit by bit across multiple invoices. Immutable. */
   readonly invoice_chunk_position?: InputMaybe<Scalars["Int"]>
   readonly invoice_id?: InputMaybe<Scalars["uuid"]>
-  /** An identifier created along with this invoice_booking entry that groups it together with the other chunks of the same series. This column along with invoice_chunk_position allows a booking to be included bit by bit across multiple invoices. Note that the total number of chunks associated with this id is implicitly the max value of invoice_chunk_position for those chunks, which is an invariant that, due to its complexity, we do not currently enforce at the database level. */
+  /** An identifier created along with this invoice_booking entry that groups it together with the other chunks of the same series. This column along with invoice_chunk_position allows a booking to be included bit by bit across multiple invoices. Note that the total number of chunks associated with this id is implicitly the max value of invoice_chunk_position for those chunks, which is an invariant that, due to its complexity, we do not currently enforce at the database level. This exists for convenience as duplicate information; it could as easily be retrieved from the invoice table related by invoice_id. */
   readonly invoice_series_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_version?: InputMaybe<InvoiceRevisionObjRelInsertInput>
   readonly starting_at_invoice_revision?: InputMaybe<Scalars["Int"]>
@@ -10420,7 +10420,7 @@ export type InvoiceBookingMaxFields = {
   /** Indicates which chunk of this booking should be included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id. This column along with invoice_chunk_batch_id allows a booking to be included bit by bit across multiple invoices. Immutable. */
   readonly invoice_chunk_position?: Maybe<Scalars["Int"]>
   readonly invoice_id?: Maybe<Scalars["uuid"]>
-  /** An identifier created along with this invoice_booking entry that groups it together with the other chunks of the same series. This column along with invoice_chunk_position allows a booking to be included bit by bit across multiple invoices. Note that the total number of chunks associated with this id is implicitly the max value of invoice_chunk_position for those chunks, which is an invariant that, due to its complexity, we do not currently enforce at the database level. */
+  /** An identifier created along with this invoice_booking entry that groups it together with the other chunks of the same series. This column along with invoice_chunk_position allows a booking to be included bit by bit across multiple invoices. Note that the total number of chunks associated with this id is implicitly the max value of invoice_chunk_position for those chunks, which is an invariant that, due to its complexity, we do not currently enforce at the database level. This exists for convenience as duplicate information; it could as easily be retrieved from the invoice table related by invoice_id. */
   readonly invoice_series_id?: Maybe<Scalars["uuid"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Int"]>
 }
@@ -10435,7 +10435,7 @@ export type InvoiceBookingMaxOrderBy = {
   /** Indicates which chunk of this booking should be included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id. This column along with invoice_chunk_batch_id allows a booking to be included bit by bit across multiple invoices. Immutable. */
   readonly invoice_chunk_position?: InputMaybe<OrderBy>
   readonly invoice_id?: InputMaybe<OrderBy>
-  /** An identifier created along with this invoice_booking entry that groups it together with the other chunks of the same series. This column along with invoice_chunk_position allows a booking to be included bit by bit across multiple invoices. Note that the total number of chunks associated with this id is implicitly the max value of invoice_chunk_position for those chunks, which is an invariant that, due to its complexity, we do not currently enforce at the database level. */
+  /** An identifier created along with this invoice_booking entry that groups it together with the other chunks of the same series. This column along with invoice_chunk_position allows a booking to be included bit by bit across multiple invoices. Note that the total number of chunks associated with this id is implicitly the max value of invoice_chunk_position for those chunks, which is an invariant that, due to its complexity, we do not currently enforce at the database level. This exists for convenience as duplicate information; it could as easily be retrieved from the invoice table related by invoice_id. */
   readonly invoice_series_id?: InputMaybe<OrderBy>
   readonly starting_at_invoice_revision?: InputMaybe<OrderBy>
 }
@@ -10451,7 +10451,7 @@ export type InvoiceBookingMinFields = {
   /** Indicates which chunk of this booking should be included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id. This column along with invoice_chunk_batch_id allows a booking to be included bit by bit across multiple invoices. Immutable. */
   readonly invoice_chunk_position?: Maybe<Scalars["Int"]>
   readonly invoice_id?: Maybe<Scalars["uuid"]>
-  /** An identifier created along with this invoice_booking entry that groups it together with the other chunks of the same series. This column along with invoice_chunk_position allows a booking to be included bit by bit across multiple invoices. Note that the total number of chunks associated with this id is implicitly the max value of invoice_chunk_position for those chunks, which is an invariant that, due to its complexity, we do not currently enforce at the database level. */
+  /** An identifier created along with this invoice_booking entry that groups it together with the other chunks of the same series. This column along with invoice_chunk_position allows a booking to be included bit by bit across multiple invoices. Note that the total number of chunks associated with this id is implicitly the max value of invoice_chunk_position for those chunks, which is an invariant that, due to its complexity, we do not currently enforce at the database level. This exists for convenience as duplicate information; it could as easily be retrieved from the invoice table related by invoice_id. */
   readonly invoice_series_id?: Maybe<Scalars["uuid"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Int"]>
 }
@@ -10466,7 +10466,7 @@ export type InvoiceBookingMinOrderBy = {
   /** Indicates which chunk of this booking should be included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id. This column along with invoice_chunk_batch_id allows a booking to be included bit by bit across multiple invoices. Immutable. */
   readonly invoice_chunk_position?: InputMaybe<OrderBy>
   readonly invoice_id?: InputMaybe<OrderBy>
-  /** An identifier created along with this invoice_booking entry that groups it together with the other chunks of the same series. This column along with invoice_chunk_position allows a booking to be included bit by bit across multiple invoices. Note that the total number of chunks associated with this id is implicitly the max value of invoice_chunk_position for those chunks, which is an invariant that, due to its complexity, we do not currently enforce at the database level. */
+  /** An identifier created along with this invoice_booking entry that groups it together with the other chunks of the same series. This column along with invoice_chunk_position allows a booking to be included bit by bit across multiple invoices. Note that the total number of chunks associated with this id is implicitly the max value of invoice_chunk_position for those chunks, which is an invariant that, due to its complexity, we do not currently enforce at the database level. This exists for convenience as duplicate information; it could as easily be retrieved from the invoice table related by invoice_id. */
   readonly invoice_series_id?: InputMaybe<OrderBy>
   readonly starting_at_invoice_revision?: InputMaybe<OrderBy>
 }
@@ -11098,7 +11098,7 @@ export type InvoiceBookingSetInput = {
   /** Indicates which chunk of this booking should be included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id. This column along with invoice_chunk_batch_id allows a booking to be included bit by bit across multiple invoices. Immutable. */
   readonly invoice_chunk_position?: InputMaybe<Scalars["Int"]>
   readonly invoice_id?: InputMaybe<Scalars["uuid"]>
-  /** An identifier created along with this invoice_booking entry that groups it together with the other chunks of the same series. This column along with invoice_chunk_position allows a booking to be included bit by bit across multiple invoices. Note that the total number of chunks associated with this id is implicitly the max value of invoice_chunk_position for those chunks, which is an invariant that, due to its complexity, we do not currently enforce at the database level. */
+  /** An identifier created along with this invoice_booking entry that groups it together with the other chunks of the same series. This column along with invoice_chunk_position allows a booking to be included bit by bit across multiple invoices. Note that the total number of chunks associated with this id is implicitly the max value of invoice_chunk_position for those chunks, which is an invariant that, due to its complexity, we do not currently enforce at the database level. This exists for convenience as duplicate information; it could as easily be retrieved from the invoice table related by invoice_id. */
   readonly invoice_series_id?: InputMaybe<Scalars["uuid"]>
   readonly starting_at_invoice_revision?: InputMaybe<Scalars["Int"]>
 }
@@ -11179,7 +11179,7 @@ export type InvoiceBookingStreamCursorValueInput = {
   /** Indicates which chunk of this booking should be included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id. This column along with invoice_chunk_batch_id allows a booking to be included bit by bit across multiple invoices. Immutable. */
   readonly invoice_chunk_position?: InputMaybe<Scalars["Int"]>
   readonly invoice_id?: InputMaybe<Scalars["uuid"]>
-  /** An identifier created along with this invoice_booking entry that groups it together with the other chunks of the same series. This column along with invoice_chunk_position allows a booking to be included bit by bit across multiple invoices. Note that the total number of chunks associated with this id is implicitly the max value of invoice_chunk_position for those chunks, which is an invariant that, due to its complexity, we do not currently enforce at the database level. */
+  /** An identifier created along with this invoice_booking entry that groups it together with the other chunks of the same series. This column along with invoice_chunk_position allows a booking to be included bit by bit across multiple invoices. Note that the total number of chunks associated with this id is implicitly the max value of invoice_chunk_position for those chunks, which is an invariant that, due to its complexity, we do not currently enforce at the database level. This exists for convenience as duplicate information; it could as easily be retrieved from the invoice table related by invoice_id. */
   readonly invoice_series_id?: InputMaybe<Scalars["uuid"]>
   readonly starting_at_invoice_revision?: InputMaybe<Scalars["Int"]>
 }
