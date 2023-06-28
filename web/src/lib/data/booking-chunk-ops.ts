@@ -26,6 +26,8 @@ const INIT_CHUNKABLE_BOOKINGS = gql`
       status
       revenue_cents
       hostfully_booking_lead_version {
+        hostfully_id
+        revision
         guest_email
       }
       revenue_cents
@@ -90,6 +92,8 @@ const STREAM_CHUNKABLE_BOOKINGS = gql`
       status
       revenue_cents
       hostfully_booking_lead_version {
+        hostfully_id
+        revision
         guest_email
       }
       revenue_cents
@@ -161,6 +165,8 @@ const INIT_CHUNKY_INVOICES = gql`
           id
           revision
           hostfully_booking_lead_version {
+            hostfully_id
+            revision
             guest_first_name
             guest_last_name
             guest_email
