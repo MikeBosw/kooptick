@@ -43,6 +43,7 @@ import Confirm from "../../../confirm/confirm"
 import { useAuth } from "../../../../lib/auth/auth-context"
 import { AUTH0_BYPASS } from "../../../../lib/auth/auth-dev"
 import { Env } from "../../../../lib/env/env"
+import { doesExist } from "../../../../entity/invoice"
 
 Arrays.extend()
 
@@ -225,7 +226,7 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
   const setBookingToEditSoon = (bookingToEditSoon: string | undefined) => {
     setBookingToEdit(bookingToEditSoon)
   }
-  if (invoice?.deleted || (!loadingInvoiceStream && !error && !invoice)) {
+  if ((!!invoice && !doesExist(invoice)) || (!loadingInvoiceStream && !error && !invoice)) {
     return (
       <Card>
         <CardHeader title={"No such invoice."} />

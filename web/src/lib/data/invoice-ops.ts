@@ -35,13 +35,14 @@ import JsonSafe from "../json-safe"
 import { useAlerts } from "../alerts/alerts-context"
 import { Alerter, AlertError } from "../alerts/alerts"
 import { InvoiceValuation } from "../../entity/invoice-valuation"
-import { useStreamLazy, useStream } from "./data-ops"
+import { useStream, useStreamLazy } from "./data-ops"
 import ActivityComposite from "../../entity/activity-composite"
 import { IS_DEV } from "../env/env"
 import InvoiceStub from "../../entity/invoice-stub"
 import Booking from "../../entity/booking"
 import BookingComposite from "../../entity/booking-composite"
 import moment, { Moment } from "moment"
+import { doesExist } from "../../entity/invoice"
 
 Arrays.extend()
 
@@ -125,6 +126,7 @@ const INIT_INVOICES = gql`
       archived
       reportable
       deleted
+      when_begins_to_exist
       id
       date
       intended_start_of_bookings
@@ -187,6 +189,7 @@ const STREAM_INVOICES = gql`
       archived
       reportable
       deleted
+      when_begins_to_exist
       id
       date
       intended_start_of_bookings
@@ -249,6 +252,7 @@ const QUERY_ONE = gql`
       archived
       reportable
       deleted
+      when_begins_to_exist
       id
       date
       intended_start_of_bookings
@@ -380,6 +384,7 @@ const SUBSCRIBE_ONE = gql`
       archived
       reportable
       deleted
+      when_begins_to_exist
       id
       date
       intended_start_of_bookings
@@ -511,6 +516,7 @@ const CREATE_ONE = gql`
     $bookings: [invoice_booking_insert_input!]!
     $intended_start_of_bookings: timestamptz!
     $intended_end_of_bookings: timestamptz!
+    $when_begins_to_exist: timestamptz
   ) {
     insert_invoice(
       objects: {
@@ -521,6 +527,7 @@ const CREATE_ONE = gql`
         invoice_bookings: { data: $bookings }
         intended_start_of_bookings: $intended_start_of_bookings
         intended_end_of_bookings: $intended_end_of_bookings
+        when_begins_to_exist: $when_begins_to_exist
       }
     ) {
       returning {
@@ -528,6 +535,7 @@ const CREATE_ONE = gql`
         archived
         reportable
         deleted
+        when_begins_to_exist
         id
         date
         intended_start_of_bookings
@@ -1350,7 +1358,8 @@ export const useInvoicesOfClient = (
       reify: (info: InitInvoicesQuery, kooptian: Kooptian) => {
         const invoices = mapToInvoiceStubs(info, alerter)
         return {
-          invoices: invoices.filter((i) => includeDeleted || !i.deleted),
+          // need to filter on doesExist because the subscription doesn't check when_begins_to_exist
+          invoices: invoices.filter((i) => includeDeleted || doesExist(i)),
           kooptian,
         }
       },
@@ -1374,7 +1383,8 @@ export const useInvoices = (includeDeleted?: "includeDeleted"): KtgResult<Koopti
       reify: (info: InitInvoicesQuery, kooptian: Kooptian) => {
         const invoices = mapToInvoiceStubs(info, alerter)
         return {
-          invoices: invoices.filter((i) => includeDeleted || !i.deleted),
+          // need to filter on doesExist because the subscription doesn't check when_begins_to_exist
+          invoices: invoices.filter((i) => includeDeleted || doesExist(i)),
           kooptian,
         }
       },

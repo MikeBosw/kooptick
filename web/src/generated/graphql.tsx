@@ -28349,6 +28349,7 @@ export type InitInvoicesQuery = {
     readonly archived: boolean
     readonly reportable: boolean
     readonly deleted: boolean
+    readonly when_begins_to_exist?: any | null
     readonly id: any
     readonly date: any
     readonly intended_start_of_bookings?: any | null
@@ -28419,6 +28420,7 @@ export type StreamInvoicesSubscription = {
     readonly archived: boolean
     readonly reportable: boolean
     readonly deleted: boolean
+    readonly when_begins_to_exist?: any | null
     readonly id: any
     readonly date: any
     readonly intended_start_of_bookings?: any | null
@@ -28489,6 +28491,7 @@ export type GetInvoiceQuery = {
     readonly archived: boolean
     readonly reportable: boolean
     readonly deleted: boolean
+    readonly when_begins_to_exist?: any | null
     readonly id: any
     readonly date: any
     readonly intended_start_of_bookings?: any | null
@@ -28635,6 +28638,7 @@ export type StreamInvoiceSubscription = {
     readonly archived: boolean
     readonly reportable: boolean
     readonly deleted: boolean
+    readonly when_begins_to_exist?: any | null
     readonly id: any
     readonly date: any
     readonly intended_start_of_bookings?: any | null
@@ -28776,6 +28780,7 @@ export type CreateInvoiceMutationVariables = Exact<{
   bookings: ReadonlyArray<InvoiceBookingInsertInput> | InvoiceBookingInsertInput
   intended_start_of_bookings: Scalars["timestamptz"]
   intended_end_of_bookings: Scalars["timestamptz"]
+  when_begins_to_exist?: InputMaybe<Scalars["timestamptz"]>
 }>
 
 export type CreateInvoiceMutation = {
@@ -28788,6 +28793,7 @@ export type CreateInvoiceMutation = {
       readonly archived: boolean
       readonly reportable: boolean
       readonly deleted: boolean
+      readonly when_begins_to_exist?: any | null
       readonly id: any
       readonly date: any
       readonly intended_start_of_bookings?: any | null
@@ -29552,6 +29558,7 @@ export type InitInvoicesHeavyQuery = {
     readonly archived: boolean
     readonly reportable: boolean
     readonly deleted: boolean
+    readonly when_begins_to_exist?: any | null
     readonly id: any
     readonly date: any
     readonly intended_start_of_bookings?: any | null
@@ -29699,6 +29706,7 @@ export type StreamInvoicesHeavySubscription = {
     readonly archived: boolean
     readonly reportable: boolean
     readonly deleted: boolean
+    readonly when_begins_to_exist?: any | null
     readonly id: any
     readonly date: any
     readonly intended_start_of_bookings?: any | null
@@ -31920,6 +31928,7 @@ export const InitInvoicesDocument = gql`
       archived
       reportable
       deleted
+      when_begins_to_exist
       id
       date
       intended_start_of_bookings
@@ -32023,6 +32032,7 @@ export const StreamInvoicesDocument = gql`
       archived
       reportable
       deleted
+      when_begins_to_exist
       id
       date
       intended_start_of_bookings
@@ -32116,6 +32126,7 @@ export const GetInvoiceDocument = gql`
       archived
       reportable
       deleted
+      when_begins_to_exist
       id
       date
       intended_start_of_bookings
@@ -32279,6 +32290,7 @@ export const StreamInvoiceDocument = gql`
       archived
       reportable
       deleted
+      when_begins_to_exist
       id
       date
       intended_start_of_bookings
@@ -32441,6 +32453,7 @@ export const CreateInvoiceDocument = gql`
     $bookings: [invoice_booking_insert_input!]!
     $intended_start_of_bookings: timestamptz!
     $intended_end_of_bookings: timestamptz!
+    $when_begins_to_exist: timestamptz
   ) {
     insert_invoice(
       objects: {
@@ -32451,6 +32464,7 @@ export const CreateInvoiceDocument = gql`
         invoice_bookings: { data: $bookings }
         intended_start_of_bookings: $intended_start_of_bookings
         intended_end_of_bookings: $intended_end_of_bookings
+        when_begins_to_exist: $when_begins_to_exist
       }
     ) {
       returning {
@@ -32458,6 +32472,7 @@ export const CreateInvoiceDocument = gql`
         archived
         reportable
         deleted
+        when_begins_to_exist
         id
         date
         intended_start_of_bookings
@@ -32605,6 +32620,7 @@ export type CreateInvoiceMutationFn = Apollo.MutationFunction<
  *      bookings: // value for 'bookings'
  *      intended_start_of_bookings: // value for 'intended_start_of_bookings'
  *      intended_end_of_bookings: // value for 'intended_end_of_bookings'
+ *      when_begins_to_exist: // value for 'when_begins_to_exist'
  *   },
  * });
  */
@@ -34481,6 +34497,7 @@ export const InitInvoicesHeavyDocument = gql`
       archived
       reportable
       deleted
+      when_begins_to_exist
       id
       date
       intended_start_of_bookings
@@ -34666,6 +34683,7 @@ export const StreamInvoicesHeavyDocument = gql`
       archived
       reportable
       deleted
+      when_begins_to_exist
       id
       date
       intended_start_of_bookings

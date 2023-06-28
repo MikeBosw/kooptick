@@ -30,6 +30,7 @@ const invoiceEntityFromKtg = (i: InitInvoicesQuery["invoice"][0]): Invoice => ({
     ? moment(i.intended_start_of_bookings)
     : null,
   intendedEndOfBookings: i.intended_end_of_bookings ? moment(i.intended_end_of_bookings) : null,
+  whenBeginsToExist: i.when_begins_to_exist ? moment(i.when_begins_to_exist) : null,
 })
 
 export const invoiceFromKtg = (

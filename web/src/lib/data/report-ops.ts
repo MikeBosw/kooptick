@@ -16,6 +16,7 @@ import { KooptianInvoices } from "./invoice-ops"
 import { useAlerts } from "../alerts/alerts-context"
 import { useStream } from "./data-ops"
 import Kooptian from "../../entity/kooptian"
+import { doesExist } from "../../entity/invoice"
 
 const GET_INVOICES_IN_RANGE = gql`
   query GetInvoicesInRange($username: String!, $start: timestamptz!, $end: timestamptz!) {
@@ -112,6 +113,7 @@ const INIT_INVOICES_HEAVY = gql`
       archived
       reportable
       deleted
+      when_begins_to_exist
       id
       date
       intended_start_of_bookings
@@ -254,6 +256,7 @@ const STREAM_INVOICES_HEAVY = gql`
       archived
       reportable
       deleted
+      when_begins_to_exist
       id
       date
       intended_start_of_bookings
@@ -399,7 +402,8 @@ export const useInvoicesHeavy = (
       reify: (info: InitInvoicesHeavyQuery, kooptian: Kooptian) => {
         const invoices = mapToInvoices(info, alerter)
         return {
-          invoices: invoices.filter((i) => deleted === "includeDeleted" || !i.deleted),
+          // need to filter on doesExist because the subscription doesn't check when_begins_to_exist
+          invoices: invoices.filter((i) => deleted === "includeDeleted" || doesExist(i)),
           kooptian,
         }
       },

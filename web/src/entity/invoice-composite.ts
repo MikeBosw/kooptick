@@ -38,6 +38,7 @@ export const InvoiceCompositeMeta = entityMetaFactory<InvoiceComposite>(() => ({
     emails: { name: "Emails", contentType: "complex" },
     revision: { name: "Revision", contentType: "numeric" },
     deleted: { name: "Deleted" },
+    whenBeginsToExist: { name: "Will Exist as of", contentType: "timestamp" },
     reportable: { name: "Reportable" },
   },
 }))
