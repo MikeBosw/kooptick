@@ -150,6 +150,13 @@
     name: booking
     schema: public
   object_relationships:
+    - name: booking_invoice_schedule
+      using:
+        foreign_key_constraint_on:
+          column: booking_id
+          table:
+            name: booking_invoice_schedule
+            schema: public
     - name: hostfully_booking_lead_version
       using:
         manual_configuration:
@@ -202,22 +209,23 @@
     - role: kooptian
       permission:
         columns:
+          - duration
+          - end_ts
+          - guest_email
           - guest_first_name
           - guest_last_name
-          - status
+          - hostfully_lead_id
           - hostfully_lead_revision
+          - hostfully_order_id
           - hostfully_order_revision
+          - id
+          - named_fees_blob_id
+          - platform
+          - realty_id
           - realty_revision
           - revenue_cents
-          - duration
-          - named_fees_blob_id
-          - end_ts
           - start_ts
-          - hostfully_lead_id
-          - hostfully_order_id
-          - id
-          - realty_id
-          - platform
+          - status
         filter:
           realty_version:
             kooptian:
@@ -376,24 +384,25 @@
     - role: kooptian
       permission:
         columns:
-          - revision
-          - revision_ts
-          - id
-          - start_ts
+          - duration
           - end_ts
-          - realty_id
-          - hostfully_lead_id
-          - hostfully_order_id
-          - realty_revision
-          - hostfully_lead_revision
-          - hostfully_order_revision
-          - status
+          - guest_email
           - guest_first_name
           - guest_last_name
-          - revenue_cents
+          - hostfully_lead_id
+          - hostfully_lead_revision
+          - hostfully_order_id
+          - hostfully_order_revision
+          - id
           - named_fees_blob_id
           - platform
-          - duration
+          - realty_id
+          - realty_revision
+          - revenue_cents
+          - revision
+          - revision_ts
+          - start_ts
+          - status
         filter:
           realty_version:
             kooptian:
@@ -765,14 +774,15 @@
     - role: kooptian
       permission:
         columns:
-          - blob
-          - guest_first_name
-          - guest_last_name
-          - hostfully_id
-          - import_ts
           - revision
           - revision_ts
+          - hostfully_id
+          - blob
+          - import_ts
+          - guest_first_name
+          - guest_last_name
           - status
+          - guest_email
         filter:
           booking_versions:
             realty_version:

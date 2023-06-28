@@ -1,0 +1,4 @@
+-- Could not auto-generate a down migration.
+-- Please write an appropriate down migration for the SQL below:
+-- UPDATE hostfully_booking_lead SET guest_email = blob -> 'email' #>> '{}';
+-- UPDATE hostfully_booking_lead_revision SET guest_email = blob -> 'email' #>> '{}';

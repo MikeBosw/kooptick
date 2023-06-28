@@ -1210,12 +1210,16 @@ export type BlobUploadDownloadUrlUpdates = {
 /** bookings of a realty. As a best practice, do *not* add any columns that are intended for Kooptian modification. Instead, create a separate table for customizations. This data should come from Jooptick. This practice is best for both bookings and realties. If you *do* add a Kooptian-modifiable column, then be very careful to review upsert triggers and make sure they take into account when something is coming from JT and when from the Kooptian. */
 export type Booking = {
   readonly __typename?: "booking"
+  /** An object relationship */
+  readonly booking_invoice_schedule?: Maybe<BookingInvoiceSchedule>
   /** An array relationship */
   readonly booking_revisions: ReadonlyArray<BookingRevision>
   /** An aggregate relationship */
   readonly booking_revisions_aggregate: BookingRevisionAggregate
   readonly duration: Scalars["interval"]
   readonly end_ts: Scalars["timestamptz"]
+  /** Not currently populated. Use hostfully_booking_lead[_revision].guest_email for now. */
+  readonly guest_email?: Maybe<Scalars["String"]>
   readonly guest_first_name?: Maybe<Scalars["String"]>
   readonly guest_last_name?: Maybe<Scalars["String"]>
   /** An object relationship */
@@ -1365,10 +1369,12 @@ export type BookingBoolExp = {
   readonly _and?: InputMaybe<ReadonlyArray<BookingBoolExp>>
   readonly _not?: InputMaybe<BookingBoolExp>
   readonly _or?: InputMaybe<ReadonlyArray<BookingBoolExp>>
+  readonly booking_invoice_schedule?: InputMaybe<BookingInvoiceScheduleBoolExp>
   readonly booking_revisions?: InputMaybe<BookingRevisionBoolExp>
   readonly booking_revisions_aggregate?: InputMaybe<BookingRevisionAggregateBoolExp>
   readonly duration?: InputMaybe<IntervalComparisonExp>
   readonly end_ts?: InputMaybe<TimestamptzComparisonExp>
+  readonly guest_email?: InputMaybe<StringComparisonExp>
   readonly guest_first_name?: InputMaybe<StringComparisonExp>
   readonly guest_last_name?: InputMaybe<StringComparisonExp>
   readonly hostfully_booking_lead_version?: InputMaybe<HostfullyBookingLeadRevisionBoolExp>
@@ -1409,8 +1415,11 @@ export type BookingIncInput = {
 
 /** input type for inserting data into table "booking" */
 export type BookingInsertInput = {
+  readonly booking_invoice_schedule?: InputMaybe<BookingInvoiceScheduleObjRelInsertInput>
   readonly booking_revisions?: InputMaybe<BookingRevisionArrRelInsertInput>
   readonly end_ts?: InputMaybe<Scalars["timestamptz"]>
+  /** Not currently populated. Use hostfully_booking_lead[_revision].guest_email for now. */
+  readonly guest_email?: InputMaybe<Scalars["String"]>
   readonly guest_first_name?: InputMaybe<Scalars["String"]>
   readonly guest_last_name?: InputMaybe<Scalars["String"]>
   readonly hostfully_booking_lead_version?: InputMaybe<HostfullyBookingLeadRevisionObjRelInsertInput>
@@ -2134,6 +2143,8 @@ export type BookingInvoiceScheduleVarianceFields = {
 export type BookingMaxFields = {
   readonly __typename?: "booking_max_fields"
   readonly end_ts?: Maybe<Scalars["timestamptz"]>
+  /** Not currently populated. Use hostfully_booking_lead[_revision].guest_email for now. */
+  readonly guest_email?: Maybe<Scalars["String"]>
   readonly guest_first_name?: Maybe<Scalars["String"]>
   readonly guest_last_name?: Maybe<Scalars["String"]>
   readonly hostfully_lead_id?: Maybe<Scalars["uuid"]>
@@ -2154,6 +2165,8 @@ export type BookingMaxFields = {
 /** order by max() on columns of table "booking" */
 export type BookingMaxOrderBy = {
   readonly end_ts?: InputMaybe<OrderBy>
+  /** Not currently populated. Use hostfully_booking_lead[_revision].guest_email for now. */
+  readonly guest_email?: InputMaybe<OrderBy>
   readonly guest_first_name?: InputMaybe<OrderBy>
   readonly guest_last_name?: InputMaybe<OrderBy>
   readonly hostfully_lead_id?: InputMaybe<OrderBy>
@@ -2175,6 +2188,8 @@ export type BookingMaxOrderBy = {
 export type BookingMinFields = {
   readonly __typename?: "booking_min_fields"
   readonly end_ts?: Maybe<Scalars["timestamptz"]>
+  /** Not currently populated. Use hostfully_booking_lead[_revision].guest_email for now. */
+  readonly guest_email?: Maybe<Scalars["String"]>
   readonly guest_first_name?: Maybe<Scalars["String"]>
   readonly guest_last_name?: Maybe<Scalars["String"]>
   readonly hostfully_lead_id?: Maybe<Scalars["uuid"]>
@@ -2195,6 +2210,8 @@ export type BookingMinFields = {
 /** order by min() on columns of table "booking" */
 export type BookingMinOrderBy = {
   readonly end_ts?: InputMaybe<OrderBy>
+  /** Not currently populated. Use hostfully_booking_lead[_revision].guest_email for now. */
+  readonly guest_email?: InputMaybe<OrderBy>
   readonly guest_first_name?: InputMaybe<OrderBy>
   readonly guest_last_name?: InputMaybe<OrderBy>
   readonly hostfully_lead_id?: InputMaybe<OrderBy>
@@ -2237,9 +2254,11 @@ export type BookingOnConflict = {
 
 /** Ordering options when selecting data from "booking". */
 export type BookingOrderBy = {
+  readonly booking_invoice_schedule?: InputMaybe<BookingInvoiceScheduleOrderBy>
   readonly booking_revisions_aggregate?: InputMaybe<BookingRevisionAggregateOrderBy>
   readonly duration?: InputMaybe<OrderBy>
   readonly end_ts?: InputMaybe<OrderBy>
+  readonly guest_email?: InputMaybe<OrderBy>
   readonly guest_first_name?: InputMaybe<OrderBy>
   readonly guest_last_name?: InputMaybe<OrderBy>
   readonly hostfully_booking_lead_version?: InputMaybe<HostfullyBookingLeadRevisionOrderBy>
@@ -2273,6 +2292,7 @@ export type BookingRevision = {
   readonly booking: Booking
   readonly duration: Scalars["interval"]
   readonly end_ts: Scalars["timestamptz"]
+  readonly guest_email?: Maybe<Scalars["String"]>
   readonly guest_first_name?: Maybe<Scalars["String"]>
   readonly guest_last_name?: Maybe<Scalars["String"]>
   /** An object relationship */
@@ -2388,6 +2408,7 @@ export type BookingRevisionBoolExp = {
   readonly booking?: InputMaybe<BookingBoolExp>
   readonly duration?: InputMaybe<IntervalComparisonExp>
   readonly end_ts?: InputMaybe<TimestamptzComparisonExp>
+  readonly guest_email?: InputMaybe<StringComparisonExp>
   readonly guest_first_name?: InputMaybe<StringComparisonExp>
   readonly guest_last_name?: InputMaybe<StringComparisonExp>
   readonly hostfully_booking_lead_version?: InputMaybe<HostfullyBookingLeadRevisionBoolExp>
@@ -2430,6 +2451,7 @@ export type BookingRevisionInsertInput = {
   readonly booking?: InputMaybe<BookingObjRelInsertInput>
   readonly duration?: InputMaybe<Scalars["interval"]>
   readonly end_ts?: InputMaybe<Scalars["timestamptz"]>
+  readonly guest_email?: InputMaybe<Scalars["String"]>
   readonly guest_first_name?: InputMaybe<Scalars["String"]>
   readonly guest_last_name?: InputMaybe<Scalars["String"]>
   readonly hostfully_booking_lead_version?: InputMaybe<HostfullyBookingLeadRevisionObjRelInsertInput>
@@ -2456,6 +2478,7 @@ export type BookingRevisionInsertInput = {
 export type BookingRevisionMaxFields = {
   readonly __typename?: "booking_revision_max_fields"
   readonly end_ts?: Maybe<Scalars["timestamptz"]>
+  readonly guest_email?: Maybe<Scalars["String"]>
   readonly guest_first_name?: Maybe<Scalars["String"]>
   readonly guest_last_name?: Maybe<Scalars["String"]>
   readonly hostfully_lead_id?: Maybe<Scalars["uuid"]>
@@ -2477,6 +2500,7 @@ export type BookingRevisionMaxFields = {
 /** order by max() on columns of table "booking_revision" */
 export type BookingRevisionMaxOrderBy = {
   readonly end_ts?: InputMaybe<OrderBy>
+  readonly guest_email?: InputMaybe<OrderBy>
   readonly guest_first_name?: InputMaybe<OrderBy>
   readonly guest_last_name?: InputMaybe<OrderBy>
   readonly hostfully_lead_id?: InputMaybe<OrderBy>
@@ -2499,6 +2523,7 @@ export type BookingRevisionMaxOrderBy = {
 export type BookingRevisionMinFields = {
   readonly __typename?: "booking_revision_min_fields"
   readonly end_ts?: Maybe<Scalars["timestamptz"]>
+  readonly guest_email?: Maybe<Scalars["String"]>
   readonly guest_first_name?: Maybe<Scalars["String"]>
   readonly guest_last_name?: Maybe<Scalars["String"]>
   readonly hostfully_lead_id?: Maybe<Scalars["uuid"]>
@@ -2520,6 +2545,7 @@ export type BookingRevisionMinFields = {
 /** order by min() on columns of table "booking_revision" */
 export type BookingRevisionMinOrderBy = {
   readonly end_ts?: InputMaybe<OrderBy>
+  readonly guest_email?: InputMaybe<OrderBy>
   readonly guest_first_name?: InputMaybe<OrderBy>
   readonly guest_last_name?: InputMaybe<OrderBy>
   readonly hostfully_lead_id?: InputMaybe<OrderBy>
@@ -2566,6 +2592,7 @@ export type BookingRevisionOrderBy = {
   readonly booking?: InputMaybe<BookingOrderBy>
   readonly duration?: InputMaybe<OrderBy>
   readonly end_ts?: InputMaybe<OrderBy>
+  readonly guest_email?: InputMaybe<OrderBy>
   readonly guest_first_name?: InputMaybe<OrderBy>
   readonly guest_last_name?: InputMaybe<OrderBy>
   readonly hostfully_booking_lead_version?: InputMaybe<HostfullyBookingLeadRevisionOrderBy>
@@ -2600,6 +2627,8 @@ export enum BookingRevisionSelectColumn {
   Duration = "duration",
   /** column name */
   EndTs = "end_ts",
+  /** column name */
+  GuestEmail = "guest_email",
   /** column name */
   GuestFirstName = "guest_first_name",
   /** column name */
@@ -2638,6 +2667,7 @@ export enum BookingRevisionSelectColumn {
 export type BookingRevisionSetInput = {
   readonly duration?: InputMaybe<Scalars["interval"]>
   readonly end_ts?: InputMaybe<Scalars["timestamptz"]>
+  readonly guest_email?: InputMaybe<Scalars["String"]>
   readonly guest_first_name?: InputMaybe<Scalars["String"]>
   readonly guest_last_name?: InputMaybe<Scalars["String"]>
   readonly hostfully_lead_id?: InputMaybe<Scalars["uuid"]>
@@ -2725,6 +2755,7 @@ export type BookingRevisionStreamCursorInput = {
 export type BookingRevisionStreamCursorValueInput = {
   readonly duration?: InputMaybe<Scalars["interval"]>
   readonly end_ts?: InputMaybe<Scalars["timestamptz"]>
+  readonly guest_email?: InputMaybe<Scalars["String"]>
   readonly guest_first_name?: InputMaybe<Scalars["String"]>
   readonly guest_last_name?: InputMaybe<Scalars["String"]>
   readonly hostfully_lead_id?: InputMaybe<Scalars["uuid"]>
@@ -2768,6 +2799,8 @@ export enum BookingRevisionUpdateColumn {
   Duration = "duration",
   /** column name */
   EndTs = "end_ts",
+  /** column name */
+  GuestEmail = "guest_email",
   /** column name */
   GuestFirstName = "guest_first_name",
   /** column name */
@@ -2875,6 +2908,8 @@ export enum BookingSelectColumn {
   /** column name */
   EndTs = "end_ts",
   /** column name */
+  GuestEmail = "guest_email",
+  /** column name */
   GuestFirstName = "guest_first_name",
   /** column name */
   GuestLastName = "guest_last_name",
@@ -2907,6 +2942,8 @@ export enum BookingSelectColumn {
 /** input type for updating data in table "booking" */
 export type BookingSetInput = {
   readonly end_ts?: InputMaybe<Scalars["timestamptz"]>
+  /** Not currently populated. Use hostfully_booking_lead[_revision].guest_email for now. */
+  readonly guest_email?: InputMaybe<Scalars["String"]>
   readonly guest_first_name?: InputMaybe<Scalars["String"]>
   readonly guest_last_name?: InputMaybe<Scalars["String"]>
   readonly hostfully_lead_id?: InputMaybe<Scalars["uuid"]>
@@ -2987,6 +3024,8 @@ export type BookingStreamCursorInput = {
 export type BookingStreamCursorValueInput = {
   readonly duration?: InputMaybe<Scalars["interval"]>
   readonly end_ts?: InputMaybe<Scalars["timestamptz"]>
+  /** Not currently populated. Use hostfully_booking_lead[_revision].guest_email for now. */
+  readonly guest_email?: InputMaybe<Scalars["String"]>
   readonly guest_first_name?: InputMaybe<Scalars["String"]>
   readonly guest_last_name?: InputMaybe<Scalars["String"]>
   readonly hostfully_lead_id?: InputMaybe<Scalars["uuid"]>
@@ -3025,6 +3064,8 @@ export type BookingSumOrderBy = {
 export enum BookingUpdateColumn {
   /** column name */
   EndTs = "end_ts",
+  /** column name */
+  GuestEmail = "guest_email",
   /** column name */
   GuestFirstName = "guest_first_name",
   /** column name */
@@ -5736,6 +5777,7 @@ export type HostfullyBookingLead = {
   readonly bookings: ReadonlyArray<Booking>
   /** An aggregate relationship */
   readonly bookings_aggregate: BookingAggregate
+  readonly guest_email?: Maybe<Scalars["String"]>
   readonly guest_first_name?: Maybe<Scalars["String"]>
   readonly guest_last_name?: Maybe<Scalars["String"]>
   /** An object relationship */
@@ -5802,6 +5844,7 @@ export type HostfullyBookingLeadBoolExp = {
   readonly blob?: InputMaybe<JsonbComparisonExp>
   readonly bookings?: InputMaybe<BookingBoolExp>
   readonly bookings_aggregate?: InputMaybe<BookingAggregateBoolExp>
+  readonly guest_email?: InputMaybe<StringComparisonExp>
   readonly guest_first_name?: InputMaybe<StringComparisonExp>
   readonly guest_last_name?: InputMaybe<StringComparisonExp>
   readonly hostfully_booking_order?: InputMaybe<HostfullyBookingOrderBoolExp>
@@ -5837,6 +5880,7 @@ export type HostfullyBookingLeadDeleteKeyInput = {
 export type HostfullyBookingLeadInsertInput = {
   readonly blob?: InputMaybe<Scalars["jsonb"]>
   readonly bookings?: InputMaybe<BookingArrRelInsertInput>
+  readonly guest_email?: InputMaybe<Scalars["String"]>
   readonly guest_first_name?: InputMaybe<Scalars["String"]>
   readonly guest_last_name?: InputMaybe<Scalars["String"]>
   readonly hostfully_booking_order?: InputMaybe<HostfullyBookingOrderObjRelInsertInput>
@@ -5848,6 +5892,7 @@ export type HostfullyBookingLeadInsertInput = {
 /** aggregate max on columns */
 export type HostfullyBookingLeadMaxFields = {
   readonly __typename?: "hostfully_booking_lead_max_fields"
+  readonly guest_email?: Maybe<Scalars["String"]>
   readonly guest_first_name?: Maybe<Scalars["String"]>
   readonly guest_last_name?: Maybe<Scalars["String"]>
   readonly hostfully_id?: Maybe<Scalars["uuid"]>
@@ -5858,6 +5903,7 @@ export type HostfullyBookingLeadMaxFields = {
 /** aggregate min on columns */
 export type HostfullyBookingLeadMinFields = {
   readonly __typename?: "hostfully_booking_lead_min_fields"
+  readonly guest_email?: Maybe<Scalars["String"]>
   readonly guest_first_name?: Maybe<Scalars["String"]>
   readonly guest_last_name?: Maybe<Scalars["String"]>
   readonly hostfully_id?: Maybe<Scalars["uuid"]>
@@ -5892,6 +5938,7 @@ export type HostfullyBookingLeadOnConflict = {
 export type HostfullyBookingLeadOrderBy = {
   readonly blob?: InputMaybe<OrderBy>
   readonly bookings_aggregate?: InputMaybe<BookingAggregateOrderBy>
+  readonly guest_email?: InputMaybe<OrderBy>
   readonly guest_first_name?: InputMaybe<OrderBy>
   readonly guest_last_name?: InputMaybe<OrderBy>
   readonly hostfully_booking_order?: InputMaybe<HostfullyBookingOrderOrderBy>
@@ -5918,6 +5965,7 @@ export type HostfullyBookingLeadRevision = {
   readonly booking_versions: ReadonlyArray<BookingRevision>
   /** An aggregate relationship */
   readonly booking_versions_aggregate: BookingRevisionAggregate
+  readonly guest_email?: Maybe<Scalars["String"]>
   readonly guest_first_name?: Maybe<Scalars["String"]>
   readonly guest_last_name?: Maybe<Scalars["String"]>
   readonly hostfully_id: Scalars["uuid"]
@@ -5998,6 +6046,7 @@ export type HostfullyBookingLeadRevisionBoolExp = {
   readonly blob?: InputMaybe<JsonbComparisonExp>
   readonly booking_versions?: InputMaybe<BookingRevisionBoolExp>
   readonly booking_versions_aggregate?: InputMaybe<BookingRevisionAggregateBoolExp>
+  readonly guest_email?: InputMaybe<StringComparisonExp>
   readonly guest_first_name?: InputMaybe<StringComparisonExp>
   readonly guest_last_name?: InputMaybe<StringComparisonExp>
   readonly hostfully_id?: InputMaybe<UuidComparisonExp>
@@ -6037,6 +6086,7 @@ export type HostfullyBookingLeadRevisionIncInput = {
 export type HostfullyBookingLeadRevisionInsertInput = {
   readonly blob?: InputMaybe<Scalars["jsonb"]>
   readonly booking_versions?: InputMaybe<BookingRevisionArrRelInsertInput>
+  readonly guest_email?: InputMaybe<Scalars["String"]>
   readonly guest_first_name?: InputMaybe<Scalars["String"]>
   readonly guest_last_name?: InputMaybe<Scalars["String"]>
   readonly hostfully_id?: InputMaybe<Scalars["uuid"]>
@@ -6049,6 +6099,7 @@ export type HostfullyBookingLeadRevisionInsertInput = {
 /** aggregate max on columns */
 export type HostfullyBookingLeadRevisionMaxFields = {
   readonly __typename?: "hostfully_booking_lead_revision_max_fields"
+  readonly guest_email?: Maybe<Scalars["String"]>
   readonly guest_first_name?: Maybe<Scalars["String"]>
   readonly guest_last_name?: Maybe<Scalars["String"]>
   readonly hostfully_id?: Maybe<Scalars["uuid"]>
@@ -6061,6 +6112,7 @@ export type HostfullyBookingLeadRevisionMaxFields = {
 /** aggregate min on columns */
 export type HostfullyBookingLeadRevisionMinFields = {
   readonly __typename?: "hostfully_booking_lead_revision_min_fields"
+  readonly guest_email?: Maybe<Scalars["String"]>
   readonly guest_first_name?: Maybe<Scalars["String"]>
   readonly guest_last_name?: Maybe<Scalars["String"]>
   readonly hostfully_id?: Maybe<Scalars["uuid"]>
@@ -6097,6 +6149,7 @@ export type HostfullyBookingLeadRevisionOnConflict = {
 export type HostfullyBookingLeadRevisionOrderBy = {
   readonly blob?: InputMaybe<OrderBy>
   readonly booking_versions_aggregate?: InputMaybe<BookingRevisionAggregateOrderBy>
+  readonly guest_email?: InputMaybe<OrderBy>
   readonly guest_first_name?: InputMaybe<OrderBy>
   readonly guest_last_name?: InputMaybe<OrderBy>
   readonly hostfully_id?: InputMaybe<OrderBy>
@@ -6122,6 +6175,8 @@ export enum HostfullyBookingLeadRevisionSelectColumn {
   /** column name */
   Blob = "blob",
   /** column name */
+  GuestEmail = "guest_email",
+  /** column name */
   GuestFirstName = "guest_first_name",
   /** column name */
   GuestLastName = "guest_last_name",
@@ -6140,6 +6195,7 @@ export enum HostfullyBookingLeadRevisionSelectColumn {
 /** input type for updating data in table "hostfully_booking_lead_revision" */
 export type HostfullyBookingLeadRevisionSetInput = {
   readonly blob?: InputMaybe<Scalars["jsonb"]>
+  readonly guest_email?: InputMaybe<Scalars["String"]>
   readonly guest_first_name?: InputMaybe<Scalars["String"]>
   readonly guest_last_name?: InputMaybe<Scalars["String"]>
   readonly hostfully_id?: InputMaybe<Scalars["uuid"]>
@@ -6178,6 +6234,7 @@ export type HostfullyBookingLeadRevisionStreamCursorInput = {
 /** Initial value of the column from where the streaming should start */
 export type HostfullyBookingLeadRevisionStreamCursorValueInput = {
   readonly blob?: InputMaybe<Scalars["jsonb"]>
+  readonly guest_email?: InputMaybe<Scalars["String"]>
   readonly guest_first_name?: InputMaybe<Scalars["String"]>
   readonly guest_last_name?: InputMaybe<Scalars["String"]>
   readonly hostfully_id?: InputMaybe<Scalars["uuid"]>
@@ -6197,6 +6254,8 @@ export type HostfullyBookingLeadRevisionSumFields = {
 export enum HostfullyBookingLeadRevisionUpdateColumn {
   /** column name */
   Blob = "blob",
+  /** column name */
+  GuestEmail = "guest_email",
   /** column name */
   GuestFirstName = "guest_first_name",
   /** column name */
@@ -6255,6 +6314,8 @@ export enum HostfullyBookingLeadSelectColumn {
   /** column name */
   Blob = "blob",
   /** column name */
+  GuestEmail = "guest_email",
+  /** column name */
   GuestFirstName = "guest_first_name",
   /** column name */
   GuestLastName = "guest_last_name",
@@ -6269,6 +6330,7 @@ export enum HostfullyBookingLeadSelectColumn {
 /** input type for updating data in table "hostfully_booking_lead" */
 export type HostfullyBookingLeadSetInput = {
   readonly blob?: InputMaybe<Scalars["jsonb"]>
+  readonly guest_email?: InputMaybe<Scalars["String"]>
   readonly guest_first_name?: InputMaybe<Scalars["String"]>
   readonly guest_last_name?: InputMaybe<Scalars["String"]>
   readonly hostfully_id?: InputMaybe<Scalars["uuid"]>
@@ -6287,6 +6349,7 @@ export type HostfullyBookingLeadStreamCursorInput = {
 /** Initial value of the column from where the streaming should start */
 export type HostfullyBookingLeadStreamCursorValueInput = {
   readonly blob?: InputMaybe<Scalars["jsonb"]>
+  readonly guest_email?: InputMaybe<Scalars["String"]>
   readonly guest_first_name?: InputMaybe<Scalars["String"]>
   readonly guest_last_name?: InputMaybe<Scalars["String"]>
   readonly hostfully_id?: InputMaybe<Scalars["uuid"]>
@@ -6298,6 +6361,8 @@ export type HostfullyBookingLeadStreamCursorValueInput = {
 export enum HostfullyBookingLeadUpdateColumn {
   /** column name */
   Blob = "blob",
+  /** column name */
+  GuestEmail = "guest_email",
   /** column name */
   GuestFirstName = "guest_first_name",
   /** column name */
