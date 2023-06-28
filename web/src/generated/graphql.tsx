@@ -27789,6 +27789,155 @@ export type StreamBlobStorageUrlsSubscription = {
   }>
 }
 
+export type InitChunkableBookingsQueryVariables = Exact<{
+  username: Scalars["String"]
+}>
+
+export type InitChunkableBookingsQuery = {
+  readonly __typename?: "query_root"
+  readonly booking: ReadonlyArray<{
+    readonly __typename?: "booking"
+    readonly id: any
+    readonly start_ts: any
+    readonly end_ts: any
+    readonly status?: string | null
+    readonly revenue_cents?: number | null
+    readonly platform: string
+    readonly hostfully_booking_lead_version?: {
+      readonly __typename?: "hostfully_booking_lead_revision"
+      readonly guest_email?: string | null
+    } | null
+    readonly booking_invoice_schedule?: {
+      readonly __typename?: "booking_invoice_schedule"
+      readonly repeatEvery: number
+      readonly repeatUnit: string
+      readonly whenFirstOccurrence: any
+    } | null
+    readonly named_fees_blob?: { readonly __typename?: "raw_json"; readonly blob: any } | null
+    readonly realty_version?: {
+      readonly __typename?: "realty_revision"
+      readonly id: any
+      readonly revision: number
+      readonly address: any
+      readonly name: string
+      readonly time_zone_id: string
+      readonly archived: boolean
+      readonly cleaningFeeCents?: number | null
+      readonly client?: {
+        readonly __typename?: "client_revision"
+        readonly id: any
+        readonly revision: number
+        readonly email: string
+        readonly first_name: string
+        readonly last_name: string
+        readonly phone_number: string
+        readonly management_rate?: any | null
+      } | null
+    } | null
+    readonly invoice_bookings: ReadonlyArray<{
+      readonly __typename?: "invoice_booking"
+      readonly invoice_series_id?: any | null
+      readonly invoice_version?: {
+        readonly __typename?: "invoice_revision"
+        readonly name: string
+        readonly invoice_series_id?: any | null
+        readonly id: any
+        readonly revision: number
+      } | null
+    }>
+  }>
+}
+
+export type StreamChunkableBookingsSubscriptionVariables = Exact<{
+  username: Scalars["String"]
+}>
+
+export type StreamChunkableBookingsSubscription = {
+  readonly __typename?: "subscription_root"
+  readonly booking: ReadonlyArray<{
+    readonly __typename?: "booking"
+    readonly id: any
+    readonly start_ts: any
+    readonly end_ts: any
+    readonly status?: string | null
+    readonly revenue_cents?: number | null
+    readonly platform: string
+    readonly hostfully_booking_lead_version?: {
+      readonly __typename?: "hostfully_booking_lead_revision"
+      readonly guest_email?: string | null
+    } | null
+    readonly booking_invoice_schedule?: {
+      readonly __typename?: "booking_invoice_schedule"
+      readonly repeatEvery: number
+      readonly repeatUnit: string
+      readonly whenFirstOccurrence: any
+    } | null
+    readonly named_fees_blob?: { readonly __typename?: "raw_json"; readonly blob: any } | null
+    readonly realty_version?: {
+      readonly __typename?: "realty_revision"
+      readonly id: any
+      readonly revision: number
+      readonly address: any
+      readonly name: string
+      readonly time_zone_id: string
+      readonly archived: boolean
+      readonly cleaningFeeCents?: number | null
+      readonly client?: {
+        readonly __typename?: "client_revision"
+        readonly id: any
+        readonly revision: number
+        readonly email: string
+        readonly first_name: string
+        readonly last_name: string
+        readonly phone_number: string
+        readonly management_rate?: any | null
+      } | null
+    } | null
+    readonly invoice_bookings: ReadonlyArray<{
+      readonly __typename?: "invoice_booking"
+      readonly invoice_series_id?: any | null
+      readonly invoice_version?: {
+        readonly __typename?: "invoice_revision"
+        readonly name: string
+        readonly invoice_series_id?: any | null
+        readonly id: any
+        readonly revision: number
+        readonly when_to_auto_send?: any | null
+      } | null
+    }>
+  }>
+}
+
+export type ChunkyInvoicesQueryVariables = Exact<{
+  username: Scalars["String"]
+}>
+
+export type ChunkyInvoicesQuery = {
+  readonly __typename?: "query_root"
+  readonly invoice: ReadonlyArray<{
+    readonly __typename?: "invoice"
+    readonly name: string
+    readonly invoice_series_id?: any | null
+    readonly id: any
+    readonly when_to_auto_send?: any | null
+    readonly when_begins_to_exist?: any | null
+    readonly invoice_bookings: ReadonlyArray<{
+      readonly __typename?: "invoice_booking"
+      readonly booking_version?: {
+        readonly __typename?: "booking_revision"
+        readonly id: any
+        readonly revision: number
+        readonly hostfully_booking_lead_version?: {
+          readonly __typename?: "hostfully_booking_lead_revision"
+          readonly guest_first_name?: string | null
+          readonly guest_last_name?: string | null
+          readonly guest_email?: string | null
+        } | null
+      } | null
+    }>
+  }>
+}
+
 export type InitFreshBookingsQueryVariables = Exact<{
   username: Scalars["String"]
   where?: InputMaybe<BookingBoolExp>
@@ -30352,6 +30501,288 @@ export type StreamBlobStorageUrlsSubscriptionHookResult = ReturnType<
 >
 export type StreamBlobStorageUrlsSubscriptionResult =
   Apollo.SubscriptionResult<StreamBlobStorageUrlsSubscription>
+export const InitChunkableBookingsDocument = gql`
+  query InitChunkableBookings($username: String!) {
+    booking(
+      where: {
+        duration: { _gte: "'28' days" }
+        status: { _nin: ["DECLINED", "BLOCKED", "CLOSED_HOLD"], _nlike: "%CANCEL%" }
+        hostfully_booking_order_version: { blob: { _is_null: false } }
+        realty_version: { kooptian: { username: { _eq: $username } } }
+      }
+    ) {
+      id
+      start_ts
+      end_ts
+      status
+      revenue_cents
+      hostfully_booking_lead_version {
+        guest_email
+      }
+      revenue_cents
+      platform
+      booking_invoice_schedule {
+        repeatEvery: repeat_every
+        repeatUnit: repeat_unit
+        whenFirstOccurrence: when_first_occurrence
+      }
+      named_fees_blob {
+        blob
+      }
+      realty_version {
+        id
+        revision
+        address
+        name
+        time_zone_id
+        archived
+        cleaningFeeCents
+        client {
+          id
+          revision
+          email
+          first_name
+          last_name
+          phone_number
+          management_rate
+        }
+      }
+      invoice_bookings(
+        where: {
+          deleted_from_invoice: { _eq: false }
+          invoice_version: { deleted: { _eq: false } }
+        }
+      ) {
+        invoice_series_id
+        invoice_version {
+          name
+          invoice_series_id
+          id
+          revision
+        }
+      }
+    }
+  }
+`
+
+/**
+ * __useInitChunkableBookingsQuery__
+ *
+ * To run a query within a React component, call `useInitChunkableBookingsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useInitChunkableBookingsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useInitChunkableBookingsQuery({
+ *   variables: {
+ *      username: // value for 'username'
+ *   },
+ * });
+ */
+export function useInitChunkableBookingsQuery(
+  baseOptions: Apollo.QueryHookOptions<
+    InitChunkableBookingsQuery,
+    InitChunkableBookingsQueryVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useQuery<InitChunkableBookingsQuery, InitChunkableBookingsQueryVariables>(
+    InitChunkableBookingsDocument,
+    options
+  )
+}
+export function useInitChunkableBookingsLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    InitChunkableBookingsQuery,
+    InitChunkableBookingsQueryVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useLazyQuery<InitChunkableBookingsQuery, InitChunkableBookingsQueryVariables>(
+    InitChunkableBookingsDocument,
+    options
+  )
+}
+export type InitChunkableBookingsQueryHookResult = ReturnType<typeof useInitChunkableBookingsQuery>
+export type InitChunkableBookingsLazyQueryHookResult = ReturnType<
+  typeof useInitChunkableBookingsLazyQuery
+>
+export type InitChunkableBookingsQueryResult = Apollo.QueryResult<
+  InitChunkableBookingsQuery,
+  InitChunkableBookingsQueryVariables
+>
+export const StreamChunkableBookingsDocument = gql`
+  subscription StreamChunkableBookings($username: String!) {
+    booking(
+      where: {
+        duration: { _gte: "'28' days" }
+        status: { _nin: ["DECLINED", "BLOCKED", "CLOSED_HOLD"], _nlike: "%CANCEL%" }
+        hostfully_booking_order_version: { blob: { _is_null: false } }
+        realty_version: { kooptian: { username: { _eq: $username } } }
+      }
+    ) {
+      id
+      start_ts
+      end_ts
+      status
+      revenue_cents
+      hostfully_booking_lead_version {
+        guest_email
+      }
+      revenue_cents
+      platform
+      booking_invoice_schedule {
+        repeatEvery: repeat_every
+        repeatUnit: repeat_unit
+        whenFirstOccurrence: when_first_occurrence
+      }
+      named_fees_blob {
+        blob
+      }
+      realty_version {
+        id
+        revision
+        address
+        name
+        time_zone_id
+        archived
+        cleaningFeeCents
+        client {
+          id
+          revision
+          email
+          first_name
+          last_name
+          phone_number
+          management_rate
+        }
+      }
+      invoice_bookings(
+        where: {
+          deleted_from_invoice: { _eq: false }
+          invoice_version: { deleted: { _eq: false } }
+        }
+      ) {
+        invoice_series_id
+        invoice_version {
+          name
+          invoice_series_id
+          id
+          revision
+          when_to_auto_send
+        }
+      }
+    }
+  }
+`
+
+/**
+ * __useStreamChunkableBookingsSubscription__
+ *
+ * To run a query within a React component, call `useStreamChunkableBookingsSubscription` and pass it any options that fit your needs.
+ * When your component renders, `useStreamChunkableBookingsSubscription` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the subscription, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useStreamChunkableBookingsSubscription({
+ *   variables: {
+ *      username: // value for 'username'
+ *   },
+ * });
+ */
+export function useStreamChunkableBookingsSubscription(
+  baseOptions: Apollo.SubscriptionHookOptions<
+    StreamChunkableBookingsSubscription,
+    StreamChunkableBookingsSubscriptionVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useSubscription<
+    StreamChunkableBookingsSubscription,
+    StreamChunkableBookingsSubscriptionVariables
+  >(StreamChunkableBookingsDocument, options)
+}
+export type StreamChunkableBookingsSubscriptionHookResult = ReturnType<
+  typeof useStreamChunkableBookingsSubscription
+>
+export type StreamChunkableBookingsSubscriptionResult =
+  Apollo.SubscriptionResult<StreamChunkableBookingsSubscription>
+export const ChunkyInvoicesDocument = gql`
+  query ChunkyInvoices($username: String!) {
+    invoice(
+      where: {
+        client_version: { kooptian: { username: { _eq: $username } } }
+        deleted: { _eq: false }
+        invoice_bookings: {
+          deleted_from_invoice: { _eq: false }
+          booking_version: { duration: { _gt: "28 days" } }
+        }
+      }
+    ) {
+      name
+      invoice_series_id
+      id
+      when_to_auto_send
+      when_begins_to_exist
+      invoice_bookings {
+        booking_version {
+          id
+          revision
+          hostfully_booking_lead_version {
+            guest_first_name
+            guest_last_name
+            guest_email
+          }
+        }
+      }
+    }
+  }
+`
+
+/**
+ * __useChunkyInvoicesQuery__
+ *
+ * To run a query within a React component, call `useChunkyInvoicesQuery` and pass it any options that fit your needs.
+ * When your component renders, `useChunkyInvoicesQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useChunkyInvoicesQuery({
+ *   variables: {
+ *      username: // value for 'username'
+ *   },
+ * });
+ */
+export function useChunkyInvoicesQuery(
+  baseOptions: Apollo.QueryHookOptions<ChunkyInvoicesQuery, ChunkyInvoicesQueryVariables>
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useQuery<ChunkyInvoicesQuery, ChunkyInvoicesQueryVariables>(
+    ChunkyInvoicesDocument,
+    options
+  )
+}
+export function useChunkyInvoicesLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<ChunkyInvoicesQuery, ChunkyInvoicesQueryVariables>
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useLazyQuery<ChunkyInvoicesQuery, ChunkyInvoicesQueryVariables>(
+    ChunkyInvoicesDocument,
+    options
+  )
+}
+export type ChunkyInvoicesQueryHookResult = ReturnType<typeof useChunkyInvoicesQuery>
+export type ChunkyInvoicesLazyQueryHookResult = ReturnType<typeof useChunkyInvoicesLazyQuery>
+export type ChunkyInvoicesQueryResult = Apollo.QueryResult<
+  ChunkyInvoicesQuery,
+  ChunkyInvoicesQueryVariables
+>
 export const InitFreshBookingsDocument = gql`
   query InitFreshBookings($username: String!, $where: booking_bool_exp = {}) {
     booking(
