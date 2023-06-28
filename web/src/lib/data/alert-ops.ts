@@ -68,7 +68,7 @@ export const useSendToAdmin = (
           kooptian_id: kooptian.id,
           topic: alert.topic || alert.message,
           detail,
-          severity: alert.severity === "error" ? 3 : 0,
+          severity: alert.severity === "error" ? 3 : alert.severity === "warning" ? 2 : 0,
           when_observed: new Date().toISOString(),
           worth_mentioning_even_if_benign: true,
         },

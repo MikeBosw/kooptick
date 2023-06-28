@@ -15,7 +15,7 @@ export type AlertState = {
   readonly alerter: Alerter
 }
 
-type Severity = "info" | "error"
+type Severity = "info" | "warning" | "error"
 
 let alerts: Alert[] = []
 
@@ -55,7 +55,7 @@ export class Alerter {
     this.sendToAdmin(key, message, "error", errorDetails)
   }
 
-  private sendToAdmin(
+  sendToAdmin(
     key: string,
     message: string,
     severity: Severity,
@@ -63,6 +63,8 @@ export class Alerter {
   ) {
     if (severity === "error") {
       console.error(key, { message, errorDetails })
+    } else if (severity === "warning") {
+      console.warn(key, { message, errorDetails })
     }
     if (this.adminAlertById.has(key)) {
       return

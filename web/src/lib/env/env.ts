@@ -1,3 +1,5 @@
+// do not import anything here unless you've gone and checked that it won't cause an import cycle
+
 export const IS_DEV = process.env.NEXT_PUBLIC_ENV === "dev"
 
 const IS_DEMO = process.env.NEXT_PUBLIC_IS_DEMO === "true"

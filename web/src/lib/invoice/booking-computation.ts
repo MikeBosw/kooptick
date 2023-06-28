@@ -15,7 +15,7 @@ import BookingValuation, {
   KooptianFee,
   RentalPlatform,
 } from "../../entity/booking-valuation"
-import { AlertError } from "../alerts/alerts"
+import { alerter, AlertError } from "../alerts/alerts"
 import Maths from "../math/maths"
 import JsonSafe from "../json-safe"
 import { be, beOrElse } from "../nulls"
@@ -311,12 +311,22 @@ export const bookingValuationCopy = (
     skipValidation === true || skipValidation === "skipValidation",
     placeholder ? "placeholder" : "non-placeholder"
   )
-  if (copy.netIncome.codeVersion !== valuation.netIncome.codeVersion) {
-    console.warn("code version changed on cloned booking valuation", {
-      args,
-      old: valuation.netIncome,
-      new: { ...getArg("netIncome") },
-    })
+  const oldCodeVersion = valuation.netIncome.codeVersion
+  const newCodeVersion = copy.netIncome.codeVersion
+  if (newCodeVersion !== oldCodeVersion) {
+    const direction = newCodeVersion <= (oldCodeVersion || 0) ? "downgraded" : "upgraded"
+    alerter().sendToAdmin(
+      `code version ${direction} on cloned ${
+        valuation.isDefault ? "default" : "non-default"
+      } booking valuation`,
+      `valuation id = ${valuation.id}, version went from ${oldCodeVersion} to ${newCodeVersion}`,
+      direction === "downgraded" ? "error" : "warning",
+      {
+        args,
+        old: valuation.netIncome,
+        new: { ...getArg("netIncome") },
+      }
+    )
   }
   return copy
 }

@@ -1,3 +1,5 @@
+// do not import anything here unless you've gone and checked that it won't cause an import cycle
+
 import { Env, IS_DEV } from "../env/env"
 
 const ALLOW_AUTH0_BYPASS = IS_DEV ? process.env.NEXT_PUBLIC_AUTH0_BYPASS === "true" : false
