@@ -202,21 +202,22 @@
     - role: kooptian
       permission:
         columns:
-          - end_ts
           - guest_first_name
           - guest_last_name
-          - hostfully_lead_id
+          - status
           - hostfully_lead_revision
-          - hostfully_order_id
           - hostfully_order_revision
-          - id
-          - named_fees_blob_id
-          - platform
-          - realty_id
           - realty_revision
           - revenue_cents
+          - duration
+          - named_fees_blob_id
+          - end_ts
           - start_ts
-          - status
+          - hostfully_lead_id
+          - hostfully_order_id
+          - id
+          - realty_id
+          - platform
         filter:
           realty_version:
             kooptian:
@@ -375,23 +376,24 @@
     - role: kooptian
       permission:
         columns:
-          - end_ts
-          - guest_first_name
-          - guest_last_name
-          - hostfully_lead_id
-          - hostfully_lead_revision
-          - hostfully_order_id
-          - hostfully_order_revision
-          - id
-          - named_fees_blob_id
-          - platform
-          - realty_id
-          - realty_revision
-          - revenue_cents
           - revision
           - revision_ts
+          - id
           - start_ts
+          - end_ts
+          - realty_id
+          - hostfully_lead_id
+          - hostfully_order_id
+          - realty_revision
+          - hostfully_lead_revision
+          - hostfully_order_revision
           - status
+          - guest_first_name
+          - guest_last_name
+          - revenue_cents
+          - named_fees_blob_id
+          - platform
+          - duration
         filter:
           realty_version:
             kooptian:
