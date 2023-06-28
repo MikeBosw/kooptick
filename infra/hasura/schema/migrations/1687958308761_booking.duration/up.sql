@@ -1,0 +1,1 @@
+ALTER TABLE booking ADD COLUMN duration INTERVAL GENERATED ALWAYS AS (end_ts - start_ts) STORED;

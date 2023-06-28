@@ -15,6 +15,7 @@ export type Scalars = {
   Float: number
   _int8: any
   _text: any
+  interval: any
   jsonb: any
   numeric: any
   timestamp: any
@@ -1213,6 +1214,7 @@ export type Booking = {
   readonly booking_revisions: ReadonlyArray<BookingRevision>
   /** An aggregate relationship */
   readonly booking_revisions_aggregate: BookingRevisionAggregate
+  readonly duration: Scalars["interval"]
   readonly end_ts: Scalars["timestamptz"]
   readonly guest_first_name?: Maybe<Scalars["String"]>
   readonly guest_last_name?: Maybe<Scalars["String"]>
@@ -1365,6 +1367,7 @@ export type BookingBoolExp = {
   readonly _or?: InputMaybe<ReadonlyArray<BookingBoolExp>>
   readonly booking_revisions?: InputMaybe<BookingRevisionBoolExp>
   readonly booking_revisions_aggregate?: InputMaybe<BookingRevisionAggregateBoolExp>
+  readonly duration?: InputMaybe<IntervalComparisonExp>
   readonly end_ts?: InputMaybe<TimestamptzComparisonExp>
   readonly guest_first_name?: InputMaybe<StringComparisonExp>
   readonly guest_last_name?: InputMaybe<StringComparisonExp>
@@ -2235,6 +2238,7 @@ export type BookingOnConflict = {
 /** Ordering options when selecting data from "booking". */
 export type BookingOrderBy = {
   readonly booking_revisions_aggregate?: InputMaybe<BookingRevisionAggregateOrderBy>
+  readonly duration?: InputMaybe<OrderBy>
   readonly end_ts?: InputMaybe<OrderBy>
   readonly guest_first_name?: InputMaybe<OrderBy>
   readonly guest_last_name?: InputMaybe<OrderBy>
@@ -2267,6 +2271,7 @@ export type BookingRevision = {
   readonly __typename?: "booking_revision"
   /** An object relationship */
   readonly booking: Booking
+  readonly duration: Scalars["interval"]
   readonly end_ts: Scalars["timestamptz"]
   readonly guest_first_name?: Maybe<Scalars["String"]>
   readonly guest_last_name?: Maybe<Scalars["String"]>
@@ -2381,6 +2386,7 @@ export type BookingRevisionBoolExp = {
   readonly _not?: InputMaybe<BookingRevisionBoolExp>
   readonly _or?: InputMaybe<ReadonlyArray<BookingRevisionBoolExp>>
   readonly booking?: InputMaybe<BookingBoolExp>
+  readonly duration?: InputMaybe<IntervalComparisonExp>
   readonly end_ts?: InputMaybe<TimestamptzComparisonExp>
   readonly guest_first_name?: InputMaybe<StringComparisonExp>
   readonly guest_last_name?: InputMaybe<StringComparisonExp>
@@ -2422,6 +2428,7 @@ export type BookingRevisionIncInput = {
 /** input type for inserting data into table "booking_revision" */
 export type BookingRevisionInsertInput = {
   readonly booking?: InputMaybe<BookingObjRelInsertInput>
+  readonly duration?: InputMaybe<Scalars["interval"]>
   readonly end_ts?: InputMaybe<Scalars["timestamptz"]>
   readonly guest_first_name?: InputMaybe<Scalars["String"]>
   readonly guest_last_name?: InputMaybe<Scalars["String"]>
@@ -2557,6 +2564,7 @@ export type BookingRevisionOnConflict = {
 /** Ordering options when selecting data from "booking_revision". */
 export type BookingRevisionOrderBy = {
   readonly booking?: InputMaybe<BookingOrderBy>
+  readonly duration?: InputMaybe<OrderBy>
   readonly end_ts?: InputMaybe<OrderBy>
   readonly guest_first_name?: InputMaybe<OrderBy>
   readonly guest_last_name?: InputMaybe<OrderBy>
@@ -2588,6 +2596,8 @@ export type BookingRevisionPkColumnsInput = {
 
 /** select columns of table "booking_revision" */
 export enum BookingRevisionSelectColumn {
+  /** column name */
+  Duration = "duration",
   /** column name */
   EndTs = "end_ts",
   /** column name */
@@ -2626,6 +2636,7 @@ export enum BookingRevisionSelectColumn {
 
 /** input type for updating data in table "booking_revision" */
 export type BookingRevisionSetInput = {
+  readonly duration?: InputMaybe<Scalars["interval"]>
   readonly end_ts?: InputMaybe<Scalars["timestamptz"]>
   readonly guest_first_name?: InputMaybe<Scalars["String"]>
   readonly guest_last_name?: InputMaybe<Scalars["String"]>
@@ -2712,6 +2723,7 @@ export type BookingRevisionStreamCursorInput = {
 
 /** Initial value of the column from where the streaming should start */
 export type BookingRevisionStreamCursorValueInput = {
+  readonly duration?: InputMaybe<Scalars["interval"]>
   readonly end_ts?: InputMaybe<Scalars["timestamptz"]>
   readonly guest_first_name?: InputMaybe<Scalars["String"]>
   readonly guest_last_name?: InputMaybe<Scalars["String"]>
@@ -2752,6 +2764,8 @@ export type BookingRevisionSumOrderBy = {
 
 /** update columns of table "booking_revision" */
 export enum BookingRevisionUpdateColumn {
+  /** column name */
+  Duration = "duration",
   /** column name */
   EndTs = "end_ts",
   /** column name */
@@ -2856,6 +2870,8 @@ export type BookingRevisionVarianceOrderBy = {
 
 /** select columns of table "booking" */
 export enum BookingSelectColumn {
+  /** column name */
+  Duration = "duration",
   /** column name */
   EndTs = "end_ts",
   /** column name */
@@ -2969,6 +2985,7 @@ export type BookingStreamCursorInput = {
 
 /** Initial value of the column from where the streaming should start */
 export type BookingStreamCursorValueInput = {
+  readonly duration?: InputMaybe<Scalars["interval"]>
   readonly end_ts?: InputMaybe<Scalars["timestamptz"]>
   readonly guest_first_name?: InputMaybe<Scalars["String"]>
   readonly guest_last_name?: InputMaybe<Scalars["String"]>
@@ -8820,6 +8837,19 @@ export type ImportRequestVarianceFields = {
 /** order by variance() on columns of table "import_request" */
 export type ImportRequestVarianceOrderBy = {
   readonly version?: InputMaybe<OrderBy>
+}
+
+/** Boolean expression to compare columns of type "interval". All fields are combined with logical 'AND'. */
+export type IntervalComparisonExp = {
+  readonly _eq?: InputMaybe<Scalars["interval"]>
+  readonly _gt?: InputMaybe<Scalars["interval"]>
+  readonly _gte?: InputMaybe<Scalars["interval"]>
+  readonly _in?: InputMaybe<ReadonlyArray<Scalars["interval"]>>
+  readonly _is_null?: InputMaybe<Scalars["Boolean"]>
+  readonly _lt?: InputMaybe<Scalars["interval"]>
+  readonly _lte?: InputMaybe<Scalars["interval"]>
+  readonly _neq?: InputMaybe<Scalars["interval"]>
+  readonly _nin?: InputMaybe<ReadonlyArray<Scalars["interval"]>>
 }
 
 /** an invoice for a client */
