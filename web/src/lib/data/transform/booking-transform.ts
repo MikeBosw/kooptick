@@ -1,4 +1,9 @@
-import { Booking as BookingKtg, Maybe, RawJson } from "../../../generated/graphql"
+import {
+  Booking as BookingKtg,
+  InitFreshBookingsQuery,
+  Maybe,
+  RawJson,
+} from "../../../generated/graphql"
 import Booking, { BookingMeta, REQUIRED_FEES } from "../../../entity/booking"
 import { tsToDateStr } from "../../time/time"
 
@@ -41,6 +46,13 @@ type BookingFromKtg = Pick<
   revision?: number
   revision_ts?: number
   named_fees_blob?: Maybe<Pick<RawJson, "blob">>
+  hostfully_booking_lead_version?:
+    | Pick<
+        NonNullable<InitFreshBookingsQuery["booking"][0]["hostfully_booking_lead_version"]>,
+        "guest_email"
+      >
+    | null
+    | undefined
 }
 
 const HOSTFULLY_BLOBLESSNESS_CUTOFF = new Date("2021-02-05T21:00:00.000000+00:00").getTime()
@@ -71,6 +83,8 @@ export const bookingFromKtg = (b: BookingFromKtg): Booking => {
   }
   const startTs = new Date(b.start_ts).getTime()
   const endTs = new Date(b.end_ts).getTime()
+  const guestEmailRaw = (b.hostfully_booking_lead_version?.guest_email || "").trim()
+  const guestEmail = (guestEmailRaw === "HIDDEN" ? undefined : guestEmailRaw) || null
   return {
     id: b.id,
     kind: "booking",
@@ -83,6 +97,7 @@ export const bookingFromKtg = (b: BookingFromKtg): Booking => {
     status: b.status || "UNKNOWN",
     name: `Booking from ${tsToDateStr(startTs)} to ${tsToDateStr(endTs)}`,
     guest: `${b.guest_first_name || ""} ${b.guest_last_name || ""}`.trim(),
+    guestEmail,
     // all Hostfully's bookings have date/time/status info, but not all have financial info
     hasFinancials,
     blob: {

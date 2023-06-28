@@ -42,6 +42,9 @@ const INIT_FRESH_BOOKINGS = gql`
       status
       guest_first_name
       guest_last_name
+      hostfully_booking_lead_version {
+        guest_email
+      }
       revenue_cents
       platform
       named_fees_blob {
@@ -90,6 +93,9 @@ const STREAM_FRESH_BOOKINGS = gql`
       status
       guest_first_name
       guest_last_name
+      hostfully_booking_lead_version {
+        guest_email
+      }
       revenue_cents
       platform
       named_fees_blob {

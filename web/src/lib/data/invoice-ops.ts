@@ -325,9 +325,10 @@ const QUERY_ONE = gql`
           hostfully_booking_lead_version {
             hostfully_id
             revision
-            status: blob(path: "status")
-            firstName: blob(path: "firstName")
-            lastName: blob(path: "lastName")
+            status
+            firstName: guest_first_name
+            lastName: guest_last_name
+            guest_email
           }
           hostfully_booking_order_version {
             hostfully_lead_id
@@ -457,9 +458,10 @@ const SUBSCRIBE_ONE = gql`
           hostfully_booking_lead_version {
             hostfully_id
             revision
-            status: blob(path: "status")
-            firstName: blob(path: "firstName")
-            lastName: blob(path: "lastName")
+            status
+            firstName: guest_first_name
+            lastName: guest_last_name
+            guest_email
           }
           hostfully_booking_order_version {
             hostfully_lead_id
@@ -608,9 +610,10 @@ const CREATE_ONE = gql`
             hostfully_booking_lead_version {
               hostfully_id
               revision
-              status: blob(path: "status")
-              firstName: blob(path: "firstName")
-              lastName: blob(path: "lastName")
+              status
+              firstName: guest_first_name
+              lastName: guest_last_name
+              guest_email
             }
             hostfully_booking_order_version {
               hostfully_lead_id

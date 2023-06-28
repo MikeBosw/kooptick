@@ -48,6 +48,9 @@ const INIT_REALTIES = gql`
         status
         guest_first_name
         guest_last_name
+        hostfully_booking_lead_version {
+          guest_email
+        }
         revenue_cents
         platform
         named_fees_blob {
@@ -89,6 +92,9 @@ const STREAM_REALTIES = gql`
         status
         guest_first_name
         guest_last_name
+        hostfully_booking_lead_version {
+          guest_email
+        }
         revenue_cents
         platform
         named_fees_blob {
@@ -162,6 +168,7 @@ const INIT_REALTIES_OF_CLIENT = gql`
           status
           guest_first_name
           guest_last_name
+          guest_email
         }
         hostfully_booking_order_version {
           hostfully_lead_id
@@ -220,6 +227,7 @@ const STREAM_REALTIES_OF_CLIENT = gql`
           status
           guest_first_name
           guest_last_name
+          guest_email
         }
         hostfully_booking_order_version {
           hostfully_lead_id

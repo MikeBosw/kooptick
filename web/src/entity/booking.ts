@@ -23,6 +23,7 @@ export interface HasBookingFields {
   readonly guestPaymentCentsImaginary: number
   readonly feeCentsByName: ReadonlyMap<string, number>
   readonly guest: string
+  readonly guestEmail: string | null
   readonly hasFinancials: boolean
   readonly platform: string
   readonly revision?: number
@@ -42,6 +43,7 @@ export const BookingMeta = entityMetaFactory<Booking>(() => ({
   fields: {
     name: { name: "Name" },
     guest: { name: "Guest" },
+    guestEmail: { name: "Guest Email" },
     startTs: { name: "Start", order: "desc" },
     endTs: { name: "End", order: "desc" },
     range: { name: "Dates", order: "desc", comparator: compareTimeRange },

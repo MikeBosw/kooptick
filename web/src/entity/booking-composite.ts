@@ -21,6 +21,7 @@ export const BookingCompositeMeta = entityMetaFactory<BookingComposite>(() => ({
   fields: {
     name: { name: "Name" },
     guest: { name: "Guest" },
+    guestEmail: { name: "Guest Email" },
     startTs: { name: "Start", order: "desc" },
     endTs: { name: "End", order: "desc" },
     range: { name: "Dates", order: "desc", comparator: compareTimeRange },
