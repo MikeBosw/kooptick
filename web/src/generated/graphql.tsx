@@ -2133,7 +2133,7 @@ export type BookingInvoiceScheduleVarianceFields = {
   readonly repeat_every?: Maybe<Scalars["Float"]>
 }
 
-/** For chunked bookings. Indicates which invoice series is/are associated with which chunked (multi-invoice, long-term) booking(s). Only one active association can exist for a given booking at one time. */
+/** For chunked bookings. Answers the question, "Do we already have an invoice series created for this booking?" A booking can only be actively associated with one invoice series at a time. ("Actively" associated as in active=true.) */
 export type BookingInvoiceSeries = {
   readonly __typename?: "booking_invoice_series"
   readonly active: Scalars["Boolean"]

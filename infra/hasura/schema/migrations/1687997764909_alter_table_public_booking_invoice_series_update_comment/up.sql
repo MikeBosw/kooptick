@@ -1,0 +1,1 @@
+comment on table "public"."booking_invoice_series" is E'For chunked bookings. Answers the question, "Do we already have an invoice series created for this booking?" A booking can only be actively associated with one series at a time (actively as in active=true).';
