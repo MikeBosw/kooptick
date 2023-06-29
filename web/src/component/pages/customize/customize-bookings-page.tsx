@@ -6,28 +6,99 @@ import { Card, CardContent, Collapse, Typography } from "@mui/material"
 import Gv from "../../grid/gv"
 import { BookingRealtyClient, useChunkableBookingStream } from "../../../lib/data/booking-chunk-ops"
 import EntityView from "../../entity-view/entity-view"
-import BookingRenderMeta from "../../entity-render/booking-render"
+import { Entity, entityMetaFactory } from "../../../entity/entity"
+import moment from "moment"
+import { Timestamp } from "../../../lib/typing/timestamp"
+import { RepeatUnitEnum } from "../../../generated/graphql"
+import Gh from "../../grid/gh"
+
+type InvoiceFrequency = {
+  every: number
+  unit: RepeatUnitEnum
+  whenFirstOccurrence: Timestamp
+}
+
+interface GuestInvoiceFrequency extends Entity<GuestInvoiceFrequency> {
+  readonly kind: "guest"
+  readonly id: string
+  readonly email: string
+  readonly name: string
+  readonly startTs: Timestamp
+  readonly endTs: Timestamp
+  readonly realty: string
+  readonly frequency: InvoiceFrequency
+}
+
+const GuestMeta = entityMetaFactory<GuestInvoiceFrequency>(() => ({
+  sort: ["email"],
+  kind: "booking",
+  words: {
+    singular: "guest",
+    plural: "guests",
+  },
+  fields: {
+    email: { name: "Guest" },
+    name: { name: "Name" },
+    startTs: { name: "Check-In", contentType: "timestamp" },
+    endTs: { name: "Check-Out", contentType: "timestamp" },
+    realty: { name: "Property" },
+    frequency: { name: "Frequency", contentType: "complex", modifiable: true },
+  },
+}))
 
 const BookingsChunkifyView: React.FunctionComponent<{
   data: readonly BookingRealtyClient[]
 }> = ({ data }) => {
   const isPlural = data?.length !== 1
+  const meta = GuestMeta.builder()
+    .withRender("frequency", (f) => (
+      <div>{`Every${f.every === 1 ? "" : f.every} ${f.unit}${f.every > 1 ? "s" : ""}`}</div>
+    ))
+    .build()
   return (
     <Gv>
-      <Typography variant={"body1"}>
-        {data?.length !== 0
-          ? `Please specify how often to send invoices to ${isPlural ? "each" : "this"} guest${
-            isPlural ? " below" : ""
-          }.`
-          : "You have no long-term bookings to be split up."}
-      </Typography>
+      <Gh>
+        <Typography variant={"body1"}>
+          {data?.length !== 0
+            ? `Please specify how often to send invoices for ${isPlural ? "each" : "this"} booking${
+              isPlural ? " below" : ""
+            }.`
+            : "You have no long-term bookings to be split up."}
+        </Typography>
+      </Gh>
       <EntityView
         embed
-        onRowClick={() => undefined}
-        fields={["guestEmail", "startTs", "endTs"]}
-        meta={BookingRenderMeta.create()}
+        onRowClick={(r) => console.log({ r })}
+        fields={["email", "startTs", "endTs", "realty", "frequency"]}
+        meta={meta}
         useStream={() => ({ data, loading: false })}
-        getEntities={() => data.map((b) => b.booking)}
+        getEntities={() =>
+          data.map((b) => {
+            const email = b.booking.guestEmail || ""
+            const name = b.booking.guest || ""
+            const startTs = b.booking.startTs
+            const endTs = b.booking.endTs
+            const realty = b.realty.name
+            const repeatEvery = b.schedule?.repeat_every || 1
+            const repeatUnit = (b.schedule?.repeat_unit || "month") as RepeatUnitEnum
+            const guest: GuestInvoiceFrequency = {
+              kind: "guest",
+              email,
+              name,
+              meta,
+              id: b.booking.id,
+              startTs,
+              endTs,
+              realty,
+              frequency: {
+                every: repeatEvery,
+                unit: repeatUnit,
+                whenFirstOccurrence: b.schedule?.when_first_occurrence || moment(startTs),
+              },
+            }
+            return guest
+          })
+        }
       />
       {data.map((value) => (
         <div key={value.booking.id}></div>
@@ -53,7 +124,9 @@ const CustomizeBookingsPage: React.FunctionComponent = () => {
             </Gv>
           </Collapse>
           <Collapse in={!!data}>
-            <BookingsChunkifyView data={data || []} />
+            <BookingsChunkifyView
+              data={(data || []).filter((b) => moment(b.booking.endTs).isAfter(moment()))}
+            />
           </Collapse>
         </CardContent>
       </Card>

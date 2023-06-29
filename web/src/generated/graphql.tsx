@@ -28045,6 +28045,8 @@ export type InitChunkableBookingsQuery = {
       readonly hostfully_id: any
       readonly revision: number
       readonly guest_email?: string | null
+      readonly guest_first_name?: string | null
+      readonly guest_last_name?: string | null
     } | null
     readonly named_fees_blob?: { readonly __typename?: "raw_json"; readonly blob: any } | null
     readonly realty_version?: {
@@ -28110,6 +28112,8 @@ export type StreamChunkableBookingsSubscription = {
       readonly hostfully_id: any
       readonly revision: number
       readonly guest_email?: string | null
+      readonly guest_first_name?: string | null
+      readonly guest_last_name?: string | null
     } | null
     readonly named_fees_blob?: { readonly __typename?: "raw_json"; readonly blob: any } | null
     readonly realty_version?: {
@@ -30780,6 +30784,8 @@ export const InitChunkableBookingsDocument = gql`
         hostfully_id
         revision
         guest_email
+        guest_first_name
+        guest_last_name
       }
       named_fees_blob {
         blob
@@ -30897,6 +30903,8 @@ export const StreamChunkableBookingsDocument = gql`
         hostfully_id
         revision
         guest_email
+        guest_first_name
+        guest_last_name
       }
       named_fees_blob {
         blob

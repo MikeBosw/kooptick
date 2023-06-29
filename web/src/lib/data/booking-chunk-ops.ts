@@ -31,6 +31,8 @@ const INIT_CHUNKABLE_BOOKINGS = gql`
         hostfully_id
         revision
         guest_email
+        guest_first_name
+        guest_last_name
       }
 
       named_fees_blob {
@@ -105,6 +107,8 @@ const STREAM_CHUNKABLE_BOOKINGS = gql`
         hostfully_id
         revision
         guest_email
+        guest_first_name
+        guest_last_name
       }
 
       named_fees_blob {
