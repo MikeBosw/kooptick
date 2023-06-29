@@ -193,7 +193,7 @@ const INIT_CHUNKY_INVOICES = gql`
   }
 `
 
-type BookingRealtyClient = {
+export type BookingRealtyClient = {
   readonly booking: Booking
   readonly realty: Realty
   readonly client: Client | null
