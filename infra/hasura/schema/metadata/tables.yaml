@@ -1437,20 +1437,22 @@
           - deleted_from_invoice
           - id
           - invoice_id
+          - invoice_series_id
           - starting_at_invoice_revision
   select_permissions:
     - role: kooptian
       permission:
         columns:
-          - booking_id
-          - booking_revision
-          - booking_valuation_id
-          - booking_valuation_revision
-          - chunk_position
           - deleted_from_invoice
+          - booking_revision
+          - booking_valuation_revision
+          - starting_at_invoice_revision
+          - booking_id
+          - booking_valuation_id
           - id
           - invoice_id
-          - starting_at_invoice_revision
+          - invoice_series_id
+          - chunk_position
         filter:
           invoice_version:
             client:

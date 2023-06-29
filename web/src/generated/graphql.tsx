@@ -10433,7 +10433,7 @@ export type InvoiceBooking = {
   /** An aggregate relationship */
   readonly invoice_booking_revisions_aggregate: InvoiceBookingRevisionAggregate
   readonly invoice_id: Scalars["uuid"]
-  /** Although this field is already specified (indirectly) via the invoice id, we include it redundantly here in order to enforce the constraint that no one booking in the same series includes the same chunk_position twice. */
+  /** Although this field is already specified (indirectly) via the invoice id, we include it redundantly here in order to enforce the constraint that no one booking in the same series include the same chunk_position twice. */
   readonly invoice_series_id?: Maybe<Scalars["uuid"]>
   /** An object relationship */
   readonly invoice_version?: Maybe<InvoiceRevision>
@@ -10610,7 +10610,7 @@ export type InvoiceBookingInsertInput = {
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_booking_revisions?: InputMaybe<InvoiceBookingRevisionArrRelInsertInput>
   readonly invoice_id?: InputMaybe<Scalars["uuid"]>
-  /** Although this field is already specified (indirectly) via the invoice id, we include it redundantly here in order to enforce the constraint that no one booking in the same series includes the same chunk_position twice. */
+  /** Although this field is already specified (indirectly) via the invoice id, we include it redundantly here in order to enforce the constraint that no one booking in the same series include the same chunk_position twice. */
   readonly invoice_series_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_version?: InputMaybe<InvoiceRevisionObjRelInsertInput>
   readonly starting_at_invoice_revision?: InputMaybe<Scalars["Int"]>
@@ -10627,7 +10627,7 @@ export type InvoiceBookingMaxFields = {
   readonly chunk_position?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly invoice_id?: Maybe<Scalars["uuid"]>
-  /** Although this field is already specified (indirectly) via the invoice id, we include it redundantly here in order to enforce the constraint that no one booking in the same series includes the same chunk_position twice. */
+  /** Although this field is already specified (indirectly) via the invoice id, we include it redundantly here in order to enforce the constraint that no one booking in the same series include the same chunk_position twice. */
   readonly invoice_series_id?: Maybe<Scalars["uuid"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Int"]>
 }
@@ -10642,7 +10642,7 @@ export type InvoiceBookingMaxOrderBy = {
   readonly chunk_position?: InputMaybe<OrderBy>
   readonly id?: InputMaybe<OrderBy>
   readonly invoice_id?: InputMaybe<OrderBy>
-  /** Although this field is already specified (indirectly) via the invoice id, we include it redundantly here in order to enforce the constraint that no one booking in the same series includes the same chunk_position twice. */
+  /** Although this field is already specified (indirectly) via the invoice id, we include it redundantly here in order to enforce the constraint that no one booking in the same series include the same chunk_position twice. */
   readonly invoice_series_id?: InputMaybe<OrderBy>
   readonly starting_at_invoice_revision?: InputMaybe<OrderBy>
 }
@@ -10658,7 +10658,7 @@ export type InvoiceBookingMinFields = {
   readonly chunk_position?: Maybe<Scalars["Int"]>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly invoice_id?: Maybe<Scalars["uuid"]>
-  /** Although this field is already specified (indirectly) via the invoice id, we include it redundantly here in order to enforce the constraint that no one booking in the same series includes the same chunk_position twice. */
+  /** Although this field is already specified (indirectly) via the invoice id, we include it redundantly here in order to enforce the constraint that no one booking in the same series include the same chunk_position twice. */
   readonly invoice_series_id?: Maybe<Scalars["uuid"]>
   readonly starting_at_invoice_revision?: Maybe<Scalars["Int"]>
 }
@@ -10673,7 +10673,7 @@ export type InvoiceBookingMinOrderBy = {
   readonly chunk_position?: InputMaybe<OrderBy>
   readonly id?: InputMaybe<OrderBy>
   readonly invoice_id?: InputMaybe<OrderBy>
-  /** Although this field is already specified (indirectly) via the invoice id, we include it redundantly here in order to enforce the constraint that no one booking in the same series includes the same chunk_position twice. */
+  /** Although this field is already specified (indirectly) via the invoice id, we include it redundantly here in order to enforce the constraint that no one booking in the same series include the same chunk_position twice. */
   readonly invoice_series_id?: InputMaybe<OrderBy>
   readonly starting_at_invoice_revision?: InputMaybe<OrderBy>
 }
@@ -11305,7 +11305,7 @@ export type InvoiceBookingSetInput = {
   readonly deleted_from_invoice?: InputMaybe<Scalars["Boolean"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_id?: InputMaybe<Scalars["uuid"]>
-  /** Although this field is already specified (indirectly) via the invoice id, we include it redundantly here in order to enforce the constraint that no one booking in the same series includes the same chunk_position twice. */
+  /** Although this field is already specified (indirectly) via the invoice id, we include it redundantly here in order to enforce the constraint that no one booking in the same series include the same chunk_position twice. */
   readonly invoice_series_id?: InputMaybe<Scalars["uuid"]>
   readonly starting_at_invoice_revision?: InputMaybe<Scalars["Int"]>
 }
@@ -11386,7 +11386,7 @@ export type InvoiceBookingStreamCursorValueInput = {
   readonly deleted_from_invoice?: InputMaybe<Scalars["Boolean"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_id?: InputMaybe<Scalars["uuid"]>
-  /** Although this field is already specified (indirectly) via the invoice id, we include it redundantly here in order to enforce the constraint that no one booking in the same series includes the same chunk_position twice. */
+  /** Although this field is already specified (indirectly) via the invoice id, we include it redundantly here in order to enforce the constraint that no one booking in the same series include the same chunk_position twice. */
   readonly invoice_series_id?: InputMaybe<Scalars["uuid"]>
   readonly starting_at_invoice_revision?: InputMaybe<Scalars["Int"]>
 }
