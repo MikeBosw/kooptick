@@ -462,6 +462,9 @@
                 _eq: X-Hasura-User-Id
         check: null
 - table:
+    name: chunked_booking_invoice_series_revision
+    schema: public
+- table:
     name: chunked_booking_schedule
     schema: public
   object_relationships:

@@ -3335,7 +3335,7 @@ export type BookingVarianceOrderBy = {
   readonly revenue_cents?: InputMaybe<OrderBy>
 }
 
-/** Chunked bookings are bookings that are split across multiple invoices, also known as an invoice series. Answers the question, "Do we already have an invoice series created for this chunked booking?" A booking can only be actively (as in active=true) associated with one invoice series at a time. However, an invoice series can be actively associated with multiple chunked bookings. We also only allow one series, whether active or not, to be associated with a given chunked booking schedule at one time. The frontend should not be recreating entire series every time the Kooptian's mind changes about whether to use schedule A or schedule B. */
+/** Chunked bookings are bookings that are split across multiple invoices. Those invoices are known as an invoice series. This table answers the question, "Do we already have an invoice series created for this chunked booking?" A booking can only be actively (as in active=true) associated with one invoice series at a time. However, an invoice series can be actively associated with multiple chunked bookings. We also only allow one series, whether active or not, to be associated with a given chunked booking schedule at one time; the frontend should not be recreating entire series every time the Kooptian's mind changes about whether to use schedule A or schedule B. */
 export type ChunkedBookingInvoiceSeries = {
   readonly __typename?: "chunked_booking_invoice_series"
   readonly active: Scalars["Boolean"]
@@ -3458,6 +3458,261 @@ export type ChunkedBookingInvoiceSeriesOrderBy = {
 /** primary key columns input for table: chunked_booking_invoice_series */
 export type ChunkedBookingInvoiceSeriesPkColumnsInput = {
   readonly id: Scalars["uuid"]
+}
+
+/** Not referenced by any other table, just used to track the change history. */
+export type ChunkedBookingInvoiceSeriesRevision = {
+  readonly __typename?: "chunked_booking_invoice_series_revision"
+  readonly active: Scalars["Boolean"]
+  readonly booking_id: Scalars["uuid"]
+  readonly chunked_booking_schedule_id: Scalars["uuid"]
+  readonly id: Scalars["uuid"]
+  readonly invoice_series_id: Scalars["uuid"]
+  readonly revision: Scalars["Int"]
+  readonly revision_ts: Scalars["timestamptz"]
+}
+
+/** aggregated selection of "chunked_booking_invoice_series_revision" */
+export type ChunkedBookingInvoiceSeriesRevisionAggregate = {
+  readonly __typename?: "chunked_booking_invoice_series_revision_aggregate"
+  readonly aggregate?: Maybe<ChunkedBookingInvoiceSeriesRevisionAggregateFields>
+  readonly nodes: ReadonlyArray<ChunkedBookingInvoiceSeriesRevision>
+}
+
+/** aggregate fields of "chunked_booking_invoice_series_revision" */
+export type ChunkedBookingInvoiceSeriesRevisionAggregateFields = {
+  readonly __typename?: "chunked_booking_invoice_series_revision_aggregate_fields"
+  readonly avg?: Maybe<ChunkedBookingInvoiceSeriesRevisionAvgFields>
+  readonly count: Scalars["Int"]
+  readonly max?: Maybe<ChunkedBookingInvoiceSeriesRevisionMaxFields>
+  readonly min?: Maybe<ChunkedBookingInvoiceSeriesRevisionMinFields>
+  readonly stddev?: Maybe<ChunkedBookingInvoiceSeriesRevisionStddevFields>
+  readonly stddev_pop?: Maybe<ChunkedBookingInvoiceSeriesRevisionStddevPopFields>
+  readonly stddev_samp?: Maybe<ChunkedBookingInvoiceSeriesRevisionStddevSampFields>
+  readonly sum?: Maybe<ChunkedBookingInvoiceSeriesRevisionSumFields>
+  readonly var_pop?: Maybe<ChunkedBookingInvoiceSeriesRevisionVarPopFields>
+  readonly var_samp?: Maybe<ChunkedBookingInvoiceSeriesRevisionVarSampFields>
+  readonly variance?: Maybe<ChunkedBookingInvoiceSeriesRevisionVarianceFields>
+}
+
+/** aggregate fields of "chunked_booking_invoice_series_revision" */
+export type ChunkedBookingInvoiceSeriesRevisionAggregateFieldsCountArgs = {
+  columns?: InputMaybe<ReadonlyArray<ChunkedBookingInvoiceSeriesRevisionSelectColumn>>
+  distinct?: InputMaybe<Scalars["Boolean"]>
+}
+
+/** aggregate avg on columns */
+export type ChunkedBookingInvoiceSeriesRevisionAvgFields = {
+  readonly __typename?: "chunked_booking_invoice_series_revision_avg_fields"
+  readonly revision?: Maybe<Scalars["Float"]>
+}
+
+/** Boolean expression to filter rows from the table "chunked_booking_invoice_series_revision". All fields are combined with a logical 'AND'. */
+export type ChunkedBookingInvoiceSeriesRevisionBoolExp = {
+  readonly _and?: InputMaybe<ReadonlyArray<ChunkedBookingInvoiceSeriesRevisionBoolExp>>
+  readonly _not?: InputMaybe<ChunkedBookingInvoiceSeriesRevisionBoolExp>
+  readonly _or?: InputMaybe<ReadonlyArray<ChunkedBookingInvoiceSeriesRevisionBoolExp>>
+  readonly active?: InputMaybe<BooleanComparisonExp>
+  readonly booking_id?: InputMaybe<UuidComparisonExp>
+  readonly chunked_booking_schedule_id?: InputMaybe<UuidComparisonExp>
+  readonly id?: InputMaybe<UuidComparisonExp>
+  readonly invoice_series_id?: InputMaybe<UuidComparisonExp>
+  readonly revision?: InputMaybe<IntComparisonExp>
+  readonly revision_ts?: InputMaybe<TimestamptzComparisonExp>
+}
+
+/** unique or primary key constraints on table "chunked_booking_invoice_series_revision" */
+export enum ChunkedBookingInvoiceSeriesRevisionConstraint {
+  /** unique or primary key constraint on columns "id", "revision" */
+  ChunkedBookingInvoiceSeriesRevisionPkey = "chunked_booking_invoice_series_revision_pkey",
+}
+
+/** input type for incrementing numeric columns in table "chunked_booking_invoice_series_revision" */
+export type ChunkedBookingInvoiceSeriesRevisionIncInput = {
+  readonly revision?: InputMaybe<Scalars["Int"]>
+}
+
+/** input type for inserting data into table "chunked_booking_invoice_series_revision" */
+export type ChunkedBookingInvoiceSeriesRevisionInsertInput = {
+  readonly active?: InputMaybe<Scalars["Boolean"]>
+  readonly booking_id?: InputMaybe<Scalars["uuid"]>
+  readonly chunked_booking_schedule_id?: InputMaybe<Scalars["uuid"]>
+  readonly id?: InputMaybe<Scalars["uuid"]>
+  readonly invoice_series_id?: InputMaybe<Scalars["uuid"]>
+  readonly revision?: InputMaybe<Scalars["Int"]>
+  readonly revision_ts?: InputMaybe<Scalars["timestamptz"]>
+}
+
+/** aggregate max on columns */
+export type ChunkedBookingInvoiceSeriesRevisionMaxFields = {
+  readonly __typename?: "chunked_booking_invoice_series_revision_max_fields"
+  readonly booking_id?: Maybe<Scalars["uuid"]>
+  readonly chunked_booking_schedule_id?: Maybe<Scalars["uuid"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly invoice_series_id?: Maybe<Scalars["uuid"]>
+  readonly revision?: Maybe<Scalars["Int"]>
+  readonly revision_ts?: Maybe<Scalars["timestamptz"]>
+}
+
+/** aggregate min on columns */
+export type ChunkedBookingInvoiceSeriesRevisionMinFields = {
+  readonly __typename?: "chunked_booking_invoice_series_revision_min_fields"
+  readonly booking_id?: Maybe<Scalars["uuid"]>
+  readonly chunked_booking_schedule_id?: Maybe<Scalars["uuid"]>
+  readonly id?: Maybe<Scalars["uuid"]>
+  readonly invoice_series_id?: Maybe<Scalars["uuid"]>
+  readonly revision?: Maybe<Scalars["Int"]>
+  readonly revision_ts?: Maybe<Scalars["timestamptz"]>
+}
+
+/** response of any mutation on the table "chunked_booking_invoice_series_revision" */
+export type ChunkedBookingInvoiceSeriesRevisionMutationResponse = {
+  readonly __typename?: "chunked_booking_invoice_series_revision_mutation_response"
+  /** number of rows affected by the mutation */
+  readonly affected_rows: Scalars["Int"]
+  /** data from the rows affected by the mutation */
+  readonly returning: ReadonlyArray<ChunkedBookingInvoiceSeriesRevision>
+}
+
+/** on_conflict condition type for table "chunked_booking_invoice_series_revision" */
+export type ChunkedBookingInvoiceSeriesRevisionOnConflict = {
+  readonly constraint: ChunkedBookingInvoiceSeriesRevisionConstraint
+  readonly update_columns?: ReadonlyArray<ChunkedBookingInvoiceSeriesRevisionUpdateColumn>
+  readonly where?: InputMaybe<ChunkedBookingInvoiceSeriesRevisionBoolExp>
+}
+
+/** Ordering options when selecting data from "chunked_booking_invoice_series_revision". */
+export type ChunkedBookingInvoiceSeriesRevisionOrderBy = {
+  readonly active?: InputMaybe<OrderBy>
+  readonly booking_id?: InputMaybe<OrderBy>
+  readonly chunked_booking_schedule_id?: InputMaybe<OrderBy>
+  readonly id?: InputMaybe<OrderBy>
+  readonly invoice_series_id?: InputMaybe<OrderBy>
+  readonly revision?: InputMaybe<OrderBy>
+  readonly revision_ts?: InputMaybe<OrderBy>
+}
+
+/** primary key columns input for table: chunked_booking_invoice_series_revision */
+export type ChunkedBookingInvoiceSeriesRevisionPkColumnsInput = {
+  readonly id: Scalars["uuid"]
+  readonly revision: Scalars["Int"]
+}
+
+/** select columns of table "chunked_booking_invoice_series_revision" */
+export enum ChunkedBookingInvoiceSeriesRevisionSelectColumn {
+  /** column name */
+  Active = "active",
+  /** column name */
+  BookingId = "booking_id",
+  /** column name */
+  ChunkedBookingScheduleId = "chunked_booking_schedule_id",
+  /** column name */
+  Id = "id",
+  /** column name */
+  InvoiceSeriesId = "invoice_series_id",
+  /** column name */
+  Revision = "revision",
+  /** column name */
+  RevisionTs = "revision_ts",
+}
+
+/** input type for updating data in table "chunked_booking_invoice_series_revision" */
+export type ChunkedBookingInvoiceSeriesRevisionSetInput = {
+  readonly active?: InputMaybe<Scalars["Boolean"]>
+  readonly booking_id?: InputMaybe<Scalars["uuid"]>
+  readonly chunked_booking_schedule_id?: InputMaybe<Scalars["uuid"]>
+  readonly id?: InputMaybe<Scalars["uuid"]>
+  readonly invoice_series_id?: InputMaybe<Scalars["uuid"]>
+  readonly revision?: InputMaybe<Scalars["Int"]>
+  readonly revision_ts?: InputMaybe<Scalars["timestamptz"]>
+}
+
+/** aggregate stddev on columns */
+export type ChunkedBookingInvoiceSeriesRevisionStddevFields = {
+  readonly __typename?: "chunked_booking_invoice_series_revision_stddev_fields"
+  readonly revision?: Maybe<Scalars["Float"]>
+}
+
+/** aggregate stddev_pop on columns */
+export type ChunkedBookingInvoiceSeriesRevisionStddevPopFields = {
+  readonly __typename?: "chunked_booking_invoice_series_revision_stddev_pop_fields"
+  readonly revision?: Maybe<Scalars["Float"]>
+}
+
+/** aggregate stddev_samp on columns */
+export type ChunkedBookingInvoiceSeriesRevisionStddevSampFields = {
+  readonly __typename?: "chunked_booking_invoice_series_revision_stddev_samp_fields"
+  readonly revision?: Maybe<Scalars["Float"]>
+}
+
+/** Streaming cursor of the table "chunked_booking_invoice_series_revision" */
+export type ChunkedBookingInvoiceSeriesRevisionStreamCursorInput = {
+  /** Stream column input with initial value */
+  readonly initial_value: ChunkedBookingInvoiceSeriesRevisionStreamCursorValueInput
+  /** cursor ordering */
+  readonly ordering?: InputMaybe<CursorOrdering>
+}
+
+/** Initial value of the column from where the streaming should start */
+export type ChunkedBookingInvoiceSeriesRevisionStreamCursorValueInput = {
+  readonly active?: InputMaybe<Scalars["Boolean"]>
+  readonly booking_id?: InputMaybe<Scalars["uuid"]>
+  readonly chunked_booking_schedule_id?: InputMaybe<Scalars["uuid"]>
+  readonly id?: InputMaybe<Scalars["uuid"]>
+  readonly invoice_series_id?: InputMaybe<Scalars["uuid"]>
+  readonly revision?: InputMaybe<Scalars["Int"]>
+  readonly revision_ts?: InputMaybe<Scalars["timestamptz"]>
+}
+
+/** aggregate sum on columns */
+export type ChunkedBookingInvoiceSeriesRevisionSumFields = {
+  readonly __typename?: "chunked_booking_invoice_series_revision_sum_fields"
+  readonly revision?: Maybe<Scalars["Int"]>
+}
+
+/** update columns of table "chunked_booking_invoice_series_revision" */
+export enum ChunkedBookingInvoiceSeriesRevisionUpdateColumn {
+  /** column name */
+  Active = "active",
+  /** column name */
+  BookingId = "booking_id",
+  /** column name */
+  ChunkedBookingScheduleId = "chunked_booking_schedule_id",
+  /** column name */
+  Id = "id",
+  /** column name */
+  InvoiceSeriesId = "invoice_series_id",
+  /** column name */
+  Revision = "revision",
+  /** column name */
+  RevisionTs = "revision_ts",
+}
+
+export type ChunkedBookingInvoiceSeriesRevisionUpdates = {
+  /** increments the numeric columns with given value of the filtered values */
+  readonly _inc?: InputMaybe<ChunkedBookingInvoiceSeriesRevisionIncInput>
+  /** sets the columns of the filtered rows to the given values */
+  readonly _set?: InputMaybe<ChunkedBookingInvoiceSeriesRevisionSetInput>
+  /** filter the rows which have to be updated */
+  readonly where: ChunkedBookingInvoiceSeriesRevisionBoolExp
+}
+
+/** aggregate var_pop on columns */
+export type ChunkedBookingInvoiceSeriesRevisionVarPopFields = {
+  readonly __typename?: "chunked_booking_invoice_series_revision_var_pop_fields"
+  readonly revision?: Maybe<Scalars["Float"]>
+}
+
+/** aggregate var_samp on columns */
+export type ChunkedBookingInvoiceSeriesRevisionVarSampFields = {
+  readonly __typename?: "chunked_booking_invoice_series_revision_var_samp_fields"
+  readonly revision?: Maybe<Scalars["Float"]>
+}
+
+/** aggregate variance on columns */
+export type ChunkedBookingInvoiceSeriesRevisionVarianceFields = {
+  readonly __typename?: "chunked_booking_invoice_series_revision_variance_fields"
+  readonly revision?: Maybe<Scalars["Float"]>
 }
 
 /** select columns of table "chunked_booking_invoice_series" */
@@ -16429,6 +16684,10 @@ export type MutationRoot = {
   readonly delete_chunked_booking_invoice_series?: Maybe<ChunkedBookingInvoiceSeriesMutationResponse>
   /** delete single row from the table: "chunked_booking_invoice_series" */
   readonly delete_chunked_booking_invoice_series_by_pk?: Maybe<ChunkedBookingInvoiceSeries>
+  /** delete data from the table: "chunked_booking_invoice_series_revision" */
+  readonly delete_chunked_booking_invoice_series_revision?: Maybe<ChunkedBookingInvoiceSeriesRevisionMutationResponse>
+  /** delete single row from the table: "chunked_booking_invoice_series_revision" */
+  readonly delete_chunked_booking_invoice_series_revision_by_pk?: Maybe<ChunkedBookingInvoiceSeriesRevision>
   /** delete data from the table: "chunked_booking_schedule" */
   readonly delete_chunked_booking_schedule?: Maybe<ChunkedBookingScheduleMutationResponse>
   /** delete single row from the table: "chunked_booking_schedule" */
@@ -16647,6 +16906,10 @@ export type MutationRoot = {
   readonly insert_chunked_booking_invoice_series?: Maybe<ChunkedBookingInvoiceSeriesMutationResponse>
   /** insert a single row into the table: "chunked_booking_invoice_series" */
   readonly insert_chunked_booking_invoice_series_one?: Maybe<ChunkedBookingInvoiceSeries>
+  /** insert data into the table: "chunked_booking_invoice_series_revision" */
+  readonly insert_chunked_booking_invoice_series_revision?: Maybe<ChunkedBookingInvoiceSeriesRevisionMutationResponse>
+  /** insert a single row into the table: "chunked_booking_invoice_series_revision" */
+  readonly insert_chunked_booking_invoice_series_revision_one?: Maybe<ChunkedBookingInvoiceSeriesRevision>
   /** insert data into the table: "chunked_booking_schedule" */
   readonly insert_chunked_booking_schedule?: Maybe<ChunkedBookingScheduleMutationResponse>
   /** insert a single row into the table: "chunked_booking_schedule" */
@@ -16894,6 +17157,14 @@ export type MutationRoot = {
   /** update multiples rows of table: "chunked_booking_invoice_series" */
   readonly update_chunked_booking_invoice_series_many?: Maybe<
     ReadonlyArray<Maybe<ChunkedBookingInvoiceSeriesMutationResponse>>
+  >
+  /** update data of the table: "chunked_booking_invoice_series_revision" */
+  readonly update_chunked_booking_invoice_series_revision?: Maybe<ChunkedBookingInvoiceSeriesRevisionMutationResponse>
+  /** update single row of the table: "chunked_booking_invoice_series_revision" */
+  readonly update_chunked_booking_invoice_series_revision_by_pk?: Maybe<ChunkedBookingInvoiceSeriesRevision>
+  /** update multiples rows of table: "chunked_booking_invoice_series_revision" */
+  readonly update_chunked_booking_invoice_series_revision_many?: Maybe<
+    ReadonlyArray<Maybe<ChunkedBookingInvoiceSeriesRevisionMutationResponse>>
   >
   /** update data of the table: "chunked_booking_schedule" */
   readonly update_chunked_booking_schedule?: Maybe<ChunkedBookingScheduleMutationResponse>
@@ -17318,6 +17589,17 @@ export type MutationRootDeleteChunkedBookingInvoiceSeriesArgs = {
 /** mutation root */
 export type MutationRootDeleteChunkedBookingInvoiceSeriesByPkArgs = {
   id: Scalars["uuid"]
+}
+
+/** mutation root */
+export type MutationRootDeleteChunkedBookingInvoiceSeriesRevisionArgs = {
+  where: ChunkedBookingInvoiceSeriesRevisionBoolExp
+}
+
+/** mutation root */
+export type MutationRootDeleteChunkedBookingInvoiceSeriesRevisionByPkArgs = {
+  id: Scalars["uuid"]
+  revision: Scalars["Int"]
 }
 
 /** mutation root */
@@ -17897,6 +18179,18 @@ export type MutationRootInsertChunkedBookingInvoiceSeriesArgs = {
 export type MutationRootInsertChunkedBookingInvoiceSeriesOneArgs = {
   object: ChunkedBookingInvoiceSeriesInsertInput
   on_conflict?: InputMaybe<ChunkedBookingInvoiceSeriesOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertChunkedBookingInvoiceSeriesRevisionArgs = {
+  objects: ReadonlyArray<ChunkedBookingInvoiceSeriesRevisionInsertInput>
+  on_conflict?: InputMaybe<ChunkedBookingInvoiceSeriesRevisionOnConflict>
+}
+
+/** mutation root */
+export type MutationRootInsertChunkedBookingInvoiceSeriesRevisionOneArgs = {
+  object: ChunkedBookingInvoiceSeriesRevisionInsertInput
+  on_conflict?: InputMaybe<ChunkedBookingInvoiceSeriesRevisionOnConflict>
 }
 
 /** mutation root */
@@ -18625,6 +18919,25 @@ export type MutationRootUpdateChunkedBookingInvoiceSeriesByPkArgs = {
 /** mutation root */
 export type MutationRootUpdateChunkedBookingInvoiceSeriesManyArgs = {
   updates: ReadonlyArray<ChunkedBookingInvoiceSeriesUpdates>
+}
+
+/** mutation root */
+export type MutationRootUpdateChunkedBookingInvoiceSeriesRevisionArgs = {
+  _inc?: InputMaybe<ChunkedBookingInvoiceSeriesRevisionIncInput>
+  _set?: InputMaybe<ChunkedBookingInvoiceSeriesRevisionSetInput>
+  where: ChunkedBookingInvoiceSeriesRevisionBoolExp
+}
+
+/** mutation root */
+export type MutationRootUpdateChunkedBookingInvoiceSeriesRevisionByPkArgs = {
+  _inc?: InputMaybe<ChunkedBookingInvoiceSeriesRevisionIncInput>
+  _set?: InputMaybe<ChunkedBookingInvoiceSeriesRevisionSetInput>
+  pk_columns: ChunkedBookingInvoiceSeriesRevisionPkColumnsInput
+}
+
+/** mutation root */
+export type MutationRootUpdateChunkedBookingInvoiceSeriesRevisionManyArgs = {
+  updates: ReadonlyArray<ChunkedBookingInvoiceSeriesRevisionUpdates>
 }
 
 /** mutation root */
@@ -19934,6 +20247,12 @@ export type QueryRoot = {
   readonly chunked_booking_invoice_series_aggregate: ChunkedBookingInvoiceSeriesAggregate
   /** fetch data from the table: "chunked_booking_invoice_series" using primary key columns */
   readonly chunked_booking_invoice_series_by_pk?: Maybe<ChunkedBookingInvoiceSeries>
+  /** fetch data from the table: "chunked_booking_invoice_series_revision" */
+  readonly chunked_booking_invoice_series_revision: ReadonlyArray<ChunkedBookingInvoiceSeriesRevision>
+  /** fetch aggregated fields from the table: "chunked_booking_invoice_series_revision" */
+  readonly chunked_booking_invoice_series_revision_aggregate: ChunkedBookingInvoiceSeriesRevisionAggregate
+  /** fetch data from the table: "chunked_booking_invoice_series_revision" using primary key columns */
+  readonly chunked_booking_invoice_series_revision_by_pk?: Maybe<ChunkedBookingInvoiceSeriesRevision>
   /** fetch data from the table: "chunked_booking_schedule" */
   readonly chunked_booking_schedule: ReadonlyArray<ChunkedBookingSchedule>
   /** fetch aggregated fields from the table: "chunked_booking_schedule" */
@@ -20385,6 +20704,27 @@ export type QueryRootChunkedBookingInvoiceSeriesAggregateArgs = {
 
 export type QueryRootChunkedBookingInvoiceSeriesByPkArgs = {
   id: Scalars["uuid"]
+}
+
+export type QueryRootChunkedBookingInvoiceSeriesRevisionArgs = {
+  distinct_on?: InputMaybe<ReadonlyArray<ChunkedBookingInvoiceSeriesRevisionSelectColumn>>
+  limit?: InputMaybe<Scalars["Int"]>
+  offset?: InputMaybe<Scalars["Int"]>
+  order_by?: InputMaybe<ReadonlyArray<ChunkedBookingInvoiceSeriesRevisionOrderBy>>
+  where?: InputMaybe<ChunkedBookingInvoiceSeriesRevisionBoolExp>
+}
+
+export type QueryRootChunkedBookingInvoiceSeriesRevisionAggregateArgs = {
+  distinct_on?: InputMaybe<ReadonlyArray<ChunkedBookingInvoiceSeriesRevisionSelectColumn>>
+  limit?: InputMaybe<Scalars["Int"]>
+  offset?: InputMaybe<Scalars["Int"]>
+  order_by?: InputMaybe<ReadonlyArray<ChunkedBookingInvoiceSeriesRevisionOrderBy>>
+  where?: InputMaybe<ChunkedBookingInvoiceSeriesRevisionBoolExp>
+}
+
+export type QueryRootChunkedBookingInvoiceSeriesRevisionByPkArgs = {
+  id: Scalars["uuid"]
+  revision: Scalars["Int"]
 }
 
 export type QueryRootChunkedBookingScheduleArgs = {
@@ -24255,6 +24595,14 @@ export type SubscriptionRoot = {
   readonly chunked_booking_invoice_series_aggregate: ChunkedBookingInvoiceSeriesAggregate
   /** fetch data from the table: "chunked_booking_invoice_series" using primary key columns */
   readonly chunked_booking_invoice_series_by_pk?: Maybe<ChunkedBookingInvoiceSeries>
+  /** fetch data from the table: "chunked_booking_invoice_series_revision" */
+  readonly chunked_booking_invoice_series_revision: ReadonlyArray<ChunkedBookingInvoiceSeriesRevision>
+  /** fetch aggregated fields from the table: "chunked_booking_invoice_series_revision" */
+  readonly chunked_booking_invoice_series_revision_aggregate: ChunkedBookingInvoiceSeriesRevisionAggregate
+  /** fetch data from the table: "chunked_booking_invoice_series_revision" using primary key columns */
+  readonly chunked_booking_invoice_series_revision_by_pk?: Maybe<ChunkedBookingInvoiceSeriesRevision>
+  /** fetch data from the table in a streaming manner: "chunked_booking_invoice_series_revision" */
+  readonly chunked_booking_invoice_series_revision_stream: ReadonlyArray<ChunkedBookingInvoiceSeriesRevision>
   /** fetch data from the table in a streaming manner: "chunked_booking_invoice_series" */
   readonly chunked_booking_invoice_series_stream: ReadonlyArray<ChunkedBookingInvoiceSeries>
   /** fetch data from the table: "chunked_booking_schedule" */
@@ -24848,6 +25196,33 @@ export type SubscriptionRootChunkedBookingInvoiceSeriesAggregateArgs = {
 
 export type SubscriptionRootChunkedBookingInvoiceSeriesByPkArgs = {
   id: Scalars["uuid"]
+}
+
+export type SubscriptionRootChunkedBookingInvoiceSeriesRevisionArgs = {
+  distinct_on?: InputMaybe<ReadonlyArray<ChunkedBookingInvoiceSeriesRevisionSelectColumn>>
+  limit?: InputMaybe<Scalars["Int"]>
+  offset?: InputMaybe<Scalars["Int"]>
+  order_by?: InputMaybe<ReadonlyArray<ChunkedBookingInvoiceSeriesRevisionOrderBy>>
+  where?: InputMaybe<ChunkedBookingInvoiceSeriesRevisionBoolExp>
+}
+
+export type SubscriptionRootChunkedBookingInvoiceSeriesRevisionAggregateArgs = {
+  distinct_on?: InputMaybe<ReadonlyArray<ChunkedBookingInvoiceSeriesRevisionSelectColumn>>
+  limit?: InputMaybe<Scalars["Int"]>
+  offset?: InputMaybe<Scalars["Int"]>
+  order_by?: InputMaybe<ReadonlyArray<ChunkedBookingInvoiceSeriesRevisionOrderBy>>
+  where?: InputMaybe<ChunkedBookingInvoiceSeriesRevisionBoolExp>
+}
+
+export type SubscriptionRootChunkedBookingInvoiceSeriesRevisionByPkArgs = {
+  id: Scalars["uuid"]
+  revision: Scalars["Int"]
+}
+
+export type SubscriptionRootChunkedBookingInvoiceSeriesRevisionStreamArgs = {
+  batch_size: Scalars["Int"]
+  cursor: ReadonlyArray<InputMaybe<ChunkedBookingInvoiceSeriesRevisionStreamCursorInput>>
+  where?: InputMaybe<ChunkedBookingInvoiceSeriesRevisionBoolExp>
 }
 
 export type SubscriptionRootChunkedBookingInvoiceSeriesStreamArgs = {
