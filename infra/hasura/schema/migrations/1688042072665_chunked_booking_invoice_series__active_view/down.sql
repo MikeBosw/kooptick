@@ -1,0 +1,10 @@
+-- Could not auto-generate a down migration.
+-- Please write an appropriate down migration for the SQL below:
+-- CREATE
+-- OR REPLACE VIEW "public"."chunked_booking_invoice_series__active_view" AS
+-- SELECT
+--   *
+-- FROM
+--   chunked_booking_invoice_series
+-- WHERE
+--   active;

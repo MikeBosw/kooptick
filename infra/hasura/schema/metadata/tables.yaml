@@ -150,6 +150,15 @@
     name: booking
     schema: public
   object_relationships:
+    - name: chunked_booking_invoice_series
+      using:
+        manual_configuration:
+          column_mapping:
+            id: booking_id
+          insertion_order: null
+          remote_table:
+            name: chunked_booking_invoice_series__active_view
+            schema: public
     - name: hostfully_booking_lead_version
       using:
         manual_configuration:
@@ -418,30 +427,42 @@
     - name: booking
       using:
         foreign_key_constraint_on: booking_id
-    - name: chunked_booking_schedule
-      using:
-        foreign_key_constraint_on: chunked_booking_schedule_id
     - name: invoice_series
       using:
         foreign_key_constraint_on: invoice_series_id
+    - name: repeat_unit_enum
+      using:
+        foreign_key_constraint_on: repeat_unit
   insert_permissions:
     - role: kooptian
       permission:
         check:
-          invoice_series:
-            kooptian:
-              username:
-                _eq: X-Hasura-User-Id
+          _and:
+            - invoice_series:
+                kooptian:
+                  username:
+                    _eq: X-Hasura-User-Id
+            - booking:
+                realty_version:
+                  kooptian:
+                    username:
+                      _eq: X-Hasura-User-Id
         columns:
-          - active
-          - booking_id
           - id
+          - booking_id
           - invoice_series_id
+          - active
+          - repeat_every
+          - repeat_unit
+          - when_first_occurrence
   select_permissions:
     - role: kooptian
       permission:
         columns:
           - active
+          - repeat_every
+          - repeat_unit
+          - when_first_occurrence
           - booking_id
           - id
           - invoice_series_id
@@ -455,6 +476,9 @@
       permission:
         columns:
           - active
+          - repeat_every
+          - repeat_unit
+          - when_first_occurrence
         filter:
           invoice_series:
             kooptian:
@@ -462,44 +486,64 @@
                 _eq: X-Hasura-User-Id
         check: null
 - table:
-    name: chunked_booking_invoice_series_revision
-    schema: public
-- table:
-    name: chunked_booking_schedule
+    name: chunked_booking_invoice_series__active_view
     schema: public
   object_relationships:
-    - name: kooptian
+    - name: booking
       using:
-        foreign_key_constraint_on: kooptian_id
+        manual_configuration:
+          column_mapping:
+            booking_id: id
+          insertion_order: null
+          remote_table:
+            name: booking
+            schema: public
+    - name: chunked_booking_invoice_series
+      using:
+        manual_configuration:
+          column_mapping:
+            id: id
+          insertion_order: null
+          remote_table:
+            name: chunked_booking_invoice_series
+            schema: public
+    - name: invoice_series
+      using:
+        manual_configuration:
+          column_mapping:
+            invoice_series_id: id
+          insertion_order: null
+          remote_table:
+            name: invoice_series
+            schema: public
     - name: repeat_unit_enum
       using:
-        foreign_key_constraint_on: repeat_unit
-  insert_permissions:
-    - role: kooptian
-      permission:
-        check:
-          kooptian:
-            username:
-              _eq: X-Hasura-User-Id
-        columns:
-          - id
-          - kooptian_id
-          - repeat_every
-          - repeat_unit
-          - when_first_occurrence
+        manual_configuration:
+          column_mapping:
+            repeat_unit: repeat_unit
+          insertion_order: null
+          remote_table:
+            name: repeat_unit
+            schema: public
   select_permissions:
     - role: kooptian
       permission:
         columns:
-          - id
-          - kooptian_id
+          - active
           - repeat_every
           - repeat_unit
           - when_first_occurrence
+          - booking_id
+          - id
+          - invoice_series_id
         filter:
-          kooptian:
-            username:
-              _eq: X-Hasura-User-Id
+          invoice_series:
+            kooptian:
+              username:
+                _eq: X-Hasura-User-Id
+- table:
+    name: chunked_booking_invoice_series_revision
+    schema: public
 - table:
     name: client
     schema: public

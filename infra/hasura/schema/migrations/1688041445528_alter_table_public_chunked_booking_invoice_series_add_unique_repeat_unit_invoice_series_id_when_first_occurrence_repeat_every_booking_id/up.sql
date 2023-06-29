@@ -1,0 +1,2 @@
+alter table "public"."chunked_booking_invoice_series" drop constraint "chunked_booking_invoice_series_invoice_series_id_repeat_every_r";
+alter table "public"."chunked_booking_invoice_series" add constraint "chunked_booking_invoice_series_repeat_unit_invoice_series_id_when_first_occurrence_repeat_every_booking_id_key" unique ("repeat_unit", "invoice_series_id", "when_first_occurrence", "repeat_every", "booking_id");

@@ -1,0 +1,1 @@
+alter table "public"."chunked_booking_invoice_series" add constraint "chunked_booking_invoice_series_chunked_booking_schedule_id_invoice_series_id_key" unique ("chunked_booking_schedule_id", "invoice_series_id");
