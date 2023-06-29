@@ -1,0 +1,1 @@
+comment on table "public"."chunked_booking_schedule" is E'For chunked bookings. The invoice frequency of chunked bookings, i.e., bookings that are split across multiple invoices. Displayed by the frontend so that the Kooptian can specify and review. Also tracked for debug purposes.';

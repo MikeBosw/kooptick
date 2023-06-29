@@ -1,0 +1,1 @@
+comment on table "public"."chunked_booking_schedule" is E'The frequency of a chunked booking\'s invoices, e.g., once every two weeks or once every month. Displayed by the frontend so that the Kooptian can specify and review. Also tracked for debug purposes. Chunked bookings are bookings that are split across multiple invoices. ';

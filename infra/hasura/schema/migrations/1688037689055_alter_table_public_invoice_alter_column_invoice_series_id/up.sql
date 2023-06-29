@@ -1,0 +1,1 @@
+comment on column "public"."invoice"."invoice_series_id" is E'Tracks the existence of a relationship between multiple invoices created in advance for the same recipient. Used for chunked bookings, i.e., bookings that are split across multiple invoices.';

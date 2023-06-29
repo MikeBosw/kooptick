@@ -1,0 +1,1 @@
+alter table "public"."invoice_booking" add constraint "chunk_position__invoice_series_id__both_null_or_neither" check ((chunk_position IS NULL AND invoice_series_id IS NULL) OR (chunk_position IS NOT NULL AND invoice_series_id IS NOT NULL));

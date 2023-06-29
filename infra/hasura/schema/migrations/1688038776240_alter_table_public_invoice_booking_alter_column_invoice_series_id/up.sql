@@ -1,0 +1,1 @@
+comment on column "public"."invoice_booking"."invoice_series_id" is E'Although this field is already indirectly specified via the invoice_id, we include it redundantly here in order to enforce the constraint that no one booking in the same series includes the same chunk_position twice.';

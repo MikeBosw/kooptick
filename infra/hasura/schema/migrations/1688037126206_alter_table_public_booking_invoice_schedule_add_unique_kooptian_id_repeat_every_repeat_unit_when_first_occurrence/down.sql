@@ -1,0 +1,1 @@
+alter table "public"."booking_invoice_schedule" drop constraint "booking_invoice_schedule_kooptian_id_repeat_every_repeat_unit_when_first_occurrence_key";

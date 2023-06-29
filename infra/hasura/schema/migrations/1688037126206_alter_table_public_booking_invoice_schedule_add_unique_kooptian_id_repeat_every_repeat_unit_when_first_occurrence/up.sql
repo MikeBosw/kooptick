@@ -1,0 +1,1 @@
+alter table "public"."booking_invoice_schedule" add constraint "booking_invoice_schedule_kooptian_id_repeat_every_repeat_unit_when_first_occurrence_key" unique ("kooptian_id", "repeat_every", "repeat_unit", "when_first_occurrence");

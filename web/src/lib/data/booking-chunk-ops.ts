@@ -32,11 +32,6 @@ const INIT_CHUNKABLE_BOOKINGS = gql`
       }
       revenue_cents
       platform
-      booking_invoice_schedule {
-        repeatEvery: repeat_every
-        repeatUnit: repeat_unit
-        whenFirstOccurrence: when_first_occurrence
-      }
       named_fees_blob {
         blob
       }
@@ -98,11 +93,6 @@ const STREAM_CHUNKABLE_BOOKINGS = gql`
       }
       revenue_cents
       platform
-      booking_invoice_schedule {
-        repeatEvery: repeat_every
-        repeatUnit: repeat_unit
-        whenFirstOccurrence: when_first_occurrence
-      }
       named_fees_blob {
         blob
       }

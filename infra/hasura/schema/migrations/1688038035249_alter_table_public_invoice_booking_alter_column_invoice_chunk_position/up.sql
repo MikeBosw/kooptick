@@ -1,0 +1,2 @@
+comment on column "public"."invoice_booking"."invoice_chunk_position" is E'Indicates which chunk of this booking is being included in this invoice, where the minimum is 1 and the maximum is the total number of chunks associated with invoice_chunk_batch_id. This column along with invoice_series_id allows a booking to be included bit by bit across multiple invoices. Immutable.';
+alter table "public"."invoice_booking" rename column "invoice_chunk_position" to "chunk_position";

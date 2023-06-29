@@ -1,0 +1,1 @@
+comment on table "public"."chunked_booking_invoice_series" is E'Answers the question, "Do we already have an invoice series created for this chunked booking?" A booking can only be actively associated with one invoice series at a time. ("Actively" associated as in active=true.) Chunked bookings are bookings that are split across multiple invoices.';
