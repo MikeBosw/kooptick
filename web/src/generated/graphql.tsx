@@ -13757,7 +13757,7 @@ export enum InvoiceSelectColumnInvoiceAggregateBoolExpBoolOrArgumentsColumns {
   Reportable = "reportable",
 }
 
-/** For chunked bookings. Represents a grouping of invoices. Lets us ensure that invoice.invoice_series_id and invoice_booking.invoice_series_id belong to the same set of ids. This table exists partly as a way to enable foreign key constraints that would otherwise be impossible to have added due to the lack of a unique index on invoice_series_id in invoice and invoice_booking. It is conceivable that one day a single invoice series include multiple chunked bookings. */
+/** For chunked bookings. Represents a grouping of invoices. Lets us ensure that invoice.invoice_series_id and invoice_booking.invoice_series_id belong to the same set of ids. This table exists partly as a way to enable foreign key constraints that would otherwise be impossible to have added due to the lack of a unique index on invoice_series_id where invoice_series_id appears in other tables. It is conceivable that one day a single invoice series include multiple chunked bookings. */
 export type InvoiceSeries = {
   readonly __typename?: "invoice_series"
   readonly id: Scalars["uuid"]
