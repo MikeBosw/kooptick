@@ -275,11 +275,12 @@
     - role: kooptian
       permission:
         columns:
-          - id
           - booking_id
+          - id
           - kooptian_id
           - repeat_every
           - repeat_unit
+          - when_first_occurrence
         filter:
           _and:
             - kooptian:
@@ -340,6 +341,53 @@
           kooptian:
             username:
               _eq: X-Hasura-User-Id
+- table:
+    name: booking_invoice_series
+    schema: public
+  object_relationships:
+    - name: booking
+      using:
+        foreign_key_constraint_on: booking_id
+    - name: invoice_series
+      using:
+        foreign_key_constraint_on: invoice_series_id
+  insert_permissions:
+    - role: kooptian
+      permission:
+        check:
+          invoice_series:
+            kooptian:
+              username:
+                _eq: X-Hasura-User-Id
+        columns:
+          - active
+          - booking_id
+          - id
+          - invoice_series_id
+  select_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - active
+          - booking_id
+          - id
+          - invoice_series_id
+        filter:
+          invoice_series:
+            kooptian:
+              username:
+                _eq: X-Hasura-User-Id
+  update_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - active
+        filter:
+          invoice_series:
+            kooptian:
+              username:
+                _eq: X-Hasura-User-Id
+        check: null
 - table:
     name: booking_revision
     schema: public
@@ -1795,12 +1843,31 @@
 - table:
     name: invoice_series
     schema: public
+  object_relationships:
+    - name: kooptian
+      using:
+        foreign_key_constraint_on: kooptian_id
   insert_permissions:
     - role: kooptian
       permission:
-        check: {}
+        check:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
         columns:
           - id
+          - kooptian_id
+  select_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - id
+          - kooptian_id
+          - when_created
+        filter:
+          kooptian:
+            username:
+              _eq: X-Hasura-User-Id
 - table:
     name: invoice_valuation
     schema: public

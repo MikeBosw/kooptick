@@ -1,0 +1,3 @@
+-- Could not auto-generate a down migration.
+-- Please write an appropriate down migration for the SQL below:
+-- CREATE UNIQUE INDEX booking_invoice_series__unique_active_booking ON booking_invoice_series(booking_id) where (active);
