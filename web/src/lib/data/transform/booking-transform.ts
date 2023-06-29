@@ -85,6 +85,8 @@ export const bookingFromKtg = (b: BookingFromKtg): Booking => {
   const endTs = new Date(b.end_ts).getTime()
   const guestEmailRaw = (b.hostfully_booking_lead_version?.guest_email || "").trim()
   const guestEmail = (guestEmailRaw === "HIDDEN" ? undefined : guestEmailRaw) || null
+  const guestFirstName = b.guest_first_name === "HIDDEN" ? undefined : b.guest_first_name
+  const guestLastName = b.guest_last_name === "HIDDEN" ? undefined : b.guest_last_name
   return {
     id: b.id,
     kind: "booking",
@@ -96,7 +98,7 @@ export const bookingFromKtg = (b: BookingFromKtg): Booking => {
     feeCentsByName,
     status: b.status || "UNKNOWN",
     name: `Booking from ${tsToDateStr(startTs)} to ${tsToDateStr(endTs)}`,
-    guest: `${b.guest_first_name || ""} ${b.guest_last_name || ""}`.trim(),
+    guest: `${guestFirstName || ""} ${guestLastName || ""}`.trim(),
     guestEmail,
     // all Hostfully's bookings have date/time/status info, but not all have financial info
     hasFinancials,

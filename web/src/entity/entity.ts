@@ -1,4 +1,5 @@
 import { ReactElement, ReactNode } from "react"
+import { Special } from "../lib/typing/typing"
 
 interface EntityBase {
   readonly id: string
@@ -17,13 +18,6 @@ export type EntityField<T extends EntityBase> = keyof Omit<
   "kind" | "meta" | "id" | "missing" | "blob"
 > &
   string
-
-export function asField<T extends Entity<T>, K extends keyof T>(e: T, k: K): EntityField<T> {
-  if (k === "id" || k === "kind" || k === "meta") {
-    throw new Error(`${String(k)} is not a regular entity field (can't be id, kind, or meta)`)
-  }
-  return k as unknown as EntityField<T>
-}
 
 export type EntityHeaderRendering = { value: ReactNode; display: { align: "left" | "right" } }
 
@@ -62,32 +56,9 @@ export type EntityMeta<T extends EntityBase> = {
   readonly getKey?: (entity: T) => string
 }
 
-export type EntityType =
-  | "invoiceComposite"
-  | "invoiceStub"
-  | "realty"
-  | "realtyComposite"
-  | "booking"
-  | "activityBase"
-  | "activityComposite"
-  | "client"
-  | "bookingComposite"
+export type EntityType = Special<string, "EntityType">
 
 export type MissingEntity<T extends Entity<T>> = EntityMeta<T> & { missing: true }
-
-export const EntityWords: {
-  readonly [k in EntityType]: { readonly singular: string; readonly plural: string; path: string }
-} = {
-  invoiceComposite: { singular: "invoice", plural: "invoices", path: "invoices" },
-  invoiceStub: { singular: "invoice", plural: "invoices", path: "invoices" },
-  realty: { singular: "property", plural: "properties", path: "realties" },
-  realtyComposite: { singular: "property", plural: "properties", path: "realties" },
-  booking: { singular: "booking", plural: "bookings", path: "bookings" },
-  client: { singular: "client", plural: "clients", path: "clients" },
-  activityBase: { singular: "activity", plural: "activities", path: "activities" },
-  activityComposite: { singular: "activity", plural: "activities", path: "activities" },
-  bookingComposite: { singular: "booking", plural: "bookings", path: "bookings" },
-}
 
 export const asEntity = <T extends Entity<T>>(
   entity: Entity<T> | MissingEntity<T>

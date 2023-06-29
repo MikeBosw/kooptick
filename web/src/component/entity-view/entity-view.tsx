@@ -11,7 +11,6 @@ import {
   EntityComparators,
   EntityField,
   EntityMeta,
-  EntityWords,
   MapToEntities,
   MissingEntity,
 } from "../../entity/entity"
@@ -172,7 +171,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T, C = T>
           <Grid item>
             {typeOfMissingParent && (
               <Typography style={{ textAlign: "center" }}>
-                It looks like this ${EntityWords[typeOfMissingParent]} does not exist.
+                It looks like this ${meta.words.singular} does not exist.
               </Typography>
             )}
           </Grid>
