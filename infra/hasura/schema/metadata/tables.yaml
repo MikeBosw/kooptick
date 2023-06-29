@@ -266,11 +266,12 @@
                     username:
                       _eq: X-Hasura-User-Id
         columns:
-          - repeat_every
-          - repeat_unit
           - booking_id
           - id
           - kooptian_id
+          - repeat_every
+          - repeat_unit
+          - when_first_occurrence
   select_permissions:
     - role: kooptian
       permission:
@@ -295,10 +296,9 @@
     - role: kooptian
       permission:
         columns:
-          - booking_id
-          - kooptian_id
           - repeat_every
           - repeat_unit
+          - when_first_occurrence
         filter:
           _and:
             - kooptian:
@@ -2449,8 +2449,9 @@
               _eq: X-Hasura-User-Id
         allow_aggregations: true
 - table:
-    name: repeat_units
+    name: repeat_unit
     schema: public
+  is_enum: true
 - table:
     name: req_rep_history
     schema: public

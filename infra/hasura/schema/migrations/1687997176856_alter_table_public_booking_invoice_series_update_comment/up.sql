@@ -1,0 +1,1 @@
+comment on table "public"."booking_invoice_series" is E'For chunked bookings. Indicates which invoice series is/are associated with which chunked (multi-invoice, long-term) booking(s). Only one active association can exist for a given booking at one time.';
