@@ -25,16 +25,18 @@ const INIT_CHUNKABLE_BOOKINGS = gql`
       end_ts
       status
       revenue_cents
+      platform
+
       hostfully_booking_lead_version {
         hostfully_id
         revision
         guest_email
       }
-      revenue_cents
-      platform
+
       named_fees_blob {
         blob
       }
+
       realty_version {
         id
         revision
@@ -53,6 +55,7 @@ const INIT_CHUNKABLE_BOOKINGS = gql`
           management_rate
         }
       }
+
       invoice_bookings(
         where: {
           deleted_from_invoice: { _eq: false }
@@ -66,6 +69,16 @@ const INIT_CHUNKABLE_BOOKINGS = gql`
           id
           revision
         }
+      }
+
+      chunked_booking_invoice_series {
+        id
+        repeat_every
+        repeat_unit
+        when_first_occurrence
+        booking_id
+        active
+        invoice_series_id
       }
     }
   }
@@ -86,16 +99,18 @@ const STREAM_CHUNKABLE_BOOKINGS = gql`
       end_ts
       status
       revenue_cents
+      platform
+
       hostfully_booking_lead_version {
         hostfully_id
         revision
         guest_email
       }
-      revenue_cents
-      platform
+
       named_fees_blob {
         blob
       }
+
       realty_version {
         id
         revision
@@ -114,6 +129,7 @@ const STREAM_CHUNKABLE_BOOKINGS = gql`
           management_rate
         }
       }
+
       invoice_bookings(
         where: {
           deleted_from_invoice: { _eq: false }
@@ -128,6 +144,16 @@ const STREAM_CHUNKABLE_BOOKINGS = gql`
           revision
           when_to_auto_send
         }
+      }
+
+      chunked_booking_invoice_series {
+        id
+        repeat_every
+        repeat_unit
+        when_first_occurrence
+        booking_id
+        active
+        invoice_series_id
       }
     }
   }
@@ -172,7 +198,7 @@ type BookingRealtyClient = {
   readonly realty: Realty
   readonly client: Client | null
   readonly schedule: NonNullable<
-    InitChunkableBookingsQuery["booking"][0]["booking_invoice_schedule"]
+    InitChunkableBookingsQuery["booking"][0]["chunked_booking_invoice_series"]
   > | null
 }
 
@@ -182,7 +208,7 @@ export const useChunkableBookingStream = (): KtgResult<readonly BookingRealtyCli
       const booking = bookingFromKtg(b)
       const realty = realtyFromKtg(be(b.realty_version, "every booking has a realty"))
       const client = (b.realty_version?.client && clientFromKtg(b.realty_version.client)) || null
-      const schedule = b.booking_invoice_schedule || null
+      const schedule = b.chunked_booking_invoice_series || null
       return { booking, realty, client, schedule }
     })
   return useStream<InitChunkableBookingsQuery, readonly BookingRealtyClient[]>(

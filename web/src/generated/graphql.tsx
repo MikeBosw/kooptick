@@ -28078,6 +28078,16 @@ export type InitChunkableBookingsQuery = {
         readonly revision: number
       } | null
     }>
+    readonly chunked_booking_invoice_series?: {
+      readonly __typename?: "chunked_booking_invoice_series__active_view"
+      readonly id?: any | null
+      readonly repeat_every?: number | null
+      readonly repeat_unit?: string | null
+      readonly when_first_occurrence?: any | null
+      readonly booking_id?: any | null
+      readonly active?: boolean | null
+      readonly invoice_series_id?: any | null
+    } | null
   }>
 }
 
@@ -28134,6 +28144,16 @@ export type StreamChunkableBookingsSubscription = {
         readonly when_to_auto_send?: any | null
       } | null
     }>
+    readonly chunked_booking_invoice_series?: {
+      readonly __typename?: "chunked_booking_invoice_series__active_view"
+      readonly id?: any | null
+      readonly repeat_every?: number | null
+      readonly repeat_unit?: string | null
+      readonly when_first_occurrence?: any | null
+      readonly booking_id?: any | null
+      readonly active?: boolean | null
+      readonly invoice_series_id?: any | null
+    } | null
   }>
 }
 
@@ -30755,13 +30775,12 @@ export const InitChunkableBookingsDocument = gql`
       end_ts
       status
       revenue_cents
+      platform
       hostfully_booking_lead_version {
         hostfully_id
         revision
         guest_email
       }
-      revenue_cents
-      platform
       named_fees_blob {
         blob
       }
@@ -30796,6 +30815,15 @@ export const InitChunkableBookingsDocument = gql`
           id
           revision
         }
+      }
+      chunked_booking_invoice_series {
+        id
+        repeat_every
+        repeat_unit
+        when_first_occurrence
+        booking_id
+        active
+        invoice_series_id
       }
     }
   }
@@ -30864,13 +30892,12 @@ export const StreamChunkableBookingsDocument = gql`
       end_ts
       status
       revenue_cents
+      platform
       hostfully_booking_lead_version {
         hostfully_id
         revision
         guest_email
       }
-      revenue_cents
-      platform
       named_fees_blob {
         blob
       }
@@ -30906,6 +30933,15 @@ export const StreamChunkableBookingsDocument = gql`
           revision
           when_to_auto_send
         }
+      }
+      chunked_booking_invoice_series {
+        id
+        repeat_every
+        repeat_unit
+        when_first_occurrence
+        booking_id
+        active
+        invoice_series_id
       }
     }
   }
