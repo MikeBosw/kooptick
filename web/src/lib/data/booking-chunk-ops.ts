@@ -213,7 +213,7 @@ export const useChunkableBookingStream = (): KtgResult<readonly BookingRealtyCli
       const realty = realtyFromKtg(be(b.realty_version, "every booking has a realty"))
       const client = (b.realty_version?.client && clientFromKtg(b.realty_version.client)) || null
       const schedule = b.chunked_booking_invoice_series || null
-      return { booking, realty, client, schedule }
+      return { booking, realty, client, schedule } as BookingRealtyClient
     })
   return useStream<InitChunkableBookingsQuery, readonly BookingRealtyClient[]>(
     "fresh_bookings",
