@@ -60,9 +60,9 @@ const BookingsChunkifyView: React.FunctionComponent<{
       <Gh>
         <Typography variant={"body1"}>
           {data?.length !== 0
-            ? `Please specify how often to send invoices for ${isPlural ? "each" : "this"} booking${
-              isPlural ? " below" : ""
-            }.`
+            ? `Please specify how often to send invoices for ${
+              isPlural ? "each of the" : "this"
+            } booking${isPlural ? "s below" : ""}.`
             : "You have no long-term bookings to be split up."}
         </Typography>
       </Gh>
@@ -107,7 +107,7 @@ const BookingsChunkifyView: React.FunctionComponent<{
   )
 }
 
-const CustomizeBookingsPage: React.FunctionComponent = () => {
+const ScheduleBookingsPage: React.FunctionComponent = () => {
   if (!Env.dev && !AUTH0_BYPASS) {
     return <div />
   }
@@ -134,4 +134,4 @@ const CustomizeBookingsPage: React.FunctionComponent = () => {
   )
 }
 
-export default CustomizeBookingsPage
+export default ScheduleBookingsPage
