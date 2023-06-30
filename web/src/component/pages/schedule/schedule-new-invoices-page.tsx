@@ -2,7 +2,7 @@ import React from "react"
 import Layout from "../../layout"
 import { Env } from "../../../lib/env/env"
 import { AUTH0_BYPASS } from "../../../lib/auth/auth-dev"
-import { Card, CardContent, Collapse, Typography } from "@mui/material"
+import { Card, CardContent, CardHeader, Collapse, Typography } from "@mui/material"
 import Gv from "../../grid/gv"
 import { BookingRealtyClient, useChunkableBookingStream } from "../../../lib/data/booking-chunk-ops"
 import EntityView from "../../entity-view/entity-view"
@@ -107,31 +107,43 @@ const BookingsChunkifyView: React.FunctionComponent<{
   )
 }
 
-const ScheduleBookingsPage: React.FunctionComponent = () => {
+const ScheduleNewInvoicesView: React.FunctionComponent = () => {
+  const { data, loading } = useChunkableBookingStream()
+  return (
+    <Gh>
+      <Gv>
+        <Collapse in={loading}>
+          <Gv>
+            <Typography>Loading...</Typography>
+          </Gv>
+        </Collapse>
+        <Collapse in={!!data}>
+          <BookingsChunkifyView
+            data={(data || []).filter((b) => moment(b.booking.endTs).isAfter(moment()))}
+          />
+        </Collapse>
+      </Gv>
+    </Gh>
+  )
+}
+
+const ScheduleNewInvoicesPage: React.FunctionComponent = () => {
   if (!Env.dev && !AUTH0_BYPASS) {
     return <div />
   }
 
-  const { data, loading } = useChunkableBookingStream()
-
   return (
     <Layout restricted={true}>
-      <Card title={"Customize Bookings"}>
-        <CardContent>
-          <Collapse in={loading}>
-            <Gv>
-              <Typography>Loading...</Typography>
-            </Gv>
-          </Collapse>
-          <Collapse in={!!data}>
-            <BookingsChunkifyView
-              data={(data || []).filter((b) => moment(b.booking.endTs).isAfter(moment()))}
-            />
-          </Collapse>
-        </CardContent>
-      </Card>
+      {
+        <Card>
+          <CardHeader title={"Schedule New Invoices"} />
+          <CardContent>
+            <ScheduleNewInvoicesView />
+          </CardContent>
+        </Card>
+      }
     </Layout>
   )
 }
 
-export default ScheduleBookingsPage
+export default ScheduleNewInvoicesPage
