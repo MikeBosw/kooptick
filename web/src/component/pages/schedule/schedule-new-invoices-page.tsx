@@ -357,13 +357,16 @@ const BookingsChunkifyPreviewView: React.FunctionComponent<{
   selection: ReadonlyMap<string, SchedulingRow> | undefined
   isActiveView: boolean
   direction: "left" | "right"
-}> = ({ isActiveView, direction }) => {
+}> = ({ selection, isActiveView, direction }) => {
   const router = useRouter()
+  if (!selection) {
+    return <span />
+  }
   return (
     <SlidingContainer isActiveView={isActiveView} direction={direction}>
       <Gv>
         <Gh>
-          <Typography>This is the next screen.</Typography>
+          <Typography>{`Creating preview invoices for ${selection.size} recipients...`}</Typography>
         </Gh>
         <Gh>
           <ContainedTextButton
