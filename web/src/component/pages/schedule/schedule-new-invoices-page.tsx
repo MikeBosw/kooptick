@@ -313,7 +313,7 @@ const BookingsChunkifyView: React.FunctionComponent<{
       )}
       <div />
       <Gh>
-        <ContainedTextButton disabled={numBookingsChosen <= 0}>Schedule</ContainedTextButton>
+        <ContainedTextButton disabled={numBookingsChosen <= 0}>Continue</ContainedTextButton>
       </Gh>
     </Gv>
   )
