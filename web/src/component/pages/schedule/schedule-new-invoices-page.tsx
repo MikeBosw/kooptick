@@ -56,7 +56,7 @@ const BookingsChunkifyView: React.FunctionComponent<{
     ))
     .build()
   return (
-    <Gv>
+    <Gv spread>
       <Gh>
         <Typography variant={"body1"}>
           {data?.length !== 0
@@ -66,6 +66,7 @@ const BookingsChunkifyView: React.FunctionComponent<{
             : "You have no long-term bookings to be split up."}
         </Typography>
       </Gh>
+      <span />
       <EntityView
         embed
         onRowClick={(r) => console.log({ r })}
