@@ -1,4 +1,4 @@
-import React, { useCallback, useState } from "react"
+import React, { useEffect, useState } from "react"
 import Layout from "../../layout"
 import { Env } from "../../../lib/env/env"
 import { AUTH0_BYPASS } from "../../../lib/auth/auth-dev"
@@ -25,6 +25,9 @@ import { RepeatUnitEnum } from "../../../generated/graphql"
 import Gh from "../../grid/gh"
 import { makeStyles } from "@mui/styles"
 import TextFieldLikeLabel from "../../text-field-like-label"
+import Arrays from "../../../lib/arrays"
+
+Arrays.extend()
 
 const useStyles = makeStyles((theme) => ({
   dropdownForRepeatUnit: {
@@ -52,7 +55,7 @@ type InvoiceFrequency = {
   whenFirstOccurrence: Timestamp
 }
 
-interface GuestInvoiceFrequency extends Entity<GuestInvoiceFrequency> {
+interface SchedulingRow extends Entity<SchedulingRow> {
   readonly kind: "guest"
   readonly id: string
   readonly email: string
@@ -61,29 +64,32 @@ interface GuestInvoiceFrequency extends Entity<GuestInvoiceFrequency> {
   readonly endTs: Timestamp
   readonly realty: string
   readonly frequency: InvoiceFrequency
+  readonly enabled: "yes" | "no"
 }
 
-const GuestMeta = entityMetaFactory<GuestInvoiceFrequency>(() => ({
+const SchedulingRowMeta = entityMetaFactory<SchedulingRow>(() => ({
   sort: ["email"],
-  kind: "booking",
+  kind: "scheduling-row",
   words: {
     singular: "guest",
     plural: "guests",
   },
   fields: {
+    id: { name: "Booking Id" },
     email: { name: "Guest" },
     name: { name: "Name" },
     startTs: { name: "Check-In", contentType: "timestamp" },
     endTs: { name: "Check-Out", contentType: "timestamp" },
     realty: { name: "Property" },
     frequency: { name: "Frequency", contentType: "complex", modifiable: true },
+    enabled: { name: "Enabled", modifiable: true },
   },
 }))
 
-const toGuestInvoiceFrequency = (
+const toSchedulingRow = (
   b: BookingRealtyClientSchedule,
-  meta: EntityMeta<GuestInvoiceFrequency>
-): GuestInvoiceFrequency => ({
+  meta: EntityMeta<SchedulingRow>
+): SchedulingRow => ({
   kind: "guest",
   email: b.booking.guestEmail || "",
   name: b.booking.guest || "",
@@ -97,6 +103,7 @@ const toGuestInvoiceFrequency = (
     unit: (b.schedule?.repeat_unit || "month") as RepeatUnitEnum,
     whenFirstOccurrence: b.schedule?.when_first_occurrence || moment(b.booking.startTs),
   },
+  enabled: "no",
 })
 
 type RepeatUnitPlural = `${RepeatUnitEnum}${"s"}`
@@ -112,60 +119,94 @@ const unitToEnglish = (unit: RepeatUnitEnum, n: number): RepeatUnitEnglish => {
 
 const REPEAT_UNITS: readonly RepeatUnitEnum[] = [RepeatUnitEnum.Month, RepeatUnitEnum.Week]
 
+function sortAndJoin(idsOlol: string[]) {
+  return idsOlol.sortStable((a, b) => a.localeCompare(b)).join("|")
+}
+
+const FrequencyDropDown: React.FunctionComponent<{
+  frequency: InvoiceFrequency
+  updateRow: (update: SchedulingRow) => void
+  row: SchedulingRow
+}> = ({ frequency, updateRow, row }) => {
+  const classes = useStyles()
+  const [everyText, setEveryText] = useState(`${frequency.every}`)
+  const onChange = (every: string) => {
+    if (every === "") {
+      setEveryText("")
+      return
+    }
+    if (!every.match(/^\d+$/) || every.length > 2 || every.startsWith("0")) {
+      return
+    }
+    const n = parseInt(every)
+    if (isNaN(n) || n <= 0) {
+      return
+    }
+    setEveryText(every)
+    updateRow({ ...row, frequency: { ...frequency, every: n } })
+  }
+  return (
+    <Gv>
+      <Gh>
+        Every
+        <TextFieldLikeLabel
+          width={4}
+          labelClassName={classes.labelForRepeatEvery}
+          value={everyText}
+          onChange={onChange}
+          editable
+        />
+        <FormControl fullWidth>
+          <Select
+            value={frequency.unit}
+            onChange={(evt) => {
+              console.log("update", row.id, "to", evt.target.value)
+              updateRow({
+                ...row,
+                frequency: { ...frequency, unit: evt.target.value as RepeatUnitEnum },
+              })
+            }}
+            inputProps={{ className: classes.dropdownForRepeatUnit }}
+            variant={"outlined"}
+          >
+            {REPEAT_UNITS.map((u) => (
+              <MenuItem key={u} value={u}>
+                {unitToEnglish(u, frequency.every)}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+      </Gh>
+    </Gv>
+  )
+}
+
 const BookingsChunkifyView: React.FunctionComponent<{
   data: readonly BookingRealtyClientSchedule[]
 }> = ({ data }) => {
-  const classes = useStyles()
+  const rows = data.map((b) => toSchedulingRow(b, SchedulingRowMeta.create()))
+  const [rowById, setRowById] = useState(new Map(rows.map((r) => [r.id, r])))
+  const idsInData = sortAndJoin(data.map((b) => b.booking.id))
+  const idsInState = sortAndJoin(Array.from(rowById.keys()))
+  useEffect(() => {
+    if (idsInData === idsInState) {
+      return
+    }
+    // bad usability but should be quite rare
+    console.log("resetting all rows because a booking was added or removed in the data")
+    setRowById(new Map(rows.map((r) => [r.id, r])))
+  }, [idsInData, idsInState, setRowById])
+  const updateRow = (update: SchedulingRow) => {
+    // updating a single row will cause every row to be re-rendered, but we expect few rows.
+    const next = new Map(rowById)
+    next.set(update.id, update)
+    setRowById(next)
+  }
   const isPlural = data?.length !== 1
-  const meta = GuestMeta.builder()
-    .withRender("frequency", (f) => {
-      const [every, setEvery] = useState(f.every)
-      const [everyText, setEveryText] = useState(`${f.every}`)
-      const [unit, setUnit] = useState(f.unit)
-      const onChange = useCallback(
-        (every: string) => {
-          if (every === "") {
-            setEveryText("")
-            return
-          }
-          const n = parseInt(every)
-          if (isNaN(n)) {
-            return
-          }
-          setEveryText(every)
-          setEvery(n)
-        },
-        [setEvery]
-      )
-      return (
-        <Gv>
-          <Gh>
-            Every
-            <TextFieldLikeLabel
-              width={4}
-              labelClassName={classes.labelForRepeatEvery}
-              value={everyText}
-              onChange={onChange}
-              editable
-            />
-            <FormControl fullWidth>
-              <Select
-                value={unit}
-                onChange={() => setUnit(unit)}
-                inputProps={{ className: classes.dropdownForRepeatUnit }}
-                variant={"outlined"}
-              >
-                {REPEAT_UNITS.map((u) => (
-                  <MenuItem key={u} value={u}>
-                    {unitToEnglish(u, every)}
-                  </MenuItem>
-                ))}
-              </Select>
-            </FormControl>
-          </Gh>
-        </Gv>
-      )
-    })
+  const meta = SchedulingRowMeta.builder()
+    .withRender("frequency", (frequency, row) => (
+      <FrequencyDropDown frequency={frequency} updateRow={updateRow} row={row} />
+    ))
     .build()
   return (
     <Gv spread>
@@ -184,8 +225,8 @@ const BookingsChunkifyView: React.FunctionComponent<{
         onRowClick={(row) => console.log(row)}
         fields={["email", "startTs", "endTs", "realty", "frequency"]}
         meta={meta}
-        useStream={() => ({ data, loading: false })}
-        getEntities={() => data.map((b) => toGuestInvoiceFrequency(b, meta))}
+        useStream={() => ({ data: rowById, loading: false })}
+        getEntities={() => Array.from(rowById.values())}
       />
       {data.map((value) => (
         <div key={value.booking.id}></div>
