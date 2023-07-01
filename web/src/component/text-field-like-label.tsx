@@ -50,6 +50,7 @@ const TextFieldLikeLabel: FunctionComponent<
     weeText?: boolean
     isEditingEvenIfBlurred?: boolean
     disabled?: boolean
+    onClick?: (evt: React.MouseEvent) => void
     onFocus?: () => void
     onBlur?: () => void
     onSubmit?: () => void
@@ -73,6 +74,7 @@ const TextFieldLikeLabel: FunctionComponent<
   disabled,
   adornWithDollar,
   adornWithPercent,
+  onClick,
   onFocus,
   onBlur,
   onChange,
@@ -145,6 +147,7 @@ const TextFieldLikeLabel: FunctionComponent<
       onFocus={() => setFocus(true)}
       onBlur={() => setFocus(false)}
       onChange={(e) => emitChange(e.target.value)}
+      onClick={onClick}
       onSubmit={onSubmit}
       onKeyPress={(e) => {
         if (onSubmit && e.key === "Enter") {

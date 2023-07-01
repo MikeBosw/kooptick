@@ -156,14 +156,18 @@ const FrequencyDropDown: React.FunctionComponent<{
       <Gh>
         <Switch
           checked={row.status === "enabled"}
-          onClick={(evt) => {
-            evt.stopPropagation()
+          onClick={() => {
             updateRow({ ...row, status: row.status === "enabled" ? "disabled" : "enabled" })
           }}
         />
         <Typography
           className={row.status === "enabled" ? undefined : classes.disabledText}
           variant={"body2"}
+          onClick={() => {
+            if (row.status === "disabled") {
+              updateRow({ ...row, status: "enabled" })
+            }
+          }}
         >
           Send every
         </Typography>
@@ -172,13 +176,22 @@ const FrequencyDropDown: React.FunctionComponent<{
           labelClassName={classes.labelForRepeatEvery}
           value={everyText}
           onChange={onChange}
+          onClick={() => {
+            if (row.status === "disabled") {
+              updateRow({ ...row, status: "enabled" })
+            }
+          }}
           editable
           disabled={row.status === "disabled"}
         />
         <FormControl fullWidth>
           <Select
             value={frequency.unit}
-            onClick={(evt) => evt.stopPropagation()}
+            onClick={() => {
+              if (row.status === "disabled") {
+                updateRow({ ...row, status: "enabled" })
+              }
+            }}
             onChange={(evt) => {
               console.log("update", row.id, "to", evt.target.value)
               updateRow({
@@ -229,6 +242,9 @@ const BookingsChunkifyView: React.FunctionComponent<{
       <FrequencyDropDown frequency={frequency} updateRow={updateRow} row={row} />
     ))
     .build()
+  const numBookingsChosen = Array.from(rowById.values()).filter(
+    (r) => r.status === "enabled"
+  ).length
   return (
     <Gv spread>
       <Gh>
@@ -243,10 +259,7 @@ const BookingsChunkifyView: React.FunctionComponent<{
       <span />
       <EntityView
         embed
-        onRowClick={(row) => {
-          console.log(row)
-          updateRow({ ...row, status: "enabled" })
-        }}
+        onRowClick={(row) => console.log(row)}
         fields={["email", "startTs", "endTs", "realty", "frequency"]}
         meta={meta}
         useStream={() => ({ data: rowById, loading: false })}
@@ -255,6 +268,19 @@ const BookingsChunkifyView: React.FunctionComponent<{
       {data.map((value) => (
         <div key={value.booking.id}></div>
       ))}
+      {rowById.size > 1 && (
+        <Gh>
+          <Typography>
+            You have included{" "}
+            {numBookingsChosen === 0
+              ? "none"
+              : numBookingsChosen >= rowById.size
+                ? "all"
+                : `${numBookingsChosen}`}{" "}
+            of the {numBookingsChosen >= rowById.size ? "" : `${rowById.size} `}bookings above.
+          </Typography>
+        </Gh>
+      )}
     </Gv>
   )
 }
