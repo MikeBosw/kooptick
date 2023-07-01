@@ -7,9 +7,7 @@ import {
   CardContent,
   CardHeader,
   Collapse,
-  Fade,
   FormControl,
-  FormHelperText,
   MenuItem,
   Select,
   Switch,
@@ -30,7 +28,6 @@ import { makeStyles } from "@mui/styles"
 import TextFieldLikeLabel from "../../text-field-like-label"
 import Arrays from "../../../lib/arrays"
 import ContainedTextButton from "../../contained-text-button"
-import { ifPlural } from "../../../lib/text/text"
 
 Arrays.extend()
 
@@ -251,7 +248,6 @@ const BookingsChunkifyView: React.FunctionComponent<{
     next.set(update.id, update)
     setRowById(next)
   }
-  const isPlural = data?.length !== 1
   const meta = SchedulingRowMeta.builder()
     .withRender("frequency", (frequency, row) => (
       <FrequencyDropDown frequency={frequency} updateRow={updateRow} row={row} />
@@ -304,6 +300,10 @@ const BookingsChunkifyView: React.FunctionComponent<{
         getEntities={() => Array.from(rowById.values())}
       />
       <div />
+      <Gh>
+        <ContainedTextButton disabled={numBookingsChosen <= 0}>Continue</ContainedTextButton>
+      </Gh>
+      <div />
       {rowById.size > 0 && (
         <Gh>
           <Typography className={classes.helperText}>
@@ -311,10 +311,6 @@ const BookingsChunkifyView: React.FunctionComponent<{
           </Typography>
         </Gh>
       )}
-      <div />
-      <Gh>
-        <ContainedTextButton disabled={numBookingsChosen <= 0}>Continue</ContainedTextButton>
-      </Gh>
     </Gv>
   )
 }
