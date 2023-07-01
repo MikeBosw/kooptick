@@ -197,7 +197,7 @@ const INIT_CHUNKY_INVOICES = gql`
   }
 `
 
-export type BookingRealtyClient = {
+export type BookingRealtyClientSchedule = {
   readonly booking: Booking
   readonly realty: Realty
   readonly client: Client | null
@@ -206,16 +206,16 @@ export type BookingRealtyClient = {
   > | null
 }
 
-export const useChunkableBookingStream = (): KtgResult<readonly BookingRealtyClient[]> => {
+export const useChunkableBookingStream = (): KtgResult<readonly BookingRealtyClientSchedule[]> => {
   const reify = (data: InitChunkableBookingsQuery) =>
     data.booking.map((b) => {
       const booking = bookingFromKtg(b)
       const realty = realtyFromKtg(be(b.realty_version, "every booking has a realty"))
       const client = (b.realty_version?.client && clientFromKtg(b.realty_version.client)) || null
       const schedule = b.chunked_booking_invoice_series || null
-      return { booking, realty, client, schedule } as BookingRealtyClient
+      return { booking, realty, client, schedule } as BookingRealtyClientSchedule
     })
-  return useStream<InitChunkableBookingsQuery, readonly BookingRealtyClient[]>(
+  return useStream<InitChunkableBookingsQuery, readonly BookingRealtyClientSchedule[]>(
     "fresh_bookings",
     INIT_CHUNKABLE_BOOKINGS,
     STREAM_CHUNKABLE_BOOKINGS,

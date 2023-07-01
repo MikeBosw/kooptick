@@ -4,9 +4,12 @@ import { Env } from "../../../lib/env/env"
 import { AUTH0_BYPASS } from "../../../lib/auth/auth-dev"
 import { Card, CardContent, CardHeader, Collapse, Typography } from "@mui/material"
 import Gv from "../../grid/gv"
-import { BookingRealtyClient, useChunkableBookingStream } from "../../../lib/data/booking-chunk-ops"
+import {
+  BookingRealtyClientSchedule,
+  useChunkableBookingStream,
+} from "../../../lib/data/booking-chunk-ops"
 import EntityView from "../../entity-view/entity-view"
-import { Entity, entityMetaFactory } from "../../../entity/entity"
+import { Entity, EntityMeta, entityMetaFactory } from "../../../entity/entity"
 import moment from "moment"
 import { Timestamp } from "../../../lib/typing/timestamp"
 import { RepeatUnitEnum } from "../../../generated/graphql"
@@ -46,8 +49,27 @@ const GuestMeta = entityMetaFactory<GuestInvoiceFrequency>(() => ({
   },
 }))
 
+const toGuestInvoiceFrequency = (
+  b: BookingRealtyClientSchedule,
+  meta: EntityMeta<GuestInvoiceFrequency>
+): GuestInvoiceFrequency => ({
+  kind: "guest",
+  email: b.booking.guestEmail || "",
+  name: b.booking.guest || "",
+  meta,
+  id: b.booking.id,
+  startTs: b.booking.startTs,
+  endTs: b.booking.endTs,
+  realty: b.realty.name,
+  frequency: {
+    every: b.schedule?.repeat_every || 1,
+    unit: (b.schedule?.repeat_unit || "month") as RepeatUnitEnum,
+    whenFirstOccurrence: b.schedule?.when_first_occurrence || moment(b.booking.startTs),
+  },
+})
+
 const BookingsChunkifyView: React.FunctionComponent<{
-  data: readonly BookingRealtyClient[]
+  data: readonly BookingRealtyClientSchedule[]
 }> = ({ data }) => {
   const isPlural = data?.length !== 1
   const meta = GuestMeta.builder()
@@ -73,33 +95,7 @@ const BookingsChunkifyView: React.FunctionComponent<{
         fields={["email", "startTs", "endTs", "realty", "frequency"]}
         meta={meta}
         useStream={() => ({ data, loading: false })}
-        getEntities={() =>
-          data.map((b) => {
-            const email = b.booking.guestEmail || ""
-            const name = b.booking.guest || ""
-            const startTs = b.booking.startTs
-            const endTs = b.booking.endTs
-            const realty = b.realty.name
-            const repeatEvery = b.schedule?.repeat_every || 1
-            const repeatUnit = (b.schedule?.repeat_unit || "month") as RepeatUnitEnum
-            const guest: GuestInvoiceFrequency = {
-              kind: "guest",
-              email,
-              name,
-              meta,
-              id: b.booking.id,
-              startTs,
-              endTs,
-              realty,
-              frequency: {
-                every: repeatEvery,
-                unit: repeatUnit,
-                whenFirstOccurrence: b.schedule?.when_first_occurrence || moment(startTs),
-              },
-            }
-            return guest
-          })
-        }
+        getEntities={() => data.map((b) => toGuestInvoiceFrequency(b, meta))}
       />
       {data.map((value) => (
         <div key={value.booking.id}></div>
