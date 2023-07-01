@@ -239,7 +239,10 @@ const BookingsChunkifyView: React.FunctionComponent<{
       return
     }
     // bad usability but should be quite rare
-    console.log("resetting all rows due to booking(s) appearing or disappearing in the data")
+    console.log("resetting all rows due to booking(s) appearing or disappearing in the data:", {
+      had: idsInState,
+      have: idsInData,
+    })
     setRowById(new Map(rows.map((r) => [r.id, r])))
   }, [idsInData, idsInState, setRowById])
   const updateRow = (update: SchedulingRow) => {
