@@ -1,9 +1,17 @@
-const { readFileSync } = require("fs")
+const { readFileSync, statSync } = require("fs")
 
-const getGitHash = () => {
+const getGitHeadPath = () => {
   const headTxt = readFileSync(`${__dirname}/../.git/HEAD`).toString().trim()
-  const headPath = headTxt.replace("ref: ", "")
-  return readFileSync(`${__dirname}/../.git/${headPath}`).toString().trim()
+  const headPathRel = headTxt.replace("ref: ", "")
+  return `${__dirname}/../.git/${headPathRel}`
 }
 
-module.exports = { getGitHash }
+const getGitHash = () => {
+  return readFileSync(getGitHeadPath()).toString().trim()
+}
+
+const getGitPullTimeMs = () => {
+  Math.round(statSync(getGitHeadPath())["mtimeMs"])
+}
+
+module.exports = { getGitHash, getGitPullTimeMs }

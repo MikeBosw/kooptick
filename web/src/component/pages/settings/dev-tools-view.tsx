@@ -25,6 +25,7 @@ const DevToolsView: React.FunctionComponent = () => {
           <ContainedTextButton onClick={raiseUserAlert}>Raise User Alert</ContainedTextButton>
           <span id={`${(foo as unknown as { bar: number }).bar}`} />
           {`Git commit hash: ${process.env.NEXT_PUBLIC_BUILD_ID}`}
+          {`Git pulled last: ${process.env.NEXT_PUBLIC_BUILD_PULL_MS}`}
         </Gv>
       </CardContent>
     </Card>

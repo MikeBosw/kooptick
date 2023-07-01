@@ -37,6 +37,12 @@ const FAKE_APOLLO: KtgClient = {} as KtgClient
 
 if (Env.browser) {
   console.log("build id:", process.env.NEXT_PUBLIC_BUILD_ID)
+  console.log(
+    "build pulled:",
+    ((x?: string): string =>
+      (x && !Number.isNaN(Number(x)) && new Date(Number(x)).toLocaleString()) ||
+      `${x === undefined ? "unspecified" : x}`)(process.env.NEXT_PUBLIC_BUILD_PULL_MS)
+  )
 }
 
 const Preloader: React.FunctionComponent = () => {
