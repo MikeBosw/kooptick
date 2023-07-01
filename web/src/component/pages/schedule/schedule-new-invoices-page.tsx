@@ -61,8 +61,8 @@ const BookingsChunkifyView: React.FunctionComponent<{
         <Typography variant={"body1"}>
           {data?.length !== 0
             ? `Please specify how often to send invoices for ${
-              isPlural ? "each of the" : "this"
-            } booking${isPlural ? "s below" : ""}.`
+              isPlural ? "these" : "this"
+            } booking${isPlural ? "s" : ""}.`
             : "You have no long-term bookings to be split up."}
         </Typography>
       </Gh>
