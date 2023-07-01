@@ -333,7 +333,7 @@ const BookingsChunkifySelectView: React.FunctionComponent<{
             disabled={numBookingsChosen <= 0}
             onClick={() => {
               setSelection(rowById)
-              Routes.go(router, "preview", "on-click").then()
+              Routes.go(router, "tweak", "on-click").then()
             }}
           >
             Continue
@@ -354,14 +354,13 @@ const BookingsChunkifySelectView: React.FunctionComponent<{
 
 const BookingsChunkifyPreviewView: React.FunctionComponent<{
   data: readonly BookingRealtyClientSchedule[]
-  selection: ReadonlyMap<string, SchedulingRow> | undefined
+  selection: ReadonlyMap<string, SchedulingRow>
   isActiveView: boolean
   direction: "left" | "right"
 }> = ({ selection, isActiveView, direction }) => {
   const router = useRouter()
-  if (!selection) {
-    return <span />
-  }
+  // create the invoice series for each booking if one doesn't exist
+  // create the invoices for each booking, with auto-send disabled
   return (
     <SlidingContainer isActiveView={isActiveView} direction={direction}>
       <Gv>
@@ -381,12 +380,52 @@ const BookingsChunkifyPreviewView: React.FunctionComponent<{
   )
 }
 
+const BookingsChunkifyTweakView: React.FunctionComponent<{
+  data: readonly BookingRealtyClientSchedule[]
+  selection: ReadonlyMap<string, SchedulingRow>
+  setSelection: (selection: ReadonlyMap<string, SchedulingRow>) => void
+  isActiveView: boolean
+  direction: "left" | "right"
+}> = ({ isActiveView, direction, selection, setSelection, data }) => {
+  const router = useRouter()
+  const classes = useStyles()
+  // create the invoice series for each booking if one doesn't exist
+  // create the invoices for each booking, with auto-send disabled
+  return (
+    <SlidingContainer isActiveView={isActiveView} direction={direction}>
+      <Gv>
+        <Gh>
+          <Typography>{"Does anything need to be updated before we continue?"}</Typography>
+        </Gh>
+        <Gh>
+          <ContainedTextButton
+            color={"secondary"}
+            onClick={() => Routes.ungo(router, "on-click").then()}
+          >
+            Back
+          </ContainedTextButton>
+          <ContainedTextButton onClick={() => Routes.go(router, "preview", "on-click").then()}>
+            Continue
+          </ContainedTextButton>
+        </Gh>
+        <Gh>
+          <Typography className={classes.helperText}>
+            {"You will be able to preview the invoices before they are sent."}
+          </Typography>
+        </Gh>
+      </Gv>
+    </SlidingContainer>
+  )
+}
+
 const BookingsChunkifyView: React.FunctionComponent<{
   data: readonly BookingRealtyClientSchedule[]
 }> = ({ data }) => {
   const router = useRouter()
-  const view = router.query.view
-  const [selection, setSelection] = useState<ReadonlyMap<string, SchedulingRow>>()
+  const view = `${router.query.view}`
+  const [selection, setSelection] = useState<ReadonlyMap<string, SchedulingRow>>(new Map())
+  const order = ["select", "tweak", "preview"]
+  const index = order.indexOf(view)
   return (
     <div>
       <Gv squish>
@@ -395,6 +434,13 @@ const BookingsChunkifyView: React.FunctionComponent<{
           setSelection={setSelection}
           isActiveView={view === "new"}
           direction={"right"}
+        />
+        <BookingsChunkifyTweakView
+          data={data}
+          selection={selection}
+          setSelection={setSelection}
+          isActiveView={view === "tweak"}
+          direction={index > 1 ? "right" : "left"}
         />
         <BookingsChunkifyPreviewView
           data={data}
