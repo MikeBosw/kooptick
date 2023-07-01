@@ -28,6 +28,7 @@ import Gv from "../grid/gv"
 import Gh from "../grid/gh"
 import { EditOutlined, RemoveCircleOutlined } from "@mui/icons-material"
 import ContainedIconButton from "../contained-icon-button"
+import { joinTheTruthy } from "../../lib/text/text"
 
 Arrays.extend()
 
@@ -347,6 +348,8 @@ export type BasicTableProps<T extends Entity<T>, RowState = T> = {
   actionsComponent?: React.FunctionComponent<{ entity: T; state?: RowState }>
   filter?: (entity: T) => boolean
   filterComponent?: React.FunctionComponent
+  rowClass?: (row: T, index: number) => string | undefined
+  cellClass?: (row: T, index: number, field: keyof T) => string | undefined
 }
 
 type BasicTableDefaultProps<T extends Entity<T>, C = T> = BasicTableProps<T, C> & {
@@ -359,7 +362,6 @@ type BasicTableDefaultProps<T extends Entity<T>, C = T> = BasicTableProps<T, C> 
   columnSorters?: EntityComparators<T>
   selectionState?: [ReadonlyArray<T>, (selection: ReadonlyArray<T>) => void]
   selectionActions?: readonly React.ReactElement[]
-  rowClass?: (row: T, index: number) => string | undefined
   entityMeta: EntityMeta<T>
 }
 
@@ -408,9 +410,25 @@ const ActionButtons: React.FunctionComponent<{
   )
 }
 
-function BasicTableRow<RowData extends Entity<RowData>, C>(props: {
+function BasicTableRow<RowData extends Entity<RowData>, C>({
+  ariaChecked,
+  className,
+  cellClass,
+  columns,
+  createRowState,
+  dense,
+  disabled,
+  labelId,
+  meta,
+  onRowClick,
+  onSelectClick,
+  predicate,
+  row,
+  selectableRows,
+}: {
   row: RowData
   className: string
+  cellClass?: (row: RowData, index: number, field: EntityField<RowData>) => string | undefined
   disabled?: boolean
   onRowClick: (event: React.MouseEvent) => void
   onSelectClick: (event: React.MouseEvent) => void
@@ -424,58 +442,60 @@ function BasicTableRow<RowData extends Entity<RowData>, C>(props: {
   meta: EntityMeta<RowData>
 }) {
   const classes = useStyles()
-  const state = props.createRowState && props.createRowState(props.row)
+  const state = createRowState && createRowState(row)
 
   const render = (column: BasicColumn<RowData, C>) => {
     if (column.render) {
-      return column.render(props.row, state)
+      return column.render(row, state)
     }
     if (!column.field) {
       return ""
     }
     if (column.kind === "cents") {
-      return `${centsToDollarString(Number(props.row[column.field] || 0))}`
+      return `${centsToDollarString(Number(row[column.field] || 0))}`
     }
     if (column.kind === "timestamp") {
-      return `${new Date(Number(props.row[column.field])).toLocaleDateString()}`
+      return `${new Date(Number(row[column.field])).toLocaleDateString()}`
     }
-    return props.row[column.field]
+    return row[column.field]
   }
 
   return (
     <TableRow
-      className={props.className}
-      hover={!props.disabled}
-      onClick={props.onRowClick}
+      className={className}
+      hover={!disabled}
+      onClick={onRowClick}
       role="checkbox"
-      aria-checked={props.ariaChecked}
+      aria-checked={ariaChecked}
       tabIndex={-1}
-      selected={props.ariaChecked}
+      selected={ariaChecked}
     >
-      {props.selectableRows && (
+      {selectableRows && (
         <TableCell padding="checkbox">
           <Checkbox
             onClick={(evt) => {
               evt.stopPropagation()
-              props.onSelectClick(evt)
+              onSelectClick(evt)
             }}
-            checked={props.ariaChecked}
-            inputProps={{ "aria-labelledby": props.labelId }}
-            disabled={props.disabled}
+            checked={ariaChecked}
+            inputProps={{ "aria-labelledby": labelId }}
+            disabled={disabled}
           />
         </TableCell>
       )}
-      {props.columns.filter(props.predicate).map((column, index) => {
-        const cellId = `${getKey(props.row, props.meta)}-${column.key || column.field}`
-        const cellClass = props.dense ? classes.cellForSmallScreen : classes.cell
+      {columns.filter(predicate).map((column, index) => {
+        const cellId = `${getKey(row, meta)}-${column.key || column.field}`
+        const defaultCellClass = dense ? classes.cellForSmallScreen : classes.cell
+        const customCellClass = cellClass && column.field && cellClass(row, index, column.field)
+        const cellClasses = joinTheTruthy([defaultCellClass, customCellClass])
         const value = render(column)
         return index === 0 ? (
-          <TableCell className={cellClass} key={cellId} id={cellId} scope="row">
+          <TableCell className={cellClasses} key={cellId} id={cellId} scope="row">
             {value}
           </TableCell>
         ) : (
           <TableCell
-            className={cellClass}
+            className={cellClasses}
             key={cellId}
             id={cellId}
             align={getColumnAlignment(column)}
@@ -508,6 +528,7 @@ const BasicTableFiltered = <RowData extends Entity<RowData>, C = RowData>({
   selectionActions,
   createRowState,
   rowClass,
+  cellClass,
   onRowClick,
   onEditClick,
   onDeleteClick,
@@ -712,6 +733,7 @@ const BasicTableFiltered = <RowData extends Entity<RowData>, C = RowData>({
                       <BasicTableRow<RowData, C>
                         key={getKey(row, meta)}
                         row={row}
+                        cellClass={cellClass}
                         className={rowClasses}
                         disabled={disabled}
                         onRowClick={(event) => handleClick(event, getKey(row, meta), false)}

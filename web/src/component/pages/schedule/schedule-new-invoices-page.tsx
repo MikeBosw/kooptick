@@ -7,7 +7,9 @@ import {
   CardContent,
   CardHeader,
   Collapse,
+  Fade,
   FormControl,
+  FormHelperText,
   MenuItem,
   Select,
   Switch,
@@ -27,6 +29,8 @@ import Gh from "../../grid/gh"
 import { makeStyles } from "@mui/styles"
 import TextFieldLikeLabel from "../../text-field-like-label"
 import Arrays from "../../../lib/arrays"
+import ContainedTextButton from "../../contained-text-button"
+import { ifPlural } from "../../../lib/text/text"
 
 Arrays.extend()
 
@@ -52,6 +56,13 @@ const useStyles = makeStyles((theme) => ({
     paddingLeft: "8px",
     paddingTop: "8px",
     color: theme.palette.text.disabled,
+  },
+  helperText: {
+    color: theme.palette.grey.A700,
+  },
+  tableBody: {},
+  tableCell: {
+    fontSize: theme.typography.body2.fontSize,
   },
 }))
 
@@ -218,6 +229,7 @@ const FrequencyDropDown: React.FunctionComponent<{
 const BookingsChunkifyView: React.FunctionComponent<{
   data: readonly BookingRealtyClientSchedule[]
 }> = ({ data }) => {
+  const classes = useStyles()
   const rows = data.map((b) => toSchedulingRow(b, SchedulingRowMeta.create()))
   const [rowById, setRowById] = useState(new Map(rows.map((r) => [r.id, r])))
   const idsInData = sortAndJoin(data.map((b) => b.booking.id))
@@ -227,7 +239,7 @@ const BookingsChunkifyView: React.FunctionComponent<{
       return
     }
     // bad usability but should be quite rare
-    console.log("resetting all rows because a booking was added or removed in the data")
+    console.log("resetting all rows due to booking(s) appearing or disappearing in the data")
     setRowById(new Map(rows.map((r) => [r.id, r])))
   }, [idsInData, idsInState, setRowById])
   const updateRow = (update: SchedulingRow) => {
@@ -247,40 +259,59 @@ const BookingsChunkifyView: React.FunctionComponent<{
   ).length
   return (
     <Gv spread>
-      <Gh>
-        <Typography variant={"body1"}>
-          {data?.length !== 0
-            ? `Please specify how often to send invoices for ${
-              isPlural ? "these" : "this"
-            } booking${isPlural ? "s" : ""}.`
-            : "You have no long-term bookings to be split up."}
-        </Typography>
-      </Gh>
+      {rowById.size === 0 && (
+        <Gh>
+          <Typography variant={"body1"}>
+            {"You have no long-term bookings to be split up."}
+          </Typography>
+        </Gh>
+      )}
+      {rowById.size > 1 && (
+        <Gh>
+          <Typography>
+            {numBookingsChosen === 0 ? (
+              "To continue, please choose at least one booking to be scheduled."
+            ) : (
+              <span>
+                You have chosen{" "}
+                {numBookingsChosen === 0
+                  ? "none"
+                  : numBookingsChosen >= rowById.size
+                    ? "all"
+                    : `${numBookingsChosen}`}{" "}
+                of the {numBookingsChosen >= rowById.size ? "" : `${rowById.size} `}bookings below
+                to be scheduled for invoicing.
+              </span>
+            )}
+          </Typography>
+        </Gh>
+      )}
       <span />
       <EntityView
         embed
+        tableProps={{
+          dense: true,
+          tableBodyClass: classes.tableBody,
+          cellClass: () => classes.tableCell,
+        }}
         onRowClick={(row) => console.log(row)}
         fields={["email", "startTs", "endTs", "realty", "frequency"]}
         meta={meta}
         useStream={() => ({ data: rowById, loading: false })}
         getEntities={() => Array.from(rowById.values())}
       />
-      {data.map((value) => (
-        <div key={value.booking.id}></div>
-      ))}
-      {rowById.size > 1 && (
+      <div />
+      {rowById.size > 0 && (
         <Gh>
-          <Typography>
-            You have included{" "}
-            {numBookingsChosen === 0
-              ? "none"
-              : numBookingsChosen >= rowById.size
-                ? "all"
-                : `${numBookingsChosen}`}{" "}
-            of the {numBookingsChosen >= rowById.size ? "" : `${rowById.size} `}bookings above.
+          <Typography className={classes.helperText}>
+            {"You will be able to preview the invoices before they are sent."}
           </Typography>
         </Gh>
       )}
+      <div />
+      <Gh>
+        <ContainedTextButton disabled={numBookingsChosen <= 0}>Schedule</ContainedTextButton>
+      </Gh>
     </Gv>
   )
 }
