@@ -39,9 +39,9 @@ export const RefreshConfirmBox: FunctionComponent<{ open: boolean; onClose: () =
   const lastRefreshDate = whenRefreshed && `${whenRefreshed.toLocaleDateString()}`
   let lastRefresh: string
   if (lastRefreshDate !== moment().toDate().toLocaleDateString()) {
-    lastRefresh = `${lastRefreshTime} on ${lastRefreshDate}`
+    lastRefresh = `on ${lastRefreshDate} at ${lastRefreshTime}`
   } else {
-    lastRefresh = `${lastRefreshTime}`
+    lastRefresh = `at ${lastRefreshTime}`
   }
   const onConfirm = () => {
     createImportRefreshRequest()
@@ -63,7 +63,7 @@ export const RefreshConfirmBox: FunctionComponent<{ open: boolean; onClose: () =
       title={"Refresh data from Hostfully?"}
       footer={
         <Typography variant={"body2"}>
-          <span className={classes.lastRefreshNotice}>{`Last refreshed at ${lastRefresh}.`}</span>
+          <span className={classes.lastRefreshNotice}>{`Last refreshed ${lastRefresh}.`}</span>
         </Typography>
       }
     >
