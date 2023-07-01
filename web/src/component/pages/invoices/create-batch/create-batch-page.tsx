@@ -91,6 +91,7 @@ function toInvoice(
     activities: [],
     intendedStartOfBookings: intendedBookingRange.start,
     intendedEndOfBookings: intendedBookingRange.end,
+    whenBeginsToExist: null,
     revision: undefined,
     kind: "invoiceComposite",
     meta,
