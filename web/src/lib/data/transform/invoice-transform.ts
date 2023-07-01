@@ -57,7 +57,9 @@ export const invoiceFromKtg = (
   const meta = BookingCompositeMeta.create()
   const emails = i.invoice_emails
   const revision = be(i.invoice_revisions_aggregate.aggregate?.max?.revision, "invoice revision #")
-  const bookings: BookingComposite[] = i.invoice_bookings
+  // for some reason this type needs to be explicit, else we get an error when try to call .filter()
+  type InvoiceBookingKtg = GetInvoiceQuery["invoice"][0]["invoice_bookings"][0]
+  const bookings: BookingComposite[] = (i.invoice_bookings as ReadonlyArray<InvoiceBookingKtg>)
     .filter((b) => !b.deleted_from_invoice)
     .map((b) => {
       const bookingValuation = bookingValuationFromKtg(be(b.booking_valuation_version), validation)
