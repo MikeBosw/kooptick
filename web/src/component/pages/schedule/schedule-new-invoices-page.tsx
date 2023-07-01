@@ -11,7 +11,6 @@ import {
   MenuItem,
   Select,
   Switch,
-  ToggleButton,
   Typography,
 } from "@mui/material"
 import Gv from "../../grid/gv"
@@ -156,7 +155,9 @@ const FrequencyDropDown: React.FunctionComponent<{
     <Gv>
       <Gh>
         <Switch
-          onClick={() => {
+          checked={row.status === "enabled"}
+          onClick={(evt) => {
+            evt.stopPropagation()
             updateRow({ ...row, status: row.status === "enabled" ? "disabled" : "enabled" })
           }}
         />
@@ -177,6 +178,7 @@ const FrequencyDropDown: React.FunctionComponent<{
         <FormControl fullWidth>
           <Select
             value={frequency.unit}
+            onClick={(evt) => evt.stopPropagation()}
             onChange={(evt) => {
               console.log("update", row.id, "to", evt.target.value)
               updateRow({
@@ -241,7 +243,10 @@ const BookingsChunkifyView: React.FunctionComponent<{
       <span />
       <EntityView
         embed
-        onRowClick={(row) => console.log(row)}
+        onRowClick={(row) => {
+          console.log(row)
+          updateRow({ ...row, status: "enabled" })
+        }}
         fields={["email", "startTs", "endTs", "realty", "frequency"]}
         meta={meta}
         useStream={() => ({ data: rowById, loading: false })}
