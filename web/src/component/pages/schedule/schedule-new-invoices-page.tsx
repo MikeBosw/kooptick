@@ -10,6 +10,8 @@ import {
   FormControl,
   MenuItem,
   Select,
+  Switch,
+  ToggleButton,
   Typography,
 } from "@mui/material"
 import Gv from "../../grid/gv"
@@ -47,6 +49,11 @@ const useStyles = makeStyles((theme) => ({
     width: "75%",
     textAlign: "center",
   },
+  disabledText: {
+    paddingLeft: "8px",
+    paddingTop: "8px",
+    color: theme.palette.text.disabled,
+  },
 }))
 
 type InvoiceFrequency = {
@@ -64,7 +71,7 @@ interface SchedulingRow extends Entity<SchedulingRow> {
   readonly endTs: Timestamp
   readonly realty: string
   readonly frequency: InvoiceFrequency
-  readonly enabled: "yes" | "no"
+  readonly status: "enabled" | "disabled"
 }
 
 const SchedulingRowMeta = entityMetaFactory<SchedulingRow>(() => ({
@@ -81,8 +88,8 @@ const SchedulingRowMeta = entityMetaFactory<SchedulingRow>(() => ({
     startTs: { name: "Check-In", contentType: "timestamp" },
     endTs: { name: "Check-Out", contentType: "timestamp" },
     realty: { name: "Property" },
-    frequency: { name: "Frequency", contentType: "complex", modifiable: true },
-    enabled: { name: "Enabled", modifiable: true },
+    frequency: { name: "", contentType: "complex", modifiable: true },
+    status: { name: "Enabled", modifiable: true },
   },
 }))
 
@@ -103,7 +110,7 @@ const toSchedulingRow = (
     unit: (b.schedule?.repeat_unit || "month") as RepeatUnitEnum,
     whenFirstOccurrence: b.schedule?.when_first_occurrence || moment(b.booking.startTs),
   },
-  enabled: "no",
+  status: "disabled",
 })
 
 type RepeatUnitPlural = `${RepeatUnitEnum}${"s"}`
@@ -148,13 +155,24 @@ const FrequencyDropDown: React.FunctionComponent<{
   return (
     <Gv>
       <Gh>
-        Every
+        <Switch
+          onClick={() => {
+            updateRow({ ...row, status: row.status === "enabled" ? "disabled" : "enabled" })
+          }}
+        />
+        <Typography
+          className={row.status === "enabled" ? undefined : classes.disabledText}
+          variant={"body2"}
+        >
+          Send every
+        </Typography>
         <TextFieldLikeLabel
           width={4}
           labelClassName={classes.labelForRepeatEvery}
           value={everyText}
           onChange={onChange}
           editable
+          disabled={row.status === "disabled"}
         />
         <FormControl fullWidth>
           <Select
@@ -168,6 +186,7 @@ const FrequencyDropDown: React.FunctionComponent<{
             }}
             inputProps={{ className: classes.dropdownForRepeatUnit }}
             variant={"outlined"}
+            disabled={row.status === "disabled"}
           >
             {REPEAT_UNITS.map((u) => (
               <MenuItem key={u} value={u}>
