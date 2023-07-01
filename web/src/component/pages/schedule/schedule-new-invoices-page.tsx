@@ -389,13 +389,14 @@ const BookingsChunkifyTweakView: React.FunctionComponent<{
 }> = ({ isActiveView, direction, selection, setSelection, data }) => {
   const router = useRouter()
   const classes = useStyles()
-  // create the invoice series for each booking if one doesn't exist
-  // create the invoices for each booking, with auto-send disabled
+  // compute how much $ has been invoiced already
+  // compute the next invoice date for each booking
+  // then have Heidi verify the amounts and dates as well as the recipients
   return (
     <SlidingContainer isActiveView={isActiveView} direction={direction}>
       <Gv>
         <Gh>
-          <Typography>{"Does anything need to be updated before we continue?"}</Typography>
+          <Typography>{`Computing invoice dates and amounts for ${selection.size} bookings...`}</Typography>
         </Gh>
         <Gh>
           <ContainedTextButton
