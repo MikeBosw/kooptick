@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react"
+import React, { useEffect, useRef, useState } from "react"
 import Layout from "../../layout"
 import { Env } from "../../../lib/env/env"
 import { AUTH0_BYPASS } from "../../../lib/auth/auth-dev"
@@ -28,6 +28,9 @@ import { makeStyles } from "@mui/styles"
 import TextFieldLikeLabel from "../../text-field-like-label"
 import Arrays from "../../../lib/arrays"
 import ContainedTextButton from "../../contained-text-button"
+import { useRouter } from "next/router"
+import Slide from "@mui/material/Slide"
+import { Routes } from "../../../lib/route/route"
 
 Arrays.extend()
 
@@ -223,10 +226,34 @@ const FrequencyDropDown: React.FunctionComponent<{
   )
 }
 
-const BookingsChunkifyView: React.FunctionComponent<{
+const SlidingContainer: React.FunctionComponent<{
+  isActiveView: boolean
+  direction: "left" | "right"
+}> = ({ isActiveView, direction, children }) => {
+  const [expand, setExpand] = useState(isActiveView)
+  return (
+    <Slide
+      direction={direction}
+      in={isActiveView}
+      mountOnEnter={false}
+      unmountOnExit={false}
+      onTransitionEnd={() => setExpand(isActiveView)}
+    >
+      <div>
+        <Collapse in={expand}>{children}</Collapse>
+      </div>
+    </Slide>
+  )
+}
+
+const BookingsChunkifySelectView: React.FunctionComponent<{
   data: readonly BookingRealtyClientSchedule[]
-}> = ({ data }) => {
+  setSelection: (selection: ReadonlyMap<string, SchedulingRow>) => void
+  isActiveView: boolean
+  direction: "left" | "right"
+}> = ({ data, setSelection, isActiveView, direction }) => {
   const classes = useStyles()
+  const router = useRouter()
   const rows = data.map((b) => toSchedulingRow(b, SchedulingRowMeta.create()))
   const [rowById, setRowById] = useState(new Map(rows.map((r) => [r.id, r])))
   const idsInData = sortAndJoin(data.map((b) => b.booking.id))
@@ -257,61 +284,123 @@ const BookingsChunkifyView: React.FunctionComponent<{
     (r) => r.status === "enabled"
   ).length
   return (
-    <Gv spread>
-      {rowById.size === 0 && (
+    <SlidingContainer isActiveView={isActiveView} direction={direction}>
+      <Gv spread>
+        {rowById.size === 0 && (
+          <Gh>
+            <Typography variant={"body1"}>
+              {"You have no long-term bookings to be split up."}
+            </Typography>
+          </Gh>
+        )}
+        {rowById.size > 1 && (
+          <Gh>
+            <Typography>
+              {numBookingsChosen === 0 ? (
+                "To continue, please choose at least one booking to be scheduled."
+              ) : (
+                <span>
+                  You have chosen{" "}
+                  {numBookingsChosen === 0
+                    ? "none"
+                    : numBookingsChosen >= rowById.size
+                      ? "all"
+                      : `${numBookingsChosen}`}{" "}
+                  of the {numBookingsChosen >= rowById.size ? "" : `${rowById.size} `}bookings below
+                  to be scheduled for invoicing.
+                </span>
+              )}
+            </Typography>
+          </Gh>
+        )}
+        <span />
+        <EntityView
+          embed
+          tableProps={{
+            dense: true,
+            tableBodyClass: classes.tableBody,
+            cellClass: () => classes.tableCell,
+          }}
+          onRowClick={(row) => console.log(row)}
+          fields={["email", "startTs", "endTs", "realty", "frequency"]}
+          meta={meta}
+          useStream={() => ({ data: rowById, loading: false })}
+          getEntities={() => Array.from(rowById.values())}
+        />
+        <div />
         <Gh>
-          <Typography variant={"body1"}>
-            {"You have no long-term bookings to be split up."}
-          </Typography>
+          <ContainedTextButton
+            disabled={numBookingsChosen <= 0}
+            onClick={() => {
+              setSelection(rowById)
+              Routes.go(router, "preview", "on-click").then()
+            }}
+          >
+            Continue
+          </ContainedTextButton>
         </Gh>
-      )}
-      {rowById.size > 1 && (
+        <div />
+        {rowById.size > 0 && (
+          <Gh>
+            <Typography className={classes.helperText}>
+              {"You will be able to preview the invoices before they are sent."}
+            </Typography>
+          </Gh>
+        )}
+      </Gv>
+    </SlidingContainer>
+  )
+}
+
+const BookingsChunkifyPreviewView: React.FunctionComponent<{
+  data: readonly BookingRealtyClientSchedule[]
+  selection: ReadonlyMap<string, SchedulingRow> | undefined
+  isActiveView: boolean
+  direction: "left" | "right"
+}> = ({ isActiveView, direction }) => {
+  const router = useRouter()
+  return (
+    <SlidingContainer isActiveView={isActiveView} direction={direction}>
+      <Gv>
         <Gh>
-          <Typography>
-            {numBookingsChosen === 0 ? (
-              "To continue, please choose at least one booking to be scheduled."
-            ) : (
-              <span>
-                You have chosen{" "}
-                {numBookingsChosen === 0
-                  ? "none"
-                  : numBookingsChosen >= rowById.size
-                    ? "all"
-                    : `${numBookingsChosen}`}{" "}
-                of the {numBookingsChosen >= rowById.size ? "" : `${rowById.size} `}bookings below
-                to be scheduled for invoicing.
-              </span>
-            )}
-          </Typography>
+          <Typography>This is the next screen.</Typography>
         </Gh>
-      )}
-      <span />
-      <EntityView
-        embed
-        tableProps={{
-          dense: true,
-          tableBodyClass: classes.tableBody,
-          cellClass: () => classes.tableCell,
-        }}
-        onRowClick={(row) => console.log(row)}
-        fields={["email", "startTs", "endTs", "realty", "frequency"]}
-        meta={meta}
-        useStream={() => ({ data: rowById, loading: false })}
-        getEntities={() => Array.from(rowById.values())}
-      />
-      <div />
-      <Gh>
-        <ContainedTextButton disabled={numBookingsChosen <= 0}>Continue</ContainedTextButton>
-      </Gh>
-      <div />
-      {rowById.size > 0 && (
         <Gh>
-          <Typography className={classes.helperText}>
-            {"You will be able to preview the invoices before they are sent."}
-          </Typography>
+          <ContainedTextButton
+            color={"secondary"}
+            onClick={() => Routes.ungo(router, "on-click").then()}
+          >
+            Back
+          </ContainedTextButton>
         </Gh>
-      )}
-    </Gv>
+      </Gv>
+    </SlidingContainer>
+  )
+}
+
+const BookingsChunkifyView: React.FunctionComponent<{
+  data: readonly BookingRealtyClientSchedule[]
+}> = ({ data }) => {
+  const router = useRouter()
+  const view = router.query.view
+  const [selection, setSelection] = useState<ReadonlyMap<string, SchedulingRow>>()
+  return (
+    <div>
+      <Gv squish>
+        <BookingsChunkifySelectView
+          data={data}
+          setSelection={setSelection}
+          isActiveView={view === "new"}
+          direction={"right"}
+        />
+        <BookingsChunkifyPreviewView
+          data={data}
+          selection={selection}
+          isActiveView={view === "preview"}
+          direction={"left"}
+        />
+      </Gv>
+    </div>
   )
 }
 

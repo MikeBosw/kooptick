@@ -44,6 +44,18 @@ class KtRouter {
     return router.push(path)
   }
 
+  async ungo(router: NextRouter, cause: RoutingCause) {
+    try {
+      if (cause === "on-click") {
+        this.clearMoves()
+      }
+      this.addMove("<back>")
+    } catch (e) {
+      console.error("failed to check routes for possible loops", e)
+    }
+    return router.back()
+  }
+
   private static loadMovesNonClick() {
     if (!Env.browser) {
       return
@@ -143,4 +155,5 @@ export const getEditRoute = <T extends Entity<T>>(entity: T): string => {
 
 export const Routes = {
   go: INSTANCE.go.bind(INSTANCE),
+  ungo: INSTANCE.ungo.bind(INSTANCE),
 }
