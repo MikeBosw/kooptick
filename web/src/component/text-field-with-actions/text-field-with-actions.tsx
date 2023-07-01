@@ -31,6 +31,7 @@ interface TextFieldWithActionsProps<T> {
   }
   textFieldProps?: {
     className?: string
+    labelClassName?: string
     numeric?: boolean
     placeholder?: string
     multiline?: boolean
@@ -157,7 +158,7 @@ export function TextFieldWithActions<T>({
           error={!!errorMsg}
           onSubmit={onSave}
           onCancel={onCancel}
-          helperText={errorMsg || helperMessage || " "}
+          helperText={errorMsg || helperMessage || helperMessage === false ? "" : " "}
           weeText={weeButtons}
         />
         <span />

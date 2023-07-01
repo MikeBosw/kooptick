@@ -44,6 +44,7 @@ const TextFieldLikeLabel: FunctionComponent<
     placeholder?: string
     helperText?: string
     className?: string
+    labelClassName?: string
     editable?: boolean
     numeric?: boolean
     weeText?: boolean
@@ -64,6 +65,7 @@ const TextFieldLikeLabel: FunctionComponent<
   value,
   helperText,
   className,
+  labelClassName,
   editable,
   numeric,
   weeText,
@@ -121,7 +123,12 @@ const TextFieldLikeLabel: FunctionComponent<
       size={"small"}
       focused={!editable ? false : undefined}
       inputProps={{
-        className: `${joinTheTruthy([classes.textInputReadOnly, weeInputClass, textAlignClass])}`,
+        className: `${joinTheTruthy([
+          classes.textInputReadOnly,
+          weeInputClass,
+          textAlignClass,
+          labelClassName,
+        ])}`,
       }}
       InputProps={{
         readOnly: !editable,

@@ -1,8 +1,17 @@
-import React from "react"
+import React, { useCallback, useState } from "react"
 import Layout from "../../layout"
 import { Env } from "../../../lib/env/env"
 import { AUTH0_BYPASS } from "../../../lib/auth/auth-dev"
-import { Card, CardContent, CardHeader, Collapse, Typography } from "@mui/material"
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  Collapse,
+  FormControl,
+  MenuItem,
+  Select,
+  Typography,
+} from "@mui/material"
 import Gv from "../../grid/gv"
 import {
   BookingRealtyClientSchedule,
@@ -14,6 +23,28 @@ import moment from "moment"
 import { Timestamp } from "../../../lib/typing/timestamp"
 import { RepeatUnitEnum } from "../../../generated/graphql"
 import Gh from "../../grid/gh"
+import { makeStyles } from "@mui/styles"
+import TextFieldLikeLabel from "../../text-field-like-label"
+
+const useStyles = makeStyles((theme) => ({
+  dropdownForRepeatUnit: {
+    fontSize: theme.typography.body2.fontSize,
+    width: "60px",
+    textAlign: "left",
+    paddingLeft: "8px",
+    paddingTop: "4px",
+    paddingBottom: "4px",
+    padding: 0,
+  },
+  labelForRepeatEvery: {
+    fontSize: theme.typography.body2.fontSize,
+    padding: "4px",
+    paddingLeft: "4px",
+    paddingRight: "0px",
+    width: "75%",
+    textAlign: "center",
+  },
+}))
 
 type InvoiceFrequency = {
   every: number
@@ -68,14 +99,73 @@ const toGuestInvoiceFrequency = (
   },
 })
 
+type RepeatUnitPlural = `${RepeatUnitEnum}${"s"}`
+type RepeatUnitEnglish = RepeatUnitEnum | RepeatUnitPlural
+
+const unitToEnglish = (unit: RepeatUnitEnum, n: number): RepeatUnitEnglish => {
+  if (n === 1) {
+    return unit
+  } else {
+    return `${unit}s`
+  }
+}
+
+const REPEAT_UNITS: readonly RepeatUnitEnum[] = [RepeatUnitEnum.Month, RepeatUnitEnum.Week]
+
 const BookingsChunkifyView: React.FunctionComponent<{
   data: readonly BookingRealtyClientSchedule[]
 }> = ({ data }) => {
+  const classes = useStyles()
   const isPlural = data?.length !== 1
   const meta = GuestMeta.builder()
-    .withRender("frequency", (f) => (
-      <div>{`Every${f.every === 1 ? "" : f.every} ${f.unit}${f.every > 1 ? "s" : ""}`}</div>
-    ))
+    .withRender("frequency", (f) => {
+      const [every, setEvery] = useState(f.every)
+      const [everyText, setEveryText] = useState(`${f.every}`)
+      const [unit, setUnit] = useState(f.unit)
+      const onChange = useCallback(
+        (every: string) => {
+          if (every === "") {
+            setEveryText("")
+            return
+          }
+          const n = parseInt(every)
+          if (isNaN(n)) {
+            return
+          }
+          setEveryText(every)
+          setEvery(n)
+        },
+        [setEvery]
+      )
+      return (
+        <Gv>
+          <Gh>
+            Every
+            <TextFieldLikeLabel
+              width={4}
+              labelClassName={classes.labelForRepeatEvery}
+              value={everyText}
+              onChange={onChange}
+              editable
+            />
+            <FormControl fullWidth>
+              <Select
+                value={unit}
+                onChange={() => setUnit(unit)}
+                inputProps={{ className: classes.dropdownForRepeatUnit }}
+                variant={"outlined"}
+              >
+                {REPEAT_UNITS.map((u) => (
+                  <MenuItem key={u} value={u}>
+                    {unitToEnglish(u, every)}
+                  </MenuItem>
+                ))}
+              </Select>
+            </FormControl>
+          </Gh>
+        </Gv>
+      )
+    })
     .build()
   return (
     <Gv spread>
@@ -91,7 +181,7 @@ const BookingsChunkifyView: React.FunctionComponent<{
       <span />
       <EntityView
         embed
-        onRowClick={(r) => console.log({ r })}
+        onRowClick={(row) => console.log(row)}
         fields={["email", "startTs", "endTs", "realty", "frequency"]}
         meta={meta}
         useStream={() => ({ data, loading: false })}
