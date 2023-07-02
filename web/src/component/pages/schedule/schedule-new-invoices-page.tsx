@@ -229,8 +229,14 @@ const FrequencyDropDown: React.FunctionComponent<{
 const SlidingContainer: React.FunctionComponent<{
   isActiveView: boolean
   direction: "left" | "right"
-}> = ({ isActiveView, direction, children }) => {
+  name: string
+}> = ({ isActiveView, direction, name, children }) => {
   const [expand, setExpand] = useState(isActiveView)
+  useEffect(() => {
+    const timeout = setTimeout(() => setExpand(isActiveView), 500)
+    return () => clearTimeout(timeout)
+  }, [isActiveView])
+  console.log(`sliding container for ${name}:`, { isActiveView, direction, expand })
   return (
     <Slide
       direction={direction}
@@ -284,7 +290,11 @@ const BookingsChunkifySelectView: React.FunctionComponent<{
     (r) => r.status === "enabled"
   ).length
   return (
-    <SlidingContainer isActiveView={isActiveView} direction={direction}>
+    <SlidingContainer
+      isActiveView={isActiveView}
+      direction={direction}
+      name={"BookingsChunkifySelectView"}
+    >
       <Gv spread>
         {rowById.size === 0 && (
           <Gh>
@@ -362,7 +372,11 @@ const BookingsChunkifyPreviewView: React.FunctionComponent<{
   // create the invoice series for each booking if one doesn't exist
   // create the invoices for each booking, with auto-send disabled
   return (
-    <SlidingContainer isActiveView={isActiveView} direction={direction}>
+    <SlidingContainer
+      isActiveView={isActiveView}
+      direction={direction}
+      name={"BookingsChunkifyPreviewView"}
+    >
       <Gv>
         <Gh>
           <Typography>{`Creating preview invoices for ${selection.size} recipients...`}</Typography>
@@ -393,7 +407,11 @@ const BookingsChunkifyTweakView: React.FunctionComponent<{
   // compute the next invoice date for each booking
   // then have Heidi verify the amounts and dates as well as the recipients
   return (
-    <SlidingContainer isActiveView={isActiveView} direction={direction}>
+    <SlidingContainer
+      isActiveView={isActiveView}
+      direction={direction}
+      name={"BookingsChunkifyTweakView"}
+    >
       <Gv>
         <Gh>
           <Typography>{`Computing invoice dates and amounts for ${selection.size} bookings...`}</Typography>
@@ -461,7 +479,9 @@ const ScheduleNewInvoicesView: React.FunctionComponent = () => {
       <Gv>
         <Collapse in={loading}>
           <Gv>
-            <Typography>Loading...</Typography>
+            <Gh>
+              <Typography>Loading...</Typography>
+            </Gh>
           </Gv>
         </Collapse>
         <Collapse in={!!data}>
