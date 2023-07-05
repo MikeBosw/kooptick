@@ -31,6 +31,7 @@ import ContainedTextButton from "../../contained-text-button"
 import { useRouter } from "next/router"
 import Slide from "@mui/material/Slide"
 import { Routes } from "../../../lib/route/route"
+import { pl } from "../../../lib/text/text"
 
 Arrays.extend()
 
@@ -342,7 +343,11 @@ const BookingsChunkifySelectView: React.FunctionComponent<{
           <ContainedTextButton
             disabled={numBookingsChosen <= 0}
             onClick={() => {
-              setSelection(rowById)
+              setSelection(
+                new Map(
+                  Array.from(rowById.entries()).filter((entry) => entry[1].status === "enabled")
+                )
+              )
               Routes.go(router, "tweak", "on-click").then()
             }}
           >
@@ -403,6 +408,13 @@ const BookingsChunkifyTweakView: React.FunctionComponent<{
 }> = ({ isActiveView, direction, selection, setSelection, data }) => {
   const router = useRouter()
   const classes = useStyles()
+  useEffect(() => {
+    if (selection.size === 0 && isActiveView) {
+      Routes.go(router, "new", "non-click").then(() =>
+        console.log("navigated away from /tweak view because selection was empty")
+      )
+    }
+  }, [selection.size, isActiveView])
   // compute how much $ has been invoiced already
   // compute the next invoice date for each booking
   // then have Heidi verify the amounts and dates as well as the recipients
@@ -412,27 +424,38 @@ const BookingsChunkifyTweakView: React.FunctionComponent<{
       direction={direction}
       name={"BookingsChunkifyTweakView"}
     >
-      <Gv>
-        <Gh>
-          <Typography>{`Computing invoice dates and amounts for ${selection.size} bookings...`}</Typography>
-        </Gh>
-        <Gh>
-          <ContainedTextButton
-            color={"secondary"}
-            onClick={() => Routes.ungo(router, "on-click").then()}
-          >
-            Back
-          </ContainedTextButton>
-          <ContainedTextButton onClick={() => Routes.go(router, "preview", "on-click").then()}>
-            Continue
-          </ContainedTextButton>
-        </Gh>
-        <Gh>
-          <Typography className={classes.helperText}>
-            {"You will be able to preview the invoices before they are sent."}
-          </Typography>
-        </Gh>
-      </Gv>
+      {selection.size === 0 ? (
+        <Gv>
+          <Gh>
+            <Typography>Loading...</Typography>
+          </Gh>
+        </Gv>
+      ) : (
+        <Gv>
+          <Gh>
+            <Typography>{`Computing invoice dates and amounts for ${selection.size} ${pl(
+              "booking",
+              selection.size
+            )}...`}</Typography>
+          </Gh>
+          <Gh>
+            <ContainedTextButton
+              color={"secondary"}
+              onClick={() => Routes.ungo(router, "on-click").then()}
+            >
+              Back
+            </ContainedTextButton>
+            <ContainedTextButton onClick={() => Routes.go(router, "preview", "on-click").then()}>
+              Continue
+            </ContainedTextButton>
+          </Gh>
+          <Gh>
+            <Typography className={classes.helperText}>
+              {"You will be able to preview the invoices before they are sent."}
+            </Typography>
+          </Gh>
+        </Gv>
+      )}
     </SlidingContainer>
   )
 }
@@ -476,7 +499,7 @@ const ScheduleNewInvoicesView: React.FunctionComponent = () => {
   const { data, loading } = useChunkableBookingStream()
   return (
     <Gh>
-      <Gv>
+      <Gv squish>
         <Collapse in={loading}>
           <Gv>
             <Gh>
