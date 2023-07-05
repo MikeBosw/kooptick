@@ -1,9 +1,17 @@
-import React, { FunctionComponent, MouseEventHandler, useEffect, useState } from "react"
+import React, { FunctionComponent, MouseEventHandler, useEffect, useRef, useState } from "react"
 import { useAsyncFn } from "../lib/react-async"
 import { useAlerts } from "../lib/alerts/alerts-context"
 import { useAuth } from "../lib/auth/auth-context"
 import { KtLink } from "./kt-link"
-import { Checkbox, FormControlLabel, Link, Typography } from "@mui/material"
+import {
+  Checkbox,
+  FormControlLabel,
+  Link,
+  Table,
+  TableRow,
+  TextField,
+  Typography,
+} from "@mui/material"
 
 import { lighten } from "@mui/material/styles"
 import makeStyles from "@mui/styles/makeStyles"
@@ -14,6 +22,9 @@ import { TermsOfService } from "../pages/terms_of_service"
 import { PrivacyPolicy } from "../pages/privacy"
 import { Cookies } from "../lib/cookies"
 import { LAST_PP_OR_TOS_CHANGE } from "./legal/legal"
+import { AUTH0_BYPASS } from "../lib/auth/auth-dev"
+import { useTheme } from "@mui/styles"
+import { Env } from "../lib/env/env"
 
 const ACCEPTED_TOS_AND_PP = "ACCEPTED_TOS_AND_PP"
 const ENABLE_CLICK_WRAP = true
@@ -154,10 +165,52 @@ export const SignInUpLink: FunctionComponent<
   )
 }
 
+const KooptiansDialog: React.FunctionComponent<{
+  open: boolean
+  setOpen: (open: boolean) => void
+  onSelect: (value: string) => void
+}> = ({ open, setOpen, onSelect }) => {
+  const kooptians =
+    typeof window !== "undefined"
+      ? (JSON.parse(window.localStorage.getItem("kooptians") || "[]") as readonly string[])
+      : []
+  return (
+    <Announce open={open} onClose={() => setOpen(false)} title={"Kooptians"}>
+      <div style={{ width: "25vh", overflow: "hidden" }}>
+        <Gh>
+          <Table>
+            {kooptians ? (
+              kooptians.map((kooptian) => (
+                <TableRow
+                  key={kooptian}
+                  onClick={() => {
+                    navigator.clipboard.writeText(kooptian).then()
+                    onSelect(kooptian)
+                    setOpen(false)
+                  }}
+                  style={{ border: "1px solid #2aa8b6" }}
+                >
+                  <div style={{ padding: "0.5rem" }}>
+                    <div style={{ cursor: "pointer" }}>{kooptian}</div>
+                  </div>
+                </TableRow>
+              ))
+            ) : (
+              <TableRow>Nobody there.</TableRow>
+            )}
+          </Table>
+        </Gh>
+      </div>
+    </Announce>
+  )
+}
+
 export const SignOutLink: FunctionComponent = () => {
   const classes = useStyles()
   const { auth, kooptian } = useAuth()
   const [isSignedIn, setIsSignedIn] = useState(false)
+  const [emailEntered, setEmailEntered] = useState(kooptian?.email)
+  const [showKooptians, setShowKooptians] = useState(false)
   // this effect shouldn't be necessary but there is a bug somewhere that is causing React to fail
   // to re-render this component upon auth state changes. it's a total hack.
   useEffect(() => {
@@ -168,11 +221,22 @@ export const SignOutLink: FunctionComponent = () => {
     }, 250)
     return () => clearTimeout(t)
   }, [kooptian])
+  const theme = useTheme()
   const signOut = auth.signOut.bind(auth)
+  const ref = useRef()
   // for reasons that escape me, the classes sometimes don't get applied to the elements below.
   // we thus apply styles redundantly via style=.
+  const showDevTools =
+    Env.browser && AUTH0_BYPASS && window.localStorage.getItem("showDevTools") === "true"
   return (
     <div>
+      {showDevTools && (
+        <KooptiansDialog
+          open={showKooptians}
+          setOpen={setShowKooptians}
+          onSelect={setEmailEntered}
+        />
+      )}
       <Link
         className={classes.signOutLink}
         style={{
@@ -195,9 +259,52 @@ export const SignOutLink: FunctionComponent = () => {
         Sign Out
       </Link>
       <div>
-        <Typography className={classes.loginStatus} style={{ color: "white" }} variant={"caption"}>
-          {kooptian?.email || "loading..."}
-        </Typography>
+        {showDevTools ? (
+          <TextField
+            inputRef={ref}
+            style={{ width: "30vw" }}
+            value={emailEntered || "loading..."}
+            onClick={
+              showDevTools &&
+              ((evt) => {
+                if (evt.metaKey || evt.altKey || evt.ctrlKey) {
+                  setShowKooptians(true)
+                }
+              })
+            }
+            onChange={showDevTools && ((evt) => setEmailEntered(evt.currentTarget.value))}
+            onKeyDown={
+              showDevTools &&
+              ((evt) => {
+                if (evt.key !== "Enter") {
+                  return
+                }
+                const input = ref.current as { blur?: () => void } | undefined
+                window.localStorage.setItem(
+                  "AUTH0_BYPASS",
+                  JSON.stringify({ ...showDevTools, username: emailEntered })
+                )
+                input?.blur && input.blur()
+              })
+            }
+            variant={"standard"}
+            inputProps={{
+              style: {
+                fontSize: theme.typography.caption.fontSize,
+                color: "white",
+                textAlign: "center",
+              },
+            }}
+          />
+        ) : (
+          <Typography
+            className={classes.loginStatus}
+            style={{ color: "white" }}
+            variant={"caption"}
+          >
+            {kooptian?.email || "loading..."}
+          </Typography>
+        )}
       </div>
     </div>
   )
