@@ -620,7 +620,7 @@ const InvoicesPage: React.FunctionComponent = () => {
                   <InvoiceActionBox>
                     <Gv>
                       <Gh>
-                        <Typography>Create multiple invoices for any date range.</Typography>
+                        <Typography>Create one or more new invoices.</Typography>
                       </Gh>
                     </Gv>
                     <span />
@@ -629,28 +629,12 @@ const InvoicesPage: React.FunctionComponent = () => {
                         color={"primary"}
                         onClick={() => goToRoute("/invoices/create-batch", "on-click")}
                       >
-                        New Batch
+                        New Invoices
                       </ContainedTextButton>
                     </Gh>
                   </InvoiceActionBox>
                 </Gh>
-                <Gh>
-                  <InvoiceActionBox>
-                    <Gh>
-                      <Typography>Create one invoice for one client.</Typography>
-                    </Gh>
-                    <span />
-                    <Gh>
-                      <ContainedTextButton
-                        color={"primary"}
-                        onClick={() => goToRoute("/invoices/create", "on-click")}
-                      >
-                        New Single
-                      </ContainedTextButton>
-                    </Gh>
-                  </InvoiceActionBox>
-                </Gh>
-                {isWide && showReports && (
+                {showReports && (
                   <Gh>
                     <InvoiceActionBox>
                       <Gh>
@@ -668,21 +652,6 @@ const InvoicesPage: React.FunctionComponent = () => {
                   </Gh>
                 )}
               </Gh>
-              {!isWide && showReports && (
-                <Gh>
-                  <InvoiceActionBox>
-                    <Gh>
-                      <Typography>Create a report based on existing invoices.</Typography>
-                    </Gh>
-                    <span />
-                    <Gh>
-                      <ContainedTextButton onClick={() => goToRoute("/reports/create", "on-click")}>
-                        New Report
-                      </ContainedTextButton>
-                    </Gh>
-                  </InvoiceActionBox>
-                </Gh>
-              )}
             </Gv>
           </CardContent>
         </Card>
