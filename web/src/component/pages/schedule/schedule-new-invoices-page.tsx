@@ -32,6 +32,7 @@ import { useRouter } from "next/router"
 import Slide from "@mui/material/Slide"
 import { Routes } from "../../../lib/route/route"
 import { pl } from "../../../lib/text/text"
+import { useLoadingOverlayEffect } from "../../../lib/loading/loading-context"
 
 Arrays.extend()
 
@@ -232,22 +233,11 @@ const SlidingContainer: React.FunctionComponent<{
   direction: "left" | "right"
   name: string
 }> = ({ isActiveView, direction, name, children }) => {
-  const [expand, setExpand] = useState(isActiveView)
-  useEffect(() => {
-    const timeout = setTimeout(() => setExpand(isActiveView), 500)
-    return () => clearTimeout(timeout)
-  }, [isActiveView])
-  console.log(`sliding container for ${name}:`, { isActiveView, direction, expand })
+  console.log(`sliding container for ${name}:`, { isActiveView, direction })
   return (
-    <Slide
-      direction={direction}
-      in={isActiveView}
-      mountOnEnter={false}
-      unmountOnExit={false}
-      onTransitionEnd={() => setExpand(isActiveView)}
-    >
+    <Slide direction={direction} in={isActiveView} mountOnEnter={false} unmountOnExit={false}>
       <div>
-        <Collapse in={expand}>{children}</Collapse>
+        <Collapse in={isActiveView}>{children}</Collapse>
       </div>
     </Slide>
   )
@@ -418,6 +408,9 @@ const BookingsChunkifyTweakView: React.FunctionComponent<{
       )
     }
   }, [selection.size, isActiveView])
+  useLoadingOverlayEffect("preparing chunked booking invoices for adjustment", {
+    loading: isActiveView,
+  })
   // compute how much $ has been invoiced already
   // compute the next invoice date for each booking
   // then have Heidi verify the amounts and dates as well as the recipients
@@ -436,10 +429,9 @@ const BookingsChunkifyTweakView: React.FunctionComponent<{
       ) : (
         <Gv>
           <Gh>
-            <Typography>{`Computing invoice dates and amounts for ${selection.size} ${pl(
-              "booking",
+            <Typography variant={"h6"}>{`Computing invoice dates and amounts for ${
               selection.size
-            )}...`}</Typography>
+            } ${pl("booking", selection.size)}.`}</Typography>
           </Gh>
           <Gh>
             <ContainedTextButton
