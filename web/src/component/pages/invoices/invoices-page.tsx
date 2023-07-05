@@ -616,7 +616,7 @@ const InvoicesPage: React.FunctionComponent = () => {
                       <InvoiceActionBox>
                         <Gv>
                           <Gh>
-                            <Typography>Create one or more new invoices.</Typography>
+                            <Typography>Create a batch of invoices.</Typography>
                           </Gh>
                         </Gv>
                         <span />
@@ -630,6 +630,23 @@ const InvoicesPage: React.FunctionComponent = () => {
                         </Gh>
                       </InvoiceActionBox>
                     </Gh>
+                    <Gh>
+                      <InvoiceActionBox>
+                        <Gh>
+                          <Typography>Create one invoice for one client.</Typography>
+                        </Gh>
+                        <span />
+                        <Gh>
+                          <ContainedTextButton
+                            color={"primary"}
+                            onClick={() => goToRoute("/invoices/create", "on-click")}
+                          >
+                            New Single
+                          </ContainedTextButton>
+                        </Gh>
+                      </InvoiceActionBox>
+                    </Gh>
+
                     {showReports && (
                       <Gh>
                         <InvoiceActionBox>
