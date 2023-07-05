@@ -169,12 +169,14 @@ export const SignOutLink: FunctionComponent = () => {
     return () => clearTimeout(t)
   }, [kooptian])
   const signOut = auth.signOut.bind(auth)
+  // for reasons that escape me, the classes sometimes don't get applied to the elements below.
+  // we thus apply styles redundantly via style=.
   return (
     <div>
       <Link
         className={classes.signOutLink}
-        style={
-          isSignedIn
+        style={{
+          ...(isSignedIn
             ? {
               cursor: "pointer",
               fontWeight: 500,
@@ -183,8 +185,9 @@ export const SignOutLink: FunctionComponent = () => {
               cursor: "not-allowed",
               pointerEvents: "none",
               fontWeight: 500,
-            }
-        }
+            }),
+          color: lighten("#2aa8b6", 0.66),
+        }}
         onClick={() => {
           signOut()
         }}
@@ -192,7 +195,7 @@ export const SignOutLink: FunctionComponent = () => {
         Sign Out
       </Link>
       <div>
-        <Typography className={classes.loginStatus} variant={"caption"}>
+        <Typography className={classes.loginStatus} style={{ color: "white" }} variant={"caption"}>
           {kooptian?.email || "loading..."}
         </Typography>
       </div>
