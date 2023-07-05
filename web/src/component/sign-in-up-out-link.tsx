@@ -227,7 +227,7 @@ export const SignOutLink: FunctionComponent = () => {
   // for reasons that escape me, the classes sometimes don't get applied to the elements below.
   // we thus apply styles redundantly via style=.
   const showDevTools =
-    Env.browser && AUTH0_BYPASS && window.localStorage.getItem("showDevTools") === "true"
+    Env.browser && !!AUTH0_BYPASS && window.localStorage.getItem("showDevTools") === "true"
   return (
     <div>
       {showDevTools && (
@@ -282,7 +282,7 @@ export const SignOutLink: FunctionComponent = () => {
                 const input = ref.current as { blur?: () => void } | undefined
                 window.localStorage.setItem(
                   "AUTH0_BYPASS",
-                  JSON.stringify({ ...showDevTools, username: emailEntered })
+                  JSON.stringify({ ...AUTH0_BYPASS, username: emailEntered })
                 )
                 input?.blur && input.blur()
               })
