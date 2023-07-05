@@ -5,11 +5,15 @@ import {
   Card,
   CardContent,
   CardHeader,
+  Collapse,
   FormControlLabel,
   FormHelperText,
+  IconButton,
   Radio,
   RadioGroup,
+  Switch,
   Theme,
+  Typography,
 } from "@mui/material"
 import Gh from "../../../grid/gh"
 import { Moment } from "moment"
@@ -49,6 +53,8 @@ import {
 import { useDefaultBookingValuationStream } from "../../../../lib/data/booking-valuation-ops"
 import { DEFAULT_TIME_ZONE } from "../../../../lib/time/time"
 import { isCancellation } from "../../../../entity/booking"
+import { Help } from "@mui/icons-material"
+import Announce from "../../../announce/announce"
 
 const styles = (theme: Theme) => ({
   createInvoicesCard: {
@@ -102,10 +108,11 @@ const PER_PROPERTY_DESC = "A client with more than one property gets more than o
 const PER_CLIENT_DESC = "The client gets all their properties on one invoice, with a breakdown."
 
 const BatchReviewView: React.FunctionComponent<{
+  clients: readonly Client[]
   bookingsInRange: ReadonlyMap<Client, readonly BookingComposite[]>
   startDate: Moment
   endDate: Moment
-}> = ({ bookingsInRange, startDate: start, endDate: end }) => {
+}> = ({ bookingsInRange, startDate: start, endDate: end, clients }) => {
   const classes = useStyles()
   const { data: timeZone } = useKooptianTimeZone(DEFAULT_TIME_ZONE)
   const { data: prefs, loading: loadingPrefs } = useKooptianPrefs()
@@ -119,6 +126,8 @@ const BatchReviewView: React.FunctionComponent<{
     loadingDefaultBookingValuation: !defaultBookingValuation,
     loadingTimeZone: !timeZone,
   })
+  const [isEmptyAllowed, setIsEmptyAllowed] = useState(false)
+  const [showEmptyInvoiceHelp, setShowEmptyInvoiceHelp] = useState(false)
   const createInvoiceBatch = useCreateInvoiceBatch()
   const [isCreating, setIsCreating] = useState(false)
   const [didCreate, setDidCreate] = useState(false)
@@ -171,6 +180,14 @@ const BatchReviewView: React.FunctionComponent<{
   Array.from(bookingsInRange.keys()).forEach((client) => {
     clientById.set(client.id, client)
   })
+  let someClientsHaveNoBookings = false
+  clients.forEach((client) => {
+    if (clientById.has(client.id)) {
+      return
+    }
+    clientById.set(client.id, client)
+    someClientsHaveNoBookings = true
+  })
   const realtyById = new Map<string, Realty>()
   Array.from(bookingsInRange.values()).forEach((bookings) => {
     bookings.forEach((booking) => {
@@ -182,11 +199,29 @@ const BatchReviewView: React.FunctionComponent<{
   let invoiceNum = nextInvoiceNum
   const bookingsSelectedByClientId = new Map<string, BookingComposite[]>()
   bookingsSelected.forEach((booking) => {
-    const client = be(clientByBookingId.get(booking.id))
+    const client = clientByBookingId.get(booking.id)
+    if (!client) {
+      alerter.alertAdmin(
+        "create-batch-page component in strange state",
+        `not sure how to interpret this: clientByBookingId has no entry for ${booking.id}`,
+        {
+          clientByBookingId: Array.from(clientByBookingId.entries()),
+          bookingsSelected: Array.from(bookingsSelected.entries()),
+        }
+      )
+      return
+    }
     const bookingsInSelection = bookingsSelectedByClientId.get(client.id) || []
     bookingsInSelection.push(booking)
     bookingsSelectedByClientId.set(client.id, bookingsInSelection)
   })
+  if (isEmptyAllowed) {
+    clients.forEach((client) => {
+      if (!bookingsSelectedByClientId.has(client.id)) {
+        bookingsSelectedByClientId.set(client.id, [])
+      }
+    })
+  }
   const bookingsSelectedByRealtyId = new Map<string, BookingComposite[]>()
   bookingsSelected.forEach((booking) => {
     const bookingsInSelection = bookingsSelectedByRealtyId.get(booking.realty.id) || []
@@ -242,6 +277,18 @@ const BatchReviewView: React.FunctionComponent<{
     <Card className={classes.createInvoicesCard}>
       <CardHeader title={"New Invoice Batch"} />
       <CardContent>
+        <Announce
+          open={showEmptyInvoiceHelp}
+          onClose={() => setShowEmptyInvoiceHelp(false)}
+          title={"What does this do?"}
+        >
+          <Gv spread>
+            <Typography>
+              Enable this to create invoices for clients even if they have no bookings.
+            </Typography>
+            <Typography>You can modify the blank invoices afterwards.</Typography>
+          </Gv>
+        </Announce>
         <Gv>
           <span />
           <Gh>
@@ -254,6 +301,7 @@ const BatchReviewView: React.FunctionComponent<{
                         title={PER_CLIENT_DESC}
                         onClick={() => setCreationMode("client")}
                         checked={invoicePer === "client"}
+                        disabled={isCreating || didCreate}
                       />
                     }
                     label="One invoice per client"
@@ -264,6 +312,7 @@ const BatchReviewView: React.FunctionComponent<{
                         title={PER_PROPERTY_DESC}
                         onClick={() => setCreationMode("realty")}
                         checked={invoicePer === "realty"}
+                        disabled={isCreating || didCreate}
                       />
                     }
                     label="One invoice per property"
@@ -276,6 +325,7 @@ const BatchReviewView: React.FunctionComponent<{
                   </FormHelperText>
                 </RadioGroup>
               </Gh>
+              <span />
               <EntitySelect
                 meta={BookingCompositeRenderMeta.builder().build()}
                 fields={["range", "realty"]}
@@ -308,6 +358,22 @@ const BatchReviewView: React.FunctionComponent<{
                   {didCreate ? "Continue" : "Create"}
                 </ContainedTextButton>
               </Gh>
+              <span />
+              <Collapse in={invoicePer === "client" && someClientsHaveNoBookings}>
+                <Gh>
+                  <Switch
+                    size="small"
+                    checked={isEmptyAllowed}
+                    onChange={() => setIsEmptyAllowed(!isEmptyAllowed)}
+                    disabled={isCreating || didCreate}
+                  />
+                  <Typography variant={"body2"}>Allow empty invoices</Typography>
+                  <IconButton size={"small"} onClick={() => setShowEmptyInvoiceHelp(true)}>
+                    <Help fontSize={"small"} />
+                  </IconButton>
+                  <div style={{ paddingLeft: "1em" }} />
+                </Gh>
+              </Collapse>
             </Gv>
           </Gh>
         </Gv>
@@ -404,6 +470,7 @@ const CreateBatchPage: React.FunctionComponent = () => {
     <Layout restricted={true}>
       {view === "review" && !!startDate && !!endDate ? (
         <BatchReviewView
+          clients={clients}
           bookingsInRange={bookingsInRange || new Map()}
           startDate={startDate}
           endDate={endDate}

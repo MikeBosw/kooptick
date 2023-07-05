@@ -36,7 +36,6 @@ const styles = (theme: Theme) => ({
   },
   dateRangePickerContainer: {
     width: theme.spacing(75),
-    minHeight: theme.spacing(30),
   },
   createInvoicesCardNoobie: {
     minHeight: theme.spacing(35),
@@ -306,6 +305,7 @@ export const SelectInvoiceDateRange: React.FunctionComponent<
                     <DateRangePicker
                       withPortal={invoiceCount === 0}
                       openDirection={"down"}
+                      anchorDirection={"left"}
                       initialVisibleMonth={initialVisibleMonth}
                       startDate={startDate}
                       endDate={endDate}
