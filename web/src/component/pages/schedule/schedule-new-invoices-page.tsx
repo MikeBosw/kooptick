@@ -384,7 +384,10 @@ const BookingsChunkifyPreviewView: React.FunctionComponent<{
     >
       <Gv>
         <Gh>
-          <Typography>{`Creating preview invoices for ${selection.size} recipients...`}</Typography>
+          <Typography>{`Creating preview invoices for ${selection.size} ${pl(
+            "recipient",
+            selection.size
+          )}...`}</Typography>
         </Gh>
         <Gh>
           <ContainedTextButton
