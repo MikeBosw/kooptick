@@ -46,11 +46,7 @@ import {
   useCreateInvoiceEmail,
   useInvoiceEmailRequestCount,
 } from "../../../lib/data/invoice-email-ops"
-import {
-  useKooptianAttributes,
-  useKooptianPrefs,
-  useUpdateKooptianPrefs,
-} from "../../../lib/data/kooptian-ops"
+import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../../lib/data/kooptian-ops"
 import { useAlerts } from "../../../lib/alerts/alerts-context"
 import Announce from "../../announce/announce"
 import InvoiceStubRenderMeta from "../../entity-render/invoice-stub-render"
@@ -505,7 +501,7 @@ const InvoicesPage: React.FunctionComponent = () => {
   const { alerter } = useAlerts()
   const [showArchived, setShowArchived] = useState(false)
   const viewRefForScrolling = useRef<HTMLSpanElement>(null)
-  const { data: invoiceCount } = useInvoiceCount({
+  const { data: invoiceCount, loading: loadingInvoiceCount } = useInvoiceCount({
     where: { reportable: { _eq: true }, deleted: { _eq: false } },
   })
   const [scrolled, setScrolled] = useState(false)
@@ -519,8 +515,6 @@ const InvoicesPage: React.FunctionComponent = () => {
   const { widthInPx } = useHorizontalSize()
   const isWide = useIsWide()
   const isNarrow = useIsNarrow()
-  const { data: kooptianAttributes } = useKooptianAttributes()
-  const hasBetaFeatures = kooptianAttributes?.hasBetaFeatures
 
   useEffect(() => {
     if (!Env.browser) {
@@ -600,61 +594,65 @@ const InvoicesPage: React.FunctionComponent = () => {
   return (
     <Layout restricted={true}>
       <Gv noStretch>
-        <Card
-          style={{
-            marginLeft: "2em",
-            marginRight: "2em",
-            maxWidth: widthInPx > 1200 ? "" : "32.5em",
-          }}
-          elevation={3}
-        >
-          <CardContent>
-            <Gv spacious>
-              {!showReports && (
-                <Gh left>
-                  <Typography variant={"h6"}>&nbsp;&nbsp;Add Invoices</Typography>
-                </Gh>
-              )}
-              <Gh>
-                <Gh>
-                  <InvoiceActionBox>
-                    <Gv>
-                      <Gh>
-                        <Typography>Create one or more new invoices.</Typography>
-                      </Gh>
-                    </Gv>
-                    <span />
-                    <Gh>
-                      <ContainedTextButton
-                        color={"primary"}
-                        onClick={() => goToRoute("/invoices/create-batch", "on-click")}
-                      >
-                        New Invoices
-                      </ContainedTextButton>
+        {!loadingInvoiceCount && (
+          <Card
+            style={{
+              marginLeft: "2em",
+              marginRight: "2em",
+              maxWidth: widthInPx > 1200 ? "" : "32.5em",
+            }}
+            elevation={3}
+          >
+            <CardContent>
+              <span>
+                <Gv spacious>
+                  {!showReports && (
+                    <Gh left>
+                      <Typography variant={"h6"}>&nbsp;&nbsp;Add Invoices</Typography>
                     </Gh>
-                  </InvoiceActionBox>
-                </Gh>
-                {showReports && (
+                  )}
                   <Gh>
-                    <InvoiceActionBox>
+                    <Gh>
+                      <InvoiceActionBox>
+                        <Gv>
+                          <Gh>
+                            <Typography>Create one or more new invoices.</Typography>
+                          </Gh>
+                        </Gv>
+                        <span />
+                        <Gh>
+                          <ContainedTextButton
+                            color={"primary"}
+                            onClick={() => goToRoute("/invoices/create-batch", "on-click")}
+                          >
+                            New Invoices
+                          </ContainedTextButton>
+                        </Gh>
+                      </InvoiceActionBox>
+                    </Gh>
+                    {showReports && (
                       <Gh>
-                        <Typography>Create a report based on existing invoices.</Typography>
+                        <InvoiceActionBox>
+                          <Gh>
+                            <Typography>Create a report based on existing invoices.</Typography>
+                          </Gh>
+                          <span />
+                          <Gh>
+                            <ContainedTextButton
+                              onClick={() => goToRoute("/reports/create", "on-click")}
+                            >
+                              New Report
+                            </ContainedTextButton>
+                          </Gh>
+                        </InvoiceActionBox>
                       </Gh>
-                      <span />
-                      <Gh>
-                        <ContainedTextButton
-                          onClick={() => goToRoute("/reports/create", "on-click")}
-                        >
-                          New Report
-                        </ContainedTextButton>
-                      </Gh>
-                    </InvoiceActionBox>
+                    )}
                   </Gh>
-                )}
-              </Gh>
-            </Gv>
-          </CardContent>
-        </Card>
+                </Gv>
+              </span>
+            </CardContent>
+          </Card>
+        )}
         <div />
         <span ref={viewRefForScrolling} />
         <EntityView

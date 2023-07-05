@@ -32,6 +32,7 @@ const INIT_CLIENTS = gql`
       }
       booking_valuation_version {
         id
+        revision
         named_fee_formulas
         net_income_formula
         is_default
@@ -59,6 +60,7 @@ const STREAM_CLIENTS = gql`
       }
       booking_valuation_version {
         id
+        revision
         named_fee_formulas
         net_income_formula
         is_default
@@ -86,6 +88,7 @@ const INIT_CLIENT = gql`
       }
       booking_valuation_version {
         id
+        revision
         named_fee_formulas
         net_income_formula
         is_default
@@ -113,6 +116,7 @@ const STREAM_CLIENT = gql`
       }
       booking_valuation_version {
         id
+        revision
         named_fee_formulas
         net_income_formula
         is_default

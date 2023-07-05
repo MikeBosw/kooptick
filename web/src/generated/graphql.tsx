@@ -28301,6 +28301,16 @@ export type InitBookingValuationsQuery = {
     readonly is_default: boolean
     readonly field_names: any
     readonly isPlaceholder: boolean
+    readonly booking_valuation_revisions_aggregate: {
+      readonly __typename?: "booking_valuation_revision_aggregate"
+      readonly aggregate?: {
+        readonly __typename?: "booking_valuation_revision_aggregate_fields"
+        readonly max?: {
+          readonly __typename?: "booking_valuation_revision_max_fields"
+          readonly revision?: number | null
+        } | null
+      } | null
+    }
   }>
 }
 
@@ -28318,6 +28328,16 @@ export type StreamBookingValuationsSubscription = {
     readonly is_default: boolean
     readonly field_names: any
     readonly isPlaceholder: boolean
+    readonly booking_valuation_revisions_aggregate: {
+      readonly __typename?: "booking_valuation_revision_aggregate"
+      readonly aggregate?: {
+        readonly __typename?: "booking_valuation_revision_aggregate_fields"
+        readonly max?: {
+          readonly __typename?: "booking_valuation_revision_max_fields"
+          readonly revision?: number | null
+        } | null
+      } | null
+    }
   }>
 }
 
@@ -28335,6 +28355,16 @@ export type InitDefaultBookingValuationQuery = {
     readonly is_default: boolean
     readonly field_names: any
     readonly isPlaceholder: boolean
+    readonly booking_valuation_revisions_aggregate: {
+      readonly __typename?: "booking_valuation_revision_aggregate"
+      readonly aggregate?: {
+        readonly __typename?: "booking_valuation_revision_aggregate_fields"
+        readonly max?: {
+          readonly __typename?: "booking_valuation_revision_max_fields"
+          readonly revision?: number | null
+        } | null
+      } | null
+    }
   }>
 }
 
@@ -28352,6 +28382,16 @@ export type StreamDefaultBookingValuationSubscription = {
     readonly is_default: boolean
     readonly field_names: any
     readonly isPlaceholder: boolean
+    readonly booking_valuation_revisions_aggregate: {
+      readonly __typename?: "booking_valuation_revision_aggregate"
+      readonly aggregate?: {
+        readonly __typename?: "booking_valuation_revision_aggregate_fields"
+        readonly max?: {
+          readonly __typename?: "booking_valuation_revision_max_fields"
+          readonly revision?: number | null
+        } | null
+      } | null
+    }
   }>
 }
 
@@ -28368,6 +28408,16 @@ export type InsertBookingValuationMutation = {
   readonly insert_booking_valuation_one?: {
     readonly __typename?: "booking_valuation"
     readonly id: any
+    readonly booking_valuation_revisions_aggregate: {
+      readonly __typename?: "booking_valuation_revision_aggregate"
+      readonly aggregate?: {
+        readonly __typename?: "booking_valuation_revision_aggregate_fields"
+        readonly max?: {
+          readonly __typename?: "booking_valuation_revision_max_fields"
+          readonly revision?: number | null
+        } | null
+      } | null
+    }
   } | null
 }
 
@@ -28390,6 +28440,16 @@ export type UpdateBookingValuationMutation = {
       readonly id: any
       readonly is_default: boolean
       readonly isPlaceholder: boolean
+      readonly booking_valuation_revisions_aggregate: {
+        readonly __typename?: "booking_valuation_revision_aggregate"
+        readonly aggregate?: {
+          readonly __typename?: "booking_valuation_revision_aggregate_fields"
+          readonly max?: {
+            readonly __typename?: "booking_valuation_revision_max_fields"
+            readonly revision?: number | null
+          } | null
+        } | null
+      }
     }>
   } | null
 }
@@ -28419,6 +28479,7 @@ export type InitClientsQuery = {
     readonly booking_valuation_version?: {
       readonly __typename?: "booking_valuation_revision"
       readonly id: any
+      readonly revision: number
       readonly named_fee_formulas: any
       readonly net_income_formula: any
       readonly is_default: boolean
@@ -28453,6 +28514,7 @@ export type StreamClientsSubscription = {
     readonly booking_valuation_version?: {
       readonly __typename?: "booking_valuation_revision"
       readonly id: any
+      readonly revision: number
       readonly named_fee_formulas: any
       readonly net_income_formula: any
       readonly is_default: boolean
@@ -28488,6 +28550,7 @@ export type InitClientQuery = {
     readonly booking_valuation_version?: {
       readonly __typename?: "booking_valuation_revision"
       readonly id: any
+      readonly revision: number
       readonly named_fee_formulas: any
       readonly net_income_formula: any
       readonly is_default: boolean
@@ -28523,6 +28586,7 @@ export type StreamClientSubscription = {
     readonly booking_valuation_version?: {
       readonly __typename?: "booking_valuation_revision"
       readonly id: any
+      readonly revision: number
       readonly named_fee_formulas: any
       readonly net_income_formula: any
       readonly is_default: boolean
@@ -31240,6 +31304,13 @@ export const InitBookingValuationsDocument = gql`
   query InitBookingValuations($username: String!) {
     booking_valuation(where: { kooptian: { username: { _eq: $username } } }) {
       id
+      booking_valuation_revisions_aggregate {
+        aggregate {
+          max {
+            revision
+          }
+        }
+      }
       named_fee_formulas
       net_income_formula
       is_default
@@ -31301,6 +31372,13 @@ export const StreamBookingValuationsDocument = gql`
   subscription StreamBookingValuations($username: String!) {
     booking_valuation(where: { kooptian: { username: { _eq: $username } } }) {
       id
+      booking_valuation_revisions_aggregate {
+        aggregate {
+          max {
+            revision
+          }
+        }
+      }
       named_fee_formulas
       net_income_formula
       is_default
@@ -31349,6 +31427,13 @@ export const InitDefaultBookingValuationDocument = gql`
       where: { kooptian: { username: { _eq: $username } }, is_default: { _eq: true } }
     ) {
       id
+      booking_valuation_revisions_aggregate {
+        aggregate {
+          max {
+            revision
+          }
+        }
+      }
       named_fee_formulas
       net_income_formula
       is_default
@@ -31414,6 +31499,13 @@ export const StreamDefaultBookingValuationDocument = gql`
       where: { kooptian: { username: { _eq: $username } }, is_default: { _eq: true } }
     ) {
       id
+      booking_valuation_revisions_aggregate {
+        aggregate {
+          max {
+            revision
+          }
+        }
+      }
       named_fee_formulas
       net_income_formula
       is_default
@@ -31475,6 +31567,13 @@ export const InsertBookingValuationDocument = gql`
       }
     ) {
       id
+      booking_valuation_revisions_aggregate {
+        aggregate {
+          max {
+            revision
+          }
+        }
+      }
     }
   }
 `
@@ -31546,6 +31645,13 @@ export const UpdateBookingValuationDocument = gql`
         named_fee_formulas
         net_income_formula
         id
+        booking_valuation_revisions_aggregate {
+          aggregate {
+            max {
+              revision
+            }
+          }
+        }
         is_default
         isPlaceholder
       }
@@ -31616,6 +31722,7 @@ export const InitClientsDocument = gql`
       }
       booking_valuation_version {
         id
+        revision
         named_fee_formulas
         net_income_formula
         is_default
@@ -31677,6 +31784,7 @@ export const StreamClientsDocument = gql`
       }
       booking_valuation_version {
         id
+        revision
         named_fee_formulas
         net_income_formula
         is_default
@@ -31734,6 +31842,7 @@ export const InitClientDocument = gql`
       }
       booking_valuation_version {
         id
+        revision
         named_fee_formulas
         net_income_formula
         is_default
@@ -31793,6 +31902,7 @@ export const StreamClientDocument = gql`
       }
       booking_valuation_version {
         id
+        revision
         named_fee_formulas
         net_income_formula
         is_default

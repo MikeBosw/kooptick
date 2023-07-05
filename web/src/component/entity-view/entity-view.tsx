@@ -1,6 +1,6 @@
-import React, { CSSProperties, ReactElement, ReactNode } from "react"
+import React, { CSSProperties, ReactElement, ReactNode, useEffect, useState } from "react"
 import { BasicColumn, BasicTable, BasicTableProps } from "../basic-table/basic-table"
-import { Card, CardContent, Grid, Theme, Typography } from "@mui/material"
+import { Card, CardContent, Collapse, Grid, Theme, Typography } from "@mui/material"
 import makeStyles from "@mui/styles/makeStyles"
 import { getCreateRoute, Routes, useViewEntity } from "../../lib/route/route"
 import {
@@ -221,6 +221,7 @@ type EntityViewProps<T extends Entity<T>, Data, P extends Entity<P>, C = T> = En
   getParent?: MapToEntity<P, Data>
   className?: string
   key?: unknown
+  animatedIfLoading?: boolean
 }
 
 export default function EntityView<T extends Entity<T>, Data, P extends Entity<P> = T, C = T>({
@@ -243,8 +244,18 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
   className,
   title,
   style,
+  animatedIfLoading,
 }: EntityViewProps<T, Data, P, C>): ReactElement {
   const { data, loading } = useStream()
+  // animatedIfLoading doesn't help at all when the rows are hard to render and there are many
+  const [hide, setHide] = useState(loading && !!animatedIfLoading)
+  useEffect(() => {
+    if (loading) {
+      return
+    }
+    const timeout = setTimeout(() => setHide(false), 2000)
+    return () => clearTimeout(timeout)
+  }, [loading])
 
   if (!data || loading) {
     return <span />
@@ -253,25 +264,29 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
   const entities = data && getEntities(data)?.map((e) => ({ ...e, meta }))
 
   return (
-    <EntityTable
-      className={className}
-      create={create === true}
-      parent={parent || false}
-      entities={entities}
-      fields={fields}
-      meta={meta}
-      allowEmptyTable={allowEmptyTable}
-      groupActions={groupActions}
-      embed={embed === true}
-      untitled={untitled === undefined ? !!embed : untitled}
-      onRowClick={onRowClick}
-      isRowClickUnderway={isRowClickUnderway}
-      selectionState={selectionState}
-      selectionActions={selectionActions}
-      noLabels={noLabels}
-      tableProps={tableProps}
-      title={title}
-      style={style}
-    />
+    <Collapse in={!hide} mountOnEnter={false} unmountOnExit={false}>
+      <div>
+        <EntityTable
+          className={className}
+          create={create === true}
+          parent={parent || false}
+          entities={entities}
+          fields={fields}
+          meta={meta}
+          allowEmptyTable={allowEmptyTable}
+          groupActions={groupActions}
+          embed={embed === true}
+          untitled={untitled === undefined ? !!embed : untitled}
+          onRowClick={onRowClick}
+          isRowClickUnderway={isRowClickUnderway}
+          selectionState={selectionState}
+          selectionActions={selectionActions}
+          noLabels={noLabels}
+          tableProps={tableProps}
+          title={title}
+          style={style}
+        />
+      </div>
+    </Collapse>
   )
 }

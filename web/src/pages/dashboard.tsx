@@ -21,8 +21,11 @@ const useStyles = makeStyles(styles)
 
 const DashboardPage: React.FunctionComponent = () => {
   const classes = useStyles()
-  const { data: invoiceCount, loading } = useInvoiceCount({ where: {} })
+  const { data: invoiceCount, loading } = useInvoiceCount({
+    where: { reportable: { _eq: true }, deleted: { _eq: false } },
+  })
   const { goToRoute } = useLoadingRouterWithLoadingKey("dashboard-to-entity-page")
+
   return (
     <Layout restricted={true} optimisticAuth={true}>
       <Gv>

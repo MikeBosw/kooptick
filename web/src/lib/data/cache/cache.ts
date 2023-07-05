@@ -1,3 +1,5 @@
+import { AUTH0_BYPASS } from "../../auth/auth-dev"
+
 export type KeyOf<T> = (input: T) => { id: string; revision?: number | null } | null
 
 const caches = new Map<string, Map<string, unknown>>()
@@ -15,14 +17,50 @@ export const memoized = <T, V>(fn: Work<T, V>, cacheName: string, keyOf: KeyOf<T
   }
   return (input: T): V => {
     const key = keyOf(input)
+    const keyStr = key ? `${key.id}|v${key.revision ?? "<no revision>"}` : "<no key>"
+    let value: V
+    let cached: V | undefined
     if (!key || key.revision === null || key.revision === undefined) {
-      return fn(input)
+      cached = undefined
+      value = fn(input)
+    } else {
+      cached = cache.get(keyStr)
+      value = cached ? cached : fn(input)
+      if (!cached) {
+        cache.set(keyStr, value)
+      }
     }
-    const keyStr = `${key.id}|v${key.revision}`
-    const cached = cache.get(keyStr)
-    const value = cached ? cached : fn(input)
-    if (!cached) {
-      cache.set(keyStr, value)
+    if (AUTH0_BYPASS && typeof window !== "undefined") {
+      const global = window as {
+        cacheStats?: Record<
+          string,
+          {
+            queries: number
+            hits: number
+            misses: number
+            hitsByKey: Map<string, number>
+            missesByKey: Map<string, number>
+          }
+        >
+      }
+      const cacheStats = global.cacheStats || {}
+      const theseStats = cacheStats[cacheName] || {
+        queries: 0,
+        hits: 0,
+        misses: 0,
+        hitsByKey: new Map(),
+        missesByKey: new Map(),
+      }
+      theseStats.queries++
+      if (cached) {
+        theseStats.hits++
+        theseStats.hitsByKey.set(keyStr, (theseStats.hitsByKey.get(`${keyStr}`) || 0) + 1)
+      } else {
+        theseStats.misses++
+        theseStats.missesByKey.set(keyStr, (theseStats.hitsByKey.get(keyStr) || 0) + 1)
+      }
+      cacheStats[cacheName] = theseStats
+      global.cacheStats = cacheStats
     }
     return value
   }

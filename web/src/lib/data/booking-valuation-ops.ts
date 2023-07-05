@@ -32,6 +32,13 @@ export const INIT_BOOKING_VALUATIONS = gql`
   query InitBookingValuations($username: String!) {
     booking_valuation(where: { kooptian: { username: { _eq: $username } } }) {
       id
+      booking_valuation_revisions_aggregate {
+        aggregate {
+          max {
+            revision
+          }
+        }
+      }
       named_fee_formulas
       net_income_formula
       is_default
@@ -45,6 +52,13 @@ export const STREAM_BOOKING_VALUATIONS = gql`
   subscription StreamBookingValuations($username: String!) {
     booking_valuation(where: { kooptian: { username: { _eq: $username } } }) {
       id
+      booking_valuation_revisions_aggregate {
+        aggregate {
+          max {
+            revision
+          }
+        }
+      }
       named_fee_formulas
       net_income_formula
       is_default
@@ -60,6 +74,13 @@ export const INIT_DEFAULT_BOOKING_VALUATION = gql`
       where: { kooptian: { username: { _eq: $username } }, is_default: { _eq: true } }
     ) {
       id
+      booking_valuation_revisions_aggregate {
+        aggregate {
+          max {
+            revision
+          }
+        }
+      }
       named_fee_formulas
       net_income_formula
       is_default
@@ -75,6 +96,13 @@ export const STREAM_DEFAULT_BOOKING_VALUATION = gql`
       where: { kooptian: { username: { _eq: $username } }, is_default: { _eq: true } }
     ) {
       id
+      booking_valuation_revisions_aggregate {
+        aggregate {
+          max {
+            revision
+          }
+        }
+      }
       named_fee_formulas
       net_income_formula
       is_default
@@ -103,6 +131,13 @@ const INSERT_BOOKING_VALUATION = gql`
       }
     ) {
       id
+      booking_valuation_revisions_aggregate {
+        aggregate {
+          max {
+            revision
+          }
+        }
+      }
     }
   }
 `
@@ -128,6 +163,13 @@ const UPDATE_BOOKING_VALUATION = gql`
         named_fee_formulas
         net_income_formula
         id
+        booking_valuation_revisions_aggregate {
+          aggregate {
+            max {
+              revision
+            }
+          }
+        }
         is_default
         isPlaceholder
       }
@@ -283,26 +325,7 @@ export const useUpdateBookingValuation = (): ((
   const [update] = useMutation<
     UpdateBookingValuationMutation,
     UpdateBookingValuationMutationVariables
-  >(UPDATE_BOOKING_VALUATION, {
-    optimisticResponse: ({ id, isDefault, namedFeeFormulas, netIncomeFormula, isPlaceholder }) => {
-      return {
-        __typename: "mutation_root",
-        update_booking_valuation: {
-          __typename: "booking_valuation_mutation_response",
-          returning: [
-            {
-              __typename: "booking_valuation",
-              id,
-              is_default: isDefault,
-              named_fee_formulas: namedFeeFormulas,
-              net_income_formula: netIncomeFormula,
-              isPlaceholder,
-            },
-          ],
-        },
-      }
-    },
-  })
+  >(UPDATE_BOOKING_VALUATION)
   return async (valuation: BookingValuation) => {
     if (valuation.netIncome.codeVersion === undefined) {
       throw new Error("cannot update booking valuation without code version")
