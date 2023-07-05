@@ -272,10 +272,9 @@ export const SelectInvoiceDateRange: React.FunctionComponent<
         ? "all clients"
         : `${clients.length} clients`
 
+  const isNoobie = invoiceCount === undefined || invoiceCount === 0
   return (
-    <Card
-      className={invoiceCount === 0 ? classes.createInvoicesCardNoobie : classes.createInvoicesCard}
-    >
+    <Card className={isNoobie ? classes.createInvoicesCardNoobie : classes.createInvoicesCard}>
       <CardHeader title={title} subheader={subtitle} />
       <CardContent>
         <Gv>
@@ -295,7 +294,7 @@ export const SelectInvoiceDateRange: React.FunctionComponent<
             <Gh>
               <div
                 className={
-                  invoiceCount === 0
+                  isNoobie
                     ? classes.dateRangePickerContainerNoobie
                     : classes.dateRangePickerContainer
                 }
@@ -303,11 +302,11 @@ export const SelectInvoiceDateRange: React.FunctionComponent<
                 <Gv>
                   <Gh>
                     <DateRangePicker
-                      withPortal={invoiceCount === 0}
                       openDirection={"down"}
-                      anchorDirection={"left"}
+                      anchorDirection={"right"}
                       initialVisibleMonth={initialVisibleMonth}
                       startDate={startDate}
+                      keepOpenOnDateSelect
                       endDate={endDate}
                       // start date and end date "ids" are actually labels that help with accessibility
                       startDateId="start_date_of_invoices_to_include"
@@ -325,7 +324,10 @@ export const SelectInvoiceDateRange: React.FunctionComponent<
                       small
                       disabled={loading}
                     />
-                  </Gh>{" "}
+                  </Gh>
+                  <Collapse in={focusedInput !== null && isNoobie}>
+                    <div style={{ minHeight: "13em" }} />
+                  </Collapse>
                 </Gv>
               </div>
             </Gh>
@@ -338,13 +340,13 @@ export const SelectInvoiceDateRange: React.FunctionComponent<
               </Gh>
             )}
             {clientState && (
-              <Collapse in={(invoiceCount || 0) > 0}>
+              <Collapse in={invoiceCount === undefined || !isNoobie}>
                 <Gh>
                   <SelectClientView setClients={setClients} />
                 </Gh>
               </Collapse>
             )}
-            <Collapse in={(invoiceCount || 0) > 0}>
+            <Collapse in={invoiceCount === undefined || !isNoobie}>
               <Gh>
                 <SelectBookingKindView
                   doIncludeCancellations={cancellationState.doIncludeCancellations}
