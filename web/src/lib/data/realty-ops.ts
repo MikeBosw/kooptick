@@ -17,15 +17,30 @@ import { realtyFromKtg } from "./transform/realty-transform"
 import { useStream } from "./data-ops"
 import { Env } from "../env/env"
 
+export const REALTY_FIELDS_FRAGMENT = gql`
+  fragment RealtyParts on realty {
+    id
+    address
+    name
+    time_zone_id
+    archived
+    cleaningFeeCents
+  }
+  fragment RealtyPartsVersioned on realty_revision {
+    id
+    address
+    name
+    time_zone_id
+    archived
+    cleaningFeeCents
+  }
+`
+
 const INIT_REALTIES = gql`
+  ${REALTY_FIELDS_FRAGMENT}
   query InitRealties($username: String!, $where: realty_bool_exp = {}) {
     realty(where: { _and: [{ kooptian: { username: { _eq: $username } } }, $where] }) {
-      id
-      address
-      name
-      time_zone_id
-      archived
-      cleaningFeeCents
+      ...RealtyParts
       client_version {
         id
         revision
@@ -64,14 +79,10 @@ const INIT_REALTIES = gql`
 `
 
 const STREAM_REALTIES = gql`
+  ${REALTY_FIELDS_FRAGMENT}
   subscription StreamRealties($username: String!, $where: realty_bool_exp = {}) {
     realty(where: { _and: [{ kooptian: { username: { _eq: $username } } }, $where] }) {
-      id
-      address
-      name
-      time_zone_id
-      archived
-      cleaningFeeCents
+      ...RealtyParts
       client_version {
         id
         revision
@@ -125,6 +136,7 @@ const STREAM_REALTY_CLIENT_CHECK = gql`
 `
 
 const INIT_REALTIES_OF_CLIENT = gql`
+  ${REALTY_FIELDS_FRAGMENT}
   query InitRealtiesOfClient($username: String!, $clientId: uuid!) {
     realty(
       where: {
@@ -132,12 +144,7 @@ const INIT_REALTIES_OF_CLIENT = gql`
         client_version: { id: { _eq: $clientId } }
       }
     ) {
-      id
-      address
-      name
-      time_zone_id
-      archived
-      cleaningFeeCents
+      ...RealtyParts
       client_version {
         id
         revision
@@ -184,6 +191,7 @@ const INIT_REALTIES_OF_CLIENT = gql`
 `
 
 const STREAM_REALTIES_OF_CLIENT = gql`
+  ${REALTY_FIELDS_FRAGMENT}
   subscription StreamRealtiesOfClient($username: String!, $clientId: uuid!) {
     realty(
       where: {
@@ -191,12 +199,7 @@ const STREAM_REALTIES_OF_CLIENT = gql`
         client_version: { id: { _eq: $clientId } }
       }
     ) {
-      id
-      address
-      name
-      time_zone_id
-      archived
-      cleaningFeeCents
+      ...RealtyParts
       client_version {
         id
         revision
