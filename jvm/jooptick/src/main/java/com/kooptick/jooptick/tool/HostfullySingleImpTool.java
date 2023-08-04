@@ -95,7 +95,7 @@ final class HostfullySingleImpTool {
         throw new RuntimeException("failed to insert imp request");
       }
       ImpAttempt attemptInit = ktdb.of(kooptian).getImpAttempt(attempt).orElseThrow();
-      Instant deadline = Instant.now().plus(Duration.ofMinutes(5));
+      Instant deadline = Instant.now().plus(Duration.ofMinutes(15));
       ktdb.of(kooptian)
           .updateAttemptState(
               new ImpAttempt.Update(
