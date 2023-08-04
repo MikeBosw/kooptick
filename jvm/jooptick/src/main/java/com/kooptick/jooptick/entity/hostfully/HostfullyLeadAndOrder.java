@@ -1,6 +1,7 @@
 package com.kooptick.jooptick.entity.hostfully;
 
 import static com.google.common.collect.ImmutableList.toImmutableList;
+import static java.util.stream.Collectors.joining;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Streams;
@@ -33,6 +34,19 @@ public record HostfullyLeadAndOrder(HostfullyLead lead, Optional<HostfullyOrder>
           "cleaningFeeTaxAmount",
           "cleaningFeeNetAmount",
           "securityDepositAmount");
+
+  private static int dollarStringToAbsCents(ImmutableJsonElement total) {
+    return Math.abs(
+        new BigDecimal(total.getAsString().replaceAll(",", "").replaceAll("[$]", ""))
+            .multiply(BigDecimal.valueOf(100))
+            .intValue());
+  }
+
+  private static int dollarStringToCents(ImmutableJsonElement total) {
+    return new BigDecimal(total.getAsString().replaceAll(",", "").replaceAll("[$]", ""))
+        .multiply(BigDecimal.valueOf(100))
+        .intValue();
+  }
 
   public HostfullyBookingNormalized normalized() {
     var firstName =
@@ -82,7 +96,12 @@ public record HostfullyLeadAndOrder(HostfullyLead lead, Optional<HostfullyOrder>
                               ImmutableJsonObject fee = feeObj.getAsImmutableJsonObject();
                               ImmutableJsonElement amount = fee.get("amount");
                               return new HostfullyFee(
-                                  fee.get("name").getAsString(),
+                                  fee.get("name")
+                                      .getAsString()
+                                      .chars()
+                                      .filter(c -> ((char) c) >= 32 && c < 127)
+                                      .mapToObj(c -> String.valueOf((char) c))
+                                      .collect(joining()),
                                   amount.isJsonNull() ? 0 : dollarStringToCents(amount));
                             })
                         .collect(toImmutableList()))
@@ -115,18 +134,5 @@ public record HostfullyLeadAndOrder(HostfullyLead lead, Optional<HostfullyOrder>
                 Stream.of(sumOfOrderFees))
             .collect(toImmutableList()),
         platform);
-  }
-
-  private static int dollarStringToAbsCents(ImmutableJsonElement total) {
-    return Math.abs(
-        new BigDecimal(total.getAsString().replaceAll(",", "").replaceAll("[$]", ""))
-            .multiply(BigDecimal.valueOf(100))
-            .intValue());
-  }
-
-  private static int dollarStringToCents(ImmutableJsonElement total) {
-    return new BigDecimal(total.getAsString().replaceAll(",", "").replaceAll("[$]", ""))
-        .multiply(BigDecimal.valueOf(100))
-        .intValue();
   }
 }
