@@ -74,7 +74,7 @@ const getStatus = (refresh: Refresh): RefreshStatus => {
   }
   // we got an ack with a deadline
   if (!whenTerminated || needsResurrection) {
-    if (moment().isAfter(deadline.add(30, "seconds"))) {
+    if (moment().isAfter(deadline.clone().add(30, "seconds"))) {
       // we terminated and failed to resurrect within 30 seconds, or we failed to terminate
       return { name: "stuck" }
     }
@@ -104,7 +104,7 @@ const getReviewTime = (refresh: Refresh): Moment | undefined => {
   if (!["rejected", "didSucceed", "failed"].includes(getStatus(refresh).name)) {
     return
   }
-  return moment(refresh.when_terminated).add(121, "seconds")
+  return moment(refresh.when_terminated).add(361, "seconds")
 }
 
 export const Refreshes: {
