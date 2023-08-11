@@ -29846,6 +29846,26 @@ export type StreamKubscriptionTiersSubscription = {
   }>
 }
 
+export type RealtyPartsFragment = {
+  readonly __typename?: "realty"
+  readonly id: any
+  readonly address: any
+  readonly name: string
+  readonly time_zone_id: string
+  readonly archived: boolean
+  readonly cleaningFeeCents?: number | null
+}
+
+export type RealtyPartsVersionedFragment = {
+  readonly __typename?: "realty_revision"
+  readonly id: any
+  readonly address: any
+  readonly name: string
+  readonly time_zone_id: string
+  readonly archived: boolean
+  readonly cleaningFeeCents?: number | null
+}
+
 export type InitRealtiesQueryVariables = Exact<{
   username: Scalars["String"]
   where?: InputMaybe<RealtyBoolExp>
@@ -30484,6 +30504,26 @@ export type StreamLandingImportStateSubscription = {
   }>
 }
 
+export const RealtyPartsFragmentDoc = gql`
+  fragment RealtyParts on realty {
+    id
+    address
+    name
+    time_zone_id
+    archived
+    cleaningFeeCents
+  }
+`
+export const RealtyPartsVersionedFragmentDoc = gql`
+  fragment RealtyPartsVersioned on realty_revision {
+    id
+    address
+    name
+    time_zone_id
+    archived
+    cleaningFeeCents
+  }
+`
 export const InsertOrGetKooptianDocument = gql`
   mutation InsertOrGetKooptian($username: String!, $prefs: jsonb!) {
     insert_kooptian(
@@ -34785,12 +34825,7 @@ export type StreamKubscriptionTiersSubscriptionResult =
 export const InitRealtiesDocument = gql`
   query InitRealties($username: String!, $where: realty_bool_exp = {}) {
     realty(where: { _and: [{ kooptian: { username: { _eq: $username } } }, $where] }) {
-      id
-      address
-      name
-      time_zone_id
-      archived
-      cleaningFeeCents
+      ...RealtyParts
       client_version {
         id
         revision
@@ -34826,6 +34861,7 @@ export const InitRealtiesDocument = gql`
       }
     }
   }
+  ${RealtyPartsFragmentDoc}
 `
 
 /**
@@ -34872,12 +34908,7 @@ export type InitRealtiesQueryResult = Apollo.QueryResult<
 export const StreamRealtiesDocument = gql`
   subscription StreamRealties($username: String!, $where: realty_bool_exp = {}) {
     realty(where: { _and: [{ kooptian: { username: { _eq: $username } } }, $where] }) {
-      id
-      address
-      name
-      time_zone_id
-      archived
-      cleaningFeeCents
+      ...RealtyParts
       client_version {
         id
         revision
@@ -34913,6 +34944,7 @@ export const StreamRealtiesDocument = gql`
       }
     }
   }
+  ${RealtyPartsFragmentDoc}
 `
 
 /**
@@ -35051,12 +35083,7 @@ export const InitRealtiesOfClientDocument = gql`
         client_version: { id: { _eq: $clientId } }
       }
     ) {
-      id
-      address
-      name
-      time_zone_id
-      archived
-      cleaningFeeCents
+      ...RealtyParts
       client_version {
         id
         revision
@@ -35100,6 +35127,7 @@ export const InitRealtiesOfClientDocument = gql`
       }
     }
   }
+  ${RealtyPartsFragmentDoc}
 `
 
 /**
@@ -35159,12 +35187,7 @@ export const StreamRealtiesOfClientDocument = gql`
         client_version: { id: { _eq: $clientId } }
       }
     ) {
-      id
-      address
-      name
-      time_zone_id
-      archived
-      cleaningFeeCents
+      ...RealtyParts
       client_version {
         id
         revision
@@ -35208,6 +35231,7 @@ export const StreamRealtiesOfClientDocument = gql`
       }
     }
   }
+  ${RealtyPartsFragmentDoc}
 `
 
 /**
