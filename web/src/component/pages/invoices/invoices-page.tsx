@@ -1,4 +1,12 @@
-import React, { memo, MouseEventHandler, ReactElement, useEffect, useRef, useState } from "react"
+import React, {
+  memo,
+  MouseEventHandler,
+  ReactElement,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react"
 import Layout from "../../layout"
 import EntityView from "../../entity-view/entity-view"
 import {
@@ -532,6 +540,24 @@ const CsvUploadButton: React.FunctionComponent = () => {
   )
 }
 
+const INVOICES_TABLE_META = InvoiceStubRenderMeta.builder()
+  .withHeader("intendedStartOfBookings", () => ({
+    value: "Period",
+    display: { align: "left" },
+  }))
+  .withRender("intendedStartOfBookings", (value, entity) => {
+    if (!value) {
+      return ""
+    }
+    if (!entity.intendedEndOfBookings) {
+      return value.toDate().toLocaleDateString()
+    }
+    return `${value.toDate().toLocaleDateString()} - ${entity.intendedEndOfBookings
+      .toDate()
+      .toLocaleDateString()}`
+  })
+  .build()
+
 const InvoicesPage: React.FunctionComponent = () => {
   const classes = useStyles()
   const { goToRoute } = useLoadingRouterWithLoadingKey("from-invoices-page-to-reports-page")
@@ -619,9 +645,9 @@ const InvoicesPage: React.FunctionComponent = () => {
     setUpdating(true)
     setShouldMutateSelection("delete")
   }
-  const toggleShowArchived = () => {
+  const toggleShowArchived = useCallback(() => {
     setShowArchived(!showArchived)
-  }
+  }, [showArchived])
   const crampedFields: ReadonlyArray<EntityField<InvoiceStub>> = ["name", "client"]
   const mediumFields: ReadonlyArray<EntityField<InvoiceStub>> = ["intendedStartOfBookings"]
   const wideFields: ReadonlyArray<EntityField<InvoiceStub>> = ["date"]
@@ -631,7 +657,16 @@ const InvoicesPage: React.FunctionComponent = () => {
   )
   const showReports = !!invoiceCount
   const showBulkActivities = !!invoiceUnarchivedCount && !!AUTH0_BYPASS
-  // has beta features, ya, but we should at some confirm it is not a new Kooptian, need to check
+  const InvoiceFilter = useCallback(
+    () => (
+      <FormControlLabel
+        labelPlacement={"start"}
+        control={<Switch checked={showArchived} onChange={toggleShowArchived} />}
+        label="Show Archived"
+      />
+    ),
+    [showArchived, toggleShowArchived]
+  ) // has beta features, ya, but we should at some confirm it is not a new Kooptian, need to check
   // for that w/o causing flicker
   return (
     <Layout restricted={true}>
@@ -743,44 +778,20 @@ const InvoicesPage: React.FunctionComponent = () => {
           useStream={useInvoices}
           getEntities={getInvoices}
           fields={fields}
-          meta={InvoiceStubRenderMeta.builder()
-            .withHeader("intendedStartOfBookings", () => ({
-              value: "Period",
-              display: { align: "left" },
-            }))
-            .withRender("intendedStartOfBookings", (value, entity) => {
-              if (!value) {
-                return ""
-              }
-              if (!entity.intendedEndOfBookings) {
-                return value.toDate().toLocaleDateString()
-              }
-              return `${value.toDate().toLocaleDateString()} - ${entity.intendedEndOfBookings
-                .toDate()
-                .toLocaleDateString()}`
-            })
-            .build()}
+          meta={INVOICES_TABLE_META}
           title={"Existing Invoices"}
-          onRowClick={(invoice) => {
+          onRowClick={useCallback((invoice) => {
             console.log({ invoice })
             if (typeof window !== "undefined") {
               const globals = window as { invoice?: unknown }
               globals.invoice = invoice
             }
-          }}
+          }, [])}
           tableProps={{
             // memoization apparently does not prevent the action component from re-rendering
             actionsComponent: InvoiceActions,
             filter: (i) => showArchived || !i.archived,
-            filterComponent: function InvoiceFilter() {
-              return (
-                <FormControlLabel
-                  labelPlacement={"start"}
-                  control={<Switch checked={showArchived} onChange={toggleShowArchived} />}
-                  label="Show Archived"
-                />
-              )
-            },
+            filterComponent: InvoiceFilter,
           }}
         />
         <Confirm
