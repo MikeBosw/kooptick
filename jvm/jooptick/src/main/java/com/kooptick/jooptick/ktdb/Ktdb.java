@@ -138,6 +138,10 @@ public final class Ktdb {
     }
   }
 
+  private static HostfullyBookingNormalized normalizedBooking(FromDb.BookingHostfully booking) {
+    return new HostfullyLeadAndOrder(booking.lead(), booking.order()).normalized();
+  }
+
   private boolean isBookingChanged(
       FromDb.BookingHostfully previous,
       FromDb.BookingHostfully updateWithOrWithoutOrder,
@@ -181,10 +185,6 @@ public final class Ktdb {
     boolean revenueChanged =
         !previous.booking().revenueCents().equals(normalizedPrevious.guestPaymentCentsImaginary());
     return isChanged || revenueChanged || feesChanged;
-  }
-
-  private static HostfullyBookingNormalized normalizedBooking(FromDb.BookingHostfully booking) {
-    return new HostfullyLeadAndOrder(booking.lead(), booking.order()).normalized();
   }
 
   public Pruner pruner() {
@@ -1331,21 +1331,24 @@ WHERE id = :id
                                         clock.rightNow()));
                               }
                             }
-                            h.createUpdate(
-                                    """
+                            if (update.to().whenEnded().isPresent()
+                                && update.to().rejectionRemark().isEmpty()) {
+                              h.createUpdate(
+                                      """
 INSERT INTO import_refresh_history (kooptian_id, vendor, vendor_key, when_acknowledged_cumulative)
 VALUES (:kooptian_id, 'hostfully', :vendor_key, :acks)
 ON CONFLICT (vendor, vendor_key, kooptian_id) DO UPDATE SET when_acknowledged_cumulative = :acks
 """)
-                                .bind("kooptian_id", update.from().request().kooptian().id())
-                                .bind("vendor_key", vendorKey)
-                                .bindArray(
-                                    "acks",
-                                    Long.class,
-                                    update.getAckHistory(Duration.ofDays(3)).stream()
-                                        .map(Instant::toEpochMilli)
-                                        .collect(toImmutableList()))
-                                .execute();
+                                  .bind("kooptian_id", update.from().request().kooptian().id())
+                                  .bind("vendor_key", vendorKey)
+                                  .bindArray(
+                                      "acks",
+                                      Long.class,
+                                      update.getAckHistory(Duration.ofDays(3)).stream()
+                                          .map(Instant::toEpochMilli)
+                                          .collect(toImmutableList()))
+                                  .execute();
+                            }
                             return getImpAttempts(
                                     h, Optional.of(update.from().request().requestId()))
                                 .stream()
