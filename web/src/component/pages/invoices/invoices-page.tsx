@@ -59,6 +59,7 @@ import { EntityField } from "../../../entity/entity"
 import { Env } from "../../../lib/env/env"
 import { useRouter } from "next/router"
 import { ifPlural } from "../../../lib/text/text"
+import { AUTH0_BYPASS } from "../../../lib/auth/auth-dev"
 
 Arrays.extend()
 
@@ -493,6 +494,44 @@ const InvoiceActionBox: React.FunctionComponent = ({ children }) => {
   )
 }
 
+const CsvUploadButton: React.FunctionComponent = () => {
+  const onActivityCsvUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files && e.target.files[0]
+    if (!file) {
+      return
+    }
+    const reader = new FileReader()
+    reader.addEventListener(
+      "load",
+      () => {
+        console.log(reader.result as string)
+        // in case the Kooptian wants to re-upload the same file for whatever reason,
+        // clear the value so that the change event can re-fire
+        e.target.value = ""
+      },
+      false
+    )
+    reader.readAsText(file)
+  }
+
+  return (
+    <span>
+      <span style={{ display: "none" }}>
+        <input
+          accept="text/*"
+          style={{ display: "none" }}
+          id="bulk-add-activities-button"
+          type="file"
+          onChange={onActivityCsvUpload}
+        />
+      </span>
+      <label htmlFor={"bulk-add-activities-button"}>
+        <ContainedTextButton component={"span"}>Upload Activity CSV</ContainedTextButton>
+      </label>
+    </span>
+  )
+}
+
 const InvoicesPage: React.FunctionComponent = () => {
   const classes = useStyles()
   const { goToRoute } = useLoadingRouterWithLoadingKey("from-invoices-page-to-reports-page")
@@ -503,6 +542,9 @@ const InvoicesPage: React.FunctionComponent = () => {
   const viewRefForScrolling = useRef<HTMLSpanElement>(null)
   const { data: invoiceCount, loading: loadingInvoiceCount } = useInvoiceCount({
     where: { reportable: { _eq: true }, deleted: { _eq: false } },
+  })
+  const { data: invoiceUnarchivedCount, loading: loadingInvoiceUnarchivedCount } = useInvoiceCount({
+    where: { reportable: { _eq: true }, deleted: { _eq: false }, archived: { _eq: false } },
   })
   const [scrolled, setScrolled] = useState(false)
   const [selection, setSelection] = useState<ReadonlyArray<InvoiceStub>>([])
@@ -587,14 +629,14 @@ const InvoicesPage: React.FunctionComponent = () => {
   const fields = crampedFields.concat(
     isNarrow ? noFields : mediumFields.concat(isWide ? wideFields : noFields)
   )
-
   const showReports = !!invoiceCount
+  const showBulkActivities = !!invoiceUnarchivedCount && !!AUTH0_BYPASS
   // has beta features, ya, but we should at some confirm it is not a new Kooptian, need to check
   // for that w/o causing flicker
   return (
     <Layout restricted={true}>
       <Gv noStretch>
-        {!loadingInvoiceCount && (
+        {!loadingInvoiceCount && !loadingInvoiceUnarchivedCount && (
           <Card
             style={{
               marginLeft: "2em",
@@ -643,6 +685,19 @@ const InvoicesPage: React.FunctionComponent = () => {
                             >
                               New Report
                             </ContainedTextButton>
+                          </Gh>
+                        </InvoiceActionBox>
+                      </Gh>
+                    )}
+                    {showBulkActivities && (
+                      <Gh>
+                        <InvoiceActionBox>
+                          <Gh>
+                            <Typography>Bulk-add activities to invoices.</Typography>
+                          </Gh>
+                          <span />
+                          <Gh>
+                            <CsvUploadButton />
                           </Gh>
                         </InvoiceActionBox>
                       </Gh>
