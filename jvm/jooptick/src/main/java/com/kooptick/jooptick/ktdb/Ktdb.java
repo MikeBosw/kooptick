@@ -1310,6 +1310,9 @@ WHERE id = :id
                                 .bind("deadline", update.to().deadline())
                                 .bind("needs_resurrection", update.to().needsResurrection())
                                 .execute();
+                            logger.atInfo().log(
+                                "updating import_refresh_request %s to: %s",
+                                update.from().request().requestId().value(), update.to());
                             String vendorKey =
                                 update
                                     .from()
