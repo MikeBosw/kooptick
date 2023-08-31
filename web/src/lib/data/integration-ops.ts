@@ -329,18 +329,6 @@ export const useCreateImportRequest = (): ((request: HostfullyRequest) => Promis
   return async ({ apiKey: vendorKey }: HostfullyRequest) => {
     const { errors } = await update({
       variables: { kooptianId, id, vendorKey },
-      optimisticResponse: {
-        __typename: "mutation_root",
-        insert_import_request: {
-          returning: [{ id }],
-        },
-        delete_import_refresh_request: {
-          affected_rows: 0,
-        },
-        insert_import_refresh_request: {
-          returning: [{ id }],
-        },
-      },
     })
     if (errors) {
       throw new Error(`error starting import: ${JsonSafe.stringify(errors)}`)
@@ -358,12 +346,6 @@ export const deleteImportRefreshRequest = (
   >({
     mutation: DELETE_IMPORT_REFRESH_REQUEST,
     variables: { id },
-    optimisticResponse: {
-      __typename: "mutation_root",
-      delete_import_refresh_request: {
-        affected_rows: 1,
-      },
-    },
   })
 }
 

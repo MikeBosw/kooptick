@@ -90,6 +90,7 @@ const getStatus = (refresh: Refresh): RefreshStatus => {
       return { name: "underway" }
     }
   }
+  // we terminated more than 2 minutes ago = ready to delete the request
   const readyToDelete = whenTerminated.isBefore(moment().subtract(2, "minutes"))
   if (rejection_remark) {
     return { name: "rejected", readyToDelete, remark: rejection_remark }
