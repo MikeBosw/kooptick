@@ -113,7 +113,14 @@ export const RefreshInfoBox: FunctionComponent<{ open: boolean; onClose: () => v
   }
   const doClose = () => {
     if (deleteOnClose && data && data.refresh) {
-      deleteImportRefreshRequest(data.refresh).then()
+      deleteImportRefreshRequest(data.refresh).catch((e) => {
+        alerter.alertAdmin(
+          "failed to delete import refresh request, Kooptian will be unable to launch new refreshes",
+          e.message,
+          e
+        )
+        console.error("failed to delete import refresh request", e)
+      })
     }
     onClose()
   }
