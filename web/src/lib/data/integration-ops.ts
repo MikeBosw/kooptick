@@ -393,24 +393,7 @@ export const useCreateImportRefreshRequest = (): (() => Promise<void>) => {
   return async () => {
     const variables = { kooptianId, id }
     console.log("insert_import_refresh_request variables:", variables)
-    const { errors } = await update({
-      variables,
-      optimisticResponse: {
-        __typename: "mutation_root",
-        insert_import_refresh_request: {
-          returning: [
-            {
-              id,
-              needs_resurrection: false,
-              when_requested: new Date().getTime(),
-              when_terminated: null,
-              when_acknowledged: null,
-              did_succeed: false,
-            },
-          ],
-        },
-      },
-    })
+    const { errors } = await update({ variables })
     if (errors) {
       throw new Error(`error starting refresh: ${JsonSafe.stringify(errors)}`)
     }

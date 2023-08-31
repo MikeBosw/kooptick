@@ -175,10 +175,16 @@ export const getOrCreateKtgClient = (
       realty_revision: {
         keyFields: ["id", "revision"],
       },
+      realty_email_revision: {
+        keyFields: ["realty_id", "revision"],
+      },
       client_revision: {
         keyFields: ["id", "revision"],
       },
       invoice_revision: {
+        keyFields: ["id", "revision"],
+      },
+      invoice_activity_revision: {
         keyFields: ["id", "revision"],
       },
       invoice_booking_revision: {
@@ -195,6 +201,9 @@ export const getOrCreateKtgClient = (
       },
       hostfully_realty_revision: {
         keyFields: ["hostfully_id", "revision"],
+      },
+      kooptian_subscription_revision: {
+        keyFields: ["kooptian_id", "revision"],
       },
     },
   })
