@@ -1221,7 +1221,9 @@ UPDATE kooptian SET enabled = FALSE;
     ImpAttempt attempt = k1db.getImpAttempt(TestEntities.REFRESH_REQUEST).orElseThrow();
     ImpAttempt.Update update =
         attempt.update(
-            s -> s.withNewAck(Instant.EPOCH.plusSeconds(12), Instant.EPOCH.plusSeconds(132)));
+            s ->
+                s.withNewAck(Instant.EPOCH.plusSeconds(12), Instant.EPOCH.plusSeconds(132))
+                    .withSuccess(Instant.EPOCH.plusSeconds(110)));
     ImmutableList<Instant> expected =
         ImmutableList.of(update.to().whenAckedByIgnite().orElseThrow());
     k1db.updateAttemptState(update);
