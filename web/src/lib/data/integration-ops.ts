@@ -387,7 +387,9 @@ export const useDeleteImportRefreshRequest = (): ((refresh: { id: string }) => P
     }
     if ((data?.delete_import_refresh_request?.affected_rows || 0) < 1) {
       console.warn(
-        `import request deletion query "succeeded" but was a no-op: ${JsonSafe.stringify(data)}`
+        `deletion of import refresh request ${id} "succeeded" but was a no-op: ${JsonSafe.stringify(
+          data
+        )}`
       )
     }
   }
