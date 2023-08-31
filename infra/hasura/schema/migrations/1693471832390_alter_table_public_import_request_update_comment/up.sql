@@ -1,0 +1,1 @@
+comment on table "public"."import_request" is E'long-term information about imports requested by a Kooptian. Only the frontend inserts into this table and only the backend updates it. A request\'s status and history are the only part of this table that updates.';

@@ -8199,7 +8199,7 @@ export type ImportRefreshHistoryUpdates = {
   readonly where: ImportRefreshHistoryBoolExp
 }
 
-/** One-off refresh requests initiated by the Kooptian. The database enforces that only one refresh request exists at a time for each Kooptian. It also enforces that only one refresh request exists at a time for each API key. The frontend can only create and delete requests and can specify only certain columns, namely, those necessary to identify which integration to refresh. It is the frontend's responsibility to work around the database's one-request-at-a-time requirement, deleting a past request in order to create a new one, as necessary, if a past request exists. The backend is responsible for updating columns in this table as feedback to the frontend and for rejecting the request if there have been too many imports too recently. Note: the Kooptian is *not* permitted by Hasura to delete a request if the backend hasn't yet marked it as terminated. */
+/** A request/response table where each row indicates the latest request made. Rows in this table are thus ephemeral. Only one refresh request exists at a time in this table for a single Kooptian. Only one refresh request exists at a time for a given API key. The frontend can only create and delete requests and can populate only certain columns, namely, those necessary to identify which integration to refresh. It is the frontend's responsibility to work around the database's one-request-at-a-time requirement; in other words, the front-end must delete a past request in order to create a new one, as necessary, if a past request exists. The backend is responsible for updating columns in this table as feedback to the frontend and for rejecting the request if there have been too many imports too recently. Note: the Kooptian is *not* permitted by Hasura to delete a request if the backend hasn't yet marked it as terminated. */
 export type ImportRefreshRequest = {
   readonly __typename?: "import_refresh_request"
   readonly deadline?: Maybe<Scalars["timestamptz"]>
@@ -8467,7 +8467,7 @@ export type ImportRefreshRequestUpdates = {
   readonly where: ImportRefreshRequestBoolExp
 }
 
-/** a data import request made by a Kooptian. There is no revision history for this table because requests should barely ever change. Only the frontend inserts into this table and only the backend updates a request's status. A request's status is the only part of this table that updates. */
+/** long-term information about imports requested by a Kooptian. Only the frontend inserts into this table and only the backend updates it. A request's status and history are the only part of this table that updates. */
 export type ImportRequest = {
   readonly __typename?: "import_request"
   readonly created_ts: Scalars["timestamptz"]
@@ -8493,12 +8493,12 @@ export type ImportRequest = {
   readonly version: Scalars["Int"]
 }
 
-/** a data import request made by a Kooptian. There is no revision history for this table because requests should barely ever change. Only the frontend inserts into this table and only the backend updates a request's status. A request's status is the only part of this table that updates. */
+/** long-term information about imports requested by a Kooptian. Only the frontend inserts into this table and only the backend updates it. A request's status and history are the only part of this table that updates. */
 export type ImportRequestMostRecentSummaryArgs = {
   path?: InputMaybe<Scalars["String"]>
 }
 
-/** a data import request made by a Kooptian. There is no revision history for this table because requests should barely ever change. Only the frontend inserts into this table and only the backend updates a request's status. A request's status is the only part of this table that updates. */
+/** long-term information about imports requested by a Kooptian. Only the frontend inserts into this table and only the backend updates it. A request's status and history are the only part of this table that updates. */
 export type ImportRequestPastFailuresArgs = {
   path?: InputMaybe<Scalars["String"]>
 }
