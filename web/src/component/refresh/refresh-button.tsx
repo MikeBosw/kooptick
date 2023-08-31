@@ -35,7 +35,7 @@ export const RefreshButton: FunctionComponent = () => {
         {state === "underway" || state === "disabled" ? (
           <HourglassEmpty />
         ) : state === "slow" || state === "ackOverdue" ? (
-          <Warning style={{ color: "rgb(255,200,0)" }} />
+          <HourglassEmpty style={{ color: "rgb(255,200,0)" }} />
         ) : ["stuck", "error", "failed", "glacial", "rejected"].includes(state) ? (
           <Error style={{ color: "rgb(255,155,0)" }} />
         ) : state === "succeeded" ? (
