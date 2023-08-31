@@ -63,7 +63,7 @@ const getStatus = (refresh: Refresh): RefreshStatus => {
   const whenTerminated = tsTerminated && moment(tsTerminated)
   const deadline = tsDeadline && moment(tsDeadline)
   if (!whenAcknowledged || !deadline) {
-    if (whenRequested.isBefore(moment().subtract(10, "seconds"))) {
+    if (whenRequested.isBefore(moment().subtract(15, "seconds"))) {
       return {
         name: "ackOverdue",
         readyToDelete: whenRequested.isBefore(moment().subtract(5, "minutes")),
