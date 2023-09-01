@@ -1309,15 +1309,20 @@ UPDATE kooptian SET enabled = FALSE;
         k1db.getImpStateHostfully(TestEntities.HOSTFULLY_API_KEY).orElseThrow();
     assertThat(importPrecondition.status()).isSameInstanceAs(ImpStatus.IN_PROGRESS);
     assertThat(importPrecondition.successness()).isNotSameInstanceAs(ImpSuccess.SUCCESS);
+    ImpAttempt.Update update = intermediate.update(s -> s.withSuccess(clock.rightNow()));
+    ImpAttempt justBeforeUpdate = k1db.getImpAttempt(REFRESH_REQUEST).orElseThrow();
+    assertThat(justBeforeUpdate.state()).isNotEqualTo(update.to());
 
-    k1db.updateAttemptState(intermediate.update(s -> s.withSuccess(clock.rightNow())));
-    ImpState result = k1db.getImpStateHostfully(TestEntities.HOSTFULLY_API_KEY).orElseThrow();
+    k1db.updateAttemptState(update);
+    ImpState result1 = k1db.getImpStateHostfully(TestEntities.HOSTFULLY_API_KEY).orElseThrow();
+    ImpAttempt result2 = k1db.getImpAttempt(REFRESH_REQUEST).orElseThrow();
 
-    assertThat(result)
+    assertThat(result1)
         .isEqualTo(
             importPrecondition
                 .withStatus(ImpSuccess.SUCCESS, ImpStatus.TERMINATED)
-                .setVersionAndLastUpdateForTest(Env.TEST, result.version(), result.lastUpdate()));
+                .setVersionAndLastUpdateForTest(Env.TEST, result1.version(), result1.lastUpdate()));
+    assertThat(result2.state()).isEqualTo(update.to());
   }
 
   @Test

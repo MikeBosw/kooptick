@@ -208,7 +208,7 @@ public final class JooptickIgniteImports {
           if (a.state().whenAckedByIgnite().isEmpty()) {
             logger.atInfo().log("enqueuing new attempt for attention: %s", a.request());
           } else {
-            logger.atWarning().log("enqueuing stalled attempt for attention: %s", a.request());
+            logger.atWarning().log("re-enqueuing attempt for further attention: %s", a.request());
           }
           needsAttention.add(a.request());
         });
