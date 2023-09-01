@@ -4,13 +4,13 @@ import static com.google.common.collect.ImmutableList.toImmutableList;
 import static com.google.common.collect.ImmutableSet.toImmutableSet;
 
 import com.google.common.collect.ImmutableList;
+import com.google.common.collect.ImmutableMap;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.eventbus.EventBus;
 import com.google.common.eventbus.Subscribe;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.Kooptian;
-import com.kooptick.jooptick.entity.imp.ImpAttempt;
-import com.kooptick.jooptick.entity.imp.ImpSpecAndState;
+import com.kooptick.jooptick.entity.imp.*;
 import com.kooptick.jooptick.ignite.imports.Entities.AttemptNeedsAttention;
 import com.kooptick.jooptick.imp.endpoint.client.JooptickHttpClient;
 import com.kooptick.jooptick.ktdb.Ktdb;
@@ -182,20 +182,26 @@ public final class JooptickIgniteImports {
         return;
       }
     }
-    ImmutableList<ImpAttempt> imps =
-        ktdb.getImpAttempts().stream()
-            .filter(a -> a.request().origin().isKooptian())
-            .filter(a -> a.request().kooptian().enabled())
-            .filter(a -> !a.request().kooptian().waitlisted())
-            .filter(
-                a ->
-                    a.state().whenAckedByIgnite().isEmpty()
-                        || (a.state()
-                                .deadline()
-                                .map(deadline -> clock.rightNow().isAfter(deadline.plusSeconds(1)))
-                                .orElseThrow()
-                            && a.state().whenEnded().isEmpty()))
-            .collect(toImmutableList());
+    ImmutableList<ImpAttempt> imps = ktdb.getImpAttempts();
+    ImmutableMap<ImpSpec, ImpState> impStates = getImpStates(imps);
+    imps.stream()
+        .peek(
+            a -> {
+              if (!impStates.containsKey(a.target())) {
+                logger.atSevere().log(
+                    "bug: there is no imp state associated with this imp attempt: %s", a);
+              }
+            })
+        .filter(a -> impStates.containsKey(a.target()))
+        .filter(a -> a.request().origin().isKooptian())
+        .filter(a -> a.request().kooptian().enabled())
+        .filter(a -> !a.request().kooptian().waitlisted())
+        .filter(
+            a ->
+                a.state().whenAckedByIgnite().isEmpty()
+                    || (isPastDeadline(a) && a.state().whenEnded().isEmpty())
+                    || ImpAttempts.isSecretlySuccessful(a, impStates.get(a.target())))
+        .collect(toImmutableList());
     logger.atInfo().atMostEvery(10, TimeUnit.SECONDS).log("%s imps needing attention", imps.size());
     imps.forEach(
         a -> {
@@ -206,6 +212,22 @@ public final class JooptickIgniteImports {
           }
           needsAttention.add(a.request());
         });
+  }
+
+  private ImmutableMap<ImpSpec, ImpState> getImpStates(ImmutableList<ImpAttempt> imps) {
+    ImmutableMap.Builder<ImpSpec, ImpState> impStatesBuilder = ImmutableMap.builder();
+    imps.forEach(
+        a ->
+            ktdb.getImpStateLite(a.target())
+                .ifPresent(state -> impStatesBuilder.put(a.target(), state)));
+    return impStatesBuilder.build();
+  }
+
+  private boolean isPastDeadline(ImpAttempt a) {
+    return a.state()
+        .deadline()
+        .map(deadline -> clock.rightNow().isAfter(deadline.plusSeconds(1)))
+        .orElseThrow();
   }
 
   private void pollForImpsNeedingRefresh() {

@@ -225,20 +225,21 @@ final class ImportStateMachine {
       logger.atInfo().log("will resurrect attempt: %s", attempt);
       return Need.RESURRECTION;
     }
+    if (attempt.request().origin() == ImpAttempt.Origin.KOOPTIAN) {
+      if (ImpAttempts.isSecretlySuccessful(attempt, impState)) {
+        // see comments on isSecretlySuccessful for an explanation of what this situation might mean
+        logger.atInfo().log(
+            "will mark successful an attempt that seemed to die half-way through... yet "
+                + "succeeded (network outage?): %s",
+            attempt);
+        return Need.MARK_OF_SUCCESS;
+      }
+    }
     if (attempt.state().whenEnded().isEmpty()) {
       Optional<Instant> deadline = attempt.state().deadline();
       if (clock.rightNow().isAfter(deadline.orElseThrow().plusSeconds(1))) {
         logger.atSevere().log("seems an attempt died half-way through: %s", attempt);
         if (attempt.request().origin() == ImpAttempt.Origin.KOOPTIAN) {
-          if (isAttemptSecretlySuccessful(attempt, impState)) {
-            // this could happen if an internal network outage caused the HTTP request to fail,
-            // but the attempt kept on going and ultimately succeeded.
-            logger.atInfo().log(
-                "will mark successful an attempt that seemed to die half-way through... yet "
-                    + "succeeded (network outage?): %s",
-                attempt);
-            return Need.MARK_OF_SUCCESS;
-          }
           logger.atInfo().log(
               "will mark for resurrection a Kooptian attempt that suffered an outage: %s", attempt);
           return Need.MARK_OF_RESURRECTION_READINESS;
@@ -252,7 +253,7 @@ final class ImportStateMachine {
         }
       }
       // this import *may* still be running; if not (outage), we'll know after the deadline.
-      // do not trust isAttemptSecretlySuccessful until the deadline has been met.
+      // do not trust isSecretlySuccessful until the deadline has been met.
       logger.atInfo().log("will ignore attempt; it is (supposedly) underway: %s", attempt);
       return Need.NONE;
     }
@@ -269,17 +270,6 @@ final class ImportStateMachine {
       logger.atInfo().log("will ignore terminated Kooptian attempt; fe will prune: %s", attempt);
       return Need.NONE;
     }
-  }
-
-  private static boolean isAttemptSecretlySuccessful(ImpAttempt attempt, ImpState impState) {
-    // this could happen if JooptickImp completed and the only failure was in its response to us.
-    // a source of confusion: note that ImpState != ImpAttempt.State
-    return attempt.state().whenEnded().isEmpty()
-        && impState
-            .lastImpTermination()
-            .map(i -> i.isAfter(attempt.state().whenRequested()))
-            .orElse(false)
-        && impState.successness() == ImpSuccess.SUCCESS;
   }
 
   private Work markResurrectionReady(DbOfKooptian db, ImpAttempt attempt) {
