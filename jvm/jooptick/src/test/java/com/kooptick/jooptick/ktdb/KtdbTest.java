@@ -1122,6 +1122,42 @@ SELECT j.blob::text FROM booking b INNER JOIN raw_json j ON b.named_fees_blob_id
   }
 
   @Test
+  void getImportStateLite_success() {
+    ImmutableList<ImpSpecAndState> unstartedImps = ktdbAll.getUnstartedImps();
+    assertThat(
+            unstartedImps.stream()
+                .map(ImpSpecAndState::state)
+                .map(ImpState::status)
+                .collect(toImmutableSet()))
+        .containsExactlyElementsIn(ImmutableSet.of(ImpStatus.NOT_YET_STARTED));
+    ImpSpec spec = unstartedImps.stream().findFirst().orElseThrow().request();
+    final ImpState success =
+        TestEntities.createInProgressImportState(REQUEST_ID_1)
+            .withStatus(ImpSuccess.SUCCESS, ImpStatus.TERMINATED);
+    final ImpState failure =
+        TestEntities.createInProgressImportState(REQUEST_ID_1)
+            .withStatus(ImpSuccess.NON_SUCCESS, ImpStatus.TERMINATED);
+    k1db.updateImp(success);
+    // here I'm forcing the termination timestamp to a known value for test reliability.
+    clock.rightNow();
+    clock.freeze();
+    Instant terminationTs = clock.rightNow();
+    k1db.updateImp(failure);
+    clock.thaw();
+
+    Optional<ImpState> result = ktdbAll.getImpStateLite(spec);
+
+    assertThat(result)
+        .hasValue(
+            TestEntities.withTerminationTs(
+                    TestEntities.withUpdateTs(
+                        failure, result.map(ImpState::lastUpdate).orElseThrow()),
+                    terminationTs)
+                .withoutFailures()
+                .withoutBlobFromHostfully());
+  }
+
+  @Test
   void getImportsTerminatedBefore_comparedToGetLiteImportsTerminatedBefore_sameStuff() {
     assertThat(
             ktdbAll.getUnstartedImps().stream()

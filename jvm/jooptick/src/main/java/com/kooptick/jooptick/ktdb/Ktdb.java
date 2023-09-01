@@ -823,6 +823,46 @@ SELECT *,
     return jdbi.withHandle(h -> getImpState(h, request.id())).map(ImpStateRow::state);
   }
 
+  public Optional<ImpState> getImpStateLite(ImpSpec request) {
+    return jdbi.withHandle(h -> getImpStateLite(h, request.id())).map(ImpStateRow::state);
+  }
+
+  private Optional<ImpStateRow> getImpStateLite(Handle h, ImpSpecId requestId) {
+    return h.createQuery(
+            """
+
+            SELECT
+              kooptian_id,
+              kooptian.*,
+              kooptian.test__username_of_kooptian_whose_vendor_data_to_clone
+                as username_of_clonee,
+              import_request.id as request_id,
+              import_request.created_ts as created,
+              import_request.vendor,
+              import_request.vendor_key,
+              import_request.ever_succeeded,
+              import_request.version,
+              import_request.most_recent_succeeded,
+              import_request.most_recent_terminated,
+              import_request.most_recent_attempt_ts as last_import_attempt_ts,
+              '{"failures": []}'::jsonb as past_failures,
+              null as hostfully_blob,
+              vendor_import_state.most_recent_attempt_ts as last_fetch_attempt_ts,
+              GREATEST(import_request.most_recent_update_ts, vendor_import_state.version_ts)
+                        as last_update_ts
+            FROM import_request
+            INNER JOIN kooptian on import_request.kooptian_id = kooptian.id
+            LEFT JOIN vendor_import_state ON (
+              import_request.vendor = vendor_import_state.vendor
+              AND import_request.vendor_key = vendor_import_state.vendor_key
+            )
+            WHERE import_request.id = :import_request_id
+            """)
+        .bind("import_request_id", requestId.value())
+        .map(this::toImpStateRow)
+        .findOne();
+  }
+
   private Optional<ImpStateRow> getImpState(Handle h, ImpSpecId requestId) {
     return h.createQuery(
             """
