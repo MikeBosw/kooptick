@@ -196,10 +196,22 @@ public final class JooptickIgniteImports {
         .filter(a -> a.request().origin().isKooptian())
         .filter(a -> a.request().kooptian().enabled())
         .filter(a -> !a.request().kooptian().waitlisted())
+        .peek(
+            a -> {
+              if (a.state().whenAckedByIgnite().isEmpty()) {
+                logger.atInfo().log("not yet acked by ignite, should analyze:", a.request());
+              }
+              if (isPastDeadline(a)) {
+                logger.atInfo().log("past deadline, should analyze:", a.request());
+              }
+              if (ImpAttempts.isSecretlySuccessful(a, impStates.get(a.target()))) {
+                logger.atInfo().log("secretly successful, should analyze:", a.request());
+              }
+            })
         .filter(
             a ->
                 a.state().whenAckedByIgnite().isEmpty()
-                    || (isPastDeadline(a) && a.state().whenEnded().isEmpty())
+                    || isPastDeadline(a)
                     || ImpAttempts.isSecretlySuccessful(a, impStates.get(a.target())))
         .collect(toImmutableList());
     logger.atInfo().atMostEvery(10, TimeUnit.SECONDS).log("%s imps needing attention", imps.size());
@@ -224,10 +236,12 @@ public final class JooptickIgniteImports {
   }
 
   private boolean isPastDeadline(ImpAttempt a) {
-    return a.state()
-        .deadline()
-        .map(deadline -> clock.rightNow().isAfter(deadline.plusSeconds(1)))
-        .orElseThrow();
+    boolean pastDeadline =
+        a.state()
+            .deadline()
+            .map(deadline -> clock.rightNow().isAfter(deadline.plusSeconds(1)))
+            .orElseThrow();
+    return pastDeadline && a.state().whenEnded().isEmpty();
   }
 
   private void pollForImpsNeedingRefresh() {
