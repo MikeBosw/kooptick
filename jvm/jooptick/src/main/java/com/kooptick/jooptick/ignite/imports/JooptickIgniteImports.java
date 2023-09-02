@@ -183,15 +183,15 @@ public final class JooptickIgniteImports {
       }
     }
     ImmutableList<ImpAttempt> impsUnfiltered = ktdb.getImpAttempts();
-    ImmutableList<ImpAttempt> impsOfInterest =
+    ImmutableList<ImpAttempt> impsOfPossibleInterest =
         impsUnfiltered.stream()
             .filter(a -> a.request().origin().isKooptian())
             .filter(a -> a.request().kooptian().enabled())
             .filter(a -> !a.request().kooptian().waitlisted())
             .collect(toImmutableList());
-    ImmutableMap<ImpSpec, ImpState> impStates = getImpStates(impsOfInterest);
+    ImmutableMap<ImpSpec, ImpState> impStates = getImpStates(impsOfPossibleInterest);
     ImmutableList<ImpAttempt> imps =
-        impsOfInterest.stream()
+        impsOfPossibleInterest.stream()
             .peek(
                 a -> {
                   if (!impStates.containsKey(a.target())) {
