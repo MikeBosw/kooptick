@@ -182,39 +182,26 @@ public final class JooptickIgniteImports {
         return;
       }
     }
-    ImmutableList<ImpAttempt> imps = ktdb.getImpAttempts();
-    ImmutableMap<ImpSpec, ImpState> impStates = getImpStates(imps);
-    imps.stream()
-        .peek(
-            a -> {
-              if (!impStates.containsKey(a.target())) {
-                logger.atSevere().log(
-                    "bug: there is no imp state associated with this imp attempt: %s", a);
-              }
-            })
-        .filter(a -> impStates.containsKey(a.target()))
-        .filter(a -> a.request().origin().isKooptian())
-        .filter(a -> a.request().kooptian().enabled())
-        .filter(a -> !a.request().kooptian().waitlisted())
-        .peek(
-            a -> {
-              if (a.state().whenAckedByIgnite().isEmpty()) {
-                logger.atInfo().log("not yet acked, will enqueue for attention:", a.request());
-              }
-              if (isPastDeadline(a)) {
-                logger.atWarning().log("past deadline, will enqueue for attention:", a.request());
-              }
-              if (ImpAttempts.isSecretlySuccessful(a, impStates.get(a.target()))) {
-                logger.atWarning().log(
-                    "secretly successful, will enqueue for attention:", a.request());
-              }
-            })
-        .filter(
-            a ->
-                a.state().whenAckedByIgnite().isEmpty()
-                    || isPastDeadline(a)
-                    || ImpAttempts.isSecretlySuccessful(a, impStates.get(a.target())))
-        .collect(toImmutableList());
+    ImmutableList<ImpAttempt> impsUnfiltered = ktdb.getImpAttempts();
+    ImmutableList<ImpAttempt> impsOfInterest =
+        impsUnfiltered.stream()
+            .filter(a -> a.request().origin().isKooptian())
+            .filter(a -> a.request().kooptian().enabled())
+            .filter(a -> !a.request().kooptian().waitlisted())
+            .collect(toImmutableList());
+    ImmutableMap<ImpSpec, ImpState> impStates = getImpStates(impsOfInterest);
+    ImmutableList<ImpAttempt> imps =
+        impsOfInterest.stream()
+            .peek(
+                a -> {
+                  if (!impStates.containsKey(a.target())) {
+                    logger.atSevere().log(
+                        "bug: there is no imp state associated with this imp attempt: %s", a);
+                  }
+                })
+            .filter(a -> impStates.containsKey(a.target()))
+            .filter(a -> doesNeedAttention(a, impStates.get(a.target())))
+            .collect(toImmutableList());
     logger.atInfo().atMostEvery(10, TimeUnit.SECONDS).log("%s imps needing attention", imps.size());
     imps.forEach(
         a -> {
@@ -226,6 +213,24 @@ public final class JooptickIgniteImports {
           }
           needsAttention.add(a.request());
         });
+  }
+
+  private boolean doesNeedAttention(ImpAttempt a, ImpState impState) {
+    {
+      if (a.state().whenAckedByIgnite().isEmpty()) {
+        logger.atInfo().log("not yet acked, will enqueue for attention:", a.request());
+        return true;
+      }
+      if (isPastDeadline(a)) {
+        logger.atWarning().log("past deadline, will enqueue for attention:", a.request());
+        return true;
+      }
+      if (ImpAttempts.isSecretlySuccessful(a, impState)) {
+        logger.atWarning().log("secretly successful, will enqueue for attention:", a.request());
+        return true;
+      }
+    }
+    return false;
   }
 
   private ImmutableMap<ImpSpec, ImpState> getImpStates(ImmutableList<ImpAttempt> imps) {
