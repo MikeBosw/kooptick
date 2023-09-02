@@ -196,6 +196,9 @@ final class ImportStateMachine {
   }
 
   private Need getNeed(ImpAttempt attempt, ImpState impState) {
+    boolean secretlySuccessful = ImpAttempts.isSecretlySuccessful(attempt, impState);
+    logger.atInfo().log(
+        "attempt %s secret successfulness = %s", attempt.request().requestId(), secretlySuccessful);
     Outcome outcome = outcomeByRequest.remove(attempt.request());
     if (outcome != null) {
       switch (outcome) {

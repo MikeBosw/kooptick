@@ -1366,9 +1366,11 @@ WHERE id = :id
                                   getImpState(update.from().request()).orElseThrow();
                               if (update.to().didSucceed()) {
                                 updateImp(
+                                    h,
                                     oldState.withStatus(ImpSuccess.SUCCESS, ImpStatus.TERMINATED));
                               } else {
                                 updateImp(
+                                    h,
                                     oldState.withTerminalFailure(
                                         update.to().rejectionRemark().orElseThrow(),
                                         clock.rightNow()));
@@ -1420,87 +1422,88 @@ ON CONFLICT (vendor, vendor_key, kooptian_id) DO UPDATE SET when_acknowledged_cu
                 z ->
                     z.useTransaction(
                         ht -> {
-                          Optional<ImpStateRow> oldState =
-                              Ktdb.this.getImpState(ht, newState.requestId());
-                          oldState.ifPresent(
-                              existing -> {
-                                if (existing.state.version() > newState.version()) {
-                                  throw new MichaelException(
-                                      new AlertKey("tried to decrement import state version"),
-                                      "existing: %s, attempted: %s".formatted(existing, newState));
-                                }
-                              });
-                          boolean didVendorStateChange =
-                              didVendorStateChange(newState, oldState.map(ImpStateRow::state));
-                          newState
-                              .blobFromHostfully()
-                              .ifPresent(
-                                  blob -> {
-                                    try {
-                                      gson.toJson(blob);
-                                    } catch (Exception e) {
-                                      logger.atSevere().withCause(e).log(
-                                          "could not serialize %s", blob);
-                                    }
-                                  });
-                          boolean succeeded = newState.successness() == ImpSuccess.SUCCESS;
-                          if (didVendorStateChange || succeeded) {
-                            // if we succeeded, we at least want to update the attempt timestamp.
-                            Instant mostRecentAttempt =
-                                didVendorStateChange
-                                    ? clock.rightNow()
-                                    : newState.lastVendorFetch().orElse(clock.rightNow());
-                            ht.createUpdate(
-                                    """
-  INSERT INTO vendor_import_state (
-  vendor, vendor_key, blob, most_recent_attempt_ts, most_recent_terminated, most_recent_succeeded
-  )
-  VALUES (
-  :vendor, :vendor_key, :blob::jsonb, :most_recent_attempt_ts, :terminated, :succeeded
-  )
-  ON CONFLICT (vendor, vendor_key)
-  DO UPDATE SET
-  blob = :blob::jsonb,
-  most_recent_attempt_ts = :most_recent_attempt_ts,
-  most_recent_terminated = :terminated,
-  most_recent_succeeded = :succeeded
-  """)
-                                .bind("vendor", newState.vendor().toString().toLowerCase())
-                                .bind("vendor_key", newState.vendorKey())
-                                .bind("blob", newState.blobFromHostfully().map(gson::toJson))
-                                .bind("terminated", newState.status() == ImpStatus.TERMINATED)
-                                .bind("succeeded", succeeded)
-                                .bind("most_recent_attempt_ts", mostRecentAttempt)
-                                .execute();
-                          } else {
-                            logger.atInfo().atMostEvery(15, TimeUnit.MINUTES).log(
-                                "not recording vendor data because blob and status didn't change:"
-                                    + " %s",
-                                newState.requestId());
-                          }
-                          ht.createUpdate(
-                                  """
-  UPDATE import_request
-  SET most_recent_attempt_ts = :now,
-      most_recent_terminated = :terminated,
-      most_recent_succeeded = :succeeded,
-      most_recent_summary = :summary::jsonb,
-      past_failures = :past_failures::jsonb,
-      version = :version,
-      ever_succeeded = ever_succeeded or :succeeded,
-      most_recent_success_ts = CASE WHEN :succeeded THEN :now ELSE most_recent_success_ts END
-  WHERE id = :request_id
-  """)
-                              .bind("request_id", newState.requestId().value())
-                              .bind("now", clock.rightNow())
-                              .bind("terminated", newState.status() == ImpStatus.TERMINATED)
-                              .bind("succeeded", succeeded)
-                              .bind("summary", gson.toJson(newState.hostfullySummary()))
-                              .bind("past_failures", gson.toJson(newState.history()))
-                              .bind("version", newState.version())
-                              .execute();
+                          updateImp(ht, newState);
                         }));
           });
+    }
+
+    private void updateImp(Handle h, ImpState newState) {
+      Optional<ImpStateRow> oldState = Ktdb.this.getImpState(h, newState.requestId());
+      oldState.ifPresent(
+          existing -> {
+            if (existing.state.version() > newState.version()) {
+              throw new MichaelException(
+                  new AlertKey("tried to decrement import state version"),
+                  "existing: %s, attempted: %s".formatted(existing, newState));
+            }
+          });
+      boolean didVendorStateChange =
+          didVendorStateChange(newState, oldState.map(ImpStateRow::state));
+      newState
+          .blobFromHostfully()
+          .ifPresent(
+              blob -> {
+                try {
+                  gson.toJson(blob);
+                } catch (Exception e) {
+                  logger.atSevere().withCause(e).log("could not serialize %s", blob);
+                }
+              });
+      boolean succeeded = newState.successness() == ImpSuccess.SUCCESS;
+      if (didVendorStateChange || succeeded) {
+        // if we succeeded, we at least want to update the attempt timestamp.
+        Instant mostRecentAttempt =
+            didVendorStateChange
+                ? clock.rightNow()
+                : newState.lastVendorFetch().orElse(clock.rightNow());
+        h.createUpdate(
+                """
+INSERT INTO vendor_import_state (
+vendor, vendor_key, blob, most_recent_attempt_ts, most_recent_terminated, most_recent_succeeded
+)
+VALUES (
+:vendor, :vendor_key, :blob::jsonb, :most_recent_attempt_ts, :terminated, :succeeded
+)
+ON CONFLICT (vendor, vendor_key)
+DO UPDATE SET
+blob = :blob::jsonb,
+most_recent_attempt_ts = :most_recent_attempt_ts,
+most_recent_terminated = :terminated,
+most_recent_succeeded = :succeeded
+""")
+            .bind("vendor", newState.vendor().toString().toLowerCase())
+            .bind("vendor_key", newState.vendorKey())
+            .bind("blob", newState.blobFromHostfully().map(gson::toJson))
+            .bind("terminated", newState.status() == ImpStatus.TERMINATED)
+            .bind("succeeded", succeeded)
+            .bind("most_recent_attempt_ts", mostRecentAttempt)
+            .execute();
+      } else {
+        logger.atInfo().atMostEvery(15, TimeUnit.MINUTES).log(
+            "not recording vendor data because blob and status didn't change:" + " %s",
+            newState.requestId());
+      }
+      h.createUpdate(
+              """
+UPDATE import_request
+SET most_recent_attempt_ts = :now,
+most_recent_terminated = :terminated,
+most_recent_succeeded = :succeeded,
+most_recent_summary = :summary::jsonb,
+past_failures = :past_failures::jsonb,
+version = :version,
+ever_succeeded = ever_succeeded or :succeeded,
+most_recent_success_ts = CASE WHEN :succeeded THEN :now ELSE most_recent_success_ts END
+WHERE id = :request_id
+""")
+          .bind("request_id", newState.requestId().value())
+          .bind("now", clock.rightNow())
+          .bind("terminated", newState.status() == ImpStatus.TERMINATED)
+          .bind("succeeded", succeeded)
+          .bind("summary", gson.toJson(newState.hostfullySummary()))
+          .bind("past_failures", gson.toJson(newState.history()))
+          .bind("version", newState.version())
+          .execute();
     }
 
     public Optional<ImpState> getImpStateHostfully(HostfullyCredentials credentials) {
