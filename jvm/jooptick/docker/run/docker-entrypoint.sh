@@ -50,7 +50,7 @@ if [ "${ENV:-}" = "dev" ] ; then
   fi
 else
   if [ "${REMOTE_DEBUG_PORT:-}" = "" ] ; then
-    DEBUG_OPTS=""
+    DEBUG_OPTS="--show-version"
   else
     DEBUG_OPTS="-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=${REMOTE_DEBUG_PORT}"
   fi
