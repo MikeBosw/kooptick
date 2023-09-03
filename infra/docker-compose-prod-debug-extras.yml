@@ -1,0 +1,14 @@
+version: '3'
+
+# To activate these debug settings, add the extras file as an additional -f argument to docker-compose. For example:
+#
+#   docker compose -f infra/docker-compose.yml -f infra/docker-compose-prod-debug-extras.yml up -d hasura
+#
+# ...assuming docker-dev has been aliased to a command
+
+services:
+  jooptick:
+    environment:
+      REMOTE_DEBUG_PORT: 8123
+    ports:
+        - "8123:8123"
