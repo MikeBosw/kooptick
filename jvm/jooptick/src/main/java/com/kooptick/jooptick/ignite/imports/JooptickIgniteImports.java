@@ -218,15 +218,15 @@ public final class JooptickIgniteImports {
   private boolean doesNeedAttention(ImpAttempt a, ImpState impState) {
     {
       if (a.state().whenAckedByIgnite().isEmpty()) {
-        logger.atInfo().log("not yet acked, will enqueue for attention:", a.request());
+        logger.atInfo().log("not yet acked, will enqueue for attention: %s", a.request());
         return true;
       }
       if (isPastDeadline(a)) {
-        logger.atWarning().log("past deadline, will enqueue for attention:", a.request());
+        logger.atWarning().log("past deadline, will enqueue for attention: %s", a.request());
         return true;
       }
       if (ImpAttempts.isSecretlySuccessful(a, impState)) {
-        logger.atWarning().log("secretly successful, will enqueue for attention:", a.request());
+        logger.atWarning().log("secretly successful, will enqueue for attention: %s", a.request());
         return true;
       }
     }
