@@ -7,6 +7,7 @@ import com.google.common.collect.ImmutableSet;
 import com.google.common.collect.Sets;
 import com.google.common.flogger.FluentLogger;
 import java.util.Arrays;
+import java.util.Optional;
 import java.util.logging.*;
 
 public final class Logging {
@@ -32,7 +33,16 @@ public final class Logging {
         clazz ->
             Arrays.stream(
                     Logger.getLogger(getTopPackages(clazz).joined(2)).getParent().getHandlers())
-                .forEach(handler -> setFormat(clazzes, handler)));
+                .forEach(handler -> setFormat(Optional.empty(), clazzes, handler)));
+  }
+
+  public static void setFormat(String prefix, Class<?>... classes) {
+    ImmutableSet<String> clazzes = getClassNames(Thread.currentThread().getStackTrace(), classes);
+    clazzes.forEach(
+        clazz ->
+            Arrays.stream(
+                    Logger.getLogger(getTopPackages(clazz).joined(2)).getParent().getHandlers())
+                .forEach(handler -> setFormat(Optional.of(prefix), clazzes, handler)));
   }
 
   private static ImmutableSet<String> getClassNames(
@@ -43,8 +53,13 @@ public final class Logging {
             Sets.newHashSet(stackTrace[2].getClassName(), Logging.class.getName())));
   }
 
-  private static void setFormat(ImmutableSet<String> classes, java.util.logging.Handler handler) {
-    System.setProperty(LOG_FMT_PROPERTY, System.getProperty(LOG_FMT_PROPERTY, NICE_LINES));
+  private static void setFormat(
+      Optional<String> prefix, ImmutableSet<String> classes, java.util.logging.Handler handler) {
+    System.setProperty(
+        LOG_FMT_PROPERTY,
+        System.getProperty(
+            LOG_FMT_PROPERTY,
+            prefix.map(p -> "%s %s".formatted(p, NICE_LINES)).orElse(NICE_LINES)));
     var formatter = new SimpleFormatter();
     ImmutableSet<PackagePrefix> prefixes =
         classes.stream().map(Logging::getTopPackages).collect(toImmutableSet());
