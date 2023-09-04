@@ -5,6 +5,8 @@
  */
 package com.kooptick.jooptick;
 
+import com.google.common.base.Charsets;
+import com.google.common.hash.Hashing;
 import com.kooptick.jooptick.alert.KtdbAlertWriterInit;
 import com.kooptick.jooptick.flagz.JooptickFlagz;
 import com.kooptick.jooptick.ignite.JooptickIgniteBot;
@@ -14,6 +16,7 @@ import com.loopathena.scaffold.common.http.server.HttpServer;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.process.Startup;
 import com.loopathena.scaffold.main.ServerMain;
+import java.util.Optional;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -38,6 +41,14 @@ public final class Jooptick extends ServerMain {
   }
 
   public static void main(String[] args) throws Exception {
+    if (Optional.ofNullable(System.getenv("PREPEND_PROC_ID")).orElse("").equalsIgnoreCase("true")) {
+      setLogPrefix(
+          "proc="
+              + Hashing.sha256()
+                  .hashString("" + System.currentTimeMillis(), Charsets.UTF_8)
+                  .toString()
+                  .substring(0, 8));
+    }
     ServerMain.run(args, Jooptick.class, Jooptick::getAppFromFlag);
   }
 
