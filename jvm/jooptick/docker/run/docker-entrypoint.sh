@@ -52,7 +52,7 @@ else
   if [ "${REMOTE_DEBUG_PORT:-}" = "" ] ; then
     DEBUG_OPTS="--show-version"
   else
-    DEBUG_OPTS="-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=${REMOTE_DEBUG_PORT}"
+    DEBUG_OPTS="-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:${REMOTE_DEBUG_PORT}"
   fi
   java \
     --enable-preview \
