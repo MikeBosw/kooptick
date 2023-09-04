@@ -12,6 +12,8 @@ import com.loopathena.scaffold.common.init.Init;
 import com.loopathena.scaffold.common.logging.Logging;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.process.Startup;
+import java.util.Optional;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 import java.util.logging.Level;
 import javax.inject.Inject;
@@ -26,12 +28,18 @@ public abstract class ServerMain {
   private final HttpServer server;
   private final Startup startup;
   private final Shutdown shutdown;
+  private static final AtomicReference<String> logPrefix = new AtomicReference<>();
 
   @Inject
   protected ServerMain(HttpServer server, Startup startup, Shutdown shutdown) {
     this.server = server;
     this.startup = startup;
     this.shutdown = shutdown;
+  }
+
+  /** Must be called <b>prior</b> to {@link #run}. Prepends the given string to all log messages. */
+  protected static void setLogPrefix(String prefix) {
+    logPrefix.set(prefix);
   }
 
   /**
@@ -49,9 +57,11 @@ public abstract class ServerMain {
               logger.atSevere().withCause(e).log("uncaught exception in main");
               logger.atSevere().withCause(e.getCause()).log("cause of uncaught exception in main");
             });
+    Optional<String> logPrefix =
+        Optional.ofNullable(ServerMain.logPrefix.get()).filter(s -> !s.trim().isEmpty());
     synchronized (lock) {
       checkState(main == null, "already started using %s", main);
-      Init.init(args, Level.INFO);
+      Init.init(args, Level.INFO, logPrefix);
       main = Modules.injector(AppEnvFlagz.env(), app.get()).getInstance(caller);
     }
     main.start();
