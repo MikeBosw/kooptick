@@ -25,6 +25,7 @@ import java.util.UUID;
 import java.util.concurrent.LinkedBlockingDeque;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 import org.flagz.Flag;
@@ -63,6 +64,8 @@ public final class JooptickIgniteImports {
   @FlagInfo(help = "whether to disable auto-refresh when in dev", name = "disable_imps")
   private static final Flag<Boolean> DISABLE_AUTO_REFRESH_IN_DEV = Flagz.valueOf(false);
 
+  private final AtomicReference<Instant> lastStepStart = new AtomicReference<>(Instant.MAX);
+  private final ScheduledExecutorService livenessMonitor;
   private final ScheduledExecutorService mutator;
   private final ScheduledExecutorService requestPollExecutor;
   private final ScheduledExecutorService autoRefreshExecutor;
@@ -99,6 +102,8 @@ public final class JooptickIgniteImports {
         Threads.newSingleThreadScheduledExecutor("import-attempt-state-mutation-loop", shutdown);
     requestPollExecutor = Threads.newSingleThreadScheduledExecutor("import-request-poll", shutdown);
     autoRefreshExecutor = Threads.newSingleThreadScheduledExecutor("import-auto-refresh", shutdown);
+    livenessMonitor =
+        Threads.newSingleThreadScheduledExecutor("state-machine-liveness-monitor", shutdown);
     needsAttention = new LinkedBlockingDeque<>();
   }
 
@@ -111,6 +116,8 @@ public final class JooptickIgniteImports {
         this::pollForImpsNeedingRefreshSafely, 0, 30, TimeUnit.SECONDS);
     autoRefreshExecutor.scheduleWithFixedDelay(
         this::pollForAttemptsNeedingCleanupSafely, 0, 29, TimeUnit.SECONDS);
+    livenessMonitor.scheduleWithFixedDelay(
+        this::checkLivenessOfStateMachine, 0, 30, TimeUnit.SECONDS);
     gcpAuth.init();
     jooptickClient.init();
     logger.atInfo().log("started JooptickIgniteImports");
@@ -130,6 +137,9 @@ public final class JooptickIgniteImports {
       try {
         ImpAttempt.Request request = needsAttention.take();
         try {
+          lastStepStart.set(clock.rightNow());
+          // this should be virtually instantaneous. if it's not, should get a warning in the logs
+          // thanks to the monitoring thread - see checkLivenessOfStateMachine.
           boolean shouldPutBack = stateMachine.step(request);
           if (shouldPutBack) {
             logger.atInfo().log("enqueuing attempt for further attention");
@@ -140,6 +150,8 @@ public final class JooptickIgniteImports {
           // This wait is the exception, not the rule. It's not a busy-wait problem.
           //noinspection BusyWait
           Thread.sleep(Duration.ofSeconds(10).toMillis());
+        } finally {
+          lastStepStart.set(Instant.MAX);
         }
       } catch (InterruptedException e) {
         logger.atInfo().log("attempt state mutation loop exiting due to interrupt");
@@ -147,6 +159,16 @@ public final class JooptickIgniteImports {
         break;
       }
     }
+  }
+
+  private void checkLivenessOfStateMachine() {
+    Instant lastStepStart = this.lastStepStart.get();
+    if (clock.ago(Duration.ofSeconds(20)).isBefore(lastStepStart)) {
+      return;
+    }
+    logger.atSevere().log(
+        "JooptickIgnite state machine has stalled! last update was %s ago",
+        Duration.between(lastStepStart, clock.rightNow()));
   }
 
   private void pollForNewKooptianRequestsSafely() {
