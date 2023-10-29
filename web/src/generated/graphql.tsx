@@ -5894,6 +5894,7 @@ export type HostfullyBookingLead = {
   readonly hostfully_booking_order?: Maybe<HostfullyBookingOrder>
   readonly hostfully_id: Scalars["uuid"]
   readonly import_ts: Scalars["timestamptz"]
+  readonly notes?: Maybe<Scalars["String"]>
   readonly status?: Maybe<Scalars["String"]>
 }
 
@@ -5960,6 +5961,7 @@ export type HostfullyBookingLeadBoolExp = {
   readonly hostfully_booking_order?: InputMaybe<HostfullyBookingOrderBoolExp>
   readonly hostfully_id?: InputMaybe<UuidComparisonExp>
   readonly import_ts?: InputMaybe<TimestamptzComparisonExp>
+  readonly notes?: InputMaybe<StringComparisonExp>
   readonly status?: InputMaybe<StringComparisonExp>
 }
 
@@ -5996,6 +5998,7 @@ export type HostfullyBookingLeadInsertInput = {
   readonly hostfully_booking_order?: InputMaybe<HostfullyBookingOrderObjRelInsertInput>
   readonly hostfully_id?: InputMaybe<Scalars["uuid"]>
   readonly import_ts?: InputMaybe<Scalars["timestamptz"]>
+  readonly notes?: InputMaybe<Scalars["String"]>
   readonly status?: InputMaybe<Scalars["String"]>
 }
 
@@ -6007,6 +6010,7 @@ export type HostfullyBookingLeadMaxFields = {
   readonly guest_last_name?: Maybe<Scalars["String"]>
   readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
+  readonly notes?: Maybe<Scalars["String"]>
   readonly status?: Maybe<Scalars["String"]>
 }
 
@@ -6018,6 +6022,7 @@ export type HostfullyBookingLeadMinFields = {
   readonly guest_last_name?: Maybe<Scalars["String"]>
   readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
+  readonly notes?: Maybe<Scalars["String"]>
   readonly status?: Maybe<Scalars["String"]>
 }
 
@@ -6054,6 +6059,7 @@ export type HostfullyBookingLeadOrderBy = {
   readonly hostfully_booking_order?: InputMaybe<HostfullyBookingOrderOrderBy>
   readonly hostfully_id?: InputMaybe<OrderBy>
   readonly import_ts?: InputMaybe<OrderBy>
+  readonly notes?: InputMaybe<OrderBy>
   readonly status?: InputMaybe<OrderBy>
 }
 
@@ -6080,6 +6086,7 @@ export type HostfullyBookingLeadRevision = {
   readonly guest_last_name?: Maybe<Scalars["String"]>
   readonly hostfully_id: Scalars["uuid"]
   readonly import_ts: Scalars["timestamptz"]
+  readonly notes?: Maybe<Scalars["String"]>
   readonly revision: Scalars["Int"]
   readonly revision_ts: Scalars["timestamptz"]
   readonly status?: Maybe<Scalars["String"]>
@@ -6161,6 +6168,7 @@ export type HostfullyBookingLeadRevisionBoolExp = {
   readonly guest_last_name?: InputMaybe<StringComparisonExp>
   readonly hostfully_id?: InputMaybe<UuidComparisonExp>
   readonly import_ts?: InputMaybe<TimestamptzComparisonExp>
+  readonly notes?: InputMaybe<StringComparisonExp>
   readonly revision?: InputMaybe<IntComparisonExp>
   readonly revision_ts?: InputMaybe<TimestamptzComparisonExp>
   readonly status?: InputMaybe<StringComparisonExp>
@@ -6201,6 +6209,7 @@ export type HostfullyBookingLeadRevisionInsertInput = {
   readonly guest_last_name?: InputMaybe<Scalars["String"]>
   readonly hostfully_id?: InputMaybe<Scalars["uuid"]>
   readonly import_ts?: InputMaybe<Scalars["timestamptz"]>
+  readonly notes?: InputMaybe<Scalars["String"]>
   readonly revision?: InputMaybe<Scalars["Int"]>
   readonly revision_ts?: InputMaybe<Scalars["timestamptz"]>
   readonly status?: InputMaybe<Scalars["String"]>
@@ -6214,6 +6223,7 @@ export type HostfullyBookingLeadRevisionMaxFields = {
   readonly guest_last_name?: Maybe<Scalars["String"]>
   readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
+  readonly notes?: Maybe<Scalars["String"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
   readonly status?: Maybe<Scalars["String"]>
@@ -6227,6 +6237,7 @@ export type HostfullyBookingLeadRevisionMinFields = {
   readonly guest_last_name?: Maybe<Scalars["String"]>
   readonly hostfully_id?: Maybe<Scalars["uuid"]>
   readonly import_ts?: Maybe<Scalars["timestamptz"]>
+  readonly notes?: Maybe<Scalars["String"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
   readonly status?: Maybe<Scalars["String"]>
@@ -6264,6 +6275,7 @@ export type HostfullyBookingLeadRevisionOrderBy = {
   readonly guest_last_name?: InputMaybe<OrderBy>
   readonly hostfully_id?: InputMaybe<OrderBy>
   readonly import_ts?: InputMaybe<OrderBy>
+  readonly notes?: InputMaybe<OrderBy>
   readonly revision?: InputMaybe<OrderBy>
   readonly revision_ts?: InputMaybe<OrderBy>
   readonly status?: InputMaybe<OrderBy>
@@ -6295,6 +6307,8 @@ export enum HostfullyBookingLeadRevisionSelectColumn {
   /** column name */
   ImportTs = "import_ts",
   /** column name */
+  Notes = "notes",
+  /** column name */
   Revision = "revision",
   /** column name */
   RevisionTs = "revision_ts",
@@ -6310,6 +6324,7 @@ export type HostfullyBookingLeadRevisionSetInput = {
   readonly guest_last_name?: InputMaybe<Scalars["String"]>
   readonly hostfully_id?: InputMaybe<Scalars["uuid"]>
   readonly import_ts?: InputMaybe<Scalars["timestamptz"]>
+  readonly notes?: InputMaybe<Scalars["String"]>
   readonly revision?: InputMaybe<Scalars["Int"]>
   readonly revision_ts?: InputMaybe<Scalars["timestamptz"]>
   readonly status?: InputMaybe<Scalars["String"]>
@@ -6349,6 +6364,7 @@ export type HostfullyBookingLeadRevisionStreamCursorValueInput = {
   readonly guest_last_name?: InputMaybe<Scalars["String"]>
   readonly hostfully_id?: InputMaybe<Scalars["uuid"]>
   readonly import_ts?: InputMaybe<Scalars["timestamptz"]>
+  readonly notes?: InputMaybe<Scalars["String"]>
   readonly revision?: InputMaybe<Scalars["Int"]>
   readonly revision_ts?: InputMaybe<Scalars["timestamptz"]>
   readonly status?: InputMaybe<Scalars["String"]>
@@ -6374,6 +6390,8 @@ export enum HostfullyBookingLeadRevisionUpdateColumn {
   HostfullyId = "hostfully_id",
   /** column name */
   ImportTs = "import_ts",
+  /** column name */
+  Notes = "notes",
   /** column name */
   Revision = "revision",
   /** column name */
@@ -6434,6 +6452,8 @@ export enum HostfullyBookingLeadSelectColumn {
   /** column name */
   ImportTs = "import_ts",
   /** column name */
+  Notes = "notes",
+  /** column name */
   Status = "status",
 }
 
@@ -6445,6 +6465,7 @@ export type HostfullyBookingLeadSetInput = {
   readonly guest_last_name?: InputMaybe<Scalars["String"]>
   readonly hostfully_id?: InputMaybe<Scalars["uuid"]>
   readonly import_ts?: InputMaybe<Scalars["timestamptz"]>
+  readonly notes?: InputMaybe<Scalars["String"]>
   readonly status?: InputMaybe<Scalars["String"]>
 }
 
@@ -6464,6 +6485,7 @@ export type HostfullyBookingLeadStreamCursorValueInput = {
   readonly guest_last_name?: InputMaybe<Scalars["String"]>
   readonly hostfully_id?: InputMaybe<Scalars["uuid"]>
   readonly import_ts?: InputMaybe<Scalars["timestamptz"]>
+  readonly notes?: InputMaybe<Scalars["String"]>
   readonly status?: InputMaybe<Scalars["String"]>
 }
 
@@ -6481,6 +6503,8 @@ export enum HostfullyBookingLeadUpdateColumn {
   HostfullyId = "hostfully_id",
   /** column name */
   ImportTs = "import_ts",
+  /** column name */
+  Notes = "notes",
   /** column name */
   Status = "status",
 }

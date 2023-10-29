@@ -791,15 +791,16 @@
     - role: kooptian
       permission:
         columns:
-          - revision
-          - revision_ts
-          - hostfully_id
           - blob
-          - import_ts
+          - guest_email
           - guest_first_name
           - guest_last_name
+          - hostfully_id
+          - import_ts
+          - notes
+          - revision
+          - revision_ts
           - status
-          - guest_email
         filter:
           booking_versions:
             realty_version:
