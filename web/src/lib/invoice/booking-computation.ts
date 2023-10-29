@@ -34,7 +34,7 @@ Arrays.extend()
 // the business logic itself is changed in this file, bump the CURRENT_CODE_VERSION and gate the
 // changes behind it.
 
-export const CURRENT_CODE_VERSION = 6
+export const CURRENT_CODE_VERSION = 7
 
 export const VRBO_AND_DIRECT_PROCESSING_FEE_RATE = 0.03
 export const VRBO_PLATFORM_FEE_RATE = 0.05
@@ -73,6 +73,8 @@ export const PLATFORM_FEE_OWED = "platform_fee_owed"
 export const WITHHELD_BY_PLATFORM = "withheld_by_platform"
 /** 1 if fees were withheld by the platform, 0 if not. */
 export const WITHHOLDING_TOGGLE = "ifAirbnbThen1Else0"
+/** 1 if this cleaning taxes should be counted (the default). 0 if otherwise. */
+export const CLEANING_TAXES_TOGGLE = "ifCleaningTaxesThen1Else0"
 /** How much got paid directly to the Kooptian. */
 export const PAYOUT = "payout"
 export const EXPENSES = "expenses"
@@ -92,6 +94,21 @@ const isNonAirbnb = (booking: HasBookingFields) => {
 }
 
 export const getPlatform = (booking: HasBookingFields, codeVersion: number): RentalPlatform => {
+  const platform = getPlatformFromNormalField(booking, codeVersion)
+  if (codeVersion >= 7 && (platform === "Hostfully" || platform === "Other / Non-Airbnb")) {
+    if (booking.notes && booking.notes.toLowerCase().indexOf("whimstay") >= 0) {
+      // Lord knows why, but this appears in the notes. It's not entered by Mike, it's coming from
+      // Hostfully or from some interaction between Hostfully and Whimstay.
+      return "Whimstay"
+    }
+  }
+  return platform
+}
+
+const getPlatformFromNormalField = (
+  booking: HasBookingFields,
+  codeVersion: number
+): RentalPlatform => {
   const known: Record<string, RentalPlatform> = {
     AIRBNB_BLOCK_IMPORT: "airbnb",
     DIRECT_AIRBNB: "airbnb",
@@ -139,6 +156,10 @@ export const getPlatform = (booking: HasBookingFields, codeVersion: number): Ren
     return "Booking.com"
   } else if (codeVersion >= 6 && booking.platform.toLowerCase().indexOf("orbirental") >= 0) {
     return "Hostfully"
+  } else if (codeVersion >= 7 && booking.platform.toLowerCase().indexOf("whimstay") >= 0) {
+    // in the hopes that someday they bump Whimstay up to a first-class platform instead of
+    // marooning them in the notes field
+    return "Whimstay"
   } else {
     if (isNonAirbnb(booking)) {
       return "Other / Non-Airbnb"
@@ -613,6 +634,15 @@ class BookingValuationImpl implements BookingValuation {
         scope[f.getId()] = context.managementRate
         return
       }
+      if (this.netIncome.codeVersion >= 7) {
+        if (f.getId() === CLEANING_TAXES_TOGGLE) {
+          if (context?.platform === "Whimstay") {
+            scope[f.getId()] = 0
+          } else {
+            scope[f.getId()] = 1
+          }
+        }
+      }
       if (this.netIncome.codeVersion >= 1) {
         if (f.getId() === PROCESSING_FEE_RATE && context?.platform !== "airbnb") {
           scope[f.getId()] = VRBO_AND_DIRECT_PROCESSING_FEE_RATE
@@ -779,7 +809,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
         kind: "fee-kooptian",
         displayName: toSentenceCase(TAXES),
         id: TAXES,
-        expression: `${TAXES_SANS_CLEANING} + ${CLEANING_FEE_TAX}`,
+        expression: `${TAXES_SANS_CLEANING} + (${CLEANING_TAXES_TOGGLE} * ${CLEANING_FEE_TAX})`,
         description: "How much of the payout is owed to the government.",
         uneditable: true,
         mustShowDefinitionInBookingEditor: true,

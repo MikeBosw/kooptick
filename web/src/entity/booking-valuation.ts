@@ -42,6 +42,7 @@ export type RentalPlatform =
   | "Other / Non-Airbnb"
   | "Tripadviser"
   | "Hostfully"
+  | "Whimstay"
 
 export const prettyPlatformName = (platform: RentalPlatform, codeVersion: number) => {
   if (platform === "airbnb") {
