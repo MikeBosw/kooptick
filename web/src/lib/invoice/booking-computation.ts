@@ -628,6 +628,7 @@ class BookingValuationImpl implements BookingValuation {
         console.log("Whimstay detected, setting cleaning taxes toggle to 0")
         scope[CLEANING_TAXES_TOGGLE] = 0
       } else {
+        console.log("Whimstay not detected, setting cleaning taxes toggle to 0")
         scope[CLEANING_TAXES_TOGGLE] = 1
       }
     }
