@@ -634,10 +634,8 @@ class BookingValuationImpl implements BookingValuation {
       if (this.netIncome.codeVersion >= 7) {
         if (f.getId() === CLEANING_TAXES_TOGGLE) {
           if (context?.platform === "Whimstay") {
-            console.log("Whimstay detected, setting cleaning taxes toggle to 0")
             scope[f.getId()] = 0
           } else {
-            console.log("Whimstay not detected, setting cleaning taxes toggle to 1")
             scope[f.getId()] = 1
           }
           return
