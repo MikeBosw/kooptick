@@ -26,6 +26,7 @@ import { AUTH0_BYPASS } from "../auth/auth-dev"
 import { KooptianPrefs } from "../../entity/kooptian-prefs"
 import Client from "../../entity/client"
 import Realty from "../../entity/realty"
+import { Env } from "../env/env"
 
 Arrays.extend()
 
@@ -598,6 +599,15 @@ class BookingValuationImpl implements BookingValuation {
     const scope: Record<string, number> = {}
     scope[JUST_THE_RENT] = booking ? computeGuestPaymentCents(booking) / 100 : 0
     const applyOverrides = overrides === "apply-overrides"
+    if (this.netIncome.codeVersion >= 7) {
+      if (context?.platform === "Whimstay") {
+        console.log("Whimstay detected, setting cleaning taxes toggle to 0")
+        scope[CLEANING_TAXES_TOGGLE] = 0
+      } else {
+        console.log("Whimstay not detected, setting cleaning taxes toggle to 0")
+        scope[CLEANING_TAXES_TOGGLE] = 1
+      }
+    }
     this.namedFees.forEach((f) => {
       if (f.overrideValue === undefined || !applyOverrides) {
         return
@@ -622,15 +632,6 @@ class BookingValuationImpl implements BookingValuation {
           scope[name] = roundToTwoDecimals(amount / 100.0)
         }
       })
-    }
-    if (this.netIncome.codeVersion >= 7) {
-      if (context?.platform === "Whimstay") {
-        console.log("Whimstay detected, setting cleaning taxes toggle to 0")
-        scope[CLEANING_TAXES_TOGGLE] = 0
-      } else {
-        console.log("Whimstay not detected, setting cleaning taxes toggle to 0")
-        scope[CLEANING_TAXES_TOGGLE] = 1
-      }
     }
     function compute(formula: BookingValuationFormula): number {
       return evaluateOrZero(formula.expression, scope)
