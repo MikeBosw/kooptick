@@ -583,6 +583,10 @@ class BookingValuationImpl implements BookingValuation {
     booking?: HasBookingFields,
     context?: BookingValuationContext
   ): Record<string, number> {
+    if (!overrides) {
+      // this happens with manual testing
+      throw new Error("must specify either apply-overrides or ignore-overrides as first param")
+    }
     const key: string = keyOf({ overrides, booking, context })
     if (booking?.revision) {
       const cached = this.scopeCache.get(key)
@@ -619,6 +623,14 @@ class BookingValuationImpl implements BookingValuation {
         }
       })
     }
+    if (this.netIncome.codeVersion >= 7) {
+      if (context?.platform === "Whimstay") {
+        console.log("Whimstay detected, setting cleaning taxes toggle to 0")
+        scope[CLEANING_TAXES_TOGGLE] = 0
+      } else {
+        scope[CLEANING_TAXES_TOGGLE] = 1
+      }
+    }
     function compute(formula: BookingValuationFormula): number {
       return evaluateOrZero(formula.expression, scope)
     }
@@ -633,13 +645,6 @@ class BookingValuationImpl implements BookingValuation {
       if (f.getId() === MANAGEMENT_RATE && context?.managementRate !== undefined) {
         scope[f.getId()] = context.managementRate
         return
-      }
-      if (this.netIncome.codeVersion >= 7) {
-        if (context?.platform === "Whimstay") {
-          scope[CLEANING_TAXES_TOGGLE] = 0
-        } else {
-          scope[CLEANING_TAXES_TOGGLE] = 1
-        }
       }
       if (this.netIncome.codeVersion >= 1) {
         if (f.getId() === PROCESSING_FEE_RATE && context?.platform !== "airbnb") {
