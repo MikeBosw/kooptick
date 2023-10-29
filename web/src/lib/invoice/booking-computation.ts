@@ -599,15 +599,6 @@ class BookingValuationImpl implements BookingValuation {
     const scope: Record<string, number> = {}
     scope[JUST_THE_RENT] = booking ? computeGuestPaymentCents(booking) / 100 : 0
     const applyOverrides = overrides === "apply-overrides"
-    if (this.netIncome.codeVersion >= 7) {
-      if (context?.platform === "Whimstay") {
-        console.log("Whimstay detected, setting cleaning taxes toggle to 0")
-        scope[CLEANING_TAXES_TOGGLE] = 0
-      } else {
-        console.log("Whimstay not detected, setting cleaning taxes toggle to 0")
-        scope[CLEANING_TAXES_TOGGLE] = 1
-      }
-    }
     this.namedFees.forEach((f) => {
       if (f.overrideValue === undefined || !applyOverrides) {
         return
@@ -639,6 +630,18 @@ class BookingValuationImpl implements BookingValuation {
     this.namedFees.forEach((f) => {
       if (f.kind !== "fee-kooptian" || (f.overrideValue !== undefined && applyOverrides)) {
         return
+      }
+      if (this.netIncome.codeVersion >= 7) {
+        if (f.getId() === CLEANING_TAXES_TOGGLE) {
+          if (context?.platform === "Whimstay") {
+            console.log("Whimstay detected, setting cleaning taxes toggle to 0")
+            scope[f.getId()] = 0
+          } else {
+            console.log("Whimstay not detected, setting cleaning taxes toggle to 1")
+            scope[f.getId()] = 1
+          }
+          return
+        }
       }
       if (f.getId() === CLEANING_FEE && context?.cleaningFeeCents !== undefined) {
         scope[f.getId()] = context.cleaningFeeCents / 100
