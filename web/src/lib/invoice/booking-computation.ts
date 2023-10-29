@@ -805,6 +805,22 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
         overridable: true,
         uneditable: true,
       }),
+      {
+        ...createBookingFee({
+          kind: "fee-kooptian",
+          displayName: "Cleaning Fee Taxes Toggle",
+          id: CLEANING_TAXES_TOGGLE,
+          expression: "1",
+          description: "1 if cleaning fee taxes ought to be included, 0 if not.",
+          indelible: true,
+          cannotRename: true,
+          uneditable: true,
+          valueFormat: "percentage",
+          overridable: false,
+          omitFromIncomeExplanation: true,
+          omitFromClientExplanation: true,
+        }),
+      },
       createBookingFee({
         kind: "fee-kooptian",
         displayName: toSentenceCase(TAXES),
