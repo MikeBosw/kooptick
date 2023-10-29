@@ -26,6 +26,7 @@ export interface HasBookingFields {
   readonly guestEmail: string | null
   readonly hasFinancials: boolean
   readonly platform: string
+  readonly notes?: string
   readonly revision?: number
 }
 
@@ -48,6 +49,7 @@ export const BookingMeta = entityMetaFactory<Booking>(() => ({
     endTs: { name: "End", order: "desc" },
     range: { name: "Dates", order: "desc", comparator: compareTimeRange },
     status: { name: "Status" },
+    notes: { name: "Notes", contentType: "text" },
     guestPaymentCentsImaginary: { name: "Revenue", contentType: "cents" },
     feeCentsByName: { name: "Fees", contentType: "cents" },
     hasFinancials: { name: "Payment Known" },

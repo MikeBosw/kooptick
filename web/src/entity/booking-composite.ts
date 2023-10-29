@@ -34,6 +34,7 @@ export const BookingCompositeMeta = entityMetaFactory<BookingComposite>(() => ({
     hasFinancials: { name: "Payment Known" },
     revision: { name: "Version", contentType: "numeric" },
     platform: { name: "Platform" },
+    notes: { name: "Notes", contentType: "text" },
   },
 }))
 
