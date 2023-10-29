@@ -189,6 +189,7 @@ const INIT_INVOICES_HEAVY = gql`
             status: blob(path: "status")
             firstName: blob(path: "firstName")
             lastName: blob(path: "lastName")
+            notes
           }
           hostfully_booking_order_version {
             hostfully_lead_id
@@ -332,6 +333,7 @@ const STREAM_INVOICES_HEAVY = gql`
             status: blob(path: "status")
             firstName: blob(path: "firstName")
             lastName: blob(path: "lastName")
+            notes
           }
           hostfully_booking_order_version {
             hostfully_lead_id

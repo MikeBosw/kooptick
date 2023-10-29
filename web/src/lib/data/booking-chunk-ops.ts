@@ -33,6 +33,7 @@ const INIT_CHUNKABLE_BOOKINGS = gql`
         guest_email
         guest_first_name
         guest_last_name
+        notes
       }
 
       named_fees_blob {
@@ -109,6 +110,7 @@ const STREAM_CHUNKABLE_BOOKINGS = gql`
         guest_email
         guest_first_name
         guest_last_name
+        notes
       }
 
       named_fees_blob {
@@ -190,6 +192,7 @@ const INIT_CHUNKY_INVOICES = gql`
             guest_first_name
             guest_last_name
             guest_email
+            notes
           }
         }
       }

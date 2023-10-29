@@ -67,6 +67,7 @@ const INIT_REALTIES = gql`
           hostfully_id
           revision
           guest_email
+          notes
         }
         revenue_cents
         platform
@@ -109,6 +110,7 @@ const STREAM_REALTIES = gql`
           hostfully_id
           revision
           guest_email
+          notes
         }
         revenue_cents
         platform
@@ -180,6 +182,7 @@ const INIT_REALTIES_OF_CLIENT = gql`
           guest_first_name
           guest_last_name
           guest_email
+          notes
         }
         hostfully_booking_order_version {
           hostfully_lead_id
@@ -235,6 +238,7 @@ const STREAM_REALTIES_OF_CLIENT = gql`
           guest_first_name
           guest_last_name
           guest_email
+          notes
         }
         hostfully_booking_order_version {
           hostfully_lead_id

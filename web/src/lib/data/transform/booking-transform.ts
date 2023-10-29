@@ -49,7 +49,7 @@ type BookingFromKtg = Pick<
   hostfully_booking_lead_version?:
     | Pick<
         NonNullable<InitFreshBookingsQuery["booking"][0]["hostfully_booking_lead_version"]>,
-        "guest_email"
+        "guest_email" | "notes"
       >
     | null
     | undefined
@@ -87,6 +87,7 @@ export const bookingFromKtg = (b: BookingFromKtg): Booking => {
   const guestEmail = (guestEmailRaw === "HIDDEN" ? undefined : guestEmailRaw) || null
   const guestFirstName = b.guest_first_name === "HIDDEN" ? undefined : b.guest_first_name
   const guestLastName = b.guest_last_name === "HIDDEN" ? undefined : b.guest_last_name
+  const notes = b.hostfully_booking_lead_version?.notes?.trim() || undefined
   return {
     id: b.id,
     kind: "booking",
@@ -99,6 +100,7 @@ export const bookingFromKtg = (b: BookingFromKtg): Booking => {
     status: b.status || "UNKNOWN",
     name: `Booking from ${tsToDateStr(startTs)} to ${tsToDateStr(endTs)}`,
     guest: `${guestFirstName || ""} ${guestLastName || ""}`.trim(),
+    notes,
     guestEmail,
     // all Hostfully's bookings have date/time/status info, but not all have financial info
     hasFinancials,

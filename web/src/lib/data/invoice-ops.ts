@@ -329,6 +329,7 @@ const QUERY_ONE = gql`
             firstName: guest_first_name
             lastName: guest_last_name
             guest_email
+            notes
           }
           hostfully_booking_order_version {
             hostfully_lead_id
@@ -462,6 +463,7 @@ const SUBSCRIBE_ONE = gql`
             firstName: guest_first_name
             lastName: guest_last_name
             guest_email
+            notes
           }
           hostfully_booking_order_version {
             hostfully_lead_id
@@ -614,6 +616,7 @@ const CREATE_ONE = gql`
               firstName: guest_first_name
               lastName: guest_last_name
               guest_email
+              notes
             }
             hostfully_booking_order_version {
               hostfully_lead_id

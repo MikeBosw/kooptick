@@ -46,6 +46,7 @@ const INIT_FRESH_BOOKINGS = gql`
         hostfully_id
         revision
         guest_email
+        notes
       }
       revenue_cents
       platform
@@ -99,6 +100,7 @@ const STREAM_FRESH_BOOKINGS = gql`
         hostfully_id
         revision
         guest_email
+        notes
       }
       revenue_cents
       platform
