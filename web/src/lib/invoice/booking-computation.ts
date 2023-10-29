@@ -635,12 +635,10 @@ class BookingValuationImpl implements BookingValuation {
         return
       }
       if (this.netIncome.codeVersion >= 7) {
-        if (f.getId() === CLEANING_TAXES_TOGGLE) {
-          if (context?.platform === "Whimstay") {
-            scope[f.getId()] = 0
-          } else {
-            scope[f.getId()] = 1
-          }
+        if (context?.platform === "Whimstay") {
+          scope[CLEANING_TAXES_TOGGLE] = 0
+        } else {
+          scope[CLEANING_TAXES_TOGGLE] = 1
         }
       }
       if (this.netIncome.codeVersion >= 1) {
