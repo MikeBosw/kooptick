@@ -35,9 +35,10 @@ Arrays.extend()
 // the business logic itself is changed in this file, bump the CURRENT_CODE_VERSION and gate the
 // changes behind it.
 
-export const CURRENT_CODE_VERSION = 7
+export const CURRENT_CODE_VERSION = 8
 
-export const VRBO_AND_DIRECT_PROCESSING_FEE_RATE = 0.03
+export const VRBO_AND_DIRECT_PROCESSING_FEE_RATE_LTE_7 = 0.03
+export const VRBO_AND_DIRECT_PROCESSING_FEE_RATE_GTE_8 = 0.035
 export const VRBO_PLATFORM_FEE_RATE = 0.05
 /** The platform fee charged by people who use Hostfully to book. */
 export const DIRECT_PLATFORM_FEE_RATE = 0
@@ -651,7 +652,10 @@ class BookingValuationImpl implements BookingValuation {
       }
       if (this.netIncome.codeVersion >= 1) {
         if (f.getId() === PROCESSING_FEE_RATE && context?.platform !== "airbnb") {
-          scope[f.getId()] = VRBO_AND_DIRECT_PROCESSING_FEE_RATE
+          scope[f.getId()] =
+            this.netIncome.codeVersion > 7
+              ? VRBO_AND_DIRECT_PROCESSING_FEE_RATE_GTE_8
+              : VRBO_AND_DIRECT_PROCESSING_FEE_RATE_LTE_7
           return
         }
         if (f.getId() === PLATFORM_FEE_RATE && context?.platform !== "airbnb") {
