@@ -654,8 +654,15 @@ class BookingValuationImpl implements BookingValuation {
       }
       if (this.netIncome.codeVersion >= 1) {
         if (f.getId() === PROCESSING_FEE_RATE && context?.platform !== "airbnb") {
-          if (this.netIncome.codeVersion > 8 && context?.platform === "Booking.com") {
-            // no processing fee, they collect payment themselves
+          if (
+            this.netIncome.codeVersion > 8 &&
+            (context?.platform === "Booking.com" ||
+              context?.platform === "Marriott" ||
+              context?.platform === "Whimstay" ||
+              context?.platform === "Tripadviser")
+          ) {
+            scope[f.getId()] = 0 // no processing fee, they collect payment themselves
+            return
           } else {
             scope[f.getId()] =
               this.netIncome.codeVersion > 7
