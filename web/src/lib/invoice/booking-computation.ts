@@ -35,11 +35,12 @@ Arrays.extend()
 // the business logic itself is changed in this file, bump the CURRENT_CODE_VERSION and gate the
 // changes behind it.
 
-export const CURRENT_CODE_VERSION = 8
+export const CURRENT_CODE_VERSION = 9
 
 export const VRBO_AND_DIRECT_PROCESSING_FEE_RATE_LTE_7 = 0.03
 export const VRBO_AND_DIRECT_PROCESSING_FEE_RATE_GTE_8 = 0.035
 export const VRBO_PLATFORM_FEE_RATE = 0.05
+export const BOOKING_DOT_COM_PLATFORM_FEE_RATE = 0.15
 /** The platform fee charged by people who use Hostfully to book. */
 export const DIRECT_PLATFORM_FEE_RATE = 0
 
@@ -88,6 +89,7 @@ export const MANAGEMENT_FEE = "management_fee"
  * platform. Hostfully is NOT aware of all fees. This is why PROCESSING_FEE_OWED and
  * PLATFORM_FEE_OWED are separate. */
 export const REGULATORY_AND_PLATFORM_FEES = "regulatory_and_platform_fees"
+export const INSURANCE_FEE = "insurance_fee" // seems to be specific to Booking.com for now
 /** Used to display taxes + regulatory_and_platform_fees in one bucket in the invoice PDFs. */
 export const TAXES_FOR_PDF = "taxes_for_pdf"
 
@@ -664,6 +666,12 @@ class BookingValuationImpl implements BookingValuation {
             scope[f.getId()] = VRBO_PLATFORM_FEE_RATE
             return
           }
+          if (this.netIncome.codeVersion > 8) {
+            if (context?.platform === "Booking.com") {
+              scope[f.getId()] = BOOKING_DOT_COM_PLATFORM_FEE_RATE
+              return
+            }
+          }
           if (context?.platform === "vrbo") {
             scope[f.getId()] = VRBO_PLATFORM_FEE_RATE
             return
@@ -866,6 +874,19 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
       {
         ...createBookingFee({
           kind: "fee-vendor",
+          displayName: "Insurance Fee",
+          id: INSURANCE_FEE,
+          vendorFeeName: "Insurance Fee",
+          description: "Insurance fee paid by the guest, if any.",
+          overridable: true,
+          omitFromClientExplanation: true,
+          indelible: true,
+          valueFormat: "dollar",
+        }),
+      },
+      {
+        ...createBookingFee({
+          kind: "fee-vendor",
           displayName: "Regulatory and Platform Fees",
           id: REGULATORY_AND_PLATFORM_FEES,
           vendorFeeName: "regulatoryAndPlatformFees",
@@ -931,7 +952,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
           id: PLATFORM_FEE_OWED,
           // let's try to remove the SUBTOTAL term from this, as it's a very confusing term.
           // need to figure out what we can use to replace it.
-          expression: `${PLATFORM_FEE_RATE} * (${GUEST_PAYMENT} - ${REGULATORY_AND_PLATFORM_FEES} - ${TAXES})`,
+          expression: `${PLATFORM_FEE_RATE} * (${GUEST_PAYMENT} - ${REGULATORY_AND_PLATFORM_FEES} + ${INSURANCE_FEE} - ${TAXES})`,
           description: "Fee owed, if any, to the platform.",
           indelible: true,
           cannotRename: true,
