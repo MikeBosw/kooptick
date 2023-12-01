@@ -654,11 +654,15 @@ class BookingValuationImpl implements BookingValuation {
       }
       if (this.netIncome.codeVersion >= 1) {
         if (f.getId() === PROCESSING_FEE_RATE && context?.platform !== "airbnb") {
-          scope[f.getId()] =
-            this.netIncome.codeVersion > 7
-              ? VRBO_AND_DIRECT_PROCESSING_FEE_RATE_GTE_8
-              : VRBO_AND_DIRECT_PROCESSING_FEE_RATE_LTE_7
-          return
+          if (this.netIncome.codeVersion > 8 && context?.platform === "Booking.com") {
+            // no processing fee
+          } else {
+            scope[f.getId()] =
+              this.netIncome.codeVersion > 7
+                ? VRBO_AND_DIRECT_PROCESSING_FEE_RATE_GTE_8
+                : VRBO_AND_DIRECT_PROCESSING_FEE_RATE_LTE_7
+            return
+          }
         }
         if (f.getId() === PLATFORM_FEE_RATE && context?.platform !== "airbnb") {
           if (this.netIncome.codeVersion < 6) {
