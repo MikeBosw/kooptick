@@ -2541,7 +2541,7 @@ INNER JOIN client c on i.client_id = c.id
 INNER JOIN kooptian k on c.kooptian_id = k.id
 -- this left join should not increase the number of rows returned.
 -- the database should ensure that there is only one req_rep_history row with is_invoice_email=true.
-LEFT JOIN req_rep_history rrh on rrh.is_invoice_email
+LEFT JOIN req_rep_history rrh on (rrh.is_invoice_email = true and rrh.kooptian_id = k.id)
 WHERE e.id = :id
           """)
           .bind("id", id.value())
