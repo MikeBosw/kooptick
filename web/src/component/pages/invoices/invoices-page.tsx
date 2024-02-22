@@ -68,6 +68,7 @@ import { Env } from "../../../lib/env/env"
 import { useRouter } from "next/router"
 import { ifPlural } from "../../../lib/text/text"
 import { AUTH0_BYPASS } from "../../../lib/auth/auth-dev"
+import { prepareActivityUpload } from "../../../lib/activity/bulk-activity-upload"
 
 Arrays.extend()
 
@@ -503,7 +504,9 @@ const InvoiceActionBox: React.FunctionComponent = ({ children }) => {
 }
 
 const CsvUploadButton: React.FunctionComponent = () => {
-  const onActivityCsvUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const { alerter } = useAlerts()
+
+  const onActivityCsvUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files && e.target.files[0]
     if (!file) {
       return
@@ -519,7 +522,17 @@ const CsvUploadButton: React.FunctionComponent = () => {
       },
       false
     )
-    reader.readAsText(file)
+    if (file.size > 512_000) {
+      alerter.tellKooptian("The file is too large (> 512kb). Please upload a smaller CSV.")
+      return
+    }
+    alerter.tellKooptian("Processing bulk activity CSV.", "info")
+    const text = await file.text()
+    const prepResult = await prepareActivityUpload(text)
+    if (prepResult.reason) {
+      alerter.tellKooptian(prepResult.reason)
+      return
+    }
   }
 
   return (
@@ -599,7 +612,8 @@ const InvoicesPage: React.FunctionComponent = () => {
       }
       setScrolled(true)
       try {
-        (currentElement as { scrollIntoView: () => void }).scrollIntoView()
+        const scrollable = currentElement as { scrollIntoView: () => void }
+        scrollable.scrollIntoView()
       } catch (e) {
         // this is a visual aid that is not strictly necessary
         console.log("could not scroll to element:", e)
