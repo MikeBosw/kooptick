@@ -5,12 +5,15 @@ export type Reject = { reason: string }
 
 export type Result<T> = (T & { reason?: undefined }) | Reject
 
-export interface ActivityCsvPrep {
+interface ActivityCsvHeaders {
   readonly headers: readonly string[]
-  readonly likelyCostHeader?: CsvHeader
-  readonly likelyPropertyAddressHeader?: CsvHeader
-  readonly likelyPropertyNameHeader?: CsvHeader
+  readonly likelyCostHeader: CsvHeader | undefined
+  readonly likelyPropertyAddressHeader: CsvHeader | undefined
+  readonly likelyPropertyNameHeader: CsvHeader | undefined
+  readonly likelyDescriptionHeader: CsvHeader | undefined
 }
+
+export type ActivityCsvPrep = ActivityCsvHeaders
 
 interface CsvHeader {
   readonly name: string
@@ -52,6 +55,21 @@ export const inferColumnMeanings = (
   rows: readonly (readonly string[])[],
   realties: readonly Realty[]
 ): Result<ActivityCsvPrep> => {
+  const headersLower = new Map<string, CsvHeader>()
+  const duplicates = new Set<string>()
+  for (let i = 0; i < headers.length; i++) {
+    const h = headers[i]
+    if (headersLower.has(h)) {
+      duplicates.add(h)
+      continue
+    }
+    headersLower.set(h.toLowerCase(), { name: h, index: i })
+  }
+  if (duplicates.size > 0) {
+    return {
+      reason: "These columns are duplicated: " + Array.from(duplicates).join(", "),
+    }
+  }
   const addresses = new Set<string>()
   const names = new Set<string>()
   const addressHitByCol = new Map<number, number>()
@@ -135,7 +153,20 @@ export const inferColumnMeanings = (
   const likelyPropertyNameHeader = toHeader(
     bestNameHits.length > 0 ? bestNameHits[0][0] : undefined
   )
-  return { headers, likelyCostHeader, likelyPropertyAddressHeader, likelyPropertyNameHeader }
+  let likelyDescriptionHeader: CsvHeader | undefined
+  for (const word in ["description", "notes", "note", "summary", "detail", "details"]) {
+    if (headersLower.has(word)) {
+      likelyDescriptionHeader = headersLower.get(word)
+      break
+    }
+  }
+  return {
+    headers,
+    likelyCostHeader,
+    likelyPropertyAddressHeader,
+    likelyPropertyNameHeader,
+    likelyDescriptionHeader,
+  }
 }
 
 export const lineToRow = (line: string): Result<{ row: string[] }> => {

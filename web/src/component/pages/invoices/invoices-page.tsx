@@ -566,6 +566,8 @@ const CsvUploadButtonImpl: React.FC<{ invoices: ReadonlyArray<InvoiceStub> | und
         alerter.tellKooptian(prepResult.reason)
         return
       }
+      // TODO: show a dialog asking for confirmation that we identified the right columns to use
+      // TODO: apply the import to existing non-archived invoices
     } finally {
       // in case the Kooptian wants to re-upload the same file, clear the value so that the change event can re-fire
       e.target.value = ""
