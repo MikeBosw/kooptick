@@ -69,6 +69,8 @@ import { useRouter } from "next/router"
 import { ifPlural } from "../../../lib/text/text"
 import { AUTH0_BYPASS } from "../../../lib/auth/auth-dev"
 import { prepareActivityUpload } from "../../../lib/activity/bulk-activity-upload"
+import { useRealtyLiteQuery } from "../../../lib/data/realty-ops"
+import { be } from "../../../lib/nulls"
 
 Arrays.extend()
 
@@ -503,10 +505,51 @@ const InvoiceActionBox: React.FunctionComponent = ({ children }) => {
   )
 }
 
-const CsvUploadButton: React.FunctionComponent = () => {
+const CsvUploadButtonImpl: React.FC<{ invoices: ReadonlyArray<InvoiceStub> | undefined }> = ({
+  invoices: invoicesMaybe,
+}) => {
   const { alerter } = useAlerts()
+  const erroneous = invoicesMaybe?.find((invoice) => invoice.client.revision === undefined)
+  // this is an exception because we are using the invoices' versioned client identifiers to look up the realties.
+  const { data, loading, error } = useRealtyLiteQuery("AN_EXCEPTION_TO_THE_INVOICES_RULE", {
+    _or: erroneous
+      ? []
+      : invoicesMaybe?.map((invoice) => ({
+        client_id: { _eq: invoice.client.id },
+        client_revision: {
+          _eq: be(
+            invoice.client.revision,
+            "should have already checked that client revision exists"
+          ),
+        },
+      })),
+  })
+  useEffect(() => {
+    if (!erroneous) {
+      return
+    }
+    alerter.alertAdmin(
+      "client's revision is missing, CSV upload button will not work",
+      `invoice=${erroneous.id} v${erroneous.revision}`
+    )
+  }, [erroneous])
 
   const onActivityCsvUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const invoices = be(
+      invoicesMaybe,
+      "should have already verified that invoices were loaded; why is this button enabled?"
+    )
+    const realties = be(
+      data,
+      "should have already verified that realties were loaded; why is this button enabled?"
+    )
+    if (invoices.length === 0) {
+      alerter.tellKooptian(
+        "Please first create a batch of invoices, or unarchive the invoices you'd like to modify.",
+        "info"
+      )
+      return
+    }
     const file = e.target.files && e.target.files[0]
     if (!file) {
       return
@@ -528,7 +571,7 @@ const CsvUploadButton: React.FunctionComponent = () => {
     }
     alerter.tellKooptian("Processing bulk activity CSV.", "info")
     const text = await file.text()
-    const prepResult = await prepareActivityUpload(text)
+    const prepResult = await prepareActivityUpload(invoices, realties, text)
     if (prepResult.reason) {
       alerter.tellKooptian(prepResult.reason)
       return
@@ -547,10 +590,20 @@ const CsvUploadButton: React.FunctionComponent = () => {
         />
       </span>
       <label htmlFor={"bulk-add-activities-button"}>
-        <ContainedTextButton component={"span"}>Upload Activity CSV</ContainedTextButton>
+        <ContainedTextButton
+          disabled={invoicesMaybe === undefined || loading || !!error}
+          component={"span"}
+        >
+          Upload Activity CSV
+        </ContainedTextButton>
       </label>
     </span>
   )
+}
+
+const CsvUploadButton: React.FunctionComponent = () => {
+  const { data } = useInvoices("excludeDeleted", "excludeArchived")
+  return <CsvUploadButtonImpl invoices={data?.invoices} />
 }
 
 const INVOICES_TABLE_META = InvoiceStubRenderMeta.builder()
@@ -789,7 +842,9 @@ const InvoicesPage: React.FunctionComponent = () => {
               <DeleteForever />
             </ContainedIconButton>,
           ]}
-          useStream={useInvoices}
+          useStream={() =>
+            useInvoices("excludeDeleted", showArchived ? "includeArchived" : "excludeArchived")
+          }
           getEntities={getInvoices}
           fields={fields}
           meta={INVOICES_TABLE_META}

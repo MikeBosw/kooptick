@@ -4,7 +4,14 @@ import Client, { ClientMeta } from "../../../entity/client"
 export const clientFromKtg = (
   c: Pick<
     ClientKtg,
-    "email" | "first_name" | "id" | "last_name" | "phone_number" | "prefs" | "management_rate"
+    | "email"
+    | "first_name"
+    | "id"
+    | "last_name"
+    | "phone_number"
+    | "prefs"
+    | "management_rate"
+    | "revision"
   >
 ): Client => {
   return {
@@ -17,5 +24,6 @@ export const clientFromKtg = (
     kind: "client",
     name: `${c.first_name} ${c.last_name}`,
     meta: ClientMeta.create(),
+    revision: c.revision,
   }
 }

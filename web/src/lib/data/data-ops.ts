@@ -74,6 +74,27 @@ export const useStream = <
   return result
 }
 
+export const useOneQuery = <
+  InitQuery extends { readonly __typename?: "query_root" },
+  T,
+  V extends OperationVariables = Record<string, never>
+>(
+    name: string,
+    init: TypedDocumentNode<InitQuery, V>,
+    reification: Reification<InitQuery, T>,
+    variables?: Omit<V, "username">
+  ): NamedKtgResult<T> => {
+  const { result } = useStreamImpl(
+    name,
+    init,
+    undefined,
+    reification,
+    { lazy: false, omitUsername: false },
+    variables
+  )
+  return { ...result }
+}
+
 const useStreamImpl = <
   InitQuery extends { readonly __typename?: "query_root" },
   T,
@@ -81,7 +102,7 @@ const useStreamImpl = <
 >(
     name: string,
     init: TypedDocumentNode<InitQuery, V>,
-    stream: TypedDocumentNode<SubscriptionFor<InitQuery>, { username: string }>,
+    stream: TypedDocumentNode<SubscriptionFor<InitQuery>, { username: string }> | undefined,
     reification: Reification<InitQuery, T>,
     options: { lazy: boolean; omitUsername: boolean },
     variables?: Omit<V, "username">
@@ -155,21 +176,23 @@ const useStreamImpl = <
         optimistic: true,
       })
     }
-    subscribeToMore<SubscriptionFor<InitQuery>, VariablesWithUsername>({
-      document: stream,
-      variables: variablesToUse,
-      updateQuery: (previousQueryResult, { subscriptionData }) => {
-        if (!subscriptionData.data) {
-          return previousQueryResult
-        }
-        const newQueryResult: InitQuery = {
-          __typename: "query_root",
-          ...subscriptionData.data,
-        }
-        return newQueryResult
-      },
-    })
-    setSubscribed(true)
+    if (stream) {
+      subscribeToMore<SubscriptionFor<InitQuery>, VariablesWithUsername>({
+        document: stream,
+        variables: variablesToUse,
+        updateQuery: (previousQueryResult, { subscriptionData }) => {
+          if (!subscriptionData.data) {
+            return previousQueryResult
+          }
+          const newQueryResult: InitQuery = {
+            __typename: "query_root",
+            ...subscriptionData.data,
+          }
+          return newQueryResult
+        },
+      })
+      setSubscribed(true)
+    }
   }, [subscribed])
   const reify = (): LazyResult<T> => {
     if (error) {

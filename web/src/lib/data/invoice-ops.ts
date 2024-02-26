@@ -1379,9 +1379,16 @@ export const useInvoicesOfClient = (
   )
 }
 
-export const useInvoices = (includeDeleted?: "includeDeleted"): KtgResult<KooptianInvoiceStubs> => {
+export const useInvoices = (
+  includeDeleted: "includeDeleted" | "excludeDeleted" = "excludeDeleted",
+  includeArchived: "includeArchived" | "excludeArchived" = "includeArchived"
+): KtgResult<KooptianInvoiceStubs> => {
   const { alerter } = useAlerts()
-  return useStream<InitInvoicesQuery, KooptianInvoiceStubs>(
+  const where: InvoiceBoolExp = {
+    ...(includeDeleted ? {} : { deleted: { _eq: false } }),
+    ...(includeArchived === "includeArchived" ? {} : { archived: { _eq: false } }),
+  }
+  return useStream<InitInvoicesQuery, KooptianInvoiceStubs, { where: InvoiceBoolExp }>(
     "invoices",
     INIT_INVOICES,
     STREAM_INVOICES,
@@ -1395,6 +1402,6 @@ export const useInvoices = (includeDeleted?: "includeDeleted"): KtgResult<Koopti
         }
       },
     },
-    undefined
+    { where }
   )
 }

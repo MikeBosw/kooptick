@@ -29939,6 +29939,24 @@ export type RealtyPartsVersionedFragment = {
   readonly cleaningFeeCents?: number | null
 }
 
+export type InitRealtiesOnlyQueryVariables = Exact<{
+  username: Scalars["String"]
+  where?: InputMaybe<RealtyBoolExp>
+}>
+
+export type InitRealtiesOnlyQuery = {
+  readonly __typename?: "query_root"
+  readonly realty: ReadonlyArray<{
+    readonly __typename?: "realty"
+    readonly id: any
+    readonly address: any
+    readonly name: string
+    readonly time_zone_id: string
+    readonly archived: boolean
+    readonly cleaningFeeCents?: number | null
+  }>
+}
+
 export type InitRealtiesQueryVariables = Exact<{
   username: Scalars["String"]
   where?: InputMaybe<RealtyBoolExp>
@@ -34909,6 +34927,56 @@ export type StreamKubscriptionTiersSubscriptionHookResult = ReturnType<
 >
 export type StreamKubscriptionTiersSubscriptionResult =
   Apollo.SubscriptionResult<StreamKubscriptionTiersSubscription>
+export const InitRealtiesOnlyDocument = gql`
+  query InitRealtiesOnly($username: String!, $where: realty_bool_exp = {}) {
+    realty(where: { _and: [{ kooptian: { username: { _eq: $username } } }, $where] }) {
+      ...RealtyParts
+    }
+  }
+  ${RealtyPartsFragmentDoc}
+`
+
+/**
+ * __useInitRealtiesOnlyQuery__
+ *
+ * To run a query within a React component, call `useInitRealtiesOnlyQuery` and pass it any options that fit your needs.
+ * When your component renders, `useInitRealtiesOnlyQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useInitRealtiesOnlyQuery({
+ *   variables: {
+ *      username: // value for 'username'
+ *      where: // value for 'where'
+ *   },
+ * });
+ */
+export function useInitRealtiesOnlyQuery(
+  baseOptions: Apollo.QueryHookOptions<InitRealtiesOnlyQuery, InitRealtiesOnlyQueryVariables>
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useQuery<InitRealtiesOnlyQuery, InitRealtiesOnlyQueryVariables>(
+    InitRealtiesOnlyDocument,
+    options
+  )
+}
+export function useInitRealtiesOnlyLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<InitRealtiesOnlyQuery, InitRealtiesOnlyQueryVariables>
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useLazyQuery<InitRealtiesOnlyQuery, InitRealtiesOnlyQueryVariables>(
+    InitRealtiesOnlyDocument,
+    options
+  )
+}
+export type InitRealtiesOnlyQueryHookResult = ReturnType<typeof useInitRealtiesOnlyQuery>
+export type InitRealtiesOnlyLazyQueryHookResult = ReturnType<typeof useInitRealtiesOnlyLazyQuery>
+export type InitRealtiesOnlyQueryResult = Apollo.QueryResult<
+  InitRealtiesOnlyQuery,
+  InitRealtiesOnlyQueryVariables
+>
 export const InitRealtiesDocument = gql`
   query InitRealties($username: String!, $where: realty_bool_exp = {}) {
     realty(where: { _and: [{ kooptian: { username: { _eq: $username } } }, $where] }) {
