@@ -535,46 +535,40 @@ const CsvUploadButtonImpl: React.FC<{ invoices: ReadonlyArray<InvoiceStub> | und
   }, [erroneous])
 
   const onActivityCsvUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const invoices = be(
-      invoicesMaybe,
-      "should have already verified that invoices were loaded; why is this button enabled?"
-    )
-    const realties = be(
-      data,
-      "should have already verified that realties were loaded; why is this button enabled?"
-    )
-    if (invoices.length === 0) {
-      alerter.tellKooptian(
-        "Please first create a batch of invoices, or unarchive the invoices you'd like to modify.",
-        "info"
+    try {
+      const invoices = be(
+        invoicesMaybe,
+        "should have already verified that invoices were loaded; why is this button enabled?"
       )
-      return
-    }
-    const file = e.target.files && e.target.files[0]
-    if (!file) {
-      return
-    }
-    const reader = new FileReader()
-    reader.addEventListener(
-      "load",
-      () => {
-        console.log(reader.result as string)
-        // in case the Kooptian wants to re-upload the same file for whatever reason,
-        // clear the value so that the change event can re-fire
-        e.target.value = ""
-      },
-      false
-    )
-    if (file.size > 512_000) {
-      alerter.tellKooptian("The file is too large (> 512kb). Please upload a smaller CSV.")
-      return
-    }
-    alerter.tellKooptian("Processing bulk activity CSV.", "info")
-    const text = await file.text()
-    const prepResult = await prepareActivityUpload(invoices, realties, text)
-    if (prepResult.reason) {
-      alerter.tellKooptian(prepResult.reason)
-      return
+      const realties = be(
+        data,
+        "should have already verified that realties were loaded; why is this button enabled?"
+      )
+      if (invoices.length === 0) {
+        alerter.tellKooptian(
+          "Please first create a batch of invoices, or unarchive the invoices you'd like to modify.",
+          "info"
+        )
+        return
+      }
+      const file = e.target.files && e.target.files[0]
+      if (!file) {
+        return
+      }
+      if (file.size > 512_000) {
+        alerter.tellKooptian("The file is too large (> 512kb). Please upload a smaller CSV.")
+        return
+      }
+      alerter.tellKooptian("Processing bulk activity CSV...", "info")
+      const text = await file.text()
+      const prepResult = await prepareActivityUpload(invoices, realties, text)
+      if (prepResult.reason) {
+        alerter.tellKooptian(prepResult.reason)
+        return
+      }
+    } finally {
+      // in case the Kooptian wants to re-upload the same file, clear the value so that the change event can re-fire
+      e.target.value = ""
     }
   }
 
