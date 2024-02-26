@@ -42,7 +42,7 @@ import InvoiceStub from "../../entity/invoice-stub"
 import Booking from "../../entity/booking"
 import BookingComposite from "../../entity/booking-composite"
 import moment, { Moment } from "moment"
-import { doesExist } from "../../entity/invoice"
+import { doesExist, hasExisted } from "../../entity/invoice"
 
 Arrays.extend()
 
@@ -1396,8 +1396,8 @@ export const useInvoices = (
       reify: (info: InitInvoicesQuery, kooptian: Kooptian) => {
         const invoices = mapToInvoiceStubs(info, alerter)
         return {
-          // need to filter on doesExist because the subscription doesn't check when_begins_to_exist
-          invoices: invoices.filter((i) => includeDeleted || doesExist(i)),
+          // need to filter on hasExisted because the subscription doesn't check when_begins_to_exist
+          invoices: invoices.filter((i) => hasExisted(i) && (includeDeleted || !i.deleted)),
           kooptian,
         }
       },
