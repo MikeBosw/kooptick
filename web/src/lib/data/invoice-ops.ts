@@ -1353,7 +1353,7 @@ export const useInvoiceCount = ({
 
 export const useInvoicesOfClient = (
   clientId: string,
-  includeDeleted?: "includeDeleted"
+  includeDeleted: "includeDeleted" | "excludeDeleted" = "excludeDeleted"
 ): KtgResult<KooptianInvoiceStubs> => {
   const { alerter } = useAlerts()
   return useStream<InitInvoicesQuery, KooptianInvoiceStubs, { where: InvoiceBoolExp }>(
@@ -1364,8 +1364,8 @@ export const useInvoicesOfClient = (
       reify: (info: InitInvoicesQuery, kooptian: Kooptian) => {
         const invoices = mapToInvoiceStubs(info, alerter)
         return {
-          // need to filter on doesExist because the subscription doesn't check when_begins_to_exist
-          invoices: invoices.filter((i) => includeDeleted || doesExist(i)),
+          // need to filter on hasExisted because the subscription doesn't check when_begins_to_exist
+          invoices: invoices.filter((i) => hasExisted(i) && (includeDeleted || !i.deleted)),
           kooptian,
         }
       },
