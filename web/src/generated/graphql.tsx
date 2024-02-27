@@ -29040,6 +29040,7 @@ export type InitInvoicesQuery = {
     readonly date: any
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
+    readonly realty_id?: any | null
     readonly invoice_revisions_aggregate: {
       readonly __typename?: "invoice_revision_aggregate"
       readonly aggregate?: {
@@ -29111,6 +29112,7 @@ export type StreamInvoicesSubscription = {
     readonly date: any
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
+    readonly realty_id?: any | null
     readonly invoice_revisions_aggregate: {
       readonly __typename?: "invoice_revision_aggregate"
       readonly aggregate?: {
@@ -29182,6 +29184,7 @@ export type GetInvoiceQuery = {
     readonly date: any
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
+    readonly realty_id?: any | null
     readonly invoice_revisions_aggregate: {
       readonly __typename?: "invoice_revision_aggregate"
       readonly aggregate?: {
@@ -29331,6 +29334,7 @@ export type StreamInvoiceSubscription = {
     readonly date: any
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
+    readonly realty_id?: any | null
     readonly invoice_revisions_aggregate: {
       readonly __typename?: "invoice_revision_aggregate"
       readonly aggregate?: {
@@ -29488,6 +29492,7 @@ export type CreateInvoiceMutation = {
       readonly date: any
       readonly intended_start_of_bookings?: any | null
       readonly intended_end_of_bookings?: any | null
+      readonly realty_id?: any | null
       readonly invoice_revisions_aggregate: {
         readonly __typename?: "invoice_revision_aggregate"
         readonly aggregate?: {
@@ -33062,6 +33067,7 @@ export const InitInvoicesDocument = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
+      realty_id
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -33166,6 +33172,7 @@ export const StreamInvoicesDocument = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
+      realty_id
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -33260,6 +33267,7 @@ export const GetInvoiceDocument = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
+      realty_id
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -33426,6 +33434,7 @@ export const StreamInvoiceDocument = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
+      realty_id
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -33610,6 +33619,7 @@ export const CreateInvoiceDocument = gql`
         date
         intended_start_of_bookings
         intended_end_of_bookings
+        realty_id
         invoice_revisions_aggregate {
           aggregate {
             max {

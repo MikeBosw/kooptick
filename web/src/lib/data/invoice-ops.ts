@@ -42,7 +42,7 @@ import InvoiceStub from "../../entity/invoice-stub"
 import Booking from "../../entity/booking"
 import BookingComposite from "../../entity/booking-composite"
 import moment, { Moment } from "moment"
-import { doesExist, hasExisted } from "../../entity/invoice"
+import { hasExisted } from "../../entity/invoice"
 
 Arrays.extend()
 
@@ -131,6 +131,7 @@ const INIT_INVOICES = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
+      realty_id
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -194,6 +195,7 @@ const STREAM_INVOICES = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
+      realty_id
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -257,6 +259,7 @@ const QUERY_ONE = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
+      realty_id
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -391,6 +394,7 @@ const SUBSCRIBE_ONE = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
+      realty_id
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -544,6 +548,7 @@ const CREATE_ONE = gql`
         date
         intended_start_of_bookings
         intended_end_of_bookings
+        realty_id
         invoice_revisions_aggregate {
           aggregate {
             max {
@@ -1143,6 +1148,7 @@ export const useCreateInvoiceBatch = (): ((
           id: invoice.id,
           client_id: invoice.client.id,
           name: invoice.name,
+          realty_id: invoice.realtyId,
           invoice_valuation_id: valuation.id,
           default_booking_valuation_id: defaultBookingValuation.id,
           intended_start_of_bookings: invoice.intendedStartOfBookings?.toISOString(),

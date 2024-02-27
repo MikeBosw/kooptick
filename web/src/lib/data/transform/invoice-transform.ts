@@ -26,6 +26,7 @@ import { createComputationContext } from "../../invoice/booking-computation"
 
 const invoiceEntityFromKtg = (i: InitInvoicesQuery["invoice"][0]): Invoice => ({
   ...i,
+  realtyId: i.realty_id,
   intendedStartOfBookings: i.intended_start_of_bookings
     ? moment(i.intended_start_of_bookings)
     : null,
