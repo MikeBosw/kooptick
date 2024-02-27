@@ -1,0 +1,1 @@
+comment on column "public"."invoice"."realty_id" is E'An invoice can be created on a per-client basis (all realties for that client) or on a per-realty basis. The realty\'s version should be at the booking level; it is not desirable for the realty to be versioned at the invoice level.';

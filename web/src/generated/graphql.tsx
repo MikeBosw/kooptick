@@ -9119,6 +9119,10 @@ export type Invoice = {
   /** An object relationship */
   readonly invoice_valuation_version?: Maybe<InvoiceValuationRevision>
   readonly name: Scalars["String"]
+  /** An invoice can be created on a per-client basis (all realties for that client) or on a per-realty basis. The realty's version should be at the booking level; it is not desirable for the realty to be versioned at the invoice level. */
+  readonly realty_id?: Maybe<Scalars["uuid"]>
+  /** An object relationship */
+  readonly realty_of_invoice?: Maybe<Realty>
   /** Sometimes we archive reports to hide them from view. Sometimes we do so because they're not valid and should be disregarded. This field allows us to distinguish between the two cases. Note: if an invoice is deleted, it should be treated as non-reportable by the front-end, regardless of the value of this field. */
   readonly reportable: Scalars["Boolean"]
   /** If present, indicates that, for frontend and reporting purposes, the invoice does not exist until this point in time. It's as though the deleted flag were set to true up until this point and false afterwards. (If deleted is actually set to true, however, the invoice is deleted. Period.) Useful when multiple invoices need to be created all at once for the same long-term booking, ready to be sent out at a future date. We don't want to clutter up the frontend with invoices from, say, three months in the future. This column gives us a way to know what to show and what to hide. */
@@ -11766,6 +11770,8 @@ export type InvoiceBoolExp = {
   readonly invoice_valuation_revision?: InputMaybe<IntComparisonExp>
   readonly invoice_valuation_version?: InputMaybe<InvoiceValuationRevisionBoolExp>
   readonly name?: InputMaybe<StringComparisonExp>
+  readonly realty_id?: InputMaybe<UuidComparisonExp>
+  readonly realty_of_invoice?: InputMaybe<RealtyBoolExp>
   readonly reportable?: InputMaybe<BooleanComparisonExp>
   readonly when_begins_to_exist?: InputMaybe<TimestamptzComparisonExp>
   readonly when_to_auto_send?: InputMaybe<TimestamptzComparisonExp>
@@ -12708,6 +12714,9 @@ export type InvoiceInsertInput = {
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly invoice_valuation_version?: InputMaybe<InvoiceValuationRevisionObjRelInsertInput>
   readonly name?: InputMaybe<Scalars["String"]>
+  /** An invoice can be created on a per-client basis (all realties for that client) or on a per-realty basis. The realty's version should be at the booking level; it is not desirable for the realty to be versioned at the invoice level. */
+  readonly realty_id?: InputMaybe<Scalars["uuid"]>
+  readonly realty_of_invoice?: InputMaybe<RealtyObjRelInsertInput>
   /** Sometimes we archive reports to hide them from view. Sometimes we do so because they're not valid and should be disregarded. This field allows us to distinguish between the two cases. Note: if an invoice is deleted, it should be treated as non-reportable by the front-end, regardless of the value of this field. */
   readonly reportable?: InputMaybe<Scalars["Boolean"]>
   /** If present, indicates that, for frontend and reporting purposes, the invoice does not exist until this point in time. It's as though the deleted flag were set to true up until this point and false afterwards. (If deleted is actually set to true, however, the invoice is deleted. Period.) Useful when multiple invoices need to be created all at once for the same long-term booking, ready to be sent out at a future date. We don't want to clutter up the frontend with invoices from, say, three months in the future. This column gives us a way to know what to show and what to hide. */
@@ -12735,6 +12744,8 @@ export type InvoiceMaxFields = {
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
   readonly name?: Maybe<Scalars["String"]>
+  /** An invoice can be created on a per-client basis (all realties for that client) or on a per-realty basis. The realty's version should be at the booking level; it is not desirable for the realty to be versioned at the invoice level. */
+  readonly realty_id?: Maybe<Scalars["uuid"]>
   /** If present, indicates that, for frontend and reporting purposes, the invoice does not exist until this point in time. It's as though the deleted flag were set to true up until this point and false afterwards. (If deleted is actually set to true, however, the invoice is deleted. Period.) Useful when multiple invoices need to be created all at once for the same long-term booking, ready to be sent out at a future date. We don't want to clutter up the frontend with invoices from, say, three months in the future. This column gives us a way to know what to show and what to hide. */
   readonly when_begins_to_exist?: Maybe<Scalars["timestamptz"]>
   /** If present, indicates when this invoice should be automatically sent out via email by Kooptick. */
@@ -12759,6 +12770,8 @@ export type InvoiceMaxOrderBy = {
   readonly invoice_valuation_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
   readonly name?: InputMaybe<OrderBy>
+  /** An invoice can be created on a per-client basis (all realties for that client) or on a per-realty basis. The realty's version should be at the booking level; it is not desirable for the realty to be versioned at the invoice level. */
+  readonly realty_id?: InputMaybe<OrderBy>
   /** If present, indicates that, for frontend and reporting purposes, the invoice does not exist until this point in time. It's as though the deleted flag were set to true up until this point and false afterwards. (If deleted is actually set to true, however, the invoice is deleted. Period.) Useful when multiple invoices need to be created all at once for the same long-term booking, ready to be sent out at a future date. We don't want to clutter up the frontend with invoices from, say, three months in the future. This column gives us a way to know what to show and what to hide. */
   readonly when_begins_to_exist?: InputMaybe<OrderBy>
   /** If present, indicates when this invoice should be automatically sent out via email by Kooptick. */
@@ -12784,6 +12797,8 @@ export type InvoiceMinFields = {
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
   readonly name?: Maybe<Scalars["String"]>
+  /** An invoice can be created on a per-client basis (all realties for that client) or on a per-realty basis. The realty's version should be at the booking level; it is not desirable for the realty to be versioned at the invoice level. */
+  readonly realty_id?: Maybe<Scalars["uuid"]>
   /** If present, indicates that, for frontend and reporting purposes, the invoice does not exist until this point in time. It's as though the deleted flag were set to true up until this point and false afterwards. (If deleted is actually set to true, however, the invoice is deleted. Period.) Useful when multiple invoices need to be created all at once for the same long-term booking, ready to be sent out at a future date. We don't want to clutter up the frontend with invoices from, say, three months in the future. This column gives us a way to know what to show and what to hide. */
   readonly when_begins_to_exist?: Maybe<Scalars["timestamptz"]>
   /** If present, indicates when this invoice should be automatically sent out via email by Kooptick. */
@@ -12808,6 +12823,8 @@ export type InvoiceMinOrderBy = {
   readonly invoice_valuation_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
   readonly name?: InputMaybe<OrderBy>
+  /** An invoice can be created on a per-client basis (all realties for that client) or on a per-realty basis. The realty's version should be at the booking level; it is not desirable for the realty to be versioned at the invoice level. */
+  readonly realty_id?: InputMaybe<OrderBy>
   /** If present, indicates that, for frontend and reporting purposes, the invoice does not exist until this point in time. It's as though the deleted flag were set to true up until this point and false afterwards. (If deleted is actually set to true, however, the invoice is deleted. Period.) Useful when multiple invoices need to be created all at once for the same long-term booking, ready to be sent out at a future date. We don't want to clutter up the frontend with invoices from, say, three months in the future. This column gives us a way to know what to show and what to hide. */
   readonly when_begins_to_exist?: InputMaybe<OrderBy>
   /** If present, indicates when this invoice should be automatically sent out via email by Kooptick. */
@@ -13007,6 +13024,8 @@ export type InvoiceOrderBy = {
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
   readonly invoice_valuation_version?: InputMaybe<InvoiceValuationRevisionOrderBy>
   readonly name?: InputMaybe<OrderBy>
+  readonly realty_id?: InputMaybe<OrderBy>
+  readonly realty_of_invoice?: InputMaybe<RealtyOrderBy>
   readonly reportable?: InputMaybe<OrderBy>
   readonly when_begins_to_exist?: InputMaybe<OrderBy>
   readonly when_to_auto_send?: InputMaybe<OrderBy>
@@ -13050,6 +13069,7 @@ export type InvoiceRevision = {
   readonly invoice_valuation_id: Scalars["uuid"]
   readonly invoice_valuation_revision: Scalars["Int"]
   readonly name: Scalars["String"]
+  readonly realty_id?: Maybe<Scalars["uuid"]>
   readonly reportable: Scalars["Boolean"]
   readonly revision: Scalars["Int"]
   readonly revision_ts: Scalars["timestamptz"]
@@ -13233,6 +13253,7 @@ export type InvoiceRevisionBoolExp = {
   readonly invoice_valuation_id?: InputMaybe<UuidComparisonExp>
   readonly invoice_valuation_revision?: InputMaybe<IntComparisonExp>
   readonly name?: InputMaybe<StringComparisonExp>
+  readonly realty_id?: InputMaybe<UuidComparisonExp>
   readonly reportable?: InputMaybe<BooleanComparisonExp>
   readonly revision?: InputMaybe<IntComparisonExp>
   readonly revision_ts?: InputMaybe<TimestamptzComparisonExp>
@@ -13275,6 +13296,7 @@ export type InvoiceRevisionInsertInput = {
   readonly invoice_valuation_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly name?: InputMaybe<Scalars["String"]>
+  readonly realty_id?: InputMaybe<Scalars["uuid"]>
   readonly reportable?: InputMaybe<Scalars["Boolean"]>
   readonly revision?: InputMaybe<Scalars["Int"]>
   readonly revision_ts?: InputMaybe<Scalars["timestamptz"]>
@@ -13297,6 +13319,7 @@ export type InvoiceRevisionMaxFields = {
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
   readonly name?: Maybe<Scalars["String"]>
+  readonly realty_id?: Maybe<Scalars["uuid"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
   readonly when_begins_to_exist?: Maybe<Scalars["timestamptz"]>
@@ -13317,6 +13340,7 @@ export type InvoiceRevisionMaxOrderBy = {
   readonly invoice_valuation_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
   readonly name?: InputMaybe<OrderBy>
+  readonly realty_id?: InputMaybe<OrderBy>
   readonly revision?: InputMaybe<OrderBy>
   readonly revision_ts?: InputMaybe<OrderBy>
   readonly when_begins_to_exist?: InputMaybe<OrderBy>
@@ -13338,6 +13362,7 @@ export type InvoiceRevisionMinFields = {
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
   readonly name?: Maybe<Scalars["String"]>
+  readonly realty_id?: Maybe<Scalars["uuid"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
   readonly when_begins_to_exist?: Maybe<Scalars["timestamptz"]>
@@ -13358,6 +13383,7 @@ export type InvoiceRevisionMinOrderBy = {
   readonly invoice_valuation_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
   readonly name?: InputMaybe<OrderBy>
+  readonly realty_id?: InputMaybe<OrderBy>
   readonly revision?: InputMaybe<OrderBy>
   readonly revision_ts?: InputMaybe<OrderBy>
   readonly when_begins_to_exist?: InputMaybe<OrderBy>
@@ -13408,6 +13434,7 @@ export type InvoiceRevisionOrderBy = {
   readonly invoice_valuation_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
   readonly name?: InputMaybe<OrderBy>
+  readonly realty_id?: InputMaybe<OrderBy>
   readonly reportable?: InputMaybe<OrderBy>
   readonly revision?: InputMaybe<OrderBy>
   readonly revision_ts?: InputMaybe<OrderBy>
@@ -13451,6 +13478,8 @@ export enum InvoiceRevisionSelectColumn {
   InvoiceValuationRevision = "invoice_valuation_revision",
   /** column name */
   Name = "name",
+  /** column name */
+  RealtyId = "realty_id",
   /** column name */
   Reportable = "reportable",
   /** column name */
@@ -13499,6 +13528,7 @@ export type InvoiceRevisionSetInput = {
   readonly invoice_valuation_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly name?: InputMaybe<Scalars["String"]>
+  readonly realty_id?: InputMaybe<Scalars["uuid"]>
   readonly reportable?: InputMaybe<Scalars["Boolean"]>
   readonly revision?: InputMaybe<Scalars["Int"]>
   readonly revision_ts?: InputMaybe<Scalars["timestamptz"]>
@@ -13581,6 +13611,7 @@ export type InvoiceRevisionStreamCursorValueInput = {
   readonly invoice_valuation_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly name?: InputMaybe<Scalars["String"]>
+  readonly realty_id?: InputMaybe<Scalars["uuid"]>
   readonly reportable?: InputMaybe<Scalars["Boolean"]>
   readonly revision?: InputMaybe<Scalars["Int"]>
   readonly revision_ts?: InputMaybe<Scalars["timestamptz"]>
@@ -13635,6 +13666,8 @@ export enum InvoiceRevisionUpdateColumn {
   InvoiceValuationRevision = "invoice_valuation_revision",
   /** column name */
   Name = "name",
+  /** column name */
+  RealtyId = "realty_id",
   /** column name */
   Reportable = "reportable",
   /** column name */
@@ -13737,6 +13770,8 @@ export enum InvoiceSelectColumn {
   InvoiceValuationRevision = "invoice_valuation_revision",
   /** column name */
   Name = "name",
+  /** column name */
+  RealtyId = "realty_id",
   /** column name */
   Reportable = "reportable",
   /** column name */
@@ -13942,6 +13977,8 @@ export type InvoiceSetInput = {
   readonly invoice_valuation_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly name?: InputMaybe<Scalars["String"]>
+  /** An invoice can be created on a per-client basis (all realties for that client) or on a per-realty basis. The realty's version should be at the booking level; it is not desirable for the realty to be versioned at the invoice level. */
+  readonly realty_id?: InputMaybe<Scalars["uuid"]>
   /** Sometimes we archive reports to hide them from view. Sometimes we do so because they're not valid and should be disregarded. This field allows us to distinguish between the two cases. Note: if an invoice is deleted, it should be treated as non-reportable by the front-end, regardless of the value of this field. */
   readonly reportable?: InputMaybe<Scalars["Boolean"]>
   /** If present, indicates that, for frontend and reporting purposes, the invoice does not exist until this point in time. It's as though the deleted flag were set to true up until this point and false afterwards. (If deleted is actually set to true, however, the invoice is deleted. Period.) Useful when multiple invoices need to be created all at once for the same long-term booking, ready to be sent out at a future date. We don't want to clutter up the frontend with invoices from, say, three months in the future. This column gives us a way to know what to show and what to hide. */
@@ -14023,6 +14060,8 @@ export type InvoiceStreamCursorValueInput = {
   readonly invoice_valuation_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly name?: InputMaybe<Scalars["String"]>
+  /** An invoice can be created on a per-client basis (all realties for that client) or on a per-realty basis. The realty's version should be at the booking level; it is not desirable for the realty to be versioned at the invoice level. */
+  readonly realty_id?: InputMaybe<Scalars["uuid"]>
   /** Sometimes we archive reports to hide them from view. Sometimes we do so because they're not valid and should be disregarded. This field allows us to distinguish between the two cases. Note: if an invoice is deleted, it should be treated as non-reportable by the front-end, regardless of the value of this field. */
   readonly reportable?: InputMaybe<Scalars["Boolean"]>
   /** If present, indicates that, for frontend and reporting purposes, the invoice does not exist until this point in time. It's as though the deleted flag were set to true up until this point and false afterwards. (If deleted is actually set to true, however, the invoice is deleted. Period.) Useful when multiple invoices need to be created all at once for the same long-term booking, ready to be sent out at a future date. We don't want to clutter up the frontend with invoices from, say, three months in the future. This column gives us a way to know what to show and what to hide. */
@@ -14076,6 +14115,8 @@ export enum InvoiceUpdateColumn {
   InvoiceValuationRevision = "invoice_valuation_revision",
   /** column name */
   Name = "name",
+  /** column name */
+  RealtyId = "realty_id",
   /** column name */
   Reportable = "reportable",
   /** column name */
