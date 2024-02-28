@@ -178,6 +178,10 @@ const Layout: React.FunctionComponent<{
     }
   }, [signingIn, signedIn, loadingAuth])
   const showLoggedInFrame = restricted || signingIn || signedIn
+  const [readyToRender, setReadyToRender] = useState(false)
+  useEffect(() => {
+    setReadyToRender(!authIsMissing)
+  }, [])
   return (
     <Main
       header={showLoggedInFrame}
@@ -189,8 +193,8 @@ const Layout: React.FunctionComponent<{
     >
       <WhenReady loading={showFullScreenLoading}>
         <span className={showLoggedInFrame ? classes.layout : classes.layoutNoHeader}>
-          {!authIsMissing && <WithDefaultBookingValuation>{children}</WithDefaultBookingValuation>}
-          {!authIsMissing && !!alerts.length && <AlertPopUp alert={alerts[alerts.length - 1]} />}
+          {readyToRender && <WithDefaultBookingValuation>{children}</WithDefaultBookingValuation>}
+          {readyToRender && !!alerts.length && <AlertPopUp alert={alerts[alerts.length - 1]} />}
         </span>
       </WhenReady>
     </Main>
