@@ -11,11 +11,16 @@ export const CsvImportConfirmation: React.FC<{
   realties: readonly RealtyLite[] | undefined
   activities: ActivitiesFromCsv | undefined
   onConfirm: (activities: ActivitiesFromCsv | false) => void
-}> = ({ invoices, realties, activities, onConfirm }) => {
+}> = ({ invoices: invoicesArray, realties, activities, onConfirm }) => {
+  const invoices = new Map<string, InvoiceStub>()
+  invoicesArray?.forEach((i) => {
+    invoices.set(i.id, i)
+  })
   const [draft, setDraft] = useState(activities)
+  const draftFromStateOrProps = draft || activities
   const problem = draft && !draft.activityByInvoice.size
   const onConfirmDraft = useCallback(() => {
-    const copy = draft && { ...draft }
+    const copy = draftFromStateOrProps && { ...draftFromStateOrProps }
     setDraft(undefined)
     onConfirm(copy || false)
   }, [onConfirm])
@@ -38,7 +43,13 @@ export const CsvImportConfirmation: React.FC<{
       footer={problem ? "Information is missing." : ""}
     >
       <Gv>
-        {activities && <ActivityCsvRowsForm draft={draft || activities} onChange={setDraft} />}
+        {draftFromStateOrProps && (
+          <ActivityCsvRowsForm
+            invoices={invoices}
+            draft={draftFromStateOrProps}
+            onChange={setDraft}
+          />
+        )}
       </Gv>
     </Confirm>
   )

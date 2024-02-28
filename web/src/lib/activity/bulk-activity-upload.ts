@@ -29,6 +29,7 @@ export interface ActivityFromCsv {
   readonly note: string
   readonly realtyId: string
   readonly invoiceId: string
+  readonly row: number
 }
 
 export interface CsvHeader {
@@ -297,9 +298,12 @@ function getClientRealtyKey(invoice: InvoiceStub): { realtyId: string; clientId:
   return { realtyId, clientId }
 }
 
-type PartialActivity = Partial<ActivityFromCsv> & { cells: readonly string[]; row: number }
+export type PartialActivity = Partial<ActivityFromCsv> & { cells: readonly string[]; row: number }
+
+export type ActivityCsvHeadersLite = Omit<ActivityCsvHeaders, "rows" | "headers" | "realtyHeader2">
 
 export type ActivitiesFromCsv = {
+  headers: ActivityCsvHeadersLite
   activityByInvoice: ReadonlyMap<InvoiceStub, ActivityFromCsv[]>
   duplicates: readonly DuplicateInvoiceActivity[]
   activitiesIncomplete: ReadonlyMap<number, PartialActivity>
@@ -406,6 +410,7 @@ export const prepareActivityUpload = (
         note,
         realtyId,
         invoiceId: invoice.id,
+        row: rowIndex,
       }
       const activities = activityByInvoice.get(invoice) || []
       activities.push(activity)
@@ -414,5 +419,14 @@ export const prepareActivityUpload = (
   }
   const duplicates: readonly DuplicateInvoiceActivity[] = []
   // TODO: detect duplicates
-  return { activityByInvoice, activitiesIncomplete, duplicates }
+  return {
+    headers: {
+      noteHeader: headers.noteHeader,
+      amountHeader: headers.amountHeader,
+      realtyHeader1: headers.realtyHeader1,
+    },
+    activityByInvoice,
+    activitiesIncomplete,
+    duplicates,
+  }
 }
