@@ -291,6 +291,7 @@ type PartialActivity = Partial<ActivityFromCsv> & { cells: readonly string[]; ro
 
 export type ActivitiesFromCsv = {
   activityByInvoice: ReadonlyMap<InvoiceStub, ActivityFromCsv[]>
+  duplicates: readonly DuplicateInvoiceActivity[]
   activitiesIncomplete: ReadonlyMap<number, PartialActivity>
 }
 
@@ -323,6 +324,11 @@ export const parseActivityUpload = async (
     return meaningsMaybe
   }
   return { ...meaningsMaybe, rows }
+}
+
+export type DuplicateInvoiceActivity = {
+  invoice: InvoiceStub
+  activities: readonly ActivityFromCsv[]
 }
 
 export const prepareActivityUpload = (
@@ -396,5 +402,7 @@ export const prepareActivityUpload = (
       activityByInvoice.set(invoice, activities)
     }
   }
-  return { activityByInvoice, activitiesIncomplete }
+  const duplicates: readonly DuplicateInvoiceActivity[] = []
+  // TODO: detect duplicates
+  return { activityByInvoice, activitiesIncomplete, duplicates }
 }
