@@ -44,7 +44,11 @@ const AlertPopUp: React.FunctionComponent<{ alert: Alert }> = ({ alert }) => {
       transitionDuration={300}
     >
       <div>
-        <AlertBox color={alert.severity === "info" ? "info" : "error"}>
+        <AlertBox
+          color={
+            alert.severity === "info" ? "info" : alert.severity === "warning" ? "warning" : "error"
+          }
+        >
           <Gv>
             {alert.message.split("\n").map((s, i) => (
               <Gh key={i}>

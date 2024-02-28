@@ -33,7 +33,9 @@ export const CsvImportConfirmation: React.FC<{
       title={"Review activities to be uploaded"}
       footer={problem ? "Information is missing." : ""}
     >
-      <Gv>{activities && <ActivityCsvRowsForm draft={draft} onChange={setDraft} />}</Gv>
+      <Gv>
+        {activities && <ActivityCsvRowsForm draft={draft || activities} onChange={setDraft} />}
+      </Gv>
     </Confirm>
   )
 }

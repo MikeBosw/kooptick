@@ -98,7 +98,7 @@ const CsvUploadButtonImpl: React.FC<{ invoices: ReadonlyArray<InvoiceStub> | und
           setProposal(undefined)
           setActivities(activities || undefined)
           if (!activities) {
-            alerter.tellKooptian("CSV upload cancelled.", "info", 2500)
+            alerter.tellKooptian("CSV upload cancelled.", "warning", 2500)
           }
         }}
         invoices={invoicesMaybe}
@@ -108,7 +108,7 @@ const CsvUploadButtonImpl: React.FC<{ invoices: ReadonlyArray<InvoiceStub> | und
       <CsvImportConfirmation
         onConfirm={(activities) => {
           if (!activities) {
-            alerter.tellKooptian("CSV upload cancelled.", "info", 2500)
+            alerter.tellKooptian("CSV upload cancelled.", "warning", 2500)
           }
           // TODO: create the activities
           setActivities(undefined)
