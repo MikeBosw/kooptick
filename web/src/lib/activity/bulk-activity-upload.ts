@@ -183,7 +183,8 @@ export const inferColumnMeanings = (
   )
   const likelyRealtyNameHeader = toHeader(bestNameHits.length > 0 ? bestNameHits[0][0] : undefined)
   let likelyNoteHeader: CsvHeader | undefined
-  for (const word in [
+  let likelyNoteHeaderCount = -1
+  for (const word of [
     "description",
     "notes",
     "note",
@@ -199,9 +200,6 @@ export const inferColumnMeanings = (
     "label",
   ]) {
     const header = headersLower.get(word)
-    if (header) {
-      console.log("found candidate for note header:", { header })
-    }
     if (
       !!header &&
       !addressHitByCol.has(header.index) &&
@@ -210,9 +208,18 @@ export const inferColumnMeanings = (
       !negativeDollarHitByCol.has(header.index) &&
       !nonDollarHitByCol.has(header.index)
     ) {
-      likelyNoteHeader = header
-      break
+      const populated = rows.map((r) => r[header.index]).filter((s) => !!s && s.length > 3).length
+      if (populated > likelyNoteHeaderCount) {
+        if (!populated) {
+          console.log("found candidate for note header, but column is empty:", { header })
+        }
+        likelyNoteHeader = header
+        likelyNoteHeaderCount = populated
+      }
     }
+  }
+  if (!likelyNoteHeader) {
+    console.log("note header not found in:", { headersLower })
   }
   return {
     headers,

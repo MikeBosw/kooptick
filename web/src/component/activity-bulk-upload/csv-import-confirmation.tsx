@@ -19,7 +19,10 @@ export const CsvImportConfirmation: React.FC<{
     setDraft(undefined)
     onConfirm(copy || false)
   }, [onConfirm])
-  const onCancel = useCallback(() => onConfirm(false), [onConfirm])
+  const onCancel = useCallback(() => {
+    setDraft(undefined)
+    onConfirm(false)
+  }, [onConfirm])
   const hidden = !invoices || !realties || !activities
   if (hidden) {
     // not sure whether it's more performant to do this, or to just rely on open={!hidden}
