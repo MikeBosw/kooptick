@@ -103,6 +103,6 @@ describe("inferColumnMeanings tests", () => {
     expect(result.likelyAmountHeader?.name).toEqual("Amount")
   })
   it("should have expected date column", () => {
-    expect(result.likelyDateHeader?.name).toEqual("Authorized At (UTC)")
+    expect(result.likelyDateHeader?.name).toEqual("Date (UTC)")
   })
 })

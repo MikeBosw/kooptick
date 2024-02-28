@@ -6,6 +6,8 @@ import {
   useInsertActivitiesMutation,
   useUpsertInvoiceActivitiesMutation,
 } from "../../generated/graphql"
+import Kooptian from "../../entity/kooptian"
+import { Moment } from "moment/moment"
 
 const INSERT_ACTIVITIES = gql`
   mutation InsertActivities($activities: [activity_insert_input!] = {}) {
@@ -39,10 +41,11 @@ export const getOrDie = <T>(result: FetchResult<T>, whenAttemptingTo: string): N
 export type ActivityInput = Omit<ActivityBase, "kind" | "meta" | "blob" | "missing">
 
 export const useEnsureActivitiesCreated = (): ((
-  values: readonly ActivityInput[]
+  values: readonly ActivityInput[],
+  kooptian: Kooptian
 ) => Promise<readonly ActivityBase[]>) => {
   const [update] = useInsertActivitiesMutation()
-  return async (activitiesFe) => {
+  return async (activitiesFe, kooptian) => {
     const activities = activitiesFe.map((value) => {
       const { name, details, costCents, id } = value
       return {
@@ -50,6 +53,7 @@ export const useEnsureActivitiesCreated = (): ((
         details,
         cost_cents: costCents,
         id,
+        kooptian_id: kooptian.id,
       }
     })
     const maybe: FetchResult<InsertActivitiesMutation> = await update({
@@ -78,7 +82,12 @@ const UPSERT_INVOICE_ACTIVITIES = gql`
   }
 `
 
-export type InvoiceActivityInput = { activityId: string; invoiceId: string; happenedTs: string }
+export type InvoiceActivityInput = {
+  activityId: string
+  invoiceId: string
+  realtyId: string
+  happenedTs: Moment
+}
 
 export const useUpsertInvoiceActivities = (
   fromCsv: "FROM_CSV" | "NOT_FROM_CSV"
@@ -88,10 +97,11 @@ export const useUpsertInvoiceActivities = (
     const maybe = await update({
       mutation: UPSERT_INVOICE_ACTIVITIES,
       variables: {
-        activities: activities.map(({ activityId, invoiceId, happenedTs }) => ({
+        activities: activities.map(({ activityId, invoiceId, realtyId, happenedTs }) => ({
           activity_id: activityId,
           invoice_id: invoiceId,
-          happened_ts: happenedTs,
+          realty_id: realtyId,
+          happened_ts: happenedTs.toISOString(),
           deleted_from_invoice: false,
           from_csv_upload: fromCsv === "FROM_CSV",
         })),

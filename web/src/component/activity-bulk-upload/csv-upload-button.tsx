@@ -19,6 +19,7 @@ import {
 import uuid4 from "../../lib/uuid4"
 import ActivityBase from "../../entity/activity-base"
 import { ReviewCsvProgress } from "./review-csv-progress"
+import { useAuth } from "../../lib/auth/auth-context"
 
 function getActivityBaseKey(a: Omit<ActivityBase, "meta" | "kind">) {
   return JSON.stringify({ name: a.name, details: a.details, costCents: a.costCents })
@@ -34,6 +35,7 @@ const CsvUploadButtonImpl: React.FC<{ invoices: ReadonlyArray<InvoiceStub> | und
   const [proposal, setProposal] = useState<ActivityCsvHeadersProposal>()
   const [activities, setActivities] = useState<ActivitiesFromCsv>()
   const [progress, setProgress] = useState<"creating" | "linking" | "done" | { error: string }>()
+  const { kooptian } = useAuth()
 
   const ensureActivitiesCreated = useEnsureActivitiesCreated()
   const upsertInvoiceActivities = useUpsertInvoiceActivities("FROM_CSV")
@@ -49,6 +51,9 @@ const CsvUploadButtonImpl: React.FC<{ invoices: ReadonlyArray<InvoiceStub> | und
   }, [erroneous])
 
   const createActivities = async (activitiesFromCsv: ActivitiesFromCsv) => {
+    if (!kooptian) {
+      throw new Error("not signed in")
+    }
     setProgress("creating")
     const activitiesByInvoice = Array.from(activitiesFromCsv.activityByInvoice.entries()).map(
       ([invoice, activities]) =>
@@ -58,11 +63,12 @@ const CsvUploadButtonImpl: React.FC<{ invoices: ReadonlyArray<InvoiceStub> | und
           details: "",
           name: a.note,
           when: a.when,
-          invoice: invoice,
+          invoice,
+          realtyId: a.realtyId,
         }))
     )
     const activities = Array.from(activitiesByInvoice.values()).reduce((a, b) => a.concat(b), [])
-    const created = await ensureActivitiesCreated(activities)
+    const created = await ensureActivitiesCreated(activities, kooptian)
     const activityCreatedByKey = new Map(created.map((a) => [getActivityBaseKey(a), a]))
     if (!activities.every((a) => activityCreatedByKey.has(getActivityBaseKey(a)))) {
       throw new Error(
@@ -70,6 +76,26 @@ const CsvUploadButtonImpl: React.FC<{ invoices: ReadonlyArray<InvoiceStub> | und
       )
     }
     setProgress("linking")
+    const invoiceActivities = Array.from(activitiesByInvoice.entries())
+      .map(([, activities]) =>
+        activities.map((activity) => ({
+          activityId: be(
+            activityCreatedByKey.get(getActivityBaseKey(activity)),
+            "activity not found; we supposedly verified that all activities were created already"
+          ).id,
+          invoiceId: activity.invoice.id,
+          happenedTs: activity.when,
+          realtyId: activity.realtyId,
+        }))
+      )
+      .reduce((a, b) => a.concat(b), [])
+    const result = await upsertInvoiceActivities(invoiceActivities)
+    if (result !== invoiceActivities.length) {
+      throw new Error(
+        `not all invoice-activities were created: created=${result} requested=${invoiceActivities.length}`
+      )
+    }
+    setProgress("done")
   }
 
   const onActivityCsvUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -154,11 +180,7 @@ const CsvUploadButtonImpl: React.FC<{ invoices: ReadonlyArray<InvoiceStub> | und
         realties={realtyBlob.data}
         activities={activities}
       />
-      <ReviewCsvProgress
-        activities={activities}
-        progress={progress}
-        abort={() => setProgress(undefined)}
-      />
+      <ReviewCsvProgress progress={progress} abort={() => setProgress(undefined)} />
       <span style={{ display: "none" }}>
         <input
           accept="text/*"

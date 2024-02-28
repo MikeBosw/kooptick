@@ -126,15 +126,13 @@ export const inferColumnMeanings = (
   const dollarHitByCol = new Map<number, number>()
   const negativeDollarHitByCol = new Map<number, number>()
   const nonDollarHitByCol = new Map<number, number>()
-  const dateHitByCol = new Map<number, number>()
+  const dateHitByCol = new Map<number, Set<number>>()
   for (const realty of realties) {
     addresses.add(realty.address.concise.trim())
     names.add(realty.name.trim())
   }
   let warnings = 0
   for (const row of rows) {
-    let minDateFound: Moment | undefined = undefined
-    let bestDateCol: number | undefined = undefined
     for (let i = 0; i < row.length; i++) {
       const cell = row[i]
       if (!cell) {
@@ -143,10 +141,9 @@ export const inferColumnMeanings = (
       if (cell.match(/\d{4}-\d{2}-\d{2}/)) {
         const when: Moment = moment(cell)
         if (when.isValid()) {
-          if (minDateFound === undefined || when.isBefore(minDateFound)) {
-            minDateFound = when
-            bestDateCol = i
-          }
+          const found = dateHitByCol.get(i) || new Set<number>()
+          found.add(when.unix())
+          dateHitByCol.set(i, found)
         }
       }
       if (addresses.has(cell)) {
@@ -182,9 +179,6 @@ export const inferColumnMeanings = (
         increment(nonDollarHitByCol, i)
       }
     }
-    if (bestDateCol !== undefined) {
-      dateHitByCol.set(bestDateCol, (dateHitByCol.get(bestDateCol) || 0) + 1)
-    }
   }
   const bestDollarHits = Array.from(dollarHitByCol.entries()).sort(
     (a, b) =>
@@ -195,7 +189,7 @@ export const inferColumnMeanings = (
   const bestOtherNumericHits = Array.from(nonDollarHitByCol.entries()).sort((a, b) => b[1] - a[1])
   const bestAddressHits = Array.from(addressHitByCol.entries()).sort((a, b) => b[1] - a[1])
   const bestNameHits = Array.from(nameHitByCol.entries()).sort((a, b) => b[1] - a[1])
-  const bestDateHits = Array.from(dateHitByCol.entries()).sort((a, b) => b[1] - a[1])
+  const bestDateHits = Array.from(dateHitByCol.entries()).sort((a, b) => b[1].size - a[1].size)
   const toHeader = (index: number | undefined): CsvHeader | undefined => {
     if (index === undefined) {
       return undefined
@@ -339,7 +333,8 @@ function getClientRealtyKey(invoice: InvoiceStub): { realtyId: string; clientId:
   return { realtyId, clientId }
 }
 
-export type PartialActivity = Partial<ActivityFromCsv> & Pick<ActivityFromCsv, "row" | "cells">
+export type PartialActivity = FieldsCanBeUndefined<ActivityFromCsv> &
+  Pick<ActivityFromCsv, "row" | "cells">
 
 export type ActivityCsvHeadersLite = Omit<ActivityCsvHeaders, "rows" | "headers" | "realtyHeader2">
 
@@ -426,7 +421,7 @@ export const prepareActivityUpload = (
       const realtyId = realty && realty.id
       const amount = parseAmountCents(row[amountHeader.index])
       const note = row[noteHeader.index].trim() || undefined
-      const when = row[dateHeader.index] && moment(row[dateHeader.index])
+      const when = (row[dateHeader.index] && moment(row[dateHeader.index])) || undefined
       let invoice: InvoiceStub | undefined = undefined
       if (realty) {
         const clientId = realty.clientId
@@ -447,6 +442,8 @@ export const prepareActivityUpload = (
           realtyId,
           amount,
           note,
+          when,
+          invoiceId: invoice?.id,
           cells: row,
           row: rowIndex,
         })

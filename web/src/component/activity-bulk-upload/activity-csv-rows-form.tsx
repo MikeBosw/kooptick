@@ -21,12 +21,14 @@ function toTableRow(
   const realty = activity.cells[headers.realtyHeader1.index]
   return (
     <TableRow key={activity.row}>
+      <TableCell>{activity.when?.toDate().toLocaleDateString() || <Bad>No date</Bad>}</TableCell>
       <TableCell>{activity.note || <Bad>No description</Bad>}</TableCell>
       <TableCell>{centsToDollarString(activity.amount || 0)}</TableCell>
       <TableCell>
         {invoice ? (
           `${invoice.name} (${invoice.client.lastName})`
         ) : activity.realtyId ? (
+          // TODO: question mark button for explanation (need to have created a non-archived invoice for this client)
           <Bad>No Invoice</Bad>
         ) : (
           ""
@@ -59,6 +61,7 @@ export const ActivityCsvRowsForm: React.FC<{
       <Table>
         <TableHead>
           <TableRow>
+            <TableCell>Date</TableCell>
             <TableCell>Item</TableCell>
             <TableCell>Amount</TableCell>
             <TableCell>Invoice</TableCell>

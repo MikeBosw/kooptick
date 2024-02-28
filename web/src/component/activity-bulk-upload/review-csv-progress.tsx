@@ -1,42 +1,33 @@
 import React from "react"
-import { ActivitiesFromCsv } from "../../lib/activity/bulk-activity-upload"
 import Confirm from "../confirm/confirm"
 import Gv from "../grid/gv"
 import Gh from "../grid/gh"
+import { Typography } from "@mui/material"
 
 export type CsvProgress = "creating" | "linking" | "done" | { error: string } | undefined
 
 export const ReviewCsvProgress: React.FC<{
-  activities: ActivitiesFromCsv | undefined
   progress: CsvProgress
   abort: () => void
-}> = ({ progress, abort, activities }) => {
-  const numActivities = activities
-    ? Array.from(activities.activityByInvoice.values())
-      .map((a) => a.length)
-      .reduce((a, b) => a + b)
-    : 0
-  const numInvoices = activities?.activityByInvoice.size || 0
+}> = ({ progress, abort }) => {
+  const canExit = progress !== "creating" && progress !== "linking"
   return (
     <Confirm
-      open={!!progress && numInvoices > 0 && numActivities > 0}
+      open={!!progress}
       onConfirm={abort}
-      onCancel={abort}
-      canConfirm={progress !== "creating" && progress !== "linking"}
+      onCancel={canExit ? abort : () => undefined}
+      canConfirm={canExit}
       hideCancelButton={true}
-      title={"Uploading items..."}
+      title={"CSV upload progress"}
     >
       <Gv>
         <Gh>
-          {progress === "creating" && `Creating up to ${numActivities} activities...`}
-          {progress === "linking" &&
-            `Linking ${numActivities} activities to ${numInvoices} invoices...`}
+          {progress === "creating" && "Creating activities..."}
+          {progress === "linking" && "Linking activities to invoices..."}
           {progress === "done" && "Done!"}
-          {progress &&
-            progress !== "done" &&
-            progress !== "creating" &&
-            progress !== "linking" &&
-            progress.error}
+          {progress && progress !== "done" && progress !== "creating" && progress !== "linking" && (
+            <Typography>{progress.error}</Typography>
+          )}
         </Gh>
       </Gv>
     </Confirm>
