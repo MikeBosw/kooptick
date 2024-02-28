@@ -376,6 +376,7 @@ export const prepareActivityUpload = (
       const rowIndex = i + 1 // count the header
       const realtyLabel1 = cleanRealtyLabel(row[realtyHeader1.index])
       const realtyLabel2 = realtyHeader2 && cleanRealtyLabel(row[realtyHeader2.index])
+      // TODO: fuzzier matching, e.g., "734 Union Unit 300" for "734 Union 300"; be it GPT or string diffing
       const realty =
         realtyByName.get(realtyLabel1) ||
         realtyByAddr.get(realtyLabel1) ||
