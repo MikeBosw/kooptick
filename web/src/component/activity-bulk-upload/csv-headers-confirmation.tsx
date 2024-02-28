@@ -19,7 +19,7 @@ export const CsvHeadersConfirmation: React.FC<{
   onConfirm: (activities: ActivitiesFromCsv | false) => void
 }> = ({ invoices, realties, proposal, onConfirm }) => {
   const [draft, setDraft] = useState<ActivityCsvHeadersDraft>()
-  const onConfirmOrCancel = useCallback(() => {
+  const onConfirmDraft = useCallback(() => {
     const realtyHeader1 = draft?.realtyHeader1
     const amountHeader = draft?.amountHeader
     const noteHeader = draft?.noteHeader
@@ -40,6 +40,7 @@ export const CsvHeadersConfirmation: React.FC<{
     setDraft(undefined)
     onConfirm(activities)
   }, [draft, invoices, realties, onConfirm])
+  const onCancel = useCallback(() => onConfirm(false), [onConfirm])
   const problem =
     (proposal && !draft?.noteHeader) || (!draft?.amountHeader && !draft?.realtyHeader1)
   const hidden = !invoices || !realties || !proposal
@@ -50,8 +51,8 @@ export const CsvHeadersConfirmation: React.FC<{
   return (
     <Confirm
       open={!hidden}
-      onConfirm={onConfirmOrCancel}
-      onCancel={onConfirmOrCancel}
+      onConfirm={onConfirmDraft}
+      onCancel={onCancel}
       canConfirm={!problem}
       title={"Verify CSV columns"}
       footer={problem ? "Specify all columns to continue." : ""}

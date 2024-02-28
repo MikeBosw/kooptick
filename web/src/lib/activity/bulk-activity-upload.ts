@@ -199,6 +199,9 @@ export const inferColumnMeanings = (
     "label",
   ]) {
     const header = headersLower.get(word)
+    if (header) {
+      console.log("found candidate for note header:", { header })
+    }
     if (
       !!header &&
       !addressHitByCol.has(header.index) &&

@@ -10,15 +10,16 @@ export const CsvImportConfirmation: React.FC<{
   invoices: readonly InvoiceStub[] | undefined
   realties: readonly RealtyLite[] | undefined
   activities: ActivitiesFromCsv | undefined
-  onConfirm: (activities: ActivitiesFromCsv | undefined) => void
+  onConfirm: (activities: ActivitiesFromCsv | false) => void
 }> = ({ invoices, realties, activities, onConfirm }) => {
   const [draft, setDraft] = useState(activities)
   const problem = draft && !draft.activityByInvoice.size
-  const onConfirmOrCancel = useCallback(() => {
+  const onConfirmDraft = useCallback(() => {
     const copy = draft && { ...draft }
     setDraft(undefined)
-    onConfirm(copy)
+    onConfirm(copy || false)
   }, [onConfirm])
+  const onCancel = useCallback(() => onConfirm(false), [onConfirm])
   const hidden = !invoices || !realties || !activities
   if (hidden) {
     // not sure whether it's more performant to do this, or to just rely on open={!hidden}
@@ -27,8 +28,8 @@ export const CsvImportConfirmation: React.FC<{
   return (
     <Confirm
       open={!hidden}
-      onConfirm={onConfirmOrCancel}
-      onCancel={onConfirmOrCancel}
+      onConfirm={onConfirmDraft}
+      onCancel={onCancel}
       canConfirm={!problem}
       title={"Review activities to be uploaded"}
       footer={problem ? "Information is missing." : ""}
