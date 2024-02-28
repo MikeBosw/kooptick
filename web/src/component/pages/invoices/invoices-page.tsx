@@ -540,6 +540,7 @@ const CsvHeadersConfirmation: React.FC<{
     }
     const headers = { ...draft, realtyHeader1, amountHeader, noteHeader, realtyHeader2: undefined }
     const activities = prepareActivityUpload(headers, invoices, realties)
+    setDraft(undefined)
     onConfirm(activities)
   }, [draft, invoices, realties, onConfirm])
   const problem = !draft?.noteHeader || (!draft?.amountHeader && !draft?.realtyHeader1)
