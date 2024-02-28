@@ -662,7 +662,6 @@ const CsvUploadButtonImpl: React.FC<{ invoices: ReadonlyArray<InvoiceStub> | und
           setProposal(undefined)
           setActivities(activities || undefined)
           if (!activities) {
-            console.log("upload cancelled")
             alerter.tellKooptian("CSV upload cancelled.", "info", 2500)
           }
         }}
