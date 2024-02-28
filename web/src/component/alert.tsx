@@ -32,15 +32,16 @@ const AlertPopUp: React.FunctionComponent<{ alert: Alert }> = ({ alert }) => {
 
   const handleClose = () => {
     setOpen(false)
-    alerter.clearAlert(alert)
+    setTimeout(() => alerter.clearAlert(alert), 350)
   }
 
   return (
     <Snackbar
       className={classes.snackbar}
       open={open}
-      autoHideDuration={10000}
+      autoHideDuration={alert.timeout || 10_000}
       onClose={handleClose}
+      transitionDuration={300}
     >
       <div>
         <AlertBox color={alert.severity === "info" ? "info" : "error"}>

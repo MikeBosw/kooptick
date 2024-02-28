@@ -9,7 +9,7 @@ import {
   RealtyBoolExp,
 } from "../../generated/graphql"
 import Client from "../../entity/client"
-import Realty from "../../entity/realty"
+import Realty, { RealtyLite } from "../../entity/realty"
 import Booking from "../../entity/booking"
 import Kooptian from "../../entity/kooptian"
 import { clientFromKtg } from "./transform/client-transform"
@@ -42,6 +42,7 @@ const INIT_REALTIES_ONLY = gql`
   query InitRealtiesOnly($username: String!, $where: realty_bool_exp = {}) {
     realty(where: { _and: [{ kooptian: { username: { _eq: $username } } }, $where] }) {
       ...RealtyParts
+      client_id
     }
   }
 `
@@ -300,8 +301,8 @@ export type KooptianRealties = {
   readonly realties: ReadonlyArray<RealtyBookings & { client?: Client }>
 }
 
-const mapToRealtiesLite = (data: InitRealtiesOnlyQuery): readonly Realty[] => {
-  return (data?.realty || []).map((r) => realtyFromKtg(r))
+const mapToRealtiesLite = (data: InitRealtiesOnlyQuery): readonly RealtyLite[] => {
+  return (data?.realty || []).map((r) => ({ ...realtyFromKtg(r), clientId: r.client_id }))
 }
 
 const mapToRealties = (
@@ -408,13 +409,13 @@ export const useRealtyStream = (
 export const useRealtyLiteQuery = (
   iUnderstandThisIs: "NOT_FOR_INVOICES" | "AN_EXCEPTION_TO_THE_INVOICES_RULE",
   where: RealtyBoolExp = {}
-): KtgResult<readonly Realty[]> => {
+): KtgResult<readonly RealtyLite[]> => {
   if (iUnderstandThisIs === "NOT_FOR_INVOICES") {
     if (Env.browser && window.location.pathname.indexOf("invoice") >= 0) {
       console.warn("using realty stream on an invoice page;", iUnderstandThisIs)
     }
   }
-  return useOneQuery<InitRealtiesQuery, readonly Realty[], { where: RealtyBoolExp }>(
+  return useOneQuery<InitRealtiesQuery, readonly RealtyLite[], { where: RealtyBoolExp }>(
     "all_realties_lite",
     INIT_REALTIES_ONLY,
     { reify: mapToRealtiesLite },

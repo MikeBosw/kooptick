@@ -1,5 +1,5 @@
 import {
-  ActivityCsvPrep,
+  ActivityCsvHeadersProposal,
   inferColumnMeanings,
   lineToRow,
 } from "../src/lib/activity/bulk-activity-upload"
@@ -86,7 +86,7 @@ describe("inferColumnMeanings tests", () => {
   if (resultMaybe.reason !== undefined) {
     throw new Error("failed to infer column meanings: " + resultMaybe.reason)
   }
-  const result: ActivityCsvPrep = resultMaybe
+  const result: ActivityCsvHeadersProposal = resultMaybe
   it("should have loaded realties.json from within same dir as this test", () => {
     expect(realties.length).toBeGreaterThan(0)
   })
@@ -97,9 +97,9 @@ describe("inferColumnMeanings tests", () => {
     expect(activity.length).toBeGreaterThan(1)
   })
   it("should have expected address column", () => {
-    expect(result.likelyPropertyNameHeader?.name).toEqual("Category")
+    expect(result.likelyRealtyNameHeader?.name).toEqual("Category")
   })
   it("should have expected cost column", () => {
-    expect(result.likelyCostHeader?.name).toEqual("Amount")
+    expect(result.likelyAmountHeader?.name).toEqual("Amount")
   })
 })

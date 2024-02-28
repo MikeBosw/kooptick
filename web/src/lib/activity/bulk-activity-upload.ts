@@ -1,19 +1,34 @@
 import InvoiceStub from "../../entity/invoice-stub"
-import Realty from "../../entity/realty"
+import Realty, { RealtyLite } from "../../entity/realty"
+import { dollarStringToCents } from "../money/money"
 
 export type Reject = { reason: string }
 
 export type Result<T> = (T & { reason?: undefined }) | Reject
 
-interface ActivityCsvHeaders {
+export interface ActivityCsvHeadersProposal {
   readonly headers: readonly string[]
-  readonly likelyCostHeader: CsvHeader | undefined
-  readonly likelyPropertyAddressHeader: CsvHeader | undefined
-  readonly likelyPropertyNameHeader: CsvHeader | undefined
-  readonly likelyDescriptionHeader: CsvHeader | undefined
+  readonly likelyAmountHeader: CsvHeader | undefined
+  readonly likelyRealtyAddressHeader: CsvHeader | undefined
+  readonly likelyRealtyNameHeader: CsvHeader | undefined
+  readonly likelyNoteHeader: CsvHeader | undefined
+  readonly rows: CsvRows
 }
 
-export type ActivityCsvPrep = ActivityCsvHeaders
+export interface ActivityCsvHeaders {
+  readonly headers: readonly string[]
+  readonly amountHeader: CsvHeader
+  readonly realtyHeader1: CsvHeader
+  readonly realtyHeader2: CsvHeader | undefined
+  readonly noteHeader: CsvHeader
+}
+
+export interface ActivityFromCsv {
+  readonly amount: number
+  readonly note: string
+  readonly realtyId: string
+  readonly invoiceId: string
+}
 
 interface CsvHeader {
   readonly name: string
@@ -50,11 +65,12 @@ const increment = <T>(map: Map<T, number>, index: T): void => {
   map.set(index, (map.get(index) || 0) + 1)
 }
 
+type CsvRows = readonly (readonly string[])[]
 export const inferColumnMeanings = (
   headers: readonly string[],
-  rows: readonly (readonly string[])[],
+  rows: CsvRows,
   realties: readonly Realty[]
-): Result<ActivityCsvPrep> => {
+): Result<ActivityCsvHeadersProposal> => {
   const headersLower = new Map<string, CsvHeader>()
   const duplicates = new Set<string>()
   for (let i = 0; i < headers.length; i++) {
@@ -137,35 +153,55 @@ export const inferColumnMeanings = (
     }
     return { name: headers[index], index: index }
   }
-  let likelyCostHeader: CsvHeader | undefined
+  let likelyAmountHeader: CsvHeader | undefined
   if (bestDollarHits.length > 0) {
-    likelyCostHeader = toHeader(bestDollarHits[0][0])
+    likelyAmountHeader = toHeader(bestDollarHits[0][0])
   } else {
     if (bestOtherNumericHits.length === 0) {
-      likelyCostHeader = undefined
+      likelyAmountHeader = undefined
     } else {
-      likelyCostHeader = toHeader(bestOtherNumericHits[0][0])
+      likelyAmountHeader = toHeader(bestOtherNumericHits[0][0])
     }
   }
-  const likelyPropertyAddressHeader = toHeader(
+  const likelyRealtyAddressHeader = toHeader(
     bestAddressHits.length > 0 ? bestAddressHits[0][0] : undefined
   )
-  const likelyPropertyNameHeader = toHeader(
-    bestNameHits.length > 0 ? bestNameHits[0][0] : undefined
-  )
-  let likelyDescriptionHeader: CsvHeader | undefined
-  for (const word in ["description", "notes", "note", "summary", "detail", "details"]) {
-    if (headersLower.has(word)) {
-      likelyDescriptionHeader = headersLower.get(word)
+  const likelyRealtyNameHeader = toHeader(bestNameHits.length > 0 ? bestNameHits[0][0] : undefined)
+  let likelyNoteHeader: CsvHeader | undefined
+  for (const word in [
+    "description",
+    "notes",
+    "note",
+    "summary",
+    "detail",
+    "details",
+    "comment",
+    "comments",
+    "reason",
+    "expense",
+    "name",
+    "item",
+  ]) {
+    const header = headersLower.get(word)
+    if (
+      !!header &&
+      !addressHitByCol.has(header.index) &&
+      !nameHitByCol.has(header.index) &&
+      !dollarHitByCol.has(header.index) &&
+      !negativeDollarHitByCol.has(header.index) &&
+      !nonDollarHitByCol.has(header.index)
+    ) {
+      likelyNoteHeader = header
       break
     }
   }
   return {
     headers,
-    likelyCostHeader,
-    likelyPropertyAddressHeader,
-    likelyPropertyNameHeader,
-    likelyDescriptionHeader,
+    likelyAmountHeader,
+    likelyRealtyAddressHeader,
+    likelyRealtyNameHeader,
+    likelyNoteHeader,
+    rows,
   }
 }
 
@@ -209,10 +245,9 @@ export const lineToRow = (line: string): Result<{ row: string[] }> => {
 }
 
 export const prepareActivityUpload = async (
-  invoices: readonly InvoiceStub[],
-  realties: readonly Realty[],
+  realties: readonly RealtyLite[],
   text: string
-): Promise<Result<ActivityCsvPrep>> => {
+): Promise<Result<ActivityCsvHeadersProposal>> => {
   const lines = text.split("\n")
   if (lines.length === 0) {
     return { reason: "Empty file." }
@@ -233,5 +268,117 @@ export const prepareActivityUpload = async (
     return parsed
   }
   const rows = parsed.rows
-  return inferColumnMeanings(headers, rows, realties)
+  const meaningsMaybe = inferColumnMeanings(headers, rows, realties)
+  if (meaningsMaybe.reason !== undefined) {
+    return meaningsMaybe
+  }
+  return { ...meaningsMaybe, rows }
+}
+
+function parseAmountCents(amount: string): number | undefined {
+  if (amount.trim() === "") {
+    return undefined
+  }
+  if (amount.indexOf("$") >= 0) {
+    const sign = amount.indexOf("-") >= 0 ? -1 : 1
+    return sign * dollarStringToCents(amount.replace("$", "").replace("-", ""))
+  }
+  if (amount.indexOf(".") >= 0) {
+    const sign = amount.indexOf("-") >= 0 ? -1 : 1
+    return sign * dollarStringToCents(amount.replace("-", ""))
+  }
+  const parsed = parseFloat(amount)
+  if (isNaN(parsed)) {
+    return undefined
+  }
+  return Math.round(parsed * 100)
+}
+
+const UNSPECIFIED = "<unspecified>"
+
+function getClientRealtyKey(invoice: InvoiceStub): { realtyId: string; clientId: string } {
+  const clientId = invoice.client.id
+  const realtyId = invoice.realtyId || UNSPECIFIED
+  return { realtyId, clientId }
+}
+
+type PartialActivity = Partial<ActivityFromCsv> & { cells: readonly string[]; row: number }
+
+type ActivitiesFromCsv = {
+  activityByInvoice: ReadonlyMap<InvoiceStub, ActivityFromCsv[]>
+  activitiesIncomplete: ReadonlyMap<number, PartialActivity>
+}
+
+export const applyActivityUpload = (
+  headers: ActivityCsvHeaders & { rows: CsvRows },
+  invoices: readonly InvoiceStub[],
+  realties: readonly RealtyLite[]
+): ActivitiesFromCsv => {
+  const invoiceByClientAndRealtyId = new Map<string, InvoiceStub[]>()
+  for (const invoice of invoices) {
+    const key = getClientRealtyKey(invoice)
+    const invoicesForKey = invoiceByClientAndRealtyId.get(JSON.stringify(key)) || []
+    invoicesForKey.push(invoice)
+    invoiceByClientAndRealtyId.set(JSON.stringify(key), invoicesForKey)
+  }
+  const activityByInvoice = new Map<InvoiceStub, ActivityFromCsv[]>()
+  const activitiesIncomplete = new Map<number, PartialActivity>()
+  {
+    const rows = headers.rows
+    const realtyByName = new Map(realties.map((r) => [r.name.trim().toLowerCase(), r]))
+    const realtyByAddr = new Map(realties.map((r) => [r.address.concise.trim().toLowerCase(), r]))
+    const amountHeader = headers.amountHeader
+    const realtyHeader1 = headers.realtyHeader1
+    const realtyHeader2 = headers.realtyHeader2
+    const noteHeader = headers.noteHeader
+    for (let i = 0; i < rows.length; i++) {
+      const row = rows[i]
+      const rowIndex = i + 1 // count the header
+      const realtyLabel1 = row[realtyHeader1.index].trim().toLowerCase()
+      const realtyLabel2 = realtyHeader2 && row[realtyHeader2.index].trim().toLowerCase()
+      const realty =
+        realtyByName.get(realtyLabel1) ||
+        realtyByAddr.get(realtyLabel1) ||
+        (realtyLabel2 && (realtyByName.get(realtyLabel2) || realtyByAddr.get(realtyLabel2))) ||
+        undefined
+      const realtyId = realty && realty.id
+      const amount = parseAmountCents(row[amountHeader.index])
+      const note = row[noteHeader.index].trim() || undefined
+      let invoice: InvoiceStub | undefined = undefined
+      if (realty) {
+        const clientId = realty.clientId
+        const invoiceForClient = invoiceByClientAndRealtyId.get(
+          JSON.stringify({ realtyId: UNSPECIFIED, clientId })
+        )
+        const invoiceForRealty = invoiceByClientAndRealtyId.get(
+          JSON.stringify({ realtyId, clientId })
+        )
+        const invoices = invoiceForRealty || invoiceForClient
+        if (invoices?.length === 1) {
+          invoice = invoices[0]
+        }
+      }
+      // a blank note, missing invoice, or blank realty id is an error; a zero amount is maybe also weird
+      if (!amount || !realty || !invoice || !realtyId || !note) {
+        activitiesIncomplete.set(rowIndex, {
+          realtyId,
+          amount,
+          note,
+          cells: row,
+          row: rowIndex,
+        })
+        continue
+      }
+      const activity: ActivityFromCsv = {
+        amount,
+        note,
+        realtyId,
+        invoiceId: invoice.id,
+      }
+      const activities = activityByInvoice.get(invoice) || []
+      activities.push(activity)
+      activityByInvoice.set(invoice, activities)
+    }
+  }
+  return { activityByInvoice, activitiesIncomplete }
 }

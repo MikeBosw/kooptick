@@ -29994,6 +29994,7 @@ export type InitRealtiesOnlyQuery = {
   readonly __typename?: "query_root"
   readonly realty: ReadonlyArray<{
     readonly __typename?: "realty"
+    readonly client_id?: any | null
     readonly id: any
     readonly address: any
     readonly name: string
@@ -34982,6 +34983,7 @@ export const InitRealtiesOnlyDocument = gql`
   query InitRealtiesOnly($username: String!, $where: realty_bool_exp = {}) {
     realty(where: { _and: [{ kooptian: { username: { _eq: $username } } }, $where] }) {
       ...RealtyParts
+      client_id
     }
   }
   ${RealtyPartsFragmentDoc}

@@ -68,9 +68,14 @@ import { Env } from "../../../lib/env/env"
 import { useRouter } from "next/router"
 import { ifPlural } from "../../../lib/text/text"
 import { AUTH0_BYPASS } from "../../../lib/auth/auth-dev"
-import { prepareActivityUpload } from "../../../lib/activity/bulk-activity-upload"
+import {
+  ActivityCsvHeaders,
+  ActivityCsvHeadersProposal,
+  prepareActivityUpload,
+} from "../../../lib/activity/bulk-activity-upload"
 import { useRealtyLiteQuery } from "../../../lib/data/realty-ops"
 import { be } from "../../../lib/nulls"
+import { RealtyLite } from "../../../entity/realty"
 
 Arrays.extend()
 
@@ -505,6 +510,32 @@ const InvoiceActionBox: React.FunctionComponent = ({ children }) => {
   )
 }
 
+const CsvHeadersConfirmation: React.FC<{
+  invoices: readonly InvoiceStub[] | undefined
+  realties: readonly RealtyLite[] | undefined
+  proposal: ActivityCsvHeadersProposal | undefined
+  onConfirm: (headers: ActivityCsvHeaders) => void
+}> = ({ invoices, realties, proposal, onConfirm }) => {
+  if (!invoices || !realties || !proposal) {
+    return <span />
+  }
+  // TODO: show a dialog asking for confirmation that we identified the right columns to use
+  return <span />
+}
+
+const CsvImportConfirmation: React.FC<{
+  invoices: readonly InvoiceStub[] | undefined
+  realties: readonly RealtyLite[] | undefined
+  headers: ActivityCsvHeaders | undefined
+  onConfirm: () => void
+}> = ({ invoices, realties, headers, onConfirm }) => {
+  if (!invoices || !realties || !headers) {
+    return <span />
+  }
+  // TODO: apply the import to existing non-archived invoices
+  return <span />
+}
+
 const CsvUploadButtonImpl: React.FC<{ invoices: ReadonlyArray<InvoiceStub> | undefined }> = ({
   invoices: invoicesMaybe,
 }) => {
@@ -524,6 +555,8 @@ const CsvUploadButtonImpl: React.FC<{ invoices: ReadonlyArray<InvoiceStub> | und
         },
       })),
   })
+  const [proposal, setProposal] = useState<ActivityCsvHeadersProposal>()
+  const [headers, setHeaders] = useState<ActivityCsvHeaders>()
   useEffect(() => {
     if (!erroneous) {
       return
@@ -559,15 +592,23 @@ const CsvUploadButtonImpl: React.FC<{ invoices: ReadonlyArray<InvoiceStub> | und
         alerter.tellKooptian("The file is too large (> 512kb). Please upload a smaller CSV.")
         return
       }
-      alerter.tellKooptian("Processing bulk activity CSV...", "info")
+      alerter.tellKooptian("Processing bulk activity CSV...", "info", 2000)
       const text = await file.text()
-      const prepResult = await prepareActivityUpload(invoices, realties, text)
-      if (prepResult.reason) {
-        alerter.tellKooptian(prepResult.reason)
+      const headersMaybe = await prepareActivityUpload(realties, text)
+      if (headersMaybe.reason !== undefined) {
+        if (headersMaybe.reason.trim()) {
+          alerter.tellKooptian(headersMaybe.reason)
+        } else {
+          alerter.alertAdmin(
+            "prepareActivityUpload failed, but with an empty failure message; Kooptian will be confused",
+            "",
+            { fileName: file.name, fileSize: file.size, fileSnippet: text.substring(0, 1024) }
+          )
+          alerter.tellKooptian("Could not process this CSV. Please contact help@kooptick.com.")
+        }
         return
       }
-      // TODO: show a dialog asking for confirmation that we identified the right columns to use
-      // TODO: apply the import to existing non-archived invoices
+      setProposal(headersMaybe)
     } finally {
       // in case the Kooptian wants to re-upload the same file, clear the value so that the change event can re-fire
       e.target.value = ""
@@ -576,6 +617,21 @@ const CsvUploadButtonImpl: React.FC<{ invoices: ReadonlyArray<InvoiceStub> | und
 
   return (
     <span>
+      <CsvHeadersConfirmation
+        onConfirm={(headers) => {
+          setProposal(undefined)
+          setHeaders(headers)
+        }}
+        invoices={invoicesMaybe}
+        realties={data}
+        proposal={proposal}
+      />
+      <CsvImportConfirmation
+        onConfirm={() => setHeaders(undefined)}
+        invoices={invoicesMaybe}
+        realties={data}
+        headers={headers}
+      />
       <span style={{ display: "none" }}>
         <input
           accept="text/*"
