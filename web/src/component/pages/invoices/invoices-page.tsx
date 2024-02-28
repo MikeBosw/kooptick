@@ -70,12 +70,15 @@ import { ifPlural } from "../../../lib/text/text"
 import { AUTH0_BYPASS } from "../../../lib/auth/auth-dev"
 import {
   ActivityCsvHeaders,
+  ActivityCsvHeadersDraft,
   ActivityCsvHeadersProposal,
   prepareActivityUpload,
+  toHeadersDraft,
 } from "../../../lib/activity/bulk-activity-upload"
 import { useRealtyLiteQuery } from "../../../lib/data/realty-ops"
 import { be } from "../../../lib/nulls"
 import { RealtyLite } from "../../../entity/realty"
+import { ActivityCsvHeadersForm } from "../../activity-bulk-upload/activity-csv-header-form"
 
 Arrays.extend()
 
@@ -514,13 +517,40 @@ const CsvHeadersConfirmation: React.FC<{
   invoices: readonly InvoiceStub[] | undefined
   realties: readonly RealtyLite[] | undefined
   proposal: ActivityCsvHeadersProposal | undefined
-  onConfirm: (headers: ActivityCsvHeaders) => void
+  onConfirm: (headers: ActivityCsvHeaders | false) => void
 }> = ({ invoices, realties, proposal, onConfirm }) => {
+  const [draft, setDraft] = useState<ActivityCsvHeadersDraft>()
+  const onConfirmDialog = useCallback(() => {
+    const realtyHeader1 = draft?.realtyHeader1
+    const amountHeader = draft?.amountHeader
+    const noteHeader = draft?.noteHeader
+    if (draft === undefined || !realtyHeader1 || !amountHeader || !noteHeader) {
+      onConfirm(false)
+      return
+    }
+    onConfirm({ ...draft, realtyHeader1, amountHeader, noteHeader, realtyHeader2: undefined })
+  }, [draft, onConfirm])
+  const onCancel = useCallback(() => onConfirm(false), [onConfirm])
+  const problem = !draft?.noteHeader || (!draft?.amountHeader && !draft?.realtyHeader1)
   if (!invoices || !realties || !proposal) {
     return <span />
   }
-  // TODO: show a dialog asking for confirmation that we identified the right columns to use
-  return <span />
+  return (
+    <Confirm
+      open={!!invoices && !!realties && !!proposal}
+      onConfirm={onConfirmDialog}
+      onCancel={onCancel}
+      canConfirm={!problem}
+      title={"Verify CSV columns"}
+      footer={problem ? "Specify all columns to continue." : ""}
+    >
+      <Gv>
+        {proposal && (
+          <ActivityCsvHeadersForm draft={draft || toHeadersDraft(proposal)} onChange={setDraft} />
+        )}
+      </Gv>
+    </Confirm>
+  )
 }
 
 const CsvImportConfirmation: React.FC<{
@@ -620,7 +650,7 @@ const CsvUploadButtonImpl: React.FC<{ invoices: ReadonlyArray<InvoiceStub> | und
       <CsvHeadersConfirmation
         onConfirm={(headers) => {
           setProposal(undefined)
-          setHeaders(headers)
+          setHeaders(headers || undefined)
         }}
         invoices={invoicesMaybe}
         realties={data}

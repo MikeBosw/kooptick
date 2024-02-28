@@ -21,6 +21,7 @@ export interface ActivityCsvHeaders {
   readonly realtyHeader1: CsvHeader
   readonly realtyHeader2: CsvHeader | undefined
   readonly noteHeader: CsvHeader
+  readonly rows: CsvRows
 }
 
 export interface ActivityFromCsv {
@@ -30,9 +31,23 @@ export interface ActivityFromCsv {
   readonly invoiceId: string
 }
 
-interface CsvHeader {
+export interface CsvHeader {
   readonly name: string
   readonly index: number
+}
+
+export type ActivityCsvHeadersDraft = Partial<ActivityCsvHeaders> &
+  Pick<ActivityCsvHeaders, "headers" | "rows">
+
+export function toHeadersDraft(proposal: ActivityCsvHeadersProposal): ActivityCsvHeadersDraft {
+  return {
+    headers: proposal.headers,
+    rows: proposal.rows,
+    realtyHeader1: proposal.likelyRealtyNameHeader || proposal.likelyRealtyAddressHeader,
+    realtyHeader2: proposal.likelyRealtyNameHeader ? proposal.likelyRealtyAddressHeader : undefined,
+    amountHeader: proposal.likelyAmountHeader,
+    noteHeader: proposal.likelyNoteHeader,
+  }
 }
 
 interface RowsResult {
@@ -181,6 +196,7 @@ export const inferColumnMeanings = (
     "expense",
     "name",
     "item",
+    "label",
   ]) {
     const header = headersLower.get(word)
     if (
