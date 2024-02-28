@@ -1,0 +1,106 @@
+import { FetchResult, gql } from "@apollo/client"
+import ActivityBase from "../../entity/activity-base"
+import { activityTemplateFromKtg } from "./transform/activity-transform"
+import {
+  InsertActivitiesMutation,
+  useInsertActivitiesMutation,
+  useUpsertInvoiceActivitiesMutation,
+} from "../../generated/graphql"
+
+const INSERT_ACTIVITIES = gql`
+  mutation InsertActivities($activities: [activity_insert_input!] = {}) {
+    insert_activity(
+      objects: $activities
+      on_conflict: { constraint: activity_pkey, update_columns: [] }
+    ) {
+      returning {
+        id
+        cost_cents
+        details
+        name
+      }
+    }
+  }
+`
+
+export const getOrDie = <T>(result: FetchResult<T>, whenAttemptingTo: string): NonNullable<T> => {
+  if (result.errors) {
+    if (result.errors.length > 1) {
+      console.error(`multiple errors when attempting to ${whenAttemptingTo}:`, result.errors)
+    }
+    throw result.errors[0]
+  }
+  if (!result.data) {
+    throw new Error(`no data when attempting to ${whenAttemptingTo}`)
+  }
+  return result.data
+}
+
+export type ActivityInput = Omit<ActivityBase, "kind" | "meta" | "blob" | "missing">
+
+export const useEnsureActivitiesCreated = (): ((
+  values: readonly ActivityInput[]
+) => Promise<readonly ActivityBase[]>) => {
+  const [update] = useInsertActivitiesMutation()
+  return async (activitiesFe) => {
+    const activities = activitiesFe.map((value) => {
+      const { name, details, costCents, id } = value
+      return {
+        name,
+        details,
+        cost_cents: costCents,
+        id,
+      }
+    })
+    const maybe: FetchResult<InsertActivitiesMutation> = await update({
+      mutation: INSERT_ACTIVITIES,
+      variables: { activities },
+    })
+    const result = getOrDie(maybe, "insert activities")
+    if (!result.insert_activity) {
+      throw new Error("no insertion result when attempting to insert activities")
+    }
+    return result.insert_activity.returning.map(activityTemplateFromKtg)
+  }
+}
+
+const UPSERT_INVOICE_ACTIVITIES = gql`
+  mutation UpsertInvoiceActivities($activities: [invoice_activity_insert_input!] = {}) {
+    insert_invoice_activity(
+      objects: $activities
+      on_conflict: {
+        constraint: invoice_activity_pkey
+        update_columns: [deleted_from_invoice, happened_ts, activity_id, activity_revision]
+      }
+    ) {
+      affected_rows
+    }
+  }
+`
+
+export type InvoiceActivityInput = { activityId: string; invoiceId: string; happenedTs: string }
+
+export const useUpsertInvoiceActivities = (
+  fromCsv: "FROM_CSV" | "NOT_FROM_CSV"
+): ((values: readonly InvoiceActivityInput[]) => Promise<number>) => {
+  const [update] = useUpsertInvoiceActivitiesMutation()
+  return async (activities) => {
+    const maybe = await update({
+      mutation: UPSERT_INVOICE_ACTIVITIES,
+      variables: {
+        activities: activities.map(({ activityId, invoiceId, happenedTs }) => ({
+          activity_id: activityId,
+          invoice_id: invoiceId,
+          happened_ts: happenedTs,
+          deleted_from_invoice: false,
+          from_csv_upload: fromCsv === "FROM_CSV",
+        })),
+      },
+    })
+    const result = getOrDie(maybe, "upsert invoice activities")
+    if (!result.insert_invoice_activity) {
+      throw new Error("no result when attempting to upsert invoice activities")
+    }
+    return result.insert_invoice_activity.affected_rows
+  }
+}

@@ -249,8 +249,8 @@ type UpdateVars<T> = { kooptian_id?: string; username?: string; value: T }
 export const useUpdate = <T, Update>(
   name: string,
   update: TypedDocumentNode<Update, UpdateVars<T>>,
-  optimisticResponse: (vars: UpdateVars<T>) => Update,
-  variablesToUse: { [k in keyof Omit<UpdateVars<T>, "value">]: boolean }
+  optimisticResponse: ((vars: UpdateVars<T>) => Update) | undefined,
+  variablesToInject: { [k in keyof Omit<UpdateVars<T>, "value">]: boolean }
 ): ((value: T) => Promise<T>) => {
   const { kooptian } = useAuth()
   const [doUpdate] = useMutation<Update, UpdateVars<T>>(update, {
@@ -261,10 +261,10 @@ export const useUpdate = <T, Update>(
       throw new Error(`non-logged-in Kooptian was somehow invited to update a ${name}`)
     }
     const variables: UpdateVars<T> = { value }
-    if (!variablesToUse || variablesToUse?.kooptian_id) {
+    if (!variablesToInject || variablesToInject?.kooptian_id) {
       variables.kooptian_id = kooptian.id
     }
-    if (!variablesToUse || variablesToUse?.username) {
+    if (!variablesToInject || variablesToInject?.username) {
       variables.username = kooptian.username
     }
     const { errors } = await doUpdate({ variables })

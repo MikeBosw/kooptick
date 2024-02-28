@@ -6,7 +6,7 @@ import Confirm from "../confirm/confirm"
 import Gv from "../grid/gv"
 import { ActivityCsvRowsForm } from "./activity-csv-rows-form"
 
-export const CsvImportConfirmation: React.FC<{
+export const ReviewCsvPlan: React.FC<{
   invoices: readonly InvoiceStub[] | undefined
   realties: readonly RealtyLite[] | undefined
   activities: ActivitiesFromCsv | undefined

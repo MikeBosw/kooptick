@@ -1,6 +1,8 @@
 import InvoiceStub from "../../entity/invoice-stub"
 import Realty, { RealtyLite } from "../../entity/realty"
 import { dollarStringToCents } from "../money/money"
+import { AUTH0_BYPASS } from "../auth/auth-dev"
+import moment, { Moment } from "moment/moment"
 
 export type Reject = { reason: string }
 
@@ -12,8 +14,16 @@ export interface ActivityCsvHeadersProposal {
   readonly likelyRealtyAddressHeader: CsvHeader | undefined
   readonly likelyRealtyNameHeader: CsvHeader | undefined
   readonly likelyNoteHeader: CsvHeader | undefined
+  readonly likelyDateHeader: CsvHeader | undefined
   readonly rows: CsvRows
 }
+
+export const MANDATORY_ACTIVITY_HEADERS: readonly (keyof ActivityCsvHeadersDraft)[] = [
+  "dateHeader",
+  "amountHeader",
+  "noteHeader",
+  "realtyHeader1",
+]
 
 export interface ActivityCsvHeaders {
   readonly headers: readonly string[]
@@ -21,12 +31,14 @@ export interface ActivityCsvHeaders {
   readonly realtyHeader1: CsvHeader
   readonly realtyHeader2: CsvHeader | undefined
   readonly noteHeader: CsvHeader
+  readonly dateHeader: CsvHeader
   readonly rows: CsvRows
 }
 
 export interface ActivityFromCsv {
   readonly amount: number
   readonly note: string
+  readonly when: Moment
   readonly realtyId: string
   readonly invoiceId: string
   readonly row: number
@@ -38,7 +50,9 @@ export interface CsvHeader {
   readonly index: number
 }
 
-export type ActivityCsvHeadersDraft = Partial<ActivityCsvHeaders> &
+type FieldsCanBeUndefined<T> = { [K in keyof T]: T[K] | undefined }
+
+export type ActivityCsvHeadersDraft = FieldsCanBeUndefined<ActivityCsvHeaders> &
   Pick<ActivityCsvHeaders, "headers" | "rows">
 
 export function toHeadersDraft(proposal: ActivityCsvHeadersProposal): ActivityCsvHeadersDraft {
@@ -49,6 +63,7 @@ export function toHeadersDraft(proposal: ActivityCsvHeadersProposal): ActivityCs
     realtyHeader2: proposal.likelyRealtyNameHeader ? proposal.likelyRealtyAddressHeader : undefined,
     amountHeader: proposal.likelyAmountHeader,
     noteHeader: proposal.likelyNoteHeader,
+    dateHeader: proposal.likelyDateHeader,
   }
 }
 
@@ -83,6 +98,7 @@ const increment = <T>(map: Map<T, number>, index: T): void => {
 }
 
 type CsvRows = readonly (readonly string[])[]
+
 export const inferColumnMeanings = (
   headers: readonly string[],
   rows: CsvRows,
@@ -110,16 +126,28 @@ export const inferColumnMeanings = (
   const dollarHitByCol = new Map<number, number>()
   const negativeDollarHitByCol = new Map<number, number>()
   const nonDollarHitByCol = new Map<number, number>()
+  const dateHitByCol = new Map<number, number>()
   for (const realty of realties) {
     addresses.add(realty.address.concise.trim())
     names.add(realty.name.trim())
   }
   let warnings = 0
   for (const row of rows) {
+    let minDateFound: Moment | undefined = undefined
+    let bestDateCol: number | undefined = undefined
     for (let i = 0; i < row.length; i++) {
       const cell = row[i]
       if (!cell) {
         continue
+      }
+      if (cell.match(/\d{4}-\d{2}-\d{2}/)) {
+        const when: Moment = moment(cell)
+        if (when.isValid()) {
+          if (minDateFound === undefined || when.isBefore(minDateFound)) {
+            minDateFound = when
+            bestDateCol = i
+          }
+        }
       }
       if (addresses.has(cell)) {
         increment(addressHitByCol, i)
@@ -154,6 +182,9 @@ export const inferColumnMeanings = (
         increment(nonDollarHitByCol, i)
       }
     }
+    if (bestDateCol !== undefined) {
+      dateHitByCol.set(bestDateCol, (dateHitByCol.get(bestDateCol) || 0) + 1)
+    }
   }
   const bestDollarHits = Array.from(dollarHitByCol.entries()).sort(
     (a, b) =>
@@ -164,6 +195,7 @@ export const inferColumnMeanings = (
   const bestOtherNumericHits = Array.from(nonDollarHitByCol.entries()).sort((a, b) => b[1] - a[1])
   const bestAddressHits = Array.from(addressHitByCol.entries()).sort((a, b) => b[1] - a[1])
   const bestNameHits = Array.from(nameHitByCol.entries()).sort((a, b) => b[1] - a[1])
+  const bestDateHits = Array.from(dateHitByCol.entries()).sort((a, b) => b[1] - a[1])
   const toHeader = (index: number | undefined): CsvHeader | undefined => {
     if (index === undefined) {
       return undefined
@@ -184,6 +216,7 @@ export const inferColumnMeanings = (
     bestAddressHits.length > 0 ? bestAddressHits[0][0] : undefined
   )
   const likelyRealtyNameHeader = toHeader(bestNameHits.length > 0 ? bestNameHits[0][0] : undefined)
+  const likelyDateHeader = toHeader(bestDateHits.length > 0 ? bestDateHits[0][0] : undefined)
   let likelyNoteHeader: CsvHeader | undefined
   let likelyNoteHeaderCount = -1
   for (const word of [
@@ -212,7 +245,7 @@ export const inferColumnMeanings = (
     ) {
       const populated = rows.map((r) => r[header.index]).filter((s) => !!s && s.length > 3).length
       if (populated > likelyNoteHeaderCount) {
-        if (!populated) {
+        if (!populated && !!AUTH0_BYPASS) {
           console.log("found candidate for note header, but column is empty:", { header })
         }
         likelyNoteHeader = header
@@ -220,15 +253,22 @@ export const inferColumnMeanings = (
       }
     }
   }
-  if (!likelyNoteHeader) {
-    console.log("note header not found in:", { headersLower })
+  if (AUTH0_BYPASS) {
+    if (!likelyNoteHeader) {
+      console.log("note/desc header not found in:", { headersLower })
+    }
+    if (!likelyDateHeader) {
+      console.log("date header not found in:", { headersLower })
+    }
   }
+
   return {
     headers,
     likelyAmountHeader,
     likelyRealtyAddressHeader,
     likelyRealtyNameHeader,
     likelyNoteHeader,
+    likelyDateHeader,
     rows,
   }
 }
@@ -371,6 +411,7 @@ export const prepareActivityUpload = (
     const realtyHeader1 = headers.realtyHeader1
     const realtyHeader2 = headers.realtyHeader2
     const noteHeader = headers.noteHeader
+    const dateHeader = headers.dateHeader
     for (let i = 0; i < rows.length; i++) {
       const row = rows[i]
       const rowIndex = i + 1 // count the header
@@ -385,6 +426,7 @@ export const prepareActivityUpload = (
       const realtyId = realty && realty.id
       const amount = parseAmountCents(row[amountHeader.index])
       const note = row[noteHeader.index].trim() || undefined
+      const when = row[dateHeader.index] && moment(row[dateHeader.index])
       let invoice: InvoiceStub | undefined = undefined
       if (realty) {
         const clientId = realty.clientId
@@ -400,7 +442,7 @@ export const prepareActivityUpload = (
         }
       }
       // a blank note, missing invoice, or blank realty id is an error; a zero amount is maybe also weird
-      if (!amount || !realty || !invoice || !realtyId || !note) {
+      if (!amount || !realty || !invoice || !realtyId || !note || !when) {
         activitiesIncomplete.set(rowIndex, {
           realtyId,
           amount,
@@ -413,6 +455,7 @@ export const prepareActivityUpload = (
       const activity: ActivityFromCsv = {
         amount,
         note,
+        when,
         realtyId,
         invoiceId: invoice.id,
         cells: row,
@@ -427,6 +470,7 @@ export const prepareActivityUpload = (
   // TODO: detect duplicates
   return {
     headers: {
+      dateHeader: headers.dateHeader,
       noteHeader: headers.noteHeader,
       amountHeader: headers.amountHeader,
       realtyHeader1: headers.realtyHeader1,

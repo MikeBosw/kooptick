@@ -5,6 +5,7 @@ import {
   ActivitiesFromCsv,
   ActivityCsvHeadersDraft,
   ActivityCsvHeadersProposal,
+  MANDATORY_ACTIVITY_HEADERS,
   prepareActivityUpload,
   toHeadersDraft,
 } from "../../lib/activity/bulk-activity-upload"
@@ -12,11 +13,11 @@ import Confirm from "../confirm/confirm"
 import Gv from "../grid/gv"
 import { ActivityCsvHeadersForm } from "./activity-csv-headers-form"
 
-function isMissingSomething(draft: ActivityCsvHeadersDraft) {
-  return !draft.noteHeader || !draft.amountHeader || !draft.realtyHeader1
+function isMissingSomething(draft: ActivityCsvHeadersDraft): boolean {
+  return !!MANDATORY_ACTIVITY_HEADERS.find((h) => !draft[h])
 }
 
-export const CsvHeadersConfirmation: React.FC<{
+export const ReviewCsvHeaders: React.FC<{
   invoices: readonly InvoiceStub[] | undefined
   realties: readonly RealtyLite[] | undefined
   proposal: ActivityCsvHeadersProposal | undefined
@@ -29,11 +30,13 @@ export const CsvHeadersConfirmation: React.FC<{
     const realtyHeader1 = draft?.realtyHeader1
     const amountHeader = draft?.amountHeader
     const noteHeader = draft?.noteHeader
+    const dateHeader = draft?.dateHeader
     if (
       draft === undefined ||
       !realtyHeader1 ||
       !amountHeader ||
       !noteHeader ||
+      !dateHeader ||
       !invoices ||
       !realties ||
       problem
@@ -41,7 +44,14 @@ export const CsvHeadersConfirmation: React.FC<{
       onConfirm(false)
       return
     }
-    const headers = { ...draft, realtyHeader1, amountHeader, noteHeader, realtyHeader2: undefined }
+    const headers = {
+      ...draft,
+      realtyHeader1,
+      amountHeader,
+      noteHeader,
+      dateHeader,
+      realtyHeader2: undefined,
+    }
     const activities = prepareActivityUpload(headers, invoices, realties)
     setDraft(undefined)
     onConfirm(activities)

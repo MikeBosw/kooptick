@@ -10,7 +10,7 @@ import Gh from "../grid/gh"
 
 type CsvHeaderKind = keyof Pick<
   ActivityCsvHeaders,
-  "amountHeader" | "noteHeader" | "realtyHeader1" | "realtyHeader2"
+  "amountHeader" | "noteHeader" | "realtyHeader1" | "realtyHeader2" | "dateHeader"
 >
 
 export const ActivityCsvHeadersForm: React.FC<{
@@ -28,6 +28,9 @@ export const ActivityCsvHeadersForm: React.FC<{
   )
   return (
     <Gv>
+      <ActivityCsvHeaderField draft={draft} kind={"dateHeader"} setHeader={setHeader}>
+        Date
+      </ActivityCsvHeaderField>
       <ActivityCsvHeaderField draft={draft} kind={"amountHeader"} setHeader={setHeader}>
         Amount in dollars
       </ActivityCsvHeaderField>

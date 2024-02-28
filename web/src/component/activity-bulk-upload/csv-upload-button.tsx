@@ -9,9 +9,20 @@ import {
   ActivityCsvHeadersProposal,
   parseActivityUpload,
 } from "../../lib/activity/bulk-activity-upload"
-import { CsvHeadersConfirmation } from "./csv-headers-confirmation"
-import { CsvImportConfirmation } from "./csv-import-confirmation"
+import { ReviewCsvHeaders } from "./review-csv-headers"
+import { ReviewCsvPlan } from "./review-csv-plan"
 import ContainedTextButton from "../contained-text-button"
+import {
+  useEnsureActivitiesCreated,
+  useUpsertInvoiceActivities,
+} from "../../lib/data/invoice-activity-ops"
+import uuid4 from "../../lib/uuid4"
+import ActivityBase from "../../entity/activity-base"
+import { ReviewCsvProgress } from "./review-csv-progress"
+
+function getActivityBaseKey(a: Omit<ActivityBase, "meta" | "kind">) {
+  return JSON.stringify({ name: a.name, details: a.details, costCents: a.costCents })
+}
 
 const CsvUploadButtonImpl: React.FC<{ invoices: ReadonlyArray<InvoiceStub> | undefined }> = ({
   invoices: invoicesMaybe,
@@ -19,9 +30,14 @@ const CsvUploadButtonImpl: React.FC<{ invoices: ReadonlyArray<InvoiceStub> | und
   const { alerter } = useAlerts()
   const erroneous = invoicesMaybe?.find((invoice) => invoice.client.revision === undefined)
   // exception to the invoices rule because we are using the invoices' versioned client identifiers to do the lookup
-  const { data, loading, error } = useRealtyLiteQuery("AN_EXCEPTION_TO_THE_INVOICES_RULE", {})
+  const realtyBlob = useRealtyLiteQuery("AN_EXCEPTION_TO_THE_INVOICES_RULE", {})
   const [proposal, setProposal] = useState<ActivityCsvHeadersProposal>()
   const [activities, setActivities] = useState<ActivitiesFromCsv>()
+  const [progress, setProgress] = useState<"creating" | "linking" | "done" | { error: string }>()
+
+  const ensureActivitiesCreated = useEnsureActivitiesCreated()
+  const upsertInvoiceActivities = useUpsertInvoiceActivities("FROM_CSV")
+
   useEffect(() => {
     if (!erroneous) {
       return
@@ -32,6 +48,30 @@ const CsvUploadButtonImpl: React.FC<{ invoices: ReadonlyArray<InvoiceStub> | und
     )
   }, [erroneous])
 
+  const createActivities = async (activitiesFromCsv: ActivitiesFromCsv) => {
+    setProgress("creating")
+    const activitiesByInvoice = Array.from(activitiesFromCsv.activityByInvoice.entries()).map(
+      ([invoice, activities]) =>
+        activities.map((a) => ({
+          id: uuid4(),
+          costCents: a.amount,
+          details: "",
+          name: a.note,
+          when: a.when,
+          invoice: invoice,
+        }))
+    )
+    const activities = Array.from(activitiesByInvoice.values()).reduce((a, b) => a.concat(b), [])
+    const created = await ensureActivitiesCreated(activities)
+    const activityCreatedByKey = new Map(created.map((a) => [getActivityBaseKey(a), a]))
+    if (!activities.every((a) => activityCreatedByKey.has(getActivityBaseKey(a)))) {
+      throw new Error(
+        `not all activities were created: created=${created.length} requested=${activities.length}`
+      )
+    }
+    setProgress("linking")
+  }
+
   const onActivityCsvUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     try {
       const invoices = be(
@@ -39,7 +79,7 @@ const CsvUploadButtonImpl: React.FC<{ invoices: ReadonlyArray<InvoiceStub> | und
         "should have already verified that invoices were loaded; why is this button enabled?"
       )
       const realties = be(
-        data,
+        realtyBlob.data,
         "should have already verified that realties were loaded; why is this button enabled?"
       )
       if (invoices.length === 0) {
@@ -72,6 +112,7 @@ const CsvUploadButtonImpl: React.FC<{ invoices: ReadonlyArray<InvoiceStub> | und
         }
         return
       }
+      console.log({ headersMaybe })
       setProposal(headersMaybe)
     } finally {
       // in case the Kooptian wants to re-upload the same file, clear the value so that the change event can re-fire
@@ -81,7 +122,7 @@ const CsvUploadButtonImpl: React.FC<{ invoices: ReadonlyArray<InvoiceStub> | und
 
   return (
     <span>
-      <CsvHeadersConfirmation
+      <ReviewCsvHeaders
         onConfirm={(activities) => {
           setProposal(undefined)
           setActivities(activities || undefined)
@@ -90,20 +131,33 @@ const CsvUploadButtonImpl: React.FC<{ invoices: ReadonlyArray<InvoiceStub> | und
           }
         }}
         invoices={invoicesMaybe}
-        realties={data}
+        realties={realtyBlob.data}
         proposal={proposal}
       />
-      <CsvImportConfirmation
+      <ReviewCsvPlan
         onConfirm={(activities) => {
+          setActivities(undefined)
           if (!activities) {
             alerter.tellKooptian("CSV upload cancelled.", "warning", 2500)
+            return
           }
-          // TODO: create the activities
-          setActivities(undefined)
+          createActivities(activities)
+            .then(() => undefined)
+            .catch((reason) => {
+              alerter.alertAdmin("failed to bulk-upload activities from CSV", "", reason)
+              setProgress({
+                error: "Could not create activities. Please contact help@kooptick.com.",
+              })
+            })
         }}
         invoices={invoicesMaybe}
-        realties={data}
+        realties={realtyBlob.data}
         activities={activities}
+      />
+      <ReviewCsvProgress
+        activities={activities}
+        progress={progress}
+        abort={() => setProgress(undefined)}
       />
       <span style={{ display: "none" }}>
         <input
@@ -116,7 +170,7 @@ const CsvUploadButtonImpl: React.FC<{ invoices: ReadonlyArray<InvoiceStub> | und
       </span>
       <label htmlFor={"bulk-add-activities-button"}>
         <ContainedTextButton
-          disabled={invoicesMaybe === undefined || loading || !!error}
+          disabled={invoicesMaybe === undefined || realtyBlob.loading || !!realtyBlob.error}
           component={"span"}
         >
           Upload Activity CSV
