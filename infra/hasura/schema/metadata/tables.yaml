@@ -1291,15 +1291,16 @@
                 username:
                   _eq: X-Hasura-User-Id
         columns:
-          - id
-          - invoice_id
           - activity_id
           - activity_revision
           - deleted_from_invoice
-          - starting_at_invoice_revision
+          - from_csv_upload
           - happened_ts
+          - id
+          - invoice_id
           - realty_id
           - realty_revision
+          - starting_at_invoice_revision
   select_permissions:
     - role: kooptian
       permission:
@@ -1307,6 +1308,7 @@
           - activity_id
           - activity_revision
           - deleted_from_invoice
+          - from_csv_upload
           - happened_ts
           - id
           - invoice_id
@@ -1365,17 +1367,18 @@
     - role: kooptian
       permission:
         columns:
-          - revision
-          - revision_ts
-          - id
-          - invoice_id
           - activity_id
           - activity_revision
           - deleted_from_invoice
-          - starting_at_invoice_revision
+          - from_csv_upload
           - happened_ts
+          - id
+          - invoice_id
           - realty_id
           - realty_revision
+          - revision
+          - revision_ts
+          - starting_at_invoice_revision
         filter:
           invoice:
             client_latest:

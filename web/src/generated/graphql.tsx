@@ -9386,6 +9386,7 @@ export type InvoiceActivity = {
   readonly activity_id: Scalars["uuid"]
   readonly activity_revision: Scalars["Int"]
   readonly deleted_from_invoice: Scalars["Boolean"]
+  readonly from_csv_upload: Scalars["Boolean"]
   readonly happened_ts: Scalars["timestamptz"]
   readonly id: Scalars["uuid"]
   /** An object relationship */
@@ -9525,6 +9526,7 @@ export type InvoiceActivityBoolExp = {
   readonly activity_id?: InputMaybe<UuidComparisonExp>
   readonly activity_revision?: InputMaybe<IntComparisonExp>
   readonly deleted_from_invoice?: InputMaybe<BooleanComparisonExp>
+  readonly from_csv_upload?: InputMaybe<BooleanComparisonExp>
   readonly happened_ts?: InputMaybe<TimestamptzComparisonExp>
   readonly id?: InputMaybe<UuidComparisonExp>
   readonly invoice?: InputMaybe<InvoiceBoolExp>
@@ -9558,6 +9560,7 @@ export type InvoiceActivityInsertInput = {
   readonly activity_id?: InputMaybe<Scalars["uuid"]>
   readonly activity_revision?: InputMaybe<Scalars["Int"]>
   readonly deleted_from_invoice?: InputMaybe<Scalars["Boolean"]>
+  readonly from_csv_upload?: InputMaybe<Scalars["Boolean"]>
   readonly happened_ts?: InputMaybe<Scalars["timestamptz"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly invoice?: InputMaybe<InvoiceObjRelInsertInput>
@@ -9650,6 +9653,7 @@ export type InvoiceActivityOrderBy = {
   readonly activity_id?: InputMaybe<OrderBy>
   readonly activity_revision?: InputMaybe<OrderBy>
   readonly deleted_from_invoice?: InputMaybe<OrderBy>
+  readonly from_csv_upload?: InputMaybe<OrderBy>
   readonly happened_ts?: InputMaybe<OrderBy>
   readonly id?: InputMaybe<OrderBy>
   readonly invoice?: InputMaybe<InvoiceOrderBy>
@@ -9673,6 +9677,7 @@ export type InvoiceActivityRevision = {
   readonly activity_id: Scalars["uuid"]
   readonly activity_revision: Scalars["Int"]
   readonly deleted_from_invoice: Scalars["Boolean"]
+  readonly from_csv_upload: Scalars["Boolean"]
   readonly happened_ts: Scalars["timestamptz"]
   readonly id: Scalars["uuid"]
   /** An object relationship */
@@ -9792,6 +9797,7 @@ export type InvoiceActivityRevisionBoolExp = {
   readonly activity_id?: InputMaybe<UuidComparisonExp>
   readonly activity_revision?: InputMaybe<IntComparisonExp>
   readonly deleted_from_invoice?: InputMaybe<BooleanComparisonExp>
+  readonly from_csv_upload?: InputMaybe<BooleanComparisonExp>
   readonly happened_ts?: InputMaybe<TimestamptzComparisonExp>
   readonly id?: InputMaybe<UuidComparisonExp>
   readonly invoice?: InputMaybe<InvoiceBoolExp>
@@ -9824,6 +9830,7 @@ export type InvoiceActivityRevisionInsertInput = {
   readonly activity_id?: InputMaybe<Scalars["uuid"]>
   readonly activity_revision?: InputMaybe<Scalars["Int"]>
   readonly deleted_from_invoice?: InputMaybe<Scalars["Boolean"]>
+  readonly from_csv_upload?: InputMaybe<Scalars["Boolean"]>
   readonly happened_ts?: InputMaybe<Scalars["timestamptz"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly invoice?: InputMaybe<InvoiceObjRelInsertInput>
@@ -9916,6 +9923,7 @@ export type InvoiceActivityRevisionOrderBy = {
   readonly activity_id?: InputMaybe<OrderBy>
   readonly activity_revision?: InputMaybe<OrderBy>
   readonly deleted_from_invoice?: InputMaybe<OrderBy>
+  readonly from_csv_upload?: InputMaybe<OrderBy>
   readonly happened_ts?: InputMaybe<OrderBy>
   readonly id?: InputMaybe<OrderBy>
   readonly invoice?: InputMaybe<InvoiceOrderBy>
@@ -9944,6 +9952,8 @@ export enum InvoiceActivityRevisionSelectColumn {
   /** column name */
   DeletedFromInvoice = "deleted_from_invoice",
   /** column name */
+  FromCsvUpload = "from_csv_upload",
+  /** column name */
   HappenedTs = "happened_ts",
   /** column name */
   Id = "id",
@@ -9965,12 +9975,16 @@ export enum InvoiceActivityRevisionSelectColumn {
 export enum InvoiceActivityRevisionSelectColumnInvoiceActivityRevisionAggregateBoolExpBoolAndArgumentsColumns {
   /** column name */
   DeletedFromInvoice = "deleted_from_invoice",
+  /** column name */
+  FromCsvUpload = "from_csv_upload",
 }
 
 /** select "invoice_activity_revision_aggregate_bool_exp_bool_or_arguments_columns" columns of table "invoice_activity_revision" */
 export enum InvoiceActivityRevisionSelectColumnInvoiceActivityRevisionAggregateBoolExpBoolOrArgumentsColumns {
   /** column name */
   DeletedFromInvoice = "deleted_from_invoice",
+  /** column name */
+  FromCsvUpload = "from_csv_upload",
 }
 
 /** input type for updating data in table "invoice_activity_revision" */
@@ -9978,6 +9992,7 @@ export type InvoiceActivityRevisionSetInput = {
   readonly activity_id?: InputMaybe<Scalars["uuid"]>
   readonly activity_revision?: InputMaybe<Scalars["Int"]>
   readonly deleted_from_invoice?: InputMaybe<Scalars["Boolean"]>
+  readonly from_csv_upload?: InputMaybe<Scalars["Boolean"]>
   readonly happened_ts?: InputMaybe<Scalars["timestamptz"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_id?: InputMaybe<Scalars["uuid"]>
@@ -10052,6 +10067,7 @@ export type InvoiceActivityRevisionStreamCursorValueInput = {
   readonly activity_id?: InputMaybe<Scalars["uuid"]>
   readonly activity_revision?: InputMaybe<Scalars["Int"]>
   readonly deleted_from_invoice?: InputMaybe<Scalars["Boolean"]>
+  readonly from_csv_upload?: InputMaybe<Scalars["Boolean"]>
   readonly happened_ts?: InputMaybe<Scalars["timestamptz"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_id?: InputMaybe<Scalars["uuid"]>
@@ -10087,6 +10103,8 @@ export enum InvoiceActivityRevisionUpdateColumn {
   ActivityRevision = "activity_revision",
   /** column name */
   DeletedFromInvoice = "deleted_from_invoice",
+  /** column name */
+  FromCsvUpload = "from_csv_upload",
   /** column name */
   HappenedTs = "happened_ts",
   /** column name */
@@ -10174,6 +10192,8 @@ export enum InvoiceActivitySelectColumn {
   /** column name */
   DeletedFromInvoice = "deleted_from_invoice",
   /** column name */
+  FromCsvUpload = "from_csv_upload",
+  /** column name */
   HappenedTs = "happened_ts",
   /** column name */
   Id = "id",
@@ -10191,12 +10211,16 @@ export enum InvoiceActivitySelectColumn {
 export enum InvoiceActivitySelectColumnInvoiceActivityAggregateBoolExpBoolAndArgumentsColumns {
   /** column name */
   DeletedFromInvoice = "deleted_from_invoice",
+  /** column name */
+  FromCsvUpload = "from_csv_upload",
 }
 
 /** select "invoice_activity_aggregate_bool_exp_bool_or_arguments_columns" columns of table "invoice_activity" */
 export enum InvoiceActivitySelectColumnInvoiceActivityAggregateBoolExpBoolOrArgumentsColumns {
   /** column name */
   DeletedFromInvoice = "deleted_from_invoice",
+  /** column name */
+  FromCsvUpload = "from_csv_upload",
 }
 
 /** input type for updating data in table "invoice_activity" */
@@ -10204,6 +10228,7 @@ export type InvoiceActivitySetInput = {
   readonly activity_id?: InputMaybe<Scalars["uuid"]>
   readonly activity_revision?: InputMaybe<Scalars["Int"]>
   readonly deleted_from_invoice?: InputMaybe<Scalars["Boolean"]>
+  readonly from_csv_upload?: InputMaybe<Scalars["Boolean"]>
   readonly happened_ts?: InputMaybe<Scalars["timestamptz"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_id?: InputMaybe<Scalars["uuid"]>
@@ -10270,6 +10295,7 @@ export type InvoiceActivityStreamCursorValueInput = {
   readonly activity_id?: InputMaybe<Scalars["uuid"]>
   readonly activity_revision?: InputMaybe<Scalars["Int"]>
   readonly deleted_from_invoice?: InputMaybe<Scalars["Boolean"]>
+  readonly from_csv_upload?: InputMaybe<Scalars["Boolean"]>
   readonly happened_ts?: InputMaybe<Scalars["timestamptz"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_id?: InputMaybe<Scalars["uuid"]>
@@ -10301,6 +10327,8 @@ export enum InvoiceActivityUpdateColumn {
   ActivityRevision = "activity_revision",
   /** column name */
   DeletedFromInvoice = "deleted_from_invoice",
+  /** column name */
+  FromCsvUpload = "from_csv_upload",
   /** column name */
   HappenedTs = "happened_ts",
   /** column name */
@@ -28909,6 +28937,36 @@ export type DeleteImportRefreshRequestMutation = {
   } | null
 }
 
+export type InsertActivitiesMutationVariables = Exact<{
+  activities?: InputMaybe<ReadonlyArray<ActivityInsertInput> | ActivityInsertInput>
+}>
+
+export type InsertActivitiesMutation = {
+  readonly __typename?: "mutation_root"
+  readonly insert_activity?: {
+    readonly __typename?: "activity_mutation_response"
+    readonly returning: ReadonlyArray<{
+      readonly __typename?: "activity"
+      readonly id: any
+      readonly cost_cents: number
+      readonly details: string
+      readonly name: string
+    }>
+  } | null
+}
+
+export type UpsertInvoiceActivitiesMutationVariables = Exact<{
+  activities?: InputMaybe<ReadonlyArray<InvoiceActivityInsertInput> | InvoiceActivityInsertInput>
+}>
+
+export type UpsertInvoiceActivitiesMutation = {
+  readonly __typename?: "mutation_root"
+  readonly insert_invoice_activity?: {
+    readonly __typename?: "invoice_activity_mutation_response"
+    readonly affected_rows: number
+  } | null
+}
+
 export type InitInvoiceEmailRequestCountQueryVariables = Exact<{
   username: Scalars["String"]
 }>
@@ -32643,6 +32701,117 @@ export type DeleteImportRefreshRequestMutationResult =
 export type DeleteImportRefreshRequestMutationOptions = Apollo.BaseMutationOptions<
   DeleteImportRefreshRequestMutation,
   DeleteImportRefreshRequestMutationVariables
+>
+export const InsertActivitiesDocument = gql`
+  mutation InsertActivities($activities: [activity_insert_input!] = {}) {
+    insert_activity(
+      objects: $activities
+      on_conflict: { constraint: activity_pkey, update_columns: [] }
+    ) {
+      returning {
+        id
+        cost_cents
+        details
+        name
+      }
+    }
+  }
+`
+export type InsertActivitiesMutationFn = Apollo.MutationFunction<
+  InsertActivitiesMutation,
+  InsertActivitiesMutationVariables
+>
+
+/**
+ * __useInsertActivitiesMutation__
+ *
+ * To run a mutation, you first call `useInsertActivitiesMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useInsertActivitiesMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [insertActivitiesMutation, { data, loading, error }] = useInsertActivitiesMutation({
+ *   variables: {
+ *      activities: // value for 'activities'
+ *   },
+ * });
+ */
+export function useInsertActivitiesMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    InsertActivitiesMutation,
+    InsertActivitiesMutationVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useMutation<InsertActivitiesMutation, InsertActivitiesMutationVariables>(
+    InsertActivitiesDocument,
+    options
+  )
+}
+export type InsertActivitiesMutationHookResult = ReturnType<typeof useInsertActivitiesMutation>
+export type InsertActivitiesMutationResult = Apollo.MutationResult<InsertActivitiesMutation>
+export type InsertActivitiesMutationOptions = Apollo.BaseMutationOptions<
+  InsertActivitiesMutation,
+  InsertActivitiesMutationVariables
+>
+export const UpsertInvoiceActivitiesDocument = gql`
+  mutation UpsertInvoiceActivities($activities: [invoice_activity_insert_input!] = {}) {
+    insert_invoice_activity(
+      objects: $activities
+      on_conflict: {
+        constraint: invoice_activity_pkey
+        update_columns: [deleted_from_invoice, happened_ts, activity_id, activity_revision]
+      }
+    ) {
+      affected_rows
+    }
+  }
+`
+export type UpsertInvoiceActivitiesMutationFn = Apollo.MutationFunction<
+  UpsertInvoiceActivitiesMutation,
+  UpsertInvoiceActivitiesMutationVariables
+>
+
+/**
+ * __useUpsertInvoiceActivitiesMutation__
+ *
+ * To run a mutation, you first call `useUpsertInvoiceActivitiesMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpsertInvoiceActivitiesMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [upsertInvoiceActivitiesMutation, { data, loading, error }] = useUpsertInvoiceActivitiesMutation({
+ *   variables: {
+ *      activities: // value for 'activities'
+ *   },
+ * });
+ */
+export function useUpsertInvoiceActivitiesMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    UpsertInvoiceActivitiesMutation,
+    UpsertInvoiceActivitiesMutationVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useMutation<
+    UpsertInvoiceActivitiesMutation,
+    UpsertInvoiceActivitiesMutationVariables
+  >(UpsertInvoiceActivitiesDocument, options)
+}
+export type UpsertInvoiceActivitiesMutationHookResult = ReturnType<
+  typeof useUpsertInvoiceActivitiesMutation
+>
+export type UpsertInvoiceActivitiesMutationResult =
+  Apollo.MutationResult<UpsertInvoiceActivitiesMutation>
+export type UpsertInvoiceActivitiesMutationOptions = Apollo.BaseMutationOptions<
+  UpsertInvoiceActivitiesMutation,
+  UpsertInvoiceActivitiesMutationVariables
 >
 export const InitInvoiceEmailRequestCountDocument = gql`
   query InitInvoiceEmailRequestCount($username: String!) {
