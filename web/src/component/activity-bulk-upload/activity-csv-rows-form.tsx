@@ -18,10 +18,7 @@ function toTableRow(
   invoice: InvoiceStub | undefined,
   headers: ActivityCsvHeadersLite
 ) {
-  let badRealty: string | undefined = undefined
-  if (activity.realtyId === undefined) {
-    badRealty = (activity as PartialActivity).cells[headers.realtyHeader1.index]
-  }
+  const realty = activity.cells[headers.realtyHeader1.index]
   return (
     <TableRow key={activity.row}>
       <TableCell>{activity.note || <Bad>No description</Bad>}</TableCell>
@@ -40,7 +37,7 @@ function toTableRow(
           console.log(activity)
         }}
       >
-        {activity.realtyId || <Bad>Unknown: {badRealty}</Bad>}
+        {activity.realtyId ? realty : <Bad>Unknown: {realty}</Bad>}
       </TableCell>
     </TableRow>
   )

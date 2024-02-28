@@ -30,6 +30,7 @@ export interface ActivityFromCsv {
   readonly realtyId: string
   readonly invoiceId: string
   readonly row: number
+  readonly cells: readonly string[]
 }
 
 export interface CsvHeader {
@@ -298,7 +299,7 @@ function getClientRealtyKey(invoice: InvoiceStub): { realtyId: string; clientId:
   return { realtyId, clientId }
 }
 
-export type PartialActivity = Partial<ActivityFromCsv> & { cells: readonly string[]; row: number }
+export type PartialActivity = Partial<ActivityFromCsv> & Pick<ActivityFromCsv, "row" | "cells">
 
 export type ActivityCsvHeadersLite = Omit<ActivityCsvHeaders, "rows" | "headers" | "realtyHeader2">
 
@@ -345,6 +346,9 @@ export type DuplicateInvoiceActivity = {
   activities: readonly ActivityFromCsv[]
 }
 
+const cleanRealtyLabel = (label: string): string =>
+  label.replaceAll(/( )+/g, " ").replaceAll(".", "").trim().toLowerCase()
+
 export const prepareActivityUpload = (
   headers: ActivityCsvHeaders & { rows: CsvRows },
   invoices: readonly InvoiceStub[],
@@ -361,8 +365,8 @@ export const prepareActivityUpload = (
   const activitiesIncomplete = new Map<number, PartialActivity>()
   {
     const rows = headers.rows
-    const realtyByName = new Map(realties.map((r) => [r.name.trim().toLowerCase(), r]))
-    const realtyByAddr = new Map(realties.map((r) => [r.address.concise.trim().toLowerCase(), r]))
+    const realtyByName = new Map(realties.map((r) => [cleanRealtyLabel(r.name), r]))
+    const realtyByAddr = new Map(realties.map((r) => [cleanRealtyLabel(r.address.concise), r]))
     const amountHeader = headers.amountHeader
     const realtyHeader1 = headers.realtyHeader1
     const realtyHeader2 = headers.realtyHeader2
@@ -370,8 +374,8 @@ export const prepareActivityUpload = (
     for (let i = 0; i < rows.length; i++) {
       const row = rows[i]
       const rowIndex = i + 1 // count the header
-      const realtyLabel1 = row[realtyHeader1.index].trim().toLowerCase()
-      const realtyLabel2 = realtyHeader2 && row[realtyHeader2.index].trim().toLowerCase()
+      const realtyLabel1 = cleanRealtyLabel(row[realtyHeader1.index])
+      const realtyLabel2 = realtyHeader2 && cleanRealtyLabel(row[realtyHeader2.index])
       const realty =
         realtyByName.get(realtyLabel1) ||
         realtyByAddr.get(realtyLabel1) ||
@@ -410,6 +414,7 @@ export const prepareActivityUpload = (
         note,
         realtyId,
         invoiceId: invoice.id,
+        cells: row,
         row: rowIndex,
       }
       const activities = activityByInvoice.get(invoice) || []

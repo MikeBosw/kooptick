@@ -18,20 +18,8 @@ const CsvUploadButtonImpl: React.FC<{ invoices: ReadonlyArray<InvoiceStub> | und
 }) => {
   const { alerter } = useAlerts()
   const erroneous = invoicesMaybe?.find((invoice) => invoice.client.revision === undefined)
-  // this is an exception because we are using the invoices' versioned client identifiers to look up the realties.
-  const { data, loading, error } = useRealtyLiteQuery("AN_EXCEPTION_TO_THE_INVOICES_RULE", {
-    _or: erroneous
-      ? []
-      : invoicesMaybe?.map((invoice) => ({
-        client_id: { _eq: invoice.client.id },
-        client_revision: {
-          _eq: be(
-            invoice.client.revision,
-            "should have already checked that client revision exists"
-          ),
-        },
-      })),
-  })
+  // exception to the invoices rule because we are using the invoices' versioned client identifiers to do the lookup
+  const { data, loading, error } = useRealtyLiteQuery("AN_EXCEPTION_TO_THE_INVOICES_RULE", {})
   const [proposal, setProposal] = useState<ActivityCsvHeadersProposal>()
   const [activities, setActivities] = useState<ActivitiesFromCsv>()
   useEffect(() => {
