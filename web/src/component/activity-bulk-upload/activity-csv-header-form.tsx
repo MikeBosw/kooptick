@@ -48,12 +48,13 @@ const ActivityCsvHeaderField: React.FC<{
   children: string
 }> = ({ draft, kind, setHeader, children }) => {
   const value = draft[kind]
-  console.log({ amountHeader: value })
+  const empty = { name: "", index: -1 }
   return (
     <Gh spread>
       <Typography>{children}:</Typography>
       <Autocomplete
         style={{ width: "200px" }}
+        isOptionEqualToValue={(a, b) => a?.index === b?.index}
         renderInput={(props) => {
           return (
             <TextField
@@ -65,11 +66,11 @@ const ActivityCsvHeaderField: React.FC<{
             />
           )
         }}
-        options={draft.headers.map((name, index) => ({ name, index }))}
-        value={value}
+        options={draft.headers.map((name, index) => ({ name, index })).concat(empty)}
+        value={value || empty}
         getOptionLabel={({ name }) => name}
         onChange={(_, value) => {
-          setHeader(value, kind)
+          setHeader(value?.index === empty.index ? null : value, kind)
         }}
       />
     </Gh>

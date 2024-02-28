@@ -69,9 +69,11 @@ import { useRouter } from "next/router"
 import { ifPlural } from "../../../lib/text/text"
 import { AUTH0_BYPASS } from "../../../lib/auth/auth-dev"
 import {
+  ActivitiesFromCsv,
   ActivityCsvHeaders,
   ActivityCsvHeadersDraft,
   ActivityCsvHeadersProposal,
+  parseActivityUpload,
   prepareActivityUpload,
   toHeadersDraft,
 } from "../../../lib/activity/bulk-activity-upload"
@@ -517,19 +519,28 @@ const CsvHeadersConfirmation: React.FC<{
   invoices: readonly InvoiceStub[] | undefined
   realties: readonly RealtyLite[] | undefined
   proposal: ActivityCsvHeadersProposal | undefined
-  onConfirm: (headers: ActivityCsvHeaders | false) => void
+  onConfirm: (activities: ActivitiesFromCsv | false) => void
 }> = ({ invoices, realties, proposal, onConfirm }) => {
   const [draft, setDraft] = useState<ActivityCsvHeadersDraft>()
   const onConfirmDialog = useCallback(() => {
     const realtyHeader1 = draft?.realtyHeader1
     const amountHeader = draft?.amountHeader
     const noteHeader = draft?.noteHeader
-    if (draft === undefined || !realtyHeader1 || !amountHeader || !noteHeader) {
+    if (
+      draft === undefined ||
+      !realtyHeader1 ||
+      !amountHeader ||
+      !noteHeader ||
+      !invoices ||
+      !realties
+    ) {
       onConfirm(false)
       return
     }
-    onConfirm({ ...draft, realtyHeader1, amountHeader, noteHeader, realtyHeader2: undefined })
-  }, [draft, onConfirm])
+    const headers = { ...draft, realtyHeader1, amountHeader, noteHeader, realtyHeader2: undefined }
+    const activities = prepareActivityUpload(headers, invoices, realties)
+    onConfirm(activities)
+  }, [draft, invoices, realties, onConfirm])
   const onCancel = useCallback(() => onConfirm(false), [onConfirm])
   const problem = !draft?.noteHeader || (!draft?.amountHeader && !draft?.realtyHeader1)
   if (!invoices || !realties || !proposal) {
@@ -556,10 +567,10 @@ const CsvHeadersConfirmation: React.FC<{
 const CsvImportConfirmation: React.FC<{
   invoices: readonly InvoiceStub[] | undefined
   realties: readonly RealtyLite[] | undefined
-  headers: ActivityCsvHeaders | undefined
+  activities: ActivitiesFromCsv | undefined
   onConfirm: () => void
-}> = ({ invoices, realties, headers, onConfirm }) => {
-  if (!invoices || !realties || !headers) {
+}> = ({ invoices, realties, activities, onConfirm }) => {
+  if (!invoices || !realties || !activities) {
     return <span />
   }
   // TODO: apply the import to existing non-archived invoices
@@ -586,7 +597,7 @@ const CsvUploadButtonImpl: React.FC<{ invoices: ReadonlyArray<InvoiceStub> | und
       })),
   })
   const [proposal, setProposal] = useState<ActivityCsvHeadersProposal>()
-  const [headers, setHeaders] = useState<ActivityCsvHeaders>()
+  const [activities, setActivities] = useState<ActivitiesFromCsv>()
   useEffect(() => {
     if (!erroneous) {
       return
@@ -624,7 +635,7 @@ const CsvUploadButtonImpl: React.FC<{ invoices: ReadonlyArray<InvoiceStub> | und
       }
       alerter.tellKooptian("Processing bulk activity CSV...", "info", 2000)
       const text = await file.text()
-      const headersMaybe = await prepareActivityUpload(realties, text)
+      const headersMaybe = await parseActivityUpload(realties, text)
       if (headersMaybe.reason !== undefined) {
         if (headersMaybe.reason.trim()) {
           alerter.tellKooptian(headersMaybe.reason)
@@ -648,19 +659,19 @@ const CsvUploadButtonImpl: React.FC<{ invoices: ReadonlyArray<InvoiceStub> | und
   return (
     <span>
       <CsvHeadersConfirmation
-        onConfirm={(headers) => {
+        onConfirm={(activities) => {
           setProposal(undefined)
-          setHeaders(headers || undefined)
+          setActivities(activities || undefined)
         }}
         invoices={invoicesMaybe}
         realties={data}
         proposal={proposal}
       />
       <CsvImportConfirmation
-        onConfirm={() => setHeaders(undefined)}
+        onConfirm={() => setActivities(undefined)}
         invoices={invoicesMaybe}
         realties={data}
-        headers={headers}
+        activities={activities}
       />
       <span style={{ display: "none" }}>
         <input

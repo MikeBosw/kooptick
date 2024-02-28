@@ -260,7 +260,41 @@ export const lineToRow = (line: string): Result<{ row: string[] }> => {
   return { row }
 }
 
-export const prepareActivityUpload = async (
+function parseAmountCents(amount: string): number | undefined {
+  if (amount.trim() === "") {
+    return undefined
+  }
+  if (amount.indexOf("$") >= 0) {
+    const sign = amount.indexOf("-") >= 0 ? -1 : 1
+    return sign * dollarStringToCents(amount.replace("$", "").replace("-", ""))
+  }
+  if (amount.indexOf(".") >= 0) {
+    const sign = amount.indexOf("-") >= 0 ? -1 : 1
+    return sign * dollarStringToCents(amount.replace("-", ""))
+  }
+  const parsed = parseFloat(amount)
+  if (isNaN(parsed)) {
+    return undefined
+  }
+  return Math.round(parsed * 100)
+}
+
+const UNSPECIFIED = "<unspecified>"
+
+function getClientRealtyKey(invoice: InvoiceStub): { realtyId: string; clientId: string } {
+  const clientId = invoice.client.id
+  const realtyId = invoice.realtyId || UNSPECIFIED
+  return { realtyId, clientId }
+}
+
+type PartialActivity = Partial<ActivityFromCsv> & { cells: readonly string[]; row: number }
+
+export type ActivitiesFromCsv = {
+  activityByInvoice: ReadonlyMap<InvoiceStub, ActivityFromCsv[]>
+  activitiesIncomplete: ReadonlyMap<number, PartialActivity>
+}
+
+export const parseActivityUpload = async (
   realties: readonly RealtyLite[],
   text: string
 ): Promise<Result<ActivityCsvHeadersProposal>> => {
@@ -291,41 +325,7 @@ export const prepareActivityUpload = async (
   return { ...meaningsMaybe, rows }
 }
 
-function parseAmountCents(amount: string): number | undefined {
-  if (amount.trim() === "") {
-    return undefined
-  }
-  if (amount.indexOf("$") >= 0) {
-    const sign = amount.indexOf("-") >= 0 ? -1 : 1
-    return sign * dollarStringToCents(amount.replace("$", "").replace("-", ""))
-  }
-  if (amount.indexOf(".") >= 0) {
-    const sign = amount.indexOf("-") >= 0 ? -1 : 1
-    return sign * dollarStringToCents(amount.replace("-", ""))
-  }
-  const parsed = parseFloat(amount)
-  if (isNaN(parsed)) {
-    return undefined
-  }
-  return Math.round(parsed * 100)
-}
-
-const UNSPECIFIED = "<unspecified>"
-
-function getClientRealtyKey(invoice: InvoiceStub): { realtyId: string; clientId: string } {
-  const clientId = invoice.client.id
-  const realtyId = invoice.realtyId || UNSPECIFIED
-  return { realtyId, clientId }
-}
-
-type PartialActivity = Partial<ActivityFromCsv> & { cells: readonly string[]; row: number }
-
-type ActivitiesFromCsv = {
-  activityByInvoice: ReadonlyMap<InvoiceStub, ActivityFromCsv[]>
-  activitiesIncomplete: ReadonlyMap<number, PartialActivity>
-}
-
-export const applyActivityUpload = (
+export const prepareActivityUpload = (
   headers: ActivityCsvHeaders & { rows: CsvRows },
   invoices: readonly InvoiceStub[],
   realties: readonly RealtyLite[]
