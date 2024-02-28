@@ -67,6 +67,7 @@ const ActivityCsvHeaderField: React.FC<{
           )
         }}
         options={draft.headers.map((name, index) => ({ name, index })).concat(empty)}
+        filterOptions={(options) => options.filter((o) => o.index !== empty.index)}
         value={value || empty}
         getOptionLabel={({ name }) => name}
         onChange={(_, value) => {
