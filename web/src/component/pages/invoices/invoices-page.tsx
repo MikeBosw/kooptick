@@ -522,7 +522,7 @@ const CsvHeadersConfirmation: React.FC<{
   onConfirm: (activities: ActivitiesFromCsv | false) => void
 }> = ({ invoices, realties, proposal, onConfirm }) => {
   const [draft, setDraft] = useState<ActivityCsvHeadersDraft>()
-  const onConfirmDialog = useCallback(() => {
+  const onConfirmOrCancel = useCallback(() => {
     const realtyHeader1 = draft?.realtyHeader1
     const amountHeader = draft?.amountHeader
     const noteHeader = draft?.noteHeader
@@ -532,7 +532,8 @@ const CsvHeadersConfirmation: React.FC<{
       !amountHeader ||
       !noteHeader ||
       !invoices ||
-      !realties
+      !realties ||
+      problem
     ) {
       onConfirm(false)
       return
@@ -541,7 +542,6 @@ const CsvHeadersConfirmation: React.FC<{
     const activities = prepareActivityUpload(headers, invoices, realties)
     onConfirm(activities)
   }, [draft, invoices, realties, onConfirm])
-  const onCancel = useCallback(() => onConfirm(false), [onConfirm])
   const problem = !draft?.noteHeader || (!draft?.amountHeader && !draft?.realtyHeader1)
   if (!invoices || !realties || !proposal) {
     return <span />
@@ -549,8 +549,8 @@ const CsvHeadersConfirmation: React.FC<{
   return (
     <Confirm
       open={!!invoices && !!realties && !!proposal}
-      onConfirm={onConfirmDialog}
-      onCancel={onCancel}
+      onConfirm={onConfirmOrCancel}
+      onCancel={onConfirmOrCancel}
       canConfirm={!problem}
       title={"Verify CSV columns"}
       footer={problem ? "Specify all columns to continue." : ""}
@@ -633,7 +633,6 @@ const CsvUploadButtonImpl: React.FC<{ invoices: ReadonlyArray<InvoiceStub> | und
         alerter.tellKooptian("The file is too large (> 512kb). Please upload a smaller CSV.")
         return
       }
-      alerter.tellKooptian("Processing bulk activity CSV...", "info", 2000)
       const text = await file.text()
       const headersMaybe = await parseActivityUpload(realties, text)
       if (headersMaybe.reason !== undefined) {
@@ -662,6 +661,10 @@ const CsvUploadButtonImpl: React.FC<{ invoices: ReadonlyArray<InvoiceStub> | und
         onConfirm={(activities) => {
           setProposal(undefined)
           setActivities(activities || undefined)
+          if (!activities) {
+            console.log("upload cancelled")
+            alerter.tellKooptian("CSV upload cancelled.", "info", 2500)
+          }
         }}
         invoices={invoicesMaybe}
         realties={data}
