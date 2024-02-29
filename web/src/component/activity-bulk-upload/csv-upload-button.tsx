@@ -57,15 +57,17 @@ const CsvUploadButtonImpl: React.FC<{
     setProgress("creating")
     const activitiesByInvoice = Array.from(activitiesFromCsv.activityByInvoice.entries()).map(
       ([invoice, activities]) =>
-        activities.map((a) => ({
-          id: uuid4(),
-          costCents: a.amount,
-          details: "",
-          name: a.note,
-          when: a.when,
-          invoice,
-          realtyId: a.realtyId,
-        }))
+        activities
+          .filter((a) => !a.duplicate)
+          .map((a) => ({
+            id: uuid4(),
+            costCents: a.amount,
+            details: "",
+            name: a.note,
+            when: a.when,
+            invoice,
+            realtyId: a.realtyId,
+          }))
     )
     const activities = Array.from(activitiesByInvoice.values()).reduce((a, b) => a.concat(b), [])
     const created = await ensureActivitiesCreated(activities, kooptian)

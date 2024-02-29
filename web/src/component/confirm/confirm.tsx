@@ -76,7 +76,7 @@ const Confirm: React.FunctionComponent<{
             title
           )}
         </DialogTitle>
-        <DialogContent>
+        <DialogContent style={{ maxWidth: 1000 }}>
           <div className={classes.confirmationText}>
             <Gv spacious>
               {(Array.isArray(children) ? children : [children]).map((c, i) => {

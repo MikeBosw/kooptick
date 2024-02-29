@@ -41,6 +41,7 @@ export interface ActivityFromCsv {
   readonly when: Moment
   readonly realtyId: string
   readonly invoiceId: string
+  readonly duplicate: boolean
   readonly row: number
   readonly cells: readonly string[]
 }
@@ -336,15 +337,16 @@ function getClientRealtyKey(invoice: InvoiceStubActivities): {
   return { realtyId, clientId }
 }
 
-export type PartialActivity = FieldsCanBeUndefined<ActivityFromCsv> &
-  Pick<ActivityFromCsv, "row" | "cells">
+export type PartialActivity = Omit<
+  FieldsCanBeUndefined<ActivityFromCsv> & Pick<ActivityFromCsv, "row" | "cells">,
+  "duplicate"
+> & { duplicate?: undefined }
 
 export type ActivityCsvHeadersLite = Omit<ActivityCsvHeaders, "rows" | "headers" | "realtyHeader2">
 
 export type ActivitiesFromCsv = {
   headers: ActivityCsvHeadersLite
   activityByInvoice: ReadonlyMap<InvoiceStubActivities, ActivityFromCsv[]>
-  duplicates: readonly DuplicateInvoiceActivity[]
   activitiesIncomplete: ReadonlyMap<number, PartialActivity>
 }
 
@@ -380,12 +382,22 @@ export const parseActivityUpload = async (
 }
 
 export type DuplicateInvoiceActivity = {
-  invoice: InvoiceStubActivities
-  activities: readonly ActivityFromCsv[]
+  readonly invoice: InvoiceStubActivities
+  readonly activity: ActivityFromCsv
 }
 
 const cleanRealtyLabel = (label: string): string =>
   label.replaceAll(/( )+/g, " ").replaceAll(".", "").trim().toLowerCase()
+
+function alreadyHas(invoice: InvoiceStubActivities, activity: Omit<ActivityFromCsv, "duplicate">) {
+  return !!invoice.activities.find((a) => {
+    return (
+      a.name.trim().toLowerCase() === activity.note.trim().toLowerCase() &&
+      a.realty.id === activity.realtyId &&
+      a.costCents === activity.amount
+    )
+  })
+}
 
 export const prepareActivityUpload = (
   headers: ActivityCsvHeaders & { rows: CsvRows },
@@ -401,7 +413,6 @@ export const prepareActivityUpload = (
   }
   const activityByInvoice = new Map<InvoiceStubActivities, ActivityFromCsv[]>()
   const activitiesIncomplete = new Map<number, PartialActivity>()
-  const duplicates: readonly DuplicateInvoiceActivity[] = []
   {
     const rows = headers.rows
     const realtyByName = new Map(realties.map((r) => [cleanRealtyLabel(r.name), r]))
@@ -454,7 +465,7 @@ export const prepareActivityUpload = (
         activitiesIncomplete.set(rowIndex, partialActivity)
         continue
       }
-      const activity: ActivityFromCsv = {
+      const activity: Omit<ActivityFromCsv, "duplicate"> = {
         amount,
         note,
         when,
@@ -463,8 +474,9 @@ export const prepareActivityUpload = (
         cells: row,
         row: rowIndex,
       }
+      const duplicate = alreadyHas(invoice, activity)
       const activities = activityByInvoice.get(invoice) || []
-      activities.push(activity)
+      activities.push({ ...activity, duplicate })
       activityByInvoice.set(invoice, activities)
     }
   }
@@ -478,6 +490,5 @@ export const prepareActivityUpload = (
     },
     activityByInvoice,
     activitiesIncomplete,
-    duplicates,
   }
 }

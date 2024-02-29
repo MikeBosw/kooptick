@@ -22,11 +22,14 @@ function toTableRow(
   return (
     <TableRow key={activity.row}>
       <TableCell>{activity.when?.toDate().toLocaleDateString() || <Bad>No date</Bad>}</TableCell>
-      <TableCell>{activity.note || <Bad>No description</Bad>}</TableCell>
+      <TableCell>
+        {activity.duplicate ? <span style={{ color: "darkorange" }}>(duplicate) </span> : ""}
+        {activity.note || <Bad>Unspecified</Bad>}
+      </TableCell>
       <TableCell>{centsToDollarString(activity.amount || 0)}</TableCell>
       <TableCell>
         {invoice ? (
-          `${invoice.name} (${invoice.client.lastName})`
+          `${invoice.name}`
         ) : activity.realtyId ? (
           // TODO: question mark button for explanation (need to have created a non-archived invoice for this client)
           <Bad>None</Bad>
@@ -51,13 +54,18 @@ export const ActivityCsvRowsForm: React.FC<{
   draft: ActivitiesFromCsv
 }> = ({ invoices, onChange, draft }) => {
   const itemsToBeAdded = Array.from(draft.activityByInvoice.values())
+    .map((a) => a.filter((v) => !v.duplicate))
+    .map((a) => a.length)
+    .reduce((a, b) => a + b, 0)
+  const itemsDuplicated = Array.from(draft.activityByInvoice.values())
+    .map((a) => a.filter((v) => v.duplicate))
     .map((a) => a.length)
     .reduce((a, b) => a + b, 0)
   return (
     <Gv>
       <Gh spread>Items to be added: {itemsToBeAdded}</Gh>
       <Gh spread>Items missing information: {draft.activitiesIncomplete.size}</Gh>
-      <Gh spread>Duplicate items to be ignored: {`${draft.duplicates.length}`}</Gh>
+      <Gh spread>Duplicate items to be ignored: {`${itemsDuplicated}`}</Gh>
       <Table>
         <TableHead>
           <TableRow>
