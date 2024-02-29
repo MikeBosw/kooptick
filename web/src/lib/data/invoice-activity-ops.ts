@@ -9,7 +9,7 @@ import {
   useUpsertInvoiceActivitiesMutation,
 } from "../../generated/graphql"
 import Kooptian from "../../entity/kooptian"
-import { Moment } from "moment/moment"
+import moment, { Moment } from "moment/moment"
 import { useOneQuery } from "./data-ops"
 import InvoiceStubActivities, {
   InvoiceStubActivitiesMeta,
@@ -199,8 +199,8 @@ function mapToInvoiceStubsActivities(
     client: clientFromKtg(
       be(invoice.client_version, "how does an invoice not have a client in the DB?")
     ),
-    intendedStartOfBookings: invoice.intended_start_of_bookings,
-    intendedEndOfBookings: invoice.intended_end_of_bookings,
+    intendedStartOfBookings: moment(invoice.intended_start_of_bookings),
+    intendedEndOfBookings: moment(invoice.intended_end_of_bookings),
     whenBeginsToExist: invoice.when_begins_to_exist,
     ...invoice,
   }))

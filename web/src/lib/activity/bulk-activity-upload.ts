@@ -1,7 +1,7 @@
 import Realty, { RealtyLite } from "../../entity/realty"
 import { dollarStringToCents } from "../money/money"
 import { AUTH0_BYPASS } from "../auth/auth-dev"
-import moment, { Moment } from "moment/moment"
+import moment, { Moment, unix } from "moment/moment"
 import InvoiceStubActivities from "../../entity/invoice-stub-activities"
 
 export type Reject = { reason: string }
@@ -115,6 +115,10 @@ export function parseNonZeroDollars(cell: string): false | number {
   return asFloat
 }
 
+function seemsLikeDate(cell: string): boolean {
+  return !!(cell.match(/\d{4}-\d{2}-\d{2}/) || cell.replace(" ", "").match(/\d{2}\/\d{2}/))
+}
+
 export const inferColumnMeanings = (
   headers: readonly string[],
   rows: CsvRows,
@@ -154,7 +158,7 @@ export const inferColumnMeanings = (
       if (!cell) {
         continue
       }
-      if (cell.match(/\d{4}-\d{2}-\d{2}/)) {
+      if (seemsLikeDate(cell)) {
         const when: Moment = moment(cell)
         if (when.isValid()) {
           const found = dateHitByCol.get(i) || new Set<number>()
@@ -236,22 +240,26 @@ export const inferColumnMeanings = (
     "item",
     "label",
   ]) {
-    const header = headersLower.get(word)
-    if (
-      !!header &&
-      !addressHitByCol.has(header.index) &&
-      !nameHitByCol.has(header.index) &&
-      !dollarHitByCol.has(header.index) &&
-      !negativeDollarHitByCol.has(header.index) &&
-      !nonDollarHitByCol.has(header.index)
-    ) {
-      const populated = rows.map((r) => r[header.index]).filter((s) => !!s && s.length > 3).length
-      if (populated > likelyNoteHeaderCount) {
-        if (!populated && !!AUTH0_BYPASS) {
-          console.log("found candidate for note header, but column is empty:", { header })
+    for (let i = 0; i < headers.length; i++) {
+      const header: CsvHeader = { index: i, name: headers[i] }
+      if (header.name.toLowerCase().indexOf(word) < 0) {
+        continue
+      }
+      if (
+        likelyRealtyAddressHeader?.index !== header.index &&
+        likelyRealtyNameHeader?.index !== header.index &&
+        likelyAmountHeader?.index !== header.index
+      ) {
+        const populated = rows.map((r) => r[header.index]).filter((s) => !!s && s.length > 3).length
+        console.log(`population for header "${header.name}":`, { populated })
+        if (populated > likelyNoteHeaderCount) {
+          if (!populated && !!AUTH0_BYPASS) {
+            console.log("found candidate for note header, but column is empty:", { header })
+            continue
+          }
+          likelyNoteHeader = header
+          likelyNoteHeaderCount = populated
         }
-        likelyNoteHeader = header
-        likelyNoteHeaderCount = populated
       }
     }
   }
@@ -260,7 +268,7 @@ export const inferColumnMeanings = (
       console.log("note/desc header not found in:", { headersLower })
     }
     if (!likelyDateHeader) {
-      console.log("date header not found in:", { headersLower })
+      console.log("date header not found in:", { headersLower, dateHitByCol })
     }
   }
 
@@ -406,6 +414,16 @@ function alreadyHas(invoice: InvoiceStubActivities, activity: Omit<ActivityFromC
   })
 }
 
+function invoiceMidDate(invoice: InvoiceStubActivities): Moment | undefined {
+  if (!invoice.intendedStartOfBookings || !invoice.intendedEndOfBookings) {
+    return undefined
+  }
+  const end = invoice.intendedEndOfBookings.unix()
+  const start = invoice.intendedStartOfBookings.unix()
+  const mid = (end + start) / 2
+  return unix(mid)
+}
+
 export const prepareActivityUpload = (
   headers: ActivityCsvHeaders & { rows: CsvRows },
   invoices: readonly InvoiceStubActivities[],
@@ -443,7 +461,6 @@ export const prepareActivityUpload = (
       const realtyId = realty && realty.id
       const amount = parseAmountCents(row[amountHeader.index])
       const note = row[noteHeader.index].trim() || undefined
-      const when = (row[dateHeader.index] && moment(row[dateHeader.index])) || undefined
       let invoice: InvoiceStubActivities | undefined = undefined
       if (realty) {
         const clientId = realty.clientId
@@ -458,6 +475,11 @@ export const prepareActivityUpload = (
           invoice = invoices[0]
         }
       }
+      const when =
+        (row[dateHeader.index] &&
+          moment(row[dateHeader.index]).isValid() &&
+          moment(row[dateHeader.index])) ||
+        (invoice && invoiceMidDate(invoice))
       // a blank note, invoice, date, or realty id is an error; and a zero amount is maybe also weird
       if (!amount || !realty || !invoice || !realtyId || !note || !when) {
         const partialActivity = {
@@ -487,7 +509,6 @@ export const prepareActivityUpload = (
       activityByInvoice.set(invoice, activities)
     }
   }
-  // TODO: detect duplicates
   return {
     headers: {
       dateHeader: headers.dateHeader,

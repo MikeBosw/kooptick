@@ -45,6 +45,7 @@ const Confirm: React.FunctionComponent<{
   canConfirm?: boolean
   warning?: boolean
   hideCancelButton?: boolean
+  noMaxWidth?: boolean
 }> = ({
   title,
   footer,
@@ -55,6 +56,7 @@ const Confirm: React.FunctionComponent<{
   warning,
   canConfirm,
   hideCancelButton,
+  noMaxWidth,
 }) => {
   const classes = useStyles()
   return (
@@ -76,7 +78,7 @@ const Confirm: React.FunctionComponent<{
             title
           )}
         </DialogTitle>
-        <DialogContent style={{ maxWidth: 1000 }}>
+        <DialogContent style={{ maxWidth: noMaxWidth ? undefined : 1000 }}>
           <div className={classes.confirmationText}>
             <Gv spacious>
               {(Array.isArray(children) ? children : [children]).map((c, i) => {

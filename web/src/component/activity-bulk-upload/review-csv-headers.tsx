@@ -98,6 +98,7 @@ export const ReviewCsvHeaders: React.FC<{
       canConfirm={!problem}
       title={"Verify CSV columns"}
       footer={problem ? "Specify all columns to continue." : ""}
+      noMaxWidth
     >
       <Gv>
         {draftFromStateOrProp && missing && (
