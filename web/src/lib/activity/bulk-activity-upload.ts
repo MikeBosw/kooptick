@@ -44,6 +44,7 @@ export interface ActivityFromCsv {
   readonly duplicate: boolean
   readonly row: number
   readonly cells: readonly string[]
+  readonly status: "included" | "excluded"
 }
 
 export interface CsvHeader {
@@ -354,8 +355,8 @@ function getClientRealtyKey(invoice: InvoiceStubActivities): {
 
 export type PartialActivity = Omit<
   FieldsCanBeUndefined<ActivityFromCsv> & Pick<ActivityFromCsv, "row" | "cells">,
-  "duplicate"
-> & { duplicate?: undefined }
+  "duplicate" | "status"
+> & { duplicate?: undefined; status?: undefined }
 
 export type ActivityCsvHeadersLite = Omit<ActivityCsvHeaders, "rows" | "headers" | "realtyHeader2">
 
@@ -401,8 +402,13 @@ export type DuplicateInvoiceActivity = {
   readonly activity: ActivityFromCsv
 }
 
-const cleanRealtyLabel = (label: string): string =>
-  label.replaceAll(/( )+/g, " ").replaceAll(".", "").trim().toLowerCase()
+export const cleanRealtyLabel = (label: string): string =>
+  label
+    .replaceAll(".", "")
+    .replaceAll(/[^a-zA-Z0-9#:()]/g, " ")
+    .replaceAll(/( )+/g, " ")
+    .trim()
+    .toLowerCase()
 
 function alreadyHas(invoice: InvoiceStubActivities, activity: Omit<ActivityFromCsv, "duplicate">) {
   return !!invoice.activities.find((a) => {
@@ -424,6 +430,60 @@ function invoiceMidDate(invoice: InvoiceStubActivities): Moment | undefined {
   return unix(mid)
 }
 
+function getWordMap(realtyByLabel: Map<string, RealtyLite>): Map<string, RealtyLite[]> {
+  const wordMap = new Map<string, RealtyLite[]>()
+  const all = Array.from(realtyByLabel.entries())
+  for (const [labelRaw, realty] of all) {
+    const label = cleanRealtyLabel(labelRaw)
+    if (label !== labelRaw) {
+      if (AUTH0_BYPASS) {
+        throw new Error(`unclean realty label: ${labelRaw} !== ${label}`)
+      } else {
+        console.error(`unclean realty label: ${labelRaw} !== ${label}`)
+      }
+    }
+    const words = label.split(" ")
+    for (const word of words) {
+      if (word === "ave" || word === "st") {
+        continue
+      }
+      const realties = wordMap.get(word) || []
+      realties.push(realty)
+      wordMap.set(word, realties)
+    }
+  }
+  return wordMap
+}
+
+function findRealty(
+  realtyLabel: string,
+  realtyByWord: Map<string, RealtyLite[]>
+): RealtyLite | undefined {
+  const words = realtyLabel.split(" ")
+  const all = new Set<RealtyLite["id"]>()
+  let singular: RealtyLite | undefined = undefined
+  for (const word of words) {
+    const realties = realtyByWord.get(word)
+    if (!realties) {
+      continue
+    }
+    if (realties.length === 1) {
+      if (!singular) {
+        singular = realties[0]
+      } else if (singular.id !== realties[0].id) {
+        singular = undefined
+        break
+      }
+    } else {
+      realties.forEach((r) => all.add(r.id))
+    }
+  }
+  if (singular && all.has(singular.id)) {
+    return singular
+  }
+  return undefined
+}
+
 export const prepareActivityUpload = (
   headers: ActivityCsvHeaders & { rows: CsvRows },
   invoices: readonly InvoiceStubActivities[],
@@ -442,6 +502,8 @@ export const prepareActivityUpload = (
     const rows = headers.rows
     const realtyByName = new Map(realties.map((r) => [cleanRealtyLabel(r.name), r]))
     const realtyByAddr = new Map(realties.map((r) => [cleanRealtyLabel(r.address.concise), r]))
+    const realtyByNameWord: Map<string, RealtyLite[]> = getWordMap(realtyByName)
+    const realtyByAddrWord: Map<string, RealtyLite[]> = getWordMap(realtyByAddr)
     const amountHeader = headers.amountHeader
     const realtyHeader1 = headers.realtyHeader1
     const realtyHeader2 = headers.realtyHeader2
@@ -453,11 +515,17 @@ export const prepareActivityUpload = (
       const realtyLabel1 = cleanRealtyLabel(row[realtyHeader1.index])
       const realtyLabel2 = realtyHeader2 && cleanRealtyLabel(row[realtyHeader2.index])
       // TODO: fuzzier matching, e.g., "734 Union Unit 300" for "734 Union 300"; be it GPT or string diffing
-      const realty =
+      const realtyDirect =
         realtyByName.get(realtyLabel1) ||
         realtyByAddr.get(realtyLabel1) ||
         (realtyLabel2 && (realtyByName.get(realtyLabel2) || realtyByAddr.get(realtyLabel2))) ||
         undefined
+      const realty =
+        realtyDirect ||
+        findRealty(realtyLabel1, realtyByNameWord) ||
+        findRealty(realtyLabel1, realtyByAddrWord) ||
+        (realtyLabel2 && findRealty(realtyLabel2, realtyByAddrWord)) ||
+        (realtyLabel2 && findRealty(realtyLabel2, realtyByNameWord))
       const realtyId = realty && realty.id
       const amount = parseAmountCents(row[amountHeader.index])
       const note = row[noteHeader.index].trim() || undefined
@@ -490,6 +558,7 @@ export const prepareActivityUpload = (
           invoiceId: invoice?.id,
           cells: row,
           row: rowIndex,
+          status: undefined,
         }
         activitiesIncomplete.set(rowIndex, partialActivity)
         continue
@@ -502,6 +571,7 @@ export const prepareActivityUpload = (
         invoiceId: invoice.id,
         cells: row,
         row: rowIndex,
+        status: "included",
       }
       const duplicate = alreadyHas(invoice, activity)
       const activities = activityByInvoice.get(invoice) || []

@@ -60,7 +60,7 @@ const CsvUploadButtonImpl: React.FC<{
     const activitiesByInvoice = Array.from(activitiesFromCsv.activityByInvoice.entries()).map(
       ([invoice, activities]) =>
         activities
-          .filter((a) => !a.duplicate)
+          .filter((a) => !a.duplicate && a.status === "included")
           .map((a) => ({
             id: uuid4(),
             costCents: a.amount,
@@ -142,7 +142,6 @@ const CsvUploadButtonImpl: React.FC<{
         }
         return
       }
-      console.log({ headersMaybe })
       setProposal(headersMaybe)
     } finally {
       // in case the Kooptian wants to re-upload the same file, clear the value so that the change event can re-fire

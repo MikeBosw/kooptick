@@ -1,5 +1,4 @@
 import React, { useCallback, useState } from "react"
-import InvoiceStub from "../../entity/invoice-stub"
 import { RealtyLite } from "../../entity/realty"
 import { ActivitiesFromCsv } from "../../lib/activity/bulk-activity-upload"
 import Confirm from "../confirm/confirm"
@@ -47,6 +46,7 @@ export const ReviewCsvPlan: React.FC<{
         {draftFromStateOrProps && (
           <ActivityCsvRowsForm
             invoices={invoices}
+            realties={new Map(realties.map((r) => [r.id, r]))}
             draft={draftFromStateOrProps}
             onChange={setDraft}
           />
