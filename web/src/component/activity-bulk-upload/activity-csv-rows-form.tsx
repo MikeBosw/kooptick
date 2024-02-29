@@ -21,7 +21,7 @@ function toTableRow(
   const realty = activity.cells[headers.realtyHeader1.index]
   return (
     <TableRow key={activity.row}>
-      <TableCell>{activity.when?.toDate().toLocaleDateString() || <Bad>No date</Bad>}</TableCell>
+      <TableCell>{activity.when?.toDate().toLocaleDateString() || <Bad>Date?</Bad>}</TableCell>
       <TableCell>
         {activity.duplicate ? <span style={{ color: "darkorange" }}>(duplicate) </span> : ""}
         {activity.note || <Bad>Unspecified</Bad>}
@@ -32,7 +32,7 @@ function toTableRow(
           `${invoice.name}`
         ) : activity.realtyId ? (
           // TODO: question mark button for explanation (need to have created a non-archived invoice for this client)
-          <Bad>None</Bad>
+          <Bad>Invoice?</Bad>
         ) : (
           ""
         )}
@@ -42,7 +42,7 @@ function toTableRow(
           console.log(activity)
         }}
       >
-        {activity.realtyId ? realty : <Bad>&quot;{realty}&quot;</Bad>}
+        {activity.realtyId ? realty : <Bad>{realty || "Property"}?</Bad>}
       </TableCell>
     </TableRow>
   )

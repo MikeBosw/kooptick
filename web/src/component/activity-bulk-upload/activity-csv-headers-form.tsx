@@ -66,10 +66,12 @@ export const ActivityCsvHeadersForm: React.FC<{
       <hr />
       <Table size={"small"} style={{ width: "600px" }}>
         <TableHead>
-          <TableCell>Date</TableCell>
-          <TableCell>Amount</TableCell>
-          <TableCell>Note</TableCell>
-          <TableCell>Property</TableCell>
+          <TableRow>
+            <TableCell>Date</TableCell>
+            <TableCell>Amount</TableCell>
+            <TableCell>Note</TableCell>
+            <TableCell>Property</TableCell>
+          </TableRow>
         </TableHead>
         <TableBody>
           {draft.rows.slice(0, 5).map((row, index) => (

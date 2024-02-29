@@ -66,6 +66,7 @@ const Confirm: React.FunctionComponent<{
         TransitionComponent={Transition}
         onClose={onCancel}
         style={{ maxHeight: "calc(100vh - 50px)" }}
+        maxWidth={noMaxWidth ? false : "md"}
         keepMounted
       >
         <DialogTitle>
