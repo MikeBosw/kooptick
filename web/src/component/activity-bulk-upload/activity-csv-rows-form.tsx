@@ -63,9 +63,9 @@ export const ActivityCsvRowsForm: React.FC<{
     .reduce((a, b) => a + b, 0)
   return (
     <Gv>
-      <Gh spread>Items to be added: {itemsToBeAdded}</Gh>
-      <Gh spread>Items missing information: {draft.activitiesIncomplete.size}</Gh>
-      <Gh spread>Duplicate items to be ignored: {`${itemsDuplicated}`}</Gh>
+      <Gh spread>Items to be added: {itemsToBeAdded || "0"}</Gh>
+      <Gh spread>Items missing information: {draft.activitiesIncomplete.size || "0"}</Gh>
+      <Gh spread>Duplicate items to be ignored: {`${itemsDuplicated || "0"}`}</Gh>
       <Table>
         <TableHead>
           <TableRow>
@@ -80,7 +80,7 @@ export const ActivityCsvRowsForm: React.FC<{
           {Array.from(draft.activityByInvoice.entries()).map(([invoice, activities]) =>
             activities.map((activity) => toTableRow(activity, invoice, draft.headers))
           )}
-          {Array.from(draft.activitiesIncomplete.entries()).map(([row, activity]) => {
+          {Array.from(draft.activitiesIncomplete.entries()).map(([, activity]) => {
             const invoice: InvoiceStubActivities | undefined = activity.invoiceId
               ? invoices.get(activity.invoiceId)
               : undefined
