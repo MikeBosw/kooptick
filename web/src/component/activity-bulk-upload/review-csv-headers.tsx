@@ -5,6 +5,7 @@ import {
   ActivityCsvHeadersDraft,
   ActivityCsvHeadersProposal,
   MANDATORY_ACTIVITY_HEADERS,
+  parseNonZeroDollars,
   prepareActivityUpload,
   toHeadersDraft,
 } from "../../lib/activity/bulk-activity-upload"
@@ -12,9 +13,28 @@ import Confirm from "../confirm/confirm"
 import Gv from "../grid/gv"
 import { ActivityCsvHeadersForm } from "./activity-csv-headers-form"
 import InvoiceStubActivities from "../../entity/invoice-stub-activities"
+import moment from "moment"
 
-function isMissingSomething(draft: ActivityCsvHeadersDraft): boolean {
-  return !!MANDATORY_ACTIVITY_HEADERS.find((h) => !draft[h])
+function computeMissingColumns(
+  draft: ActivityCsvHeadersDraft
+): ReadonlyMap<typeof MANDATORY_ACTIVITY_HEADERS[0], number> {
+  return new Map(
+    MANDATORY_ACTIVITY_HEADERS.map((kind) => {
+      const header = draft[kind]
+      if (!header) {
+        return [kind, draft.rows.length]
+      }
+      return [
+        kind,
+        draft.rows.filter(
+          (row) =>
+            !row[header.index] ||
+            (kind === "dateHeader" && !moment(row[header.index]).isValid()) ||
+            (kind === "amountHeader" && !parseNonZeroDollars(row[header.index]))
+        ).length,
+      ]
+    })
+  )
 }
 
 export const ReviewCsvHeaders: React.FC<{
@@ -60,7 +80,11 @@ export const ReviewCsvHeaders: React.FC<{
     setDraft(undefined)
     onConfirm(false)
   }, [onConfirm])
-  const problem = !!draftFromStateOrProp && isMissingSomething(draftFromStateOrProp)
+  const missing = draftFromStateOrProp && computeMissingColumns(draftFromStateOrProp)
+  const problem =
+    !!draftFromStateOrProp &&
+    missing &&
+    Array.from(missing.values()).some((v) => v >= draftFromStateOrProp.rows.length)
   const hidden = !invoices || !realties || !proposal
   if (hidden) {
     // not sure whether it's more performant to do this, or to just rely on open={!hidden}
@@ -76,8 +100,12 @@ export const ReviewCsvHeaders: React.FC<{
       footer={problem ? "Specify all columns to continue." : ""}
     >
       <Gv>
-        {draftFromStateOrProp && (
-          <ActivityCsvHeadersForm draft={draftFromStateOrProp} onChange={setDraft} />
+        {draftFromStateOrProp && missing && (
+          <ActivityCsvHeadersForm
+            draft={draftFromStateOrProp}
+            onChange={setDraft}
+            missing={missing}
+          />
         )}
       </Gv>
     </Confirm>

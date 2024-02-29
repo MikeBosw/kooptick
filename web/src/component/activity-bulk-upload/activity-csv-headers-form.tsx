@@ -3,20 +3,42 @@ import {
   ActivityCsvHeaders,
   ActivityCsvHeadersDraft,
   CsvHeader,
+  MANDATORY_ACTIVITY_HEADERS,
 } from "../../lib/activity/bulk-activity-upload"
-import { Autocomplete, TextField, Typography } from "@mui/material"
+import {
+  Autocomplete,
+  Table,
+  TableBody,
+  TableCell,
+  TableFooter,
+  TableHead,
+  TableRow,
+  TextField,
+  Typography,
+} from "@mui/material"
 import Gv from "../grid/gv"
 import Gh from "../grid/gh"
+import moment from "moment/moment"
 
 type CsvHeaderKind = keyof Pick<
   ActivityCsvHeaders,
   "amountHeader" | "noteHeader" | "realtyHeader1" | "realtyHeader2" | "dateHeader"
 >
 
+const Judge: React.FC<{ status: "ok" | "warning" }> = ({ status, children }) => {
+  return (
+    <span style={{ color: status === "ok" ? "green" : "red" }}>
+      {status === "warning" ? "⚠️ " : "✅ "}
+      {children}
+    </span>
+  )
+}
+
 export const ActivityCsvHeadersForm: React.FC<{
   draft: ActivityCsvHeadersDraft
+  missing: ReadonlyMap<typeof MANDATORY_ACTIVITY_HEADERS[0], number>
   onChange: (draft: ActivityCsvHeadersDraft) => void
-}> = ({ draft, onChange }) => {
+}> = ({ draft, onChange, missing }) => {
   // allow the Kooptian to select which headers to use for each pertinent field
   const setHeader = useCallback(
     (header: CsvHeader | null, headerKind: CsvHeaderKind) => {
@@ -40,6 +62,57 @@ export const ActivityCsvHeadersForm: React.FC<{
       <ActivityCsvHeaderField draft={draft} kind={"realtyHeader1"} setHeader={setHeader}>
         Property name or address
       </ActivityCsvHeaderField>
+      <span />
+      <hr />
+      <Table size={"small"} style={{ width: "600px" }}>
+        <TableHead>
+          <TableCell>Date</TableCell>
+          <TableCell>Amount</TableCell>
+          <TableCell>Note</TableCell>
+          <TableCell>Property</TableCell>
+        </TableHead>
+        <TableBody>
+          {draft.rows.slice(0, 5).map((row, index) => (
+            <TableRow key={index}>
+              <TableCell>
+                {(draft.dateHeader &&
+                  moment(row[draft.dateHeader.index]).isValid() &&
+                  moment(row[draft.dateHeader.index]).toDate().toLocaleDateString()) ||
+                  ""}
+              </TableCell>
+              <TableCell>{(draft.amountHeader && row[draft.amountHeader.index]) || ""}</TableCell>
+              <TableCell style={{ minWidth: "150px", maxWidth: "150px", overflow: "hidden" }}>
+                {draft.noteHeader ? row[draft.noteHeader.index] : ""}
+              </TableCell>
+              <TableCell>{draft.realtyHeader1 ? row[draft.realtyHeader1.index] : ""}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+        <TableFooter>
+          <TableRow>
+            <TableCell>
+              <Judge status={missing.get("dateHeader") ? "warning" : "ok"}>
+                Missing: {missing.get("dateHeader") || "0"}/{draft.rows.length}
+              </Judge>
+            </TableCell>
+            <TableCell>
+              <Judge status={missing.get("amountHeader") ? "warning" : "ok"}>
+                Missing: {missing.get("amountHeader") || "0"}/{draft.rows.length}
+              </Judge>
+            </TableCell>
+            <TableCell>
+              <Judge status={missing.get("noteHeader") ? "warning" : "ok"}>
+                Missing: {missing.get("noteHeader") || "0"}/{draft.rows.length}
+              </Judge>
+            </TableCell>
+            <TableCell>
+              <Judge status={missing.get("realtyHeader1") ? "warning" : "ok"}>
+                Missing: {missing.get("realtyHeader1") || "0"}/{draft.rows.length}
+              </Judge>
+            </TableCell>
+          </TableRow>
+        </TableFooter>
+      </Table>
     </Gv>
   )
 }

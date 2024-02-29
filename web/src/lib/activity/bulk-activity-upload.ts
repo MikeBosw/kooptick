@@ -18,12 +18,12 @@ export interface ActivityCsvHeadersProposal {
   readonly rows: CsvRows
 }
 
-export const MANDATORY_ACTIVITY_HEADERS: readonly (keyof ActivityCsvHeadersDraft)[] = [
-  "dateHeader",
-  "amountHeader",
-  "noteHeader",
-  "realtyHeader1",
-]
+export type FieldMatching<T, V> = { [K in keyof T]: T[K] extends V ? K : never }[keyof T]
+
+export const MANDATORY_ACTIVITY_HEADERS: readonly FieldMatching<
+  ActivityCsvHeadersDraft,
+  CsvHeader | undefined
+>[] = ["dateHeader", "amountHeader", "noteHeader", "realtyHeader1"]
 
 export interface ActivityCsvHeaders {
   readonly headers: readonly string[]
@@ -100,6 +100,21 @@ const increment = <T>(map: Map<T, number>, index: T): void => {
 
 type CsvRows = readonly (readonly string[])[]
 
+/**
+ * Takes a string as an input and checks if it can be parsed into a non-zero dollar amount. If the string can be parsed
+ * into a non-zero dollar amount, returns the parsed float value. Otherwise, returns false.
+ */
+export function parseNonZeroDollars(cell: string): false | number {
+  if (!cell.match(/^[$]?-?\d*([.]\d+)$/) && !cell.match(/^-?[$]?\d*([.]\d+)$/)) {
+    return false
+  }
+  const asFloat = Number.parseFloat(cell.replace("$", ""))
+  if (Number.isNaN(asFloat) || asFloat === 0) {
+    return false
+  }
+  return asFloat
+}
+
 export const inferColumnMeanings = (
   headers: readonly string[],
   rows: CsvRows,
@@ -153,20 +168,12 @@ export const inferColumnMeanings = (
       if (names.has(cell)) {
         increment(nameHitByCol, i)
       }
-      if (cell.match(/^[$]?-?\d*([.]\d+)$/) || cell.match(/^-?[$]?\d*([.]\d+)$/)) {
-        const asFloat = Number.parseFloat(cell.replace("$", ""))
-        if (!Number.isNaN(asFloat) && asFloat !== 0) {
-          increment(dollarHitByCol, i)
-          if (asFloat < 0) {
-            increment(negativeDollarHitByCol, i)
-          }
-        } else if (dollarHitByCol.has(i) && warnings < 3) {
-          warnings += 1
-          console.warn(
-            "mixed-type column, found non-parseable dollar value in seemingly dollar column: ",
-            i,
-            cell
-          )
+      const asDollarsMaybe = parseNonZeroDollars(cell)
+      if (asDollarsMaybe !== false) {
+        const asDollars = asDollarsMaybe
+        increment(dollarHitByCol, i)
+        if (asDollars < 0) {
+          increment(negativeDollarHitByCol, i)
         }
       } else if (dollarHitByCol.has(i) && warnings < 3) {
         warnings += 1
