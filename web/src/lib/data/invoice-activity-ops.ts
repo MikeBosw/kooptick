@@ -1,13 +1,21 @@
 import { FetchResult, gql } from "@apollo/client"
 import ActivityBase from "../../entity/activity-base"
-import { activityTemplateFromKtg } from "./transform/activity-transform"
+import { activityCompositeFromKtg, activityTemplateFromKtg } from "./transform/activity-transform"
 import {
+  InitInvoicesStubsActivityQuery,
+  InitInvoicesStubsActivityQueryVariables,
   InsertActivitiesMutation,
   useInsertActivitiesMutation,
   useUpsertInvoiceActivitiesMutation,
 } from "../../generated/graphql"
 import Kooptian from "../../entity/kooptian"
 import { Moment } from "moment/moment"
+import { useOneQuery } from "./data-ops"
+import InvoiceStubActivities, {
+  InvoiceStubActivitiesMeta,
+} from "../../entity/invoice-stub-activities"
+import { be } from "../nulls"
+import { clientFromKtg } from "./transform/client-transform"
 
 const INSERT_ACTIVITIES = gql`
   mutation InsertActivities($activities: [activity_insert_input!] = {}) {
@@ -113,4 +121,100 @@ export const useUpsertInvoiceActivities = (
     }
     return result.insert_invoice_activity.affected_rows
   }
+}
+
+const QUERY_INVOICE_STUBS_ACTIVITY = gql`
+  query InitInvoicesStubsActivity($username: String!, $where: invoice_bool_exp = {}) {
+    invoice(
+      where: { _and: [{ client_version: { kooptian: { username: { _eq: $username } } } }, $where] }
+    ) {
+      name
+      archived
+      reportable
+      deleted
+      when_begins_to_exist
+      id
+      date
+      intended_start_of_bookings
+      intended_end_of_bookings
+      realty_id
+      invoice_revisions_aggregate {
+        aggregate {
+          max {
+            revision
+          }
+        }
+      }
+      client_version {
+        kooptian {
+          prefs
+        }
+        email
+        first_name
+        last_name
+        mailing_address
+        phone_number
+        management_rate
+        id
+        revision
+      }
+      invoice_activities {
+        id
+        realty_version {
+          address
+          name
+          time_zone_id
+          id
+          revision
+          cleaningFeeCents
+          archived
+        }
+        activity {
+          name
+          cost_cents
+          details
+          id
+        }
+        deleted_from_invoice
+        happened_ts
+      }
+    }
+  }
+`
+
+function mapToInvoiceStubsActivities(
+  data: InitInvoicesStubsActivityQuery
+): readonly InvoiceStubActivities[] {
+  return data.invoice.map((invoice) => ({
+    kind: "invoiceStubActivities",
+    meta: InvoiceStubActivitiesMeta.create(),
+    activities: invoice.invoice_activities.map((a) =>
+      activityCompositeFromKtg(
+        a.id,
+        { ...a.activity, happened_ts: Date.parse(a.happened_ts) },
+        be(a.realty_version, "how is a realty not associated with an invoice activity in the DB?")
+      )
+    ),
+    realtyId: invoice.realty_id,
+    client: clientFromKtg(
+      be(invoice.client_version, "how does an invoice not have a client in the DB?")
+    ),
+    intendedStartOfBookings: invoice.intended_start_of_bookings,
+    intendedEndOfBookings: invoice.intended_end_of_bookings,
+    whenBeginsToExist: invoice.when_begins_to_exist,
+    ...invoice,
+  }))
+}
+
+export const useInvoiceStubsActivities = () => {
+  return useOneQuery<
+    InitInvoicesStubsActivityQuery,
+    readonly InvoiceStubActivities[],
+    InitInvoicesStubsActivityQueryVariables
+  >(
+    "invoice_stubs_activities",
+    QUERY_INVOICE_STUBS_ACTIVITY,
+    { reify: mapToInvoiceStubsActivities },
+    { where: { deleted: { _eq: false }, archived: { _eq: false } } }
+  )
 }

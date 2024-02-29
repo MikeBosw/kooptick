@@ -5,14 +5,15 @@ import { ActivitiesFromCsv } from "../../lib/activity/bulk-activity-upload"
 import Confirm from "../confirm/confirm"
 import Gv from "../grid/gv"
 import { ActivityCsvRowsForm } from "./activity-csv-rows-form"
+import InvoiceStubActivities from "../../entity/invoice-stub-activities"
 
 export const ReviewCsvPlan: React.FC<{
-  invoices: readonly InvoiceStub[] | undefined
+  invoices: readonly InvoiceStubActivities[] | undefined
   realties: readonly RealtyLite[] | undefined
   activities: ActivitiesFromCsv | undefined
   onConfirm: (activities: ActivitiesFromCsv | false) => void
 }> = ({ invoices: invoicesArray, realties, activities, onConfirm }) => {
-  const invoices = new Map<string, InvoiceStub>()
+  const invoices = new Map<string, InvoiceStubActivities>()
   invoicesArray?.forEach((i) => {
     invoices.set(i.id, i)
   })

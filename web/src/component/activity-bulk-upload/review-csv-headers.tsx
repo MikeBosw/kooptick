@@ -1,5 +1,4 @@
 import React, { useCallback, useState } from "react"
-import InvoiceStub from "../../entity/invoice-stub"
 import { RealtyLite } from "../../entity/realty"
 import {
   ActivitiesFromCsv,
@@ -12,13 +11,14 @@ import {
 import Confirm from "../confirm/confirm"
 import Gv from "../grid/gv"
 import { ActivityCsvHeadersForm } from "./activity-csv-headers-form"
+import InvoiceStubActivities from "../../entity/invoice-stub-activities"
 
 function isMissingSomething(draft: ActivityCsvHeadersDraft): boolean {
   return !!MANDATORY_ACTIVITY_HEADERS.find((h) => !draft[h])
 }
 
 export const ReviewCsvHeaders: React.FC<{
-  invoices: readonly InvoiceStub[] | undefined
+  invoices: readonly InvoiceStubActivities[] | undefined
   realties: readonly RealtyLite[] | undefined
   proposal: ActivityCsvHeadersProposal | undefined
   onConfirm: (activities: ActivitiesFromCsv | false) => void

@@ -28967,6 +28967,73 @@ export type UpsertInvoiceActivitiesMutation = {
   } | null
 }
 
+export type InitInvoicesStubsActivityQueryVariables = Exact<{
+  username: Scalars["String"]
+  where?: InputMaybe<InvoiceBoolExp>
+}>
+
+export type InitInvoicesStubsActivityQuery = {
+  readonly __typename?: "query_root"
+  readonly invoice: ReadonlyArray<{
+    readonly __typename?: "invoice"
+    readonly name: string
+    readonly archived: boolean
+    readonly reportable: boolean
+    readonly deleted: boolean
+    readonly when_begins_to_exist?: any | null
+    readonly id: any
+    readonly date: any
+    readonly intended_start_of_bookings?: any | null
+    readonly intended_end_of_bookings?: any | null
+    readonly realty_id?: any | null
+    readonly invoice_revisions_aggregate: {
+      readonly __typename?: "invoice_revision_aggregate"
+      readonly aggregate?: {
+        readonly __typename?: "invoice_revision_aggregate_fields"
+        readonly max?: {
+          readonly __typename?: "invoice_revision_max_fields"
+          readonly revision?: number | null
+        } | null
+      } | null
+    }
+    readonly client_version?: {
+      readonly __typename?: "client_revision"
+      readonly email: string
+      readonly first_name: string
+      readonly last_name: string
+      readonly mailing_address: string
+      readonly phone_number: string
+      readonly management_rate?: any | null
+      readonly id: any
+      readonly revision: number
+      readonly kooptian?: { readonly __typename?: "kooptian"; readonly prefs?: any | null } | null
+    } | null
+    readonly invoice_activities: ReadonlyArray<{
+      readonly __typename?: "invoice_activity"
+      readonly id: any
+      readonly deleted_from_invoice: boolean
+      readonly happened_ts: any
+      readonly realty_version?: {
+        readonly __typename?: "realty_revision"
+        readonly address: any
+        readonly name: string
+        readonly time_zone_id: string
+        readonly id: any
+        readonly revision: number
+        readonly cleaningFeeCents?: number | null
+        readonly archived: boolean
+      } | null
+      readonly activity: {
+        readonly __typename?: "activity"
+        readonly name: string
+        readonly cost_cents: number
+        readonly details: string
+        readonly id: any
+      }
+    }>
+  }>
+}
+
 export type InitInvoiceEmailRequestCountQueryVariables = Exact<{
   username: Scalars["String"]
 }>
@@ -32812,6 +32879,116 @@ export type UpsertInvoiceActivitiesMutationResult =
 export type UpsertInvoiceActivitiesMutationOptions = Apollo.BaseMutationOptions<
   UpsertInvoiceActivitiesMutation,
   UpsertInvoiceActivitiesMutationVariables
+>
+export const InitInvoicesStubsActivityDocument = gql`
+  query InitInvoicesStubsActivity($username: String!, $where: invoice_bool_exp = {}) {
+    invoice(
+      where: { _and: [{ client_version: { kooptian: { username: { _eq: $username } } } }, $where] }
+    ) {
+      name
+      archived
+      reportable
+      deleted
+      when_begins_to_exist
+      id
+      date
+      intended_start_of_bookings
+      intended_end_of_bookings
+      realty_id
+      invoice_revisions_aggregate {
+        aggregate {
+          max {
+            revision
+          }
+        }
+      }
+      client_version {
+        kooptian {
+          prefs
+        }
+        email
+        first_name
+        last_name
+        mailing_address
+        phone_number
+        management_rate
+        id
+        revision
+      }
+      invoice_activities {
+        id
+        realty_version {
+          address
+          name
+          time_zone_id
+          id
+          revision
+          cleaningFeeCents
+          archived
+        }
+        activity {
+          name
+          cost_cents
+          details
+          id
+        }
+        deleted_from_invoice
+        happened_ts
+      }
+    }
+  }
+`
+
+/**
+ * __useInitInvoicesStubsActivityQuery__
+ *
+ * To run a query within a React component, call `useInitInvoicesStubsActivityQuery` and pass it any options that fit your needs.
+ * When your component renders, `useInitInvoicesStubsActivityQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useInitInvoicesStubsActivityQuery({
+ *   variables: {
+ *      username: // value for 'username'
+ *      where: // value for 'where'
+ *   },
+ * });
+ */
+export function useInitInvoicesStubsActivityQuery(
+  baseOptions: Apollo.QueryHookOptions<
+    InitInvoicesStubsActivityQuery,
+    InitInvoicesStubsActivityQueryVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useQuery<InitInvoicesStubsActivityQuery, InitInvoicesStubsActivityQueryVariables>(
+    InitInvoicesStubsActivityDocument,
+    options
+  )
+}
+export function useInitInvoicesStubsActivityLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    InitInvoicesStubsActivityQuery,
+    InitInvoicesStubsActivityQueryVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useLazyQuery<
+    InitInvoicesStubsActivityQuery,
+    InitInvoicesStubsActivityQueryVariables
+  >(InitInvoicesStubsActivityDocument, options)
+}
+export type InitInvoicesStubsActivityQueryHookResult = ReturnType<
+  typeof useInitInvoicesStubsActivityQuery
+>
+export type InitInvoicesStubsActivityLazyQueryHookResult = ReturnType<
+  typeof useInitInvoicesStubsActivityLazyQuery
+>
+export type InitInvoicesStubsActivityQueryResult = Apollo.QueryResult<
+  InitInvoicesStubsActivityQuery,
+  InitInvoicesStubsActivityQueryVariables
 >
 export const InitInvoiceEmailRequestCountDocument = gql`
   query InitInvoiceEmailRequestCount($username: String!) {

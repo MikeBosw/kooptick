@@ -1,6 +1,4 @@
 import React, { useEffect, useState } from "react"
-import { useInvoices } from "../../lib/data/invoice-ops"
-import InvoiceStub from "../../entity/invoice-stub"
 import { useAlerts } from "../../lib/alerts/alerts-context"
 import { useRealtyLiteQuery } from "../../lib/data/realty-ops"
 import { be } from "../../lib/nulls"
@@ -14,20 +12,22 @@ import { ReviewCsvPlan } from "./review-csv-plan"
 import ContainedTextButton from "../contained-text-button"
 import {
   useEnsureActivitiesCreated,
+  useInvoiceStubsActivities,
   useUpsertInvoiceActivities,
 } from "../../lib/data/invoice-activity-ops"
 import uuid4 from "../../lib/uuid4"
 import ActivityBase from "../../entity/activity-base"
 import { ReviewCsvProgress } from "./review-csv-progress"
 import { useAuth } from "../../lib/auth/auth-context"
+import InvoiceStubActivities from "../../entity/invoice-stub-activities"
 
 function getActivityBaseKey(a: Omit<ActivityBase, "meta" | "kind">) {
   return JSON.stringify({ name: a.name, details: a.details, costCents: a.costCents })
 }
 
-const CsvUploadButtonImpl: React.FC<{ invoices: ReadonlyArray<InvoiceStub> | undefined }> = ({
-  invoices: invoicesMaybe,
-}) => {
+const CsvUploadButtonImpl: React.FC<{
+  invoices: ReadonlyArray<InvoiceStubActivities> | undefined
+}> = ({ invoices: invoicesMaybe }) => {
   const { alerter } = useAlerts()
   const erroneous = invoicesMaybe?.find((invoice) => invoice.client.revision === undefined)
   // exception to the invoices rule because we are using the invoices' versioned client identifiers to do the lookup
@@ -203,6 +203,6 @@ const CsvUploadButtonImpl: React.FC<{ invoices: ReadonlyArray<InvoiceStub> | und
 }
 
 export const CsvUploadButton: React.FunctionComponent = () => {
-  const { data } = useInvoices("excludeDeleted", "excludeArchived")
-  return <CsvUploadButtonImpl invoices={data?.invoices} />
+  const { data } = useInvoiceStubsActivities()
+  return <CsvUploadButtonImpl invoices={data} />
 }

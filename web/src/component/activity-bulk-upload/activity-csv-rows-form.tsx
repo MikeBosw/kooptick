@@ -8,14 +8,14 @@ import {
 import Gv from "../grid/gv"
 import Gh from "../grid/gh"
 import { Table, TableBody, TableCell, TableHead, TableRow } from "@mui/material"
-import InvoiceStub from "../../entity/invoice-stub"
 import { centsToDollarString } from "../../lib/money/money"
+import InvoiceStubActivities from "../../entity/invoice-stub-activities"
 
 const Bad: React.FC = ({ children }) => <span style={{ color: "red" }}>{children}</span>
 
 function toTableRow(
   activity: ActivityFromCsv | PartialActivity,
-  invoice: InvoiceStub | undefined,
+  invoice: InvoiceStubActivities | undefined,
   headers: ActivityCsvHeadersLite
 ) {
   const realty = activity.cells[headers.realtyHeader1.index]
@@ -29,7 +29,7 @@ function toTableRow(
           `${invoice.name} (${invoice.client.lastName})`
         ) : activity.realtyId ? (
           // TODO: question mark button for explanation (need to have created a non-archived invoice for this client)
-          <Bad>No Invoice</Bad>
+          <Bad>None</Bad>
         ) : (
           ""
         )}
@@ -39,14 +39,14 @@ function toTableRow(
           console.log(activity)
         }}
       >
-        {activity.realtyId ? realty : <Bad>Unknown: {realty}</Bad>}
+        {activity.realtyId ? realty : <Bad>&quot;{realty}&quot;</Bad>}
       </TableCell>
     </TableRow>
   )
 }
 
 export const ActivityCsvRowsForm: React.FC<{
-  invoices: ReadonlyMap<string, InvoiceStub>
+  invoices: ReadonlyMap<string, InvoiceStubActivities>
   onChange: (draft: ActivitiesFromCsv) => void
   draft: ActivitiesFromCsv
 }> = ({ invoices, onChange, draft }) => {
@@ -73,7 +73,7 @@ export const ActivityCsvRowsForm: React.FC<{
             activities.map((activity) => toTableRow(activity, invoice, draft.headers))
           )}
           {Array.from(draft.activitiesIncomplete.entries()).map(([row, activity]) => {
-            const invoice: InvoiceStub | undefined = activity.invoiceId
+            const invoice: InvoiceStubActivities | undefined = activity.invoiceId
               ? invoices.get(activity.invoiceId)
               : undefined
             return toTableRow(activity, invoice, draft.headers)

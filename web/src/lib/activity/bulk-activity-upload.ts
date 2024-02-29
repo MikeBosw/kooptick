@@ -1,8 +1,8 @@
-import InvoiceStub from "../../entity/invoice-stub"
 import Realty, { RealtyLite } from "../../entity/realty"
 import { dollarStringToCents } from "../money/money"
 import { AUTH0_BYPASS } from "../auth/auth-dev"
 import moment, { Moment } from "moment/moment"
+import InvoiceStubActivities from "../../entity/invoice-stub-activities"
 
 export type Reject = { reason: string }
 
@@ -327,7 +327,10 @@ function parseAmountCents(amount: string): number | undefined {
 
 const UNSPECIFIED = "<unspecified>"
 
-function getClientRealtyKey(invoice: InvoiceStub): { realtyId: string; clientId: string } {
+function getClientRealtyKey(invoice: InvoiceStubActivities): {
+  realtyId: string
+  clientId: string
+} {
   const clientId = invoice.client.id
   const realtyId = invoice.realtyId || UNSPECIFIED
   return { realtyId, clientId }
@@ -340,7 +343,7 @@ export type ActivityCsvHeadersLite = Omit<ActivityCsvHeaders, "rows" | "headers"
 
 export type ActivitiesFromCsv = {
   headers: ActivityCsvHeadersLite
-  activityByInvoice: ReadonlyMap<InvoiceStub, ActivityFromCsv[]>
+  activityByInvoice: ReadonlyMap<InvoiceStubActivities, ActivityFromCsv[]>
   duplicates: readonly DuplicateInvoiceActivity[]
   activitiesIncomplete: ReadonlyMap<number, PartialActivity>
 }
@@ -377,7 +380,7 @@ export const parseActivityUpload = async (
 }
 
 export type DuplicateInvoiceActivity = {
-  invoice: InvoiceStub
+  invoice: InvoiceStubActivities
   activities: readonly ActivityFromCsv[]
 }
 
@@ -386,18 +389,19 @@ const cleanRealtyLabel = (label: string): string =>
 
 export const prepareActivityUpload = (
   headers: ActivityCsvHeaders & { rows: CsvRows },
-  invoices: readonly InvoiceStub[],
+  invoices: readonly InvoiceStubActivities[],
   realties: readonly RealtyLite[]
 ): ActivitiesFromCsv => {
-  const invoiceByClientAndRealtyId = new Map<string, InvoiceStub[]>()
+  const invoiceByClientAndRealtyId = new Map<string, InvoiceStubActivities[]>()
   for (const invoice of invoices) {
     const key = getClientRealtyKey(invoice)
     const invoicesForKey = invoiceByClientAndRealtyId.get(JSON.stringify(key)) || []
     invoicesForKey.push(invoice)
     invoiceByClientAndRealtyId.set(JSON.stringify(key), invoicesForKey)
   }
-  const activityByInvoice = new Map<InvoiceStub, ActivityFromCsv[]>()
+  const activityByInvoice = new Map<InvoiceStubActivities, ActivityFromCsv[]>()
   const activitiesIncomplete = new Map<number, PartialActivity>()
+  const duplicates: readonly DuplicateInvoiceActivity[] = []
   {
     const rows = headers.rows
     const realtyByName = new Map(realties.map((r) => [cleanRealtyLabel(r.name), r]))
@@ -422,7 +426,7 @@ export const prepareActivityUpload = (
       const amount = parseAmountCents(row[amountHeader.index])
       const note = row[noteHeader.index].trim() || undefined
       const when = (row[dateHeader.index] && moment(row[dateHeader.index])) || undefined
-      let invoice: InvoiceStub | undefined = undefined
+      let invoice: InvoiceStubActivities | undefined = undefined
       if (realty) {
         const clientId = realty.clientId
         const invoiceForClient = invoiceByClientAndRealtyId.get(
@@ -436,9 +440,9 @@ export const prepareActivityUpload = (
           invoice = invoices[0]
         }
       }
-      // a blank note, missing invoice, or blank realty id is an error; a zero amount is maybe also weird
+      // a blank note, invoice, date, or realty id is an error; and a zero amount is maybe also weird
       if (!amount || !realty || !invoice || !realtyId || !note || !when) {
-        activitiesIncomplete.set(rowIndex, {
+        const partialActivity = {
           realtyId,
           amount,
           note,
@@ -446,7 +450,8 @@ export const prepareActivityUpload = (
           invoiceId: invoice?.id,
           cells: row,
           row: rowIndex,
-        })
+        }
+        activitiesIncomplete.set(rowIndex, partialActivity)
         continue
       }
       const activity: ActivityFromCsv = {
@@ -463,7 +468,6 @@ export const prepareActivityUpload = (
       activityByInvoice.set(invoice, activities)
     }
   }
-  const duplicates: readonly DuplicateInvoiceActivity[] = []
   // TODO: detect duplicates
   return {
     headers: {
