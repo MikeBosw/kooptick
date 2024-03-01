@@ -1,5 +1,3 @@
-import { Env } from "../env/env"
-
 export const dollarStringToCents: (s: string) => number = (s) => {
   const sDigitsOnly = s.replace(/[^0-9.-]/g, "")
   if (sDigitsOnly.indexOf(".") < 0) {

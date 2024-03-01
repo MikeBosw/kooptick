@@ -67,7 +67,6 @@ import { EntityField } from "../../../entity/entity"
 import { Env } from "../../../lib/env/env"
 import { useRouter } from "next/router"
 import { ifPlural } from "../../../lib/text/text"
-import { AUTH0_BYPASS } from "../../../lib/auth/auth-dev"
 import { CsvUploadButton } from "../../activity-bulk-upload/csv-upload-button"
 
 Arrays.extend()
