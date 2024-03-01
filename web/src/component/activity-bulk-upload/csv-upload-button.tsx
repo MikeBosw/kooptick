@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react"
+import React, { useCallback, useEffect, useState } from "react"
 import { useAlerts } from "../../lib/alerts/alerts-context"
 import { useRealtyLiteQuery } from "../../lib/data/realty-ops"
 import { be } from "../../lib/nulls"
@@ -28,6 +28,7 @@ function getActivityBaseKey(a: Omit<ActivityBase, "meta" | "kind">) {
 const CsvUploadButtonImpl: React.FC<{
   invoices: ReadonlyArray<InvoiceStubActivities> | undefined
 }> = ({ invoices: invoicesMaybe }) => {
+  console.log("rendering CsvUploadButton")
   const { alerter } = useAlerts()
   const erroneous = invoicesMaybe?.find((invoice) => invoice.client.revision === undefined)
   // exception to the invoices rule because we are using the invoices' versioned client identifiers to do the lookup
@@ -99,6 +100,24 @@ const CsvUploadButtonImpl: React.FC<{
     }
     setProgress("done")
   }
+  const onConfirmCsvPlan = useCallback(
+    (activities) => {
+      setActivities(undefined)
+      if (!activities) {
+        alerter.tellKooptian("CSV upload cancelled.", "warning", 2500)
+        return
+      }
+      createActivities(activities)
+        .then(() => undefined)
+        .catch((reason) => {
+          alerter.alertAdmin("failed to bulk-upload activities from CSV", "", reason)
+          setProgress({
+            error: "Could not create activities. Please contact help@kooptick.com.",
+          })
+        })
+    },
+    [createActivities]
+  )
 
   const onActivityCsvUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     try {
@@ -162,21 +181,7 @@ const CsvUploadButtonImpl: React.FC<{
         proposal={proposal}
       />
       <ReviewCsvPlan
-        onConfirm={(activities) => {
-          setActivities(undefined)
-          if (!activities) {
-            alerter.tellKooptian("CSV upload cancelled.", "warning", 2500)
-            return
-          }
-          createActivities(activities)
-            .then(() => undefined)
-            .catch((reason) => {
-              alerter.alertAdmin("failed to bulk-upload activities from CSV", "", reason)
-              setProgress({
-                error: "Could not create activities. Please contact help@kooptick.com.",
-              })
-            })
-        }}
+        onConfirm={onConfirmCsvPlan}
         invoices={invoicesMaybe}
         realties={realtyBlob.data}
         activities={activities}

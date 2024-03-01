@@ -1,4 +1,4 @@
-import React, { useCallback } from "react"
+import React, { useCallback, useMemo } from "react"
 import {
   ActivitiesFromCsv,
   ActivityCsvHeadersLite,
@@ -20,6 +20,7 @@ import {
 import { centsToDollarString } from "../../lib/money/money"
 import InvoiceStubActivities from "../../entity/invoice-stub-activities"
 import { RealtyLite } from "../../entity/realty"
+import { AUTH0_BYPASS } from "../../lib/auth/auth-dev"
 
 const Bad: React.FC = ({ children }) => <span style={{ color: "red" }}>{children}</span>
 
@@ -30,15 +31,17 @@ const ActivityRow: React.FC<{
   headers: ActivityCsvHeadersLite
   markAs: (status: "included" | "excluded", which: ActivityFromCsv) => void
 }> = ({ activity, invoice, realty, headers, markAs }) => {
-  console.log(`redrawing activity row ${activity.row}`)
+  if (activity.row === 30 && AUTH0_BYPASS) {
+    console.log(`redrawing activity row ${activity.row}`)
+  }
   const realtyLabel = activity.cells[headers.realtyHeader1.index]
   const fuzzyRealtyMatch =
     (realty &&
       cleanRealtyLabel(realty.name) !== cleanRealtyLabel(realtyLabel) &&
       cleanRealtyLabel(realty.address.concise) !== cleanRealtyLabel(realtyLabel)) ||
     false
-  const isMissingData = activity.duplicate === undefined
-  const [checked, setChecked] = React.useState(!isMissingData)
+  const isIneligible = activity.duplicate === undefined || activity.duplicate
+  const [checked, setChecked] = React.useState(!isIneligible)
   return (
     <TableRow key={activity.row}>
       <TableCell>{activity.when?.toDate().toLocaleDateString() || <Bad>Date?</Bad>}</TableCell>
@@ -81,7 +84,7 @@ const ActivityRow: React.FC<{
             markAs(e.target.checked ? "included" : "excluded", activity)
             setChecked(e.target.checked)
           }}
-          disabled={isMissingData}
+          disabled={isIneligible}
         />
       </TableCell>
     </TableRow>
@@ -95,6 +98,7 @@ export const ActivityCsvRowsForm: React.FC<{
   onStatusChange: (status: "included" | "excluded", which: ActivityFromCsv) => void
   draft: ActivitiesFromCsv
 }> = ({ invoices, realties, draft, onStatusChange }) => {
+  console.log("rendering ActivityCsvRowsForm")
   const itemsToBeAdded = Array.from(draft.activityByInvoice.values())
     .map((a) => a.filter((v) => !v.duplicate))
     .map((a) => a.length)
@@ -103,16 +107,49 @@ export const ActivityCsvRowsForm: React.FC<{
     .map((a) => a.filter((v) => v.duplicate))
     .map((a) => a.length)
     .reduce((a, b) => a + b, 0)
+  const [excluded, setExcluded] = React.useState(0)
   const markAs = useCallback(
     (status: "included" | "excluded", which: ActivityFromCsv) => {
       onStatusChange(status, which)
+      if (status === "excluded") {
+        setExcluded(excluded + 1)
+      } else {
+        setExcluded(excluded - 1)
+      }
     },
-    [draft, onStatusChange]
+    [draft, onStatusChange, excluded, setExcluded]
   )
+  const fullActivities = useMemo(
+    () =>
+      Array.from(draft.activityByInvoice.entries())
+        .map(([invoice, activities]) =>
+          activities.map((activity) => {
+            const realty = realties.get(activity.realtyId)
+            return { invoice, realty, activity }
+          })
+        )
+        .reduce((a, b) => a.concat(b), []),
+    [draft.activityByInvoice, realties]
+  )
+  const partials = useMemo(
+    () =>
+      Array.from(draft.activitiesIncomplete.entries()).map(([, activity]) => {
+        const invoice: InvoiceStubActivities | undefined = activity.invoiceId
+          ? invoices.get(activity.invoiceId)
+          : undefined
+        const realty: RealtyLite | undefined = activity.realtyId
+          ? realties.get(activity.realtyId)
+          : undefined
+        return { activity, invoice, realty }
+      }),
+    [draft.activitiesIncomplete, invoices, realties]
+  )
+  const partialsAndFull = [...fullActivities, ...partials]
+
   return (
     <Gv>
-      <Gh>Items to be added: {itemsToBeAdded || "0"}</Gh>
-      <Gh>Items missing information: {draft.activitiesIncomplete.size || "0"}</Gh>
+      <Gh>Items to be added: {itemsToBeAdded - excluded || "0"}</Gh>
+      <Gh>Items missing info: {draft.activitiesIncomplete.size || "0"}</Gh>
       <Gh>Duplicate items to be ignored: {`${itemsDuplicated || "0"}`}</Gh>
       <Table>
         <TableHead>
@@ -126,39 +163,16 @@ export const ActivityCsvRowsForm: React.FC<{
           </TableRow>
         </TableHead>
         <TableBody>
-          {Array.from(draft.activityByInvoice.entries()).map(([invoice, activities]) =>
-            activities.map((activity) => {
-              const realty = realties.get(activity.realtyId)
-              return (
-                <ActivityRow
-                  key={activity.row}
-                  activity={activity}
-                  invoice={invoice}
-                  realty={realty}
-                  headers={draft.headers}
-                  markAs={markAs}
-                />
-              )
-            })
-          )}
-          {Array.from(draft.activitiesIncomplete.entries()).map(([, activity]) => {
-            const invoice: InvoiceStubActivities | undefined = activity.invoiceId
-              ? invoices.get(activity.invoiceId)
-              : undefined
-            const realty: RealtyLite | undefined = activity.realtyId
-              ? realties.get(activity.realtyId)
-              : undefined
-            return (
-              <ActivityRow
-                key={activity.row}
-                activity={activity}
-                invoice={invoice}
-                realty={realty}
-                headers={draft.headers}
-                markAs={markAs}
-              />
-            )
-          })}
+          {partialsAndFull.map(({ activity, invoice, realty }) => (
+            <ActivityRow
+              key={activity.row}
+              activity={activity}
+              invoice={invoice}
+              realty={realty}
+              headers={draft.headers}
+              markAs={markAs}
+            />
+          ))}
         </TableBody>
       </Table>
     </Gv>
