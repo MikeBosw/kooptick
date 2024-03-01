@@ -41,9 +41,10 @@ export const ReviewCsvPlan: React.FC<{
   const [excluded, setExcluded] = useState(draft?.excluded || new Set<ActivityFromCsv["row"]>())
   const onConfirmDraft = useCallback(() => {
     const copy = draft && { ...draft, excluded }
+    console.log("excluded:", { excluded })
     setDraft(undefined)
     onConfirm(copy || false)
-  }, [onConfirm, draft])
+  }, [onConfirm, draft, excluded])
   const onStatusChange = useCallback(
     (status, which) => {
       const copy = new Set(excluded)
