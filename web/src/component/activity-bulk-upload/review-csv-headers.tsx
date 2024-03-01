@@ -96,7 +96,7 @@ export const ReviewCsvHeaders: React.FC<{
       onConfirm={onConfirmDraft}
       onCancel={onCancel}
       canConfirm={!problem}
-      title={"Verify CSV columns"}
+      title={"Choose CSV columns"}
       footer={problem ? "Specify all columns to continue." : ""}
       noMaxWidth
     >

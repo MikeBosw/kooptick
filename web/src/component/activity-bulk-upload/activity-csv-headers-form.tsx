@@ -34,6 +34,23 @@ const Judge: React.FC<{ status: "ok" | "warning" }> = ({ status, children }) => 
   )
 }
 
+const CsvHeaderHint: React.FC<{
+  missing: ReadonlyMap<typeof MANDATORY_ACTIVITY_HEADERS[0], number>
+  draft: ActivityCsvHeadersDraft
+  header: typeof MANDATORY_ACTIVITY_HEADERS[0]
+}> = ({ missing, draft, header }) => {
+  const numMissing = missing.get(header)
+  return numMissing ? (
+    <Judge status="warning">
+      Missing: {numMissing}/{draft.rows.length}
+    </Judge>
+  ) : (
+    <Judge status={"ok"}>
+      Specified: {draft.rows.length}/{draft.rows.length}
+    </Judge>
+  )
+}
+
 export const ActivityCsvHeadersForm: React.FC<{
   draft: ActivityCsvHeadersDraft
   missing: ReadonlyMap<typeof MANDATORY_ACTIVITY_HEADERS[0], number>
@@ -93,24 +110,16 @@ export const ActivityCsvHeadersForm: React.FC<{
         <TableFooter>
           <TableRow>
             <TableCell>
-              <Judge status={missing.get("dateHeader") ? "warning" : "ok"}>
-                Missing: {missing.get("dateHeader") || "0"}/{draft.rows.length}
-              </Judge>
+              Implicit: {missing.get("dateHeader") || "0"}/{draft.rows.length}
             </TableCell>
             <TableCell>
-              <Judge status={missing.get("amountHeader") ? "warning" : "ok"}>
-                Missing: {missing.get("amountHeader") || "0"}/{draft.rows.length}
-              </Judge>
+              <CsvHeaderHint missing={missing} header={"amountHeader"} draft={draft} />
             </TableCell>
             <TableCell>
-              <Judge status={missing.get("noteHeader") ? "warning" : "ok"}>
-                Missing: {missing.get("noteHeader") || "0"}/{draft.rows.length}
-              </Judge>
+              <CsvHeaderHint missing={missing} header={"noteHeader"} draft={draft} />
             </TableCell>
             <TableCell>
-              <Judge status={missing.get("realtyHeader1") ? "warning" : "ok"}>
-                Missing: {missing.get("realtyHeader1") || "0"}/{draft.rows.length}
-              </Judge>
+              <CsvHeaderHint missing={missing} header={"realtyHeader1"} draft={draft} />
             </TableCell>
           </TableRow>
         </TableFooter>
