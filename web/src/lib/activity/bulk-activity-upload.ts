@@ -1,8 +1,9 @@
 import Realty, { RealtyLite } from "../../entity/realty"
 import { dollarStringToCents } from "../money/money"
-import { AUTH0_BYPASS } from "../auth/auth-dev"
+import { AUTH0_BYPASS, IMPERSONATION_MODE } from "../auth/auth-dev"
 import moment, { Moment, unix } from "moment/moment"
 import InvoiceStubActivities from "../../entity/invoice-stub-activities"
+import { Env } from "../env/env"
 
 export type Reject = { reason: string }
 
@@ -263,7 +264,7 @@ export const inferColumnMeanings = (
       }
     }
   }
-  if (AUTH0_BYPASS) {
+  if (IMPERSONATION_MODE) {
     if (!likelyNoteHeader) {
       console.log("note/desc header not found in:", { headersLower })
     }
@@ -436,7 +437,7 @@ function getWordMap(realtyByLabel: Map<string, RealtyLite>): Map<string, RealtyL
   for (const [labelRaw, realty] of all) {
     const label = cleanRealtyLabel(labelRaw)
     if (label !== labelRaw) {
-      if (AUTH0_BYPASS) {
+      if (Env.dev) {
         throw new Error(`unclean realty label: ${labelRaw} !== ${label}`)
       } else {
         console.error(`unclean realty label: ${labelRaw} !== ${label}`)

@@ -28,6 +28,17 @@ const getAuth0BypassFromEnv = (): Auth0Bypass | undefined => {
 
 const AUTH0_BYPASS_FROM_ENV = getAuth0BypassFromEnv()
 
+const getDeepImpersonationMode = (): boolean | undefined => {
+  if (!Env.browser) {
+    return undefined
+  }
+  const asString = window.localStorage.getItem("DEEP_IMPERSONATION_MODE")
+  if (asString === null) {
+    return undefined
+  }
+  return asString === "true"
+}
+
 const getAuth0BypassFromStorage = (): Auth0Bypass | undefined => {
   if (!Env.browser) {
     return undefined
@@ -46,6 +57,8 @@ const getAuth0BypassFromStorage = (): Auth0Bypass | undefined => {
 const AUTH0_BYPASS_FROM_STORAGE = getAuth0BypassFromStorage()
 
 export const AUTH0_BYPASS = AUTH0_BYPASS_FROM_ENV || AUTH0_BYPASS_FROM_STORAGE
+
+export const IMPERSONATION_MODE = !!AUTH0_BYPASS && !getDeepImpersonationMode()
 
 export const ktgHeaders = <T extends Record<string, unknown>>(
   headers: T

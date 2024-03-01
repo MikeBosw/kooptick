@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from "react"
 import { useKooptianMaybe } from "../../lib/auth/auth-context"
 import { useKooptianAttributes, useUpdateKooptianAttributes } from "../../lib/data/kooptian-ops"
-import { AUTH0_BYPASS } from "../../lib/auth/auth-dev"
+import { IMPERSONATION_MODE } from "../../lib/auth/auth-dev"
 
 const KooptianUpdaterImpl: React.FunctionComponent = () => {
   const { data: attributes } = useKooptianAttributes()
@@ -29,7 +29,7 @@ export const KooptianUpdater: React.FunctionComponent = () => {
   if (!kooptian) {
     return null
   }
-  if (AUTH0_BYPASS) {
+  if (IMPERSONATION_MODE) {
     // we don't update the time zone for users that are being impersonated as the admin's time zone
     // may not be the same as the impersonated user's.
     return null
