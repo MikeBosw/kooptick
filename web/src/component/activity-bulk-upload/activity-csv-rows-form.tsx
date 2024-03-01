@@ -20,23 +20,25 @@ import {
 import { centsToDollarString } from "../../lib/money/money"
 import InvoiceStubActivities from "../../entity/invoice-stub-activities"
 import { RealtyLite } from "../../entity/realty"
-import { AUTH0_BYPASS } from "../../lib/auth/auth-dev"
 
 const Bad: React.FC = ({ children }) => <span style={{ color: "red" }}>{children}</span>
 
-function toTableRow(
-  activity: ActivityFromCsv | PartialActivity,
-  invoice: InvoiceStubActivities | undefined,
-  realtyReal: RealtyLite | undefined,
-  headers: ActivityCsvHeadersLite,
+const ActivityRow: React.FC<{
+  activity: ActivityFromCsv | PartialActivity
+  invoice: InvoiceStubActivities | undefined
+  realty: RealtyLite | undefined
+  headers: ActivityCsvHeadersLite
   markAs: (status: "included" | "excluded", which: ActivityFromCsv) => void
-) {
-  const realty = activity.cells[headers.realtyHeader1.index]
+}> = ({ activity, invoice, realty, headers, markAs }) => {
+  console.log(`redrawing activity row ${activity.row}`)
+  const realtyLabel = activity.cells[headers.realtyHeader1.index]
   const fuzzyRealtyMatch =
-    (realtyReal &&
-      cleanRealtyLabel(realtyReal.name) !== cleanRealtyLabel(realty) &&
-      cleanRealtyLabel(realtyReal.address.concise) !== cleanRealtyLabel(realty)) ||
+    (realty &&
+      cleanRealtyLabel(realty.name) !== cleanRealtyLabel(realtyLabel) &&
+      cleanRealtyLabel(realty.address.concise) !== cleanRealtyLabel(realtyLabel)) ||
     false
+  const isMissingData = activity.duplicate === undefined
+  const [checked, setChecked] = React.useState(!isMissingData)
   return (
     <TableRow key={activity.row}>
       <TableCell>{activity.when?.toDate().toLocaleDateString() || <Bad>Date?</Bad>}</TableCell>
@@ -60,25 +62,26 @@ function toTableRow(
           console.log(activity)
         }}
       >
-        {realtyReal ? (
-          realtyReal.name
+        {realty ? (
+          realty.name
         ) : activity.realtyId ? (
-          realty
+          realtyLabel
         ) : (
-          <Bad>{realty || "Property"}?</Bad>
+          <Bad>{realtyLabel || "Property"}?</Bad>
         )}
-        {fuzzyRealtyMatch ? <FormHelperText>{`${realty}`}</FormHelperText> : ""}
+        {fuzzyRealtyMatch ? <FormHelperText>{`${realtyLabel}`}</FormHelperText> : ""}
       </TableCell>
       <TableCell>
         <Checkbox
-          checked={activity.status === "included"}
+          checked={checked}
           onChange={(e) => {
-            if (activity.status === undefined) {
+            if (activity.duplicate === undefined) {
               return
             }
             markAs(e.target.checked ? "included" : "excluded", activity)
+            setChecked(e.target.checked)
           }}
-          disabled={activity.status === undefined}
+          disabled={isMissingData}
         />
       </TableCell>
     </TableRow>
@@ -89,10 +92,11 @@ export const ActivityCsvRowsForm: React.FC<{
   invoices: ReadonlyMap<string, InvoiceStubActivities>
   realties: ReadonlyMap<string, RealtyLite>
   onChange: (draft: ActivitiesFromCsv) => void
+  onStatusChange: (status: "included" | "excluded", which: ActivityFromCsv) => void
   draft: ActivitiesFromCsv
-}> = ({ invoices, realties, draft, onChange }) => {
+}> = ({ invoices, realties, draft, onStatusChange }) => {
   const itemsToBeAdded = Array.from(draft.activityByInvoice.values())
-    .map((a) => a.filter((v) => !v.duplicate && v.status === "included"))
+    .map((a) => a.filter((v) => !v.duplicate))
     .map((a) => a.length)
     .reduce((a, b) => a + b, 0)
   const itemsDuplicated = Array.from(draft.activityByInvoice.values())
@@ -101,27 +105,9 @@ export const ActivityCsvRowsForm: React.FC<{
     .reduce((a, b) => a + b, 0)
   const markAs = useCallback(
     (status: "included" | "excluded", which: ActivityFromCsv) => {
-      const copy = { ...draft }
-      const activityByInvoice = copy.activityByInvoice
-      const invoice = Array.from(activityByInvoice.keys()).find((i) => i.id === which.invoiceId)
-      if (invoice === undefined) {
-        if (AUTH0_BYPASS) {
-          throw new Error("invoice not found")
-        }
-        return
-      }
-      const activities = activityByInvoice.get(invoice) || []
-      const index = activities.findIndex((a) => a === which)
-      if (index === -1) {
-        if (AUTH0_BYPASS) {
-          throw new Error("activity not found")
-        }
-        return
-      }
-      activities[index] = { ...which, status }
-      onChange(copy)
+      onStatusChange(status, which)
     },
-    [draft, onChange]
+    [draft, onStatusChange]
   )
   return (
     <Gv>
@@ -141,9 +127,19 @@ export const ActivityCsvRowsForm: React.FC<{
         </TableHead>
         <TableBody>
           {Array.from(draft.activityByInvoice.entries()).map(([invoice, activities]) =>
-            activities.map((activity) =>
-              toTableRow(activity, invoice, realties.get(activity.realtyId), draft.headers, markAs)
-            )
+            activities.map((activity) => {
+              const realty = realties.get(activity.realtyId)
+              return (
+                <ActivityRow
+                  key={activity.row}
+                  activity={activity}
+                  invoice={invoice}
+                  realty={realty}
+                  headers={draft.headers}
+                  markAs={markAs}
+                />
+              )
+            })
           )}
           {Array.from(draft.activitiesIncomplete.entries()).map(([, activity]) => {
             const invoice: InvoiceStubActivities | undefined = activity.invoiceId
@@ -152,7 +148,16 @@ export const ActivityCsvRowsForm: React.FC<{
             const realty: RealtyLite | undefined = activity.realtyId
               ? realties.get(activity.realtyId)
               : undefined
-            return toTableRow(activity, invoice, realty, draft.headers, markAs)
+            return (
+              <ActivityRow
+                key={activity.row}
+                activity={activity}
+                invoice={invoice}
+                realty={realty}
+                headers={draft.headers}
+                markAs={markAs}
+              />
+            )
           })}
         </TableBody>
       </Table>

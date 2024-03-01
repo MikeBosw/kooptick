@@ -44,7 +44,6 @@ export interface ActivityFromCsv {
   readonly duplicate: boolean
   readonly row: number
   readonly cells: readonly string[]
-  readonly status: "included" | "excluded"
 }
 
 export interface CsvHeader {
@@ -355,8 +354,8 @@ function getClientRealtyKey(invoice: InvoiceStubActivities): {
 
 export type PartialActivity = Omit<
   FieldsCanBeUndefined<ActivityFromCsv> & Pick<ActivityFromCsv, "row" | "cells">,
-  "duplicate" | "status"
-> & { duplicate?: undefined; status?: undefined }
+  "duplicate"
+> & { duplicate?: undefined }
 
 export type ActivityCsvHeadersLite = Omit<ActivityCsvHeaders, "rows" | "headers" | "realtyHeader2">
 
@@ -364,6 +363,7 @@ export type ActivitiesFromCsv = {
   headers: ActivityCsvHeadersLite
   activityByInvoice: ReadonlyMap<InvoiceStubActivities, ActivityFromCsv[]>
   activitiesIncomplete: ReadonlyMap<number, PartialActivity>
+  excluded: ReadonlySet<ActivityFromCsv["row"]>
 }
 
 export const parseActivityUpload = async (
@@ -558,7 +558,6 @@ export const prepareActivityUpload = (
           invoiceId: invoice?.id,
           cells: row,
           row: rowIndex,
-          status: undefined,
         }
         activitiesIncomplete.set(rowIndex, partialActivity)
         continue
@@ -571,7 +570,6 @@ export const prepareActivityUpload = (
         invoiceId: invoice.id,
         cells: row,
         row: rowIndex,
-        status: "included",
       }
       const duplicate = alreadyHas(invoice, activity)
       const activities = activityByInvoice.get(invoice) || []
@@ -588,5 +586,6 @@ export const prepareActivityUpload = (
     },
     activityByInvoice,
     activitiesIncomplete,
+    excluded: new Set(),
   }
 }
