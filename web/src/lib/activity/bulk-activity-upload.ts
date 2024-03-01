@@ -458,7 +458,7 @@ function findRealtyFuzzyMatch(
   const words = realtyLabel.split(" ")
   const all = new Set<RealtyLite["id"]>()
   let singular: RealtyLite | undefined = undefined
-  let singularMatch = 0
+  let singularMatchCount = 0
   for (const word of words) {
     const realties = realtyByWord.get(word)
     if (!realties) {
@@ -467,18 +467,18 @@ function findRealtyFuzzyMatch(
     if (realties.length === 1) {
       if (!singular) {
         singular = realties[0]
-        singularMatch += 1
+        singularMatchCount += 1
       } else if (singular.id !== realties[0].id) {
         singular = undefined
         break
       } else {
-        singularMatch += 1
+        singularMatchCount += 1
       }
     } else {
       realties.forEach((r) => all.add(r.id))
     }
   }
-  if (singular && (all.has(singular.id) || singularMatch > 1)) {
+  if (singular && (all.has(singular.id) || singularMatchCount > 1)) {
     return singular
   }
   return undefined
