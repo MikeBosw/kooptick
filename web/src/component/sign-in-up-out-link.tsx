@@ -8,6 +8,8 @@ import {
   FormControlLabel,
   Link,
   Table,
+  TableBody,
+  TableCell,
   TableRow,
   TextField,
   Typography,
@@ -179,25 +181,29 @@ const KooptiansDialog: React.FunctionComponent<{
       <div style={{ width: "25vh", overflow: "hidden" }}>
         <Gh>
           <Table>
-            {kooptians ? (
-              kooptians.map((kooptian) => (
-                <TableRow
-                  key={kooptian}
-                  onClick={() => {
-                    navigator.clipboard.writeText(kooptian).then()
-                    onSelect(kooptian)
-                    setOpen(false)
-                  }}
-                  style={{ border: "1px solid #2aa8b6" }}
-                >
-                  <div style={{ padding: "0.5rem" }}>
-                    <div style={{ cursor: "pointer" }}>{kooptian}</div>
-                  </div>
-                </TableRow>
-              ))
-            ) : (
-              <TableRow>Nobody there.</TableRow>
-            )}
+            <TableBody>
+              {kooptians ? (
+                kooptians.map((kooptian) => (
+                  <TableRow
+                    key={kooptian}
+                    onClick={() => {
+                      navigator.clipboard.writeText(kooptian).then()
+                      onSelect(kooptian)
+                      setOpen(false)
+                    }}
+                    style={{ border: "1px solid #2aa8b6" }}
+                  >
+                    <TableCell>
+                      <div style={{ padding: "0.5rem" }}>
+                        <div style={{ cursor: "pointer" }}>{kooptian}</div>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>Nobody there.</TableRow>
+              )}
+            </TableBody>
           </Table>
         </Gh>
       </div>
@@ -226,8 +232,16 @@ export const SignOutLink: FunctionComponent = () => {
   const ref = useRef()
   // for reasons that escape me, the classes sometimes don't get applied to the elements below.
   // we thus apply styles redundantly via style=.
-  const showDevTools =
-    Env.browser && !!AUTH0_BYPASS && window.localStorage.getItem("showDevTools") === "true"
+  const [showDevTools, setShowDevTools] = useState(false)
+  useEffect(() => {
+    if (Env.browser && !!AUTH0_BYPASS && window.localStorage.getItem("showDevTools") === "true") {
+      setShowDevTools(true)
+    }
+  }, [])
+  const [usernameText, setUsernameText] = useState("loading...")
+  useEffect(() => {
+    setUsernameText(kooptian?.email || "loading...")
+  }, [])
   return (
     <div>
       {showDevTools && (
@@ -302,7 +316,7 @@ export const SignOutLink: FunctionComponent = () => {
             style={{ color: "white" }}
             variant={"caption"}
           >
-            {kooptian?.email || "loading..."}
+            {usernameText}
           </Typography>
         )}
       </div>

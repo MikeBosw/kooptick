@@ -131,7 +131,7 @@ const mapToClients = (data: InitClientsQuery, kooptian: Kooptian) => {
   const clients = data.client.filter((c) => c.realties_aggregate?.aggregate?.count || 0)
   return {
     clients: clients
-      .map((c) => clientFromKtg(c))
+      .map((c) => clientFromKtg({ ...c, revision: undefined }))
       .sortStable((a, b) => {
         return `${a.firstName} ${a.lastName}`.localeCompare(`${b.firstName} ${b.lastName}`)
       }),

@@ -67,7 +67,7 @@ import { EntityField } from "../../../entity/entity"
 import { Env } from "../../../lib/env/env"
 import { useRouter } from "next/router"
 import { ifPlural } from "../../../lib/text/text"
-import { AUTH0_BYPASS } from "../../../lib/auth/auth-dev"
+import { CsvUploadButton } from "../../activity-bulk-upload/csv-upload-button"
 
 Arrays.extend()
 
@@ -502,44 +502,6 @@ const InvoiceActionBox: React.FunctionComponent = ({ children }) => {
   )
 }
 
-const CsvUploadButton: React.FunctionComponent = () => {
-  const onActivityCsvUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files && e.target.files[0]
-    if (!file) {
-      return
-    }
-    const reader = new FileReader()
-    reader.addEventListener(
-      "load",
-      () => {
-        console.log(reader.result as string)
-        // in case the Kooptian wants to re-upload the same file for whatever reason,
-        // clear the value so that the change event can re-fire
-        e.target.value = ""
-      },
-      false
-    )
-    reader.readAsText(file)
-  }
-
-  return (
-    <span>
-      <span style={{ display: "none" }}>
-        <input
-          accept="text/*"
-          style={{ display: "none" }}
-          id="bulk-add-activities-button"
-          type="file"
-          onChange={onActivityCsvUpload}
-        />
-      </span>
-      <label htmlFor={"bulk-add-activities-button"}>
-        <ContainedTextButton component={"span"}>Upload Activity CSV</ContainedTextButton>
-      </label>
-    </span>
-  )
-}
-
 const INVOICES_TABLE_META = InvoiceStubRenderMeta.builder()
   .withHeader("intendedStartOfBookings", () => ({
     value: "Period",
@@ -599,7 +561,8 @@ const InvoicesPage: React.FunctionComponent = () => {
       }
       setScrolled(true)
       try {
-        (currentElement as { scrollIntoView: () => void }).scrollIntoView()
+        const scrollable = currentElement as { scrollIntoView: () => void }
+        scrollable.scrollIntoView()
       } catch (e) {
         // this is a visual aid that is not strictly necessary
         console.log("could not scroll to element:", e)
@@ -656,7 +619,7 @@ const InvoicesPage: React.FunctionComponent = () => {
     isNarrow ? noFields : mediumFields.concat(isWide ? wideFields : noFields)
   )
   const showReports = !!invoiceCount
-  const showBulkActivities = !!invoiceUnarchivedCount && !!AUTH0_BYPASS
+  const showBulkActivities = !!invoiceUnarchivedCount
   const InvoiceFilter = useCallback(
     () => (
       <FormControlLabel
@@ -775,7 +738,9 @@ const InvoicesPage: React.FunctionComponent = () => {
               <DeleteForever />
             </ContainedIconButton>,
           ]}
-          useStream={useInvoices}
+          useStream={() =>
+            useInvoices("excludeDeleted", showArchived ? "includeArchived" : "excludeArchived")
+          }
           getEntities={getInvoices}
           fields={fields}
           meta={INVOICES_TABLE_META}

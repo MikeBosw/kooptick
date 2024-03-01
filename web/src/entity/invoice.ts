@@ -11,8 +11,27 @@ export default interface Invoice {
   readonly date: number
   readonly intendedStartOfBookings: Moment | null
   readonly intendedEndOfBookings: Moment | null
+  readonly realtyId: string | undefined
 }
 
+/**
+ * Check if the given invoice exists. In other words, checks that whenBeginsToExist is either null or in the past, and
+ * that the invoice has not been deleted.
+ *
+ * @param {Invoice} i - the invoice to check
+ * @return {boolean} true if the invoice has existed, false otherwise
+ */
 export function doesExist(i: Invoice) {
   return !i.deleted && (i.whenBeginsToExist === null || i.whenBeginsToExist.isBefore(moment()))
+}
+
+/**
+ * Check if the given invoice has ever existed. Strange as it may sound. In other words, checks that whenBeginsToExist
+ * is either null or in the past.
+ *
+ * @param {Invoice} i - the invoice to check
+ * @return {boolean} true if the invoice has existed, false otherwise
+ */
+export function hasExisted(i: Invoice): boolean {
+  return i.whenBeginsToExist === null || i.whenBeginsToExist.isBefore(moment())
 }

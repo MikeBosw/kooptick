@@ -11,6 +11,8 @@ export default interface Realty extends Entity<Realty> {
   readonly customCleaningFeeCents: number | undefined
 }
 
+export type RealtyLite = Realty & { readonly clientId: string }
+
 export const RealtyMeta = entityMetaFactory<Realty>(() => ({
   sort: ["name"],
   kind: "realty",

@@ -2,19 +2,20 @@ import { gql } from "@apollo/client"
 import { KtgResult } from "../ktg/ktg"
 import {
   InitRealtiesOfClientQuery,
+  InitRealtiesOnlyQuery,
   InitRealtiesQuery,
   InitRealtyClientCheckQuery,
   InitRealtyCountQuery,
   RealtyBoolExp,
 } from "../../generated/graphql"
 import Client from "../../entity/client"
-import Realty from "../../entity/realty"
+import Realty, { RealtyLite } from "../../entity/realty"
 import Booking from "../../entity/booking"
 import Kooptian from "../../entity/kooptian"
 import { clientFromKtg } from "./transform/client-transform"
 import { bookingFromKtg } from "./transform/booking-transform"
 import { realtyFromKtg } from "./transform/realty-transform"
-import { useStream } from "./data-ops"
+import { useOneQuery, useStream } from "./data-ops"
 import { Env } from "../env/env"
 
 export const REALTY_FIELDS_FRAGMENT = gql`
@@ -33,6 +34,16 @@ export const REALTY_FIELDS_FRAGMENT = gql`
     time_zone_id
     archived
     cleaningFeeCents
+  }
+`
+
+const INIT_REALTIES_ONLY = gql`
+  ${REALTY_FIELDS_FRAGMENT}
+  query InitRealtiesOnly($username: String!, $where: realty_bool_exp = {}) {
+    realty(where: { _and: [{ kooptian: { username: { _eq: $username } } }, $where] }) {
+      ...RealtyParts
+      client_id
+    }
   }
 `
 
@@ -290,6 +301,10 @@ export type KooptianRealties = {
   readonly realties: ReadonlyArray<RealtyBookings & { client?: Client }>
 }
 
+const mapToRealtiesLite = (data: InitRealtiesOnlyQuery): readonly RealtyLite[] => {
+  return (data?.realty || []).map((r) => ({ ...realtyFromKtg(r), clientId: r.client_id }))
+}
+
 const mapToRealties = (
   data: InitRealtiesQuery | undefined,
   kooptian: Kooptian
@@ -382,6 +397,28 @@ export const useRealtyStream = (
     INIT_REALTIES,
     STREAM_REALTIES,
     { reify: mapToRealties },
+    { where }
+  )
+}
+
+/**
+ * @param iUnderstandThisIs a reminder that invoices normally need to rely on *versioned* realty
+ * data rather than the latest realty data
+ * @param where an optional filter
+ */
+export const useRealtyLiteQuery = (
+  iUnderstandThisIs: "NOT_FOR_INVOICES" | "AN_EXCEPTION_TO_THE_INVOICES_RULE",
+  where: RealtyBoolExp = {}
+): KtgResult<readonly RealtyLite[]> => {
+  if (iUnderstandThisIs === "NOT_FOR_INVOICES") {
+    if (Env.browser && window.location.pathname.indexOf("invoice") >= 0) {
+      console.warn("using realty stream on an invoice page;", iUnderstandThisIs)
+    }
+  }
+  return useOneQuery<InitRealtiesQuery, readonly RealtyLite[], { where: RealtyBoolExp }>(
+    "all_realties_lite",
+    INIT_REALTIES_ONLY,
+    { reify: mapToRealtiesLite },
     { where }
   )
 }

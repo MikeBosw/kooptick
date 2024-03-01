@@ -5,7 +5,7 @@ export const clientFromKtg = (
   c: Pick<
     ClientKtg,
     "email" | "first_name" | "id" | "last_name" | "phone_number" | "prefs" | "management_rate"
-  >
+  > & { revision: number | undefined }
 ): Client => {
   return {
     id: `${c.id}`,
@@ -17,5 +17,6 @@ export const clientFromKtg = (
     kind: "client",
     name: `${c.first_name} ${c.last_name}`,
     meta: ClientMeta.create(),
+    revision: c.revision,
   }
 }

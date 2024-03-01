@@ -32,5 +32,6 @@ export const InvoiceStubMeta = entityMetaFactory<InvoiceStub>(() => ({
     deleted: { name: "Deleted" },
     reportable: { name: "Reportable" },
     whenBeginsToExist: { name: "Will Exist as of", contentType: "timestamp" },
+    realtyId: { name: "Property", contentType: "complex" },
   },
 }))

@@ -1,5 +1,6 @@
-import { gql } from "@apollo/client"
 import * as Apollo from "@apollo/client"
+import { gql } from "@apollo/client"
+
 export type Maybe<T> = T | null
 export type InputMaybe<T> = Maybe<T>
 export type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] }
@@ -13,8 +14,7 @@ export type Scalars = {
   Boolean: boolean
   Int: number
   Float: number
-  _int8: any
-  _text: any
+  bigint: any
   interval: any
   jsonb: any
   numeric: any
@@ -50,6 +50,23 @@ export type IntComparisonExp = {
 }
 
 /** Boolean expression to compare columns of type "String". All fields are combined with logical 'AND'. */
+export type StringArrayComparisonExp = {
+  /** is the array contained in the given array value */
+  readonly _contained_in?: InputMaybe<ReadonlyArray<Scalars["String"]>>
+  /** does the array contain the given value */
+  readonly _contains?: InputMaybe<ReadonlyArray<Scalars["String"]>>
+  readonly _eq?: InputMaybe<ReadonlyArray<Scalars["String"]>>
+  readonly _gt?: InputMaybe<ReadonlyArray<Scalars["String"]>>
+  readonly _gte?: InputMaybe<ReadonlyArray<Scalars["String"]>>
+  readonly _in?: InputMaybe<ReadonlyArray<ReadonlyArray<Scalars["String"]>>>
+  readonly _is_null?: InputMaybe<Scalars["Boolean"]>
+  readonly _lt?: InputMaybe<ReadonlyArray<Scalars["String"]>>
+  readonly _lte?: InputMaybe<ReadonlyArray<Scalars["String"]>>
+  readonly _neq?: InputMaybe<ReadonlyArray<Scalars["String"]>>
+  readonly _nin?: InputMaybe<ReadonlyArray<ReadonlyArray<Scalars["String"]>>>
+}
+
+/** Boolean expression to compare columns of type "String". All fields are combined with logical 'AND'. */
 export type StringComparisonExp = {
   readonly _eq?: InputMaybe<Scalars["String"]>
   readonly _gt?: InputMaybe<Scalars["String"]>
@@ -80,32 +97,6 @@ export type StringComparisonExp = {
   readonly _regex?: InputMaybe<Scalars["String"]>
   /** does the column match the given SQL regular expression */
   readonly _similar?: InputMaybe<Scalars["String"]>
-}
-
-/** Boolean expression to compare columns of type "_int8". All fields are combined with logical 'AND'. */
-export type Int8ComparisonExp = {
-  readonly _eq?: InputMaybe<Scalars["_int8"]>
-  readonly _gt?: InputMaybe<Scalars["_int8"]>
-  readonly _gte?: InputMaybe<Scalars["_int8"]>
-  readonly _in?: InputMaybe<ReadonlyArray<Scalars["_int8"]>>
-  readonly _is_null?: InputMaybe<Scalars["Boolean"]>
-  readonly _lt?: InputMaybe<Scalars["_int8"]>
-  readonly _lte?: InputMaybe<Scalars["_int8"]>
-  readonly _neq?: InputMaybe<Scalars["_int8"]>
-  readonly _nin?: InputMaybe<ReadonlyArray<Scalars["_int8"]>>
-}
-
-/** Boolean expression to compare columns of type "_text". All fields are combined with logical 'AND'. */
-export type TextComparisonExp = {
-  readonly _eq?: InputMaybe<Scalars["_text"]>
-  readonly _gt?: InputMaybe<Scalars["_text"]>
-  readonly _gte?: InputMaybe<Scalars["_text"]>
-  readonly _in?: InputMaybe<ReadonlyArray<Scalars["_text"]>>
-  readonly _is_null?: InputMaybe<Scalars["Boolean"]>
-  readonly _lt?: InputMaybe<Scalars["_text"]>
-  readonly _lte?: InputMaybe<Scalars["_text"]>
-  readonly _neq?: InputMaybe<Scalars["_text"]>
-  readonly _nin?: InputMaybe<ReadonlyArray<Scalars["_text"]>>
 }
 
 /** activity pertaining to a client. For example, shower door repairs or a one-time reimbursement. A negative cost_cents value indicates that there were proceeds instead of costs. */
@@ -950,6 +941,23 @@ export type ActivityVarianceFields = {
 /** order by variance() on columns of table "activity" */
 export type ActivityVarianceOrderBy = {
   readonly cost_cents?: InputMaybe<OrderBy>
+}
+
+/** Boolean expression to compare columns of type "bigint". All fields are combined with logical 'AND'. */
+export type BigintArrayComparisonExp = {
+  /** is the array contained in the given array value */
+  readonly _contained_in?: InputMaybe<ReadonlyArray<Scalars["bigint"]>>
+  /** does the array contain the given value */
+  readonly _contains?: InputMaybe<ReadonlyArray<Scalars["bigint"]>>
+  readonly _eq?: InputMaybe<ReadonlyArray<Scalars["bigint"]>>
+  readonly _gt?: InputMaybe<ReadonlyArray<Scalars["bigint"]>>
+  readonly _gte?: InputMaybe<ReadonlyArray<Scalars["bigint"]>>
+  readonly _in?: InputMaybe<ReadonlyArray<ReadonlyArray<Scalars["bigint"]>>>
+  readonly _is_null?: InputMaybe<Scalars["Boolean"]>
+  readonly _lt?: InputMaybe<ReadonlyArray<Scalars["bigint"]>>
+  readonly _lte?: InputMaybe<ReadonlyArray<Scalars["bigint"]>>
+  readonly _neq?: InputMaybe<ReadonlyArray<Scalars["bigint"]>>
+  readonly _nin?: InputMaybe<ReadonlyArray<ReadonlyArray<Scalars["bigint"]>>>
 }
 
 /** URLs that Kooptians can use to upload images (or other files) and subsequently download them */
@@ -2416,7 +2424,7 @@ export type BookingValuation = {
   /** An aggregate relationship */
   readonly booking_valuation_revisions_aggregate: BookingValuationRevisionAggregate
   /** [probably obsolete] all the fields used by this valuation's formulas. It is up to the app to decide how to encode field names sensibly. For example, it might be 'order.cleaningFeeAmount' for simple JSON properties and 'order.orderFees[name="Airbnb Host Service Fee"]' for an array-contained field. */
-  readonly field_names: Scalars["_text"]
+  readonly field_names: ReadonlyArray<Scalars["String"]>
   readonly id: Scalars["uuid"]
   /** An array relationship */
   readonly invoice_bookings: ReadonlyArray<InvoiceBooking>
@@ -2558,7 +2566,7 @@ export type BookingValuationBoolExp = {
   readonly _or?: InputMaybe<ReadonlyArray<BookingValuationBoolExp>>
   readonly booking_valuation_revisions?: InputMaybe<BookingValuationRevisionBoolExp>
   readonly booking_valuation_revisions_aggregate?: InputMaybe<BookingValuationRevisionAggregateBoolExp>
-  readonly field_names?: InputMaybe<TextComparisonExp>
+  readonly field_names?: InputMaybe<StringArrayComparisonExp>
   readonly id?: InputMaybe<UuidComparisonExp>
   readonly invoice_bookings?: InputMaybe<InvoiceBookingBoolExp>
   readonly invoice_bookings_aggregate?: InputMaybe<InvoiceBookingAggregateBoolExp>
@@ -2607,7 +2615,7 @@ export type BookingValuationDeleteKeyInput = {
 export type BookingValuationInsertInput = {
   readonly booking_valuation_revisions?: InputMaybe<BookingValuationRevisionArrRelInsertInput>
   /** [probably obsolete] all the fields used by this valuation's formulas. It is up to the app to decide how to encode field names sensibly. For example, it might be 'order.cleaningFeeAmount' for simple JSON properties and 'order.orderFees[name="Airbnb Host Service Fee"]' for an array-contained field. */
-  readonly field_names?: InputMaybe<Scalars["_text"]>
+  readonly field_names?: InputMaybe<ReadonlyArray<Scalars["String"]>>
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_bookings?: InputMaybe<InvoiceBookingArrRelInsertInput>
   /** When true, indicates that all of this booking valuation's fields should be completely ignored and the default booking valuation's fields should be used instead. This happens when a user first edits a booking (causing a custom valuation to be created) and then decides to reset their changes. For ease of front-end implementation we let the valuation that was reset continue to exist, but if for example the Kooptian changes the valuation for the client (or for the invoice), those changes should be applied to this valuation. Logically, at least. */
@@ -2625,6 +2633,8 @@ export type BookingValuationInsertInput = {
 /** aggregate max on columns */
 export type BookingValuationMaxFields = {
   readonly __typename?: "booking_valuation_max_fields"
+  /** [probably obsolete] all the fields used by this valuation's formulas. It is up to the app to decide how to encode field names sensibly. For example, it might be 'order.cleaningFeeAmount' for simple JSON properties and 'order.orderFees[name="Airbnb Host Service Fee"]' for an array-contained field. */
+  readonly field_names?: Maybe<ReadonlyArray<Scalars["String"]>>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly vendor?: Maybe<Scalars["String"]>
@@ -2632,6 +2642,8 @@ export type BookingValuationMaxFields = {
 
 /** order by max() on columns of table "booking_valuation" */
 export type BookingValuationMaxOrderBy = {
+  /** [probably obsolete] all the fields used by this valuation's formulas. It is up to the app to decide how to encode field names sensibly. For example, it might be 'order.cleaningFeeAmount' for simple JSON properties and 'order.orderFees[name="Airbnb Host Service Fee"]' for an array-contained field. */
+  readonly field_names?: InputMaybe<OrderBy>
   readonly id?: InputMaybe<OrderBy>
   readonly kooptian_id?: InputMaybe<OrderBy>
   readonly vendor?: InputMaybe<OrderBy>
@@ -2640,6 +2652,8 @@ export type BookingValuationMaxOrderBy = {
 /** aggregate min on columns */
 export type BookingValuationMinFields = {
   readonly __typename?: "booking_valuation_min_fields"
+  /** [probably obsolete] all the fields used by this valuation's formulas. It is up to the app to decide how to encode field names sensibly. For example, it might be 'order.cleaningFeeAmount' for simple JSON properties and 'order.orderFees[name="Airbnb Host Service Fee"]' for an array-contained field. */
+  readonly field_names?: Maybe<ReadonlyArray<Scalars["String"]>>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly vendor?: Maybe<Scalars["String"]>
@@ -2647,6 +2661,8 @@ export type BookingValuationMinFields = {
 
 /** order by min() on columns of table "booking_valuation" */
 export type BookingValuationMinOrderBy = {
+  /** [probably obsolete] all the fields used by this valuation's formulas. It is up to the app to decide how to encode field names sensibly. For example, it might be 'order.cleaningFeeAmount' for simple JSON properties and 'order.orderFees[name="Airbnb Host Service Fee"]' for an array-contained field. */
+  readonly field_names?: InputMaybe<OrderBy>
   readonly id?: InputMaybe<OrderBy>
   readonly kooptian_id?: InputMaybe<OrderBy>
   readonly vendor?: InputMaybe<OrderBy>
@@ -2708,7 +2724,7 @@ export type BookingValuationRevision = {
   readonly __typename?: "booking_valuation_revision"
   /** An object relationship */
   readonly booking_valuation: BookingValuation
-  readonly field_names: Scalars["_text"]
+  readonly field_names: ReadonlyArray<Scalars["String"]>
   readonly id: Scalars["uuid"]
   readonly isPlaceholder: Scalars["Boolean"]
   readonly is_default: Scalars["Boolean"]
@@ -2833,7 +2849,7 @@ export type BookingValuationRevisionBoolExp = {
   readonly _not?: InputMaybe<BookingValuationRevisionBoolExp>
   readonly _or?: InputMaybe<ReadonlyArray<BookingValuationRevisionBoolExp>>
   readonly booking_valuation?: InputMaybe<BookingValuationBoolExp>
-  readonly field_names?: InputMaybe<TextComparisonExp>
+  readonly field_names?: InputMaybe<StringArrayComparisonExp>
   readonly id?: InputMaybe<UuidComparisonExp>
   readonly isPlaceholder?: InputMaybe<BooleanComparisonExp>
   readonly is_default?: InputMaybe<BooleanComparisonExp>
@@ -2878,7 +2894,7 @@ export type BookingValuationRevisionIncInput = {
 /** input type for inserting data into table "booking_valuation_revision" */
 export type BookingValuationRevisionInsertInput = {
   readonly booking_valuation?: InputMaybe<BookingValuationObjRelInsertInput>
-  readonly field_names?: InputMaybe<Scalars["_text"]>
+  readonly field_names?: InputMaybe<ReadonlyArray<Scalars["String"]>>
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly isPlaceholder?: InputMaybe<Scalars["Boolean"]>
   readonly is_default?: InputMaybe<Scalars["Boolean"]>
@@ -2894,6 +2910,7 @@ export type BookingValuationRevisionInsertInput = {
 /** aggregate max on columns */
 export type BookingValuationRevisionMaxFields = {
   readonly __typename?: "booking_valuation_revision_max_fields"
+  readonly field_names?: Maybe<ReadonlyArray<Scalars["String"]>>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly revision?: Maybe<Scalars["Int"]>
@@ -2903,6 +2920,7 @@ export type BookingValuationRevisionMaxFields = {
 
 /** order by max() on columns of table "booking_valuation_revision" */
 export type BookingValuationRevisionMaxOrderBy = {
+  readonly field_names?: InputMaybe<OrderBy>
   readonly id?: InputMaybe<OrderBy>
   readonly kooptian_id?: InputMaybe<OrderBy>
   readonly revision?: InputMaybe<OrderBy>
@@ -2913,6 +2931,7 @@ export type BookingValuationRevisionMaxOrderBy = {
 /** aggregate min on columns */
 export type BookingValuationRevisionMinFields = {
   readonly __typename?: "booking_valuation_revision_min_fields"
+  readonly field_names?: Maybe<ReadonlyArray<Scalars["String"]>>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly revision?: Maybe<Scalars["Int"]>
@@ -2922,6 +2941,7 @@ export type BookingValuationRevisionMinFields = {
 
 /** order by min() on columns of table "booking_valuation_revision" */
 export type BookingValuationRevisionMinOrderBy = {
+  readonly field_names?: InputMaybe<OrderBy>
   readonly id?: InputMaybe<OrderBy>
   readonly kooptian_id?: InputMaybe<OrderBy>
   readonly revision?: InputMaybe<OrderBy>
@@ -3022,7 +3042,7 @@ export enum BookingValuationRevisionSelectColumnBookingValuationRevisionAggregat
 
 /** input type for updating data in table "booking_valuation_revision" */
 export type BookingValuationRevisionSetInput = {
-  readonly field_names?: InputMaybe<Scalars["_text"]>
+  readonly field_names?: InputMaybe<ReadonlyArray<Scalars["String"]>>
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly isPlaceholder?: InputMaybe<Scalars["Boolean"]>
   readonly is_default?: InputMaybe<Scalars["Boolean"]>
@@ -3077,7 +3097,7 @@ export type BookingValuationRevisionStreamCursorInput = {
 
 /** Initial value of the column from where the streaming should start */
 export type BookingValuationRevisionStreamCursorValueInput = {
-  readonly field_names?: InputMaybe<Scalars["_text"]>
+  readonly field_names?: InputMaybe<ReadonlyArray<Scalars["String"]>>
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly isPlaceholder?: InputMaybe<Scalars["Boolean"]>
   readonly is_default?: InputMaybe<Scalars["Boolean"]>
@@ -3215,7 +3235,7 @@ export enum BookingValuationSelectColumnBookingValuationAggregateBoolExpBoolOrAr
 /** input type for updating data in table "booking_valuation" */
 export type BookingValuationSetInput = {
   /** [probably obsolete] all the fields used by this valuation's formulas. It is up to the app to decide how to encode field names sensibly. For example, it might be 'order.cleaningFeeAmount' for simple JSON properties and 'order.orderFees[name="Airbnb Host Service Fee"]' for an array-contained field. */
-  readonly field_names?: InputMaybe<Scalars["_text"]>
+  readonly field_names?: InputMaybe<ReadonlyArray<Scalars["String"]>>
   readonly id?: InputMaybe<Scalars["uuid"]>
   /** When true, indicates that all of this booking valuation's fields should be completely ignored and the default booking valuation's fields should be used instead. This happens when a user first edits a booking (causing a custom valuation to be created) and then decides to reset their changes. For ease of front-end implementation we let the valuation that was reset continue to exist, but if for example the Kooptian changes the valuation for the client (or for the invoice), those changes should be applied to this valuation. Logically, at least. */
   readonly isPlaceholder?: InputMaybe<Scalars["Boolean"]>
@@ -3239,7 +3259,7 @@ export type BookingValuationStreamCursorInput = {
 /** Initial value of the column from where the streaming should start */
 export type BookingValuationStreamCursorValueInput = {
   /** [probably obsolete] all the fields used by this valuation's formulas. It is up to the app to decide how to encode field names sensibly. For example, it might be 'order.cleaningFeeAmount' for simple JSON properties and 'order.orderFees[name="Airbnb Host Service Fee"]' for an array-contained field. */
-  readonly field_names?: InputMaybe<Scalars["_text"]>
+  readonly field_names?: InputMaybe<ReadonlyArray<Scalars["String"]>>
   readonly id?: InputMaybe<Scalars["uuid"]>
   /** When true, indicates that all of this booking valuation's fields should be completely ignored and the default booking valuation's fields should be used instead. This happens when a user first edits a booking (causing a custom valuation to be created) and then decides to reset their changes. For ease of front-end implementation we let the valuation that was reset continue to exist, but if for example the Kooptian changes the valuation for the client (or for the invoice), those changes should be applied to this valuation. Logically, at least. */
   readonly isPlaceholder?: InputMaybe<Scalars["Boolean"]>
@@ -8069,7 +8089,7 @@ export type ImportRefreshHistory = {
   readonly kooptian_id: Scalars["uuid"]
   readonly vendor: Scalars["String"]
   readonly vendor_key: Scalars["String"]
-  readonly when_acknowledged_cumulative: Scalars["_int8"]
+  readonly when_acknowledged_cumulative: ReadonlyArray<Scalars["bigint"]>
 }
 
 /** aggregated selection of "import_refresh_history" */
@@ -8102,7 +8122,7 @@ export type ImportRefreshHistoryBoolExp = {
   readonly kooptian_id?: InputMaybe<UuidComparisonExp>
   readonly vendor?: InputMaybe<StringComparisonExp>
   readonly vendor_key?: InputMaybe<StringComparisonExp>
-  readonly when_acknowledged_cumulative?: InputMaybe<Int8ComparisonExp>
+  readonly when_acknowledged_cumulative?: InputMaybe<BigintArrayComparisonExp>
 }
 
 /** unique or primary key constraints on table "import_refresh_history" */
@@ -8117,7 +8137,7 @@ export type ImportRefreshHistoryInsertInput = {
   readonly kooptian_id?: InputMaybe<Scalars["uuid"]>
   readonly vendor?: InputMaybe<Scalars["String"]>
   readonly vendor_key?: InputMaybe<Scalars["String"]>
-  readonly when_acknowledged_cumulative?: InputMaybe<Scalars["_int8"]>
+  readonly when_acknowledged_cumulative?: InputMaybe<ReadonlyArray<Scalars["bigint"]>>
 }
 
 /** aggregate max on columns */
@@ -8126,6 +8146,7 @@ export type ImportRefreshHistoryMaxFields = {
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly vendor?: Maybe<Scalars["String"]>
   readonly vendor_key?: Maybe<Scalars["String"]>
+  readonly when_acknowledged_cumulative?: Maybe<ReadonlyArray<Scalars["bigint"]>>
 }
 
 /** aggregate min on columns */
@@ -8134,6 +8155,7 @@ export type ImportRefreshHistoryMinFields = {
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly vendor?: Maybe<Scalars["String"]>
   readonly vendor_key?: Maybe<Scalars["String"]>
+  readonly when_acknowledged_cumulative?: Maybe<ReadonlyArray<Scalars["bigint"]>>
 }
 
 /** response of any mutation on the table "import_refresh_history" */
@@ -8185,7 +8207,7 @@ export type ImportRefreshHistorySetInput = {
   readonly kooptian_id?: InputMaybe<Scalars["uuid"]>
   readonly vendor?: InputMaybe<Scalars["String"]>
   readonly vendor_key?: InputMaybe<Scalars["String"]>
-  readonly when_acknowledged_cumulative?: InputMaybe<Scalars["_int8"]>
+  readonly when_acknowledged_cumulative?: InputMaybe<ReadonlyArray<Scalars["bigint"]>>
 }
 
 /** Streaming cursor of the table "import_refresh_history" */
@@ -8201,7 +8223,7 @@ export type ImportRefreshHistoryStreamCursorValueInput = {
   readonly kooptian_id?: InputMaybe<Scalars["uuid"]>
   readonly vendor?: InputMaybe<Scalars["String"]>
   readonly vendor_key?: InputMaybe<Scalars["String"]>
-  readonly when_acknowledged_cumulative?: InputMaybe<Scalars["_int8"]>
+  readonly when_acknowledged_cumulative?: InputMaybe<ReadonlyArray<Scalars["bigint"]>>
 }
 
 /** update columns of table "import_refresh_history" */
@@ -9098,6 +9120,10 @@ export type Invoice = {
   /** An object relationship */
   readonly invoice_valuation_version?: Maybe<InvoiceValuationRevision>
   readonly name: Scalars["String"]
+  /** An invoice can be created on a per-client basis (all realties for that client) or on a per-realty basis. The realty's version should be at the booking level; it is not desirable for the realty to be versioned at the invoice level. */
+  readonly realty_id?: Maybe<Scalars["uuid"]>
+  /** An object relationship */
+  readonly realty_of_invoice?: Maybe<Realty>
   /** Sometimes we archive reports to hide them from view. Sometimes we do so because they're not valid and should be disregarded. This field allows us to distinguish between the two cases. Note: if an invoice is deleted, it should be treated as non-reportable by the front-end, regardless of the value of this field. */
   readonly reportable: Scalars["Boolean"]
   /** If present, indicates that, for frontend and reporting purposes, the invoice does not exist until this point in time. It's as though the deleted flag were set to true up until this point and false afterwards. (If deleted is actually set to true, however, the invoice is deleted. Period.) Useful when multiple invoices need to be created all at once for the same long-term booking, ready to be sent out at a future date. We don't want to clutter up the frontend with invoices from, say, three months in the future. This column gives us a way to know what to show and what to hide. */
@@ -9361,6 +9387,7 @@ export type InvoiceActivity = {
   readonly activity_id: Scalars["uuid"]
   readonly activity_revision: Scalars["Int"]
   readonly deleted_from_invoice: Scalars["Boolean"]
+  readonly from_csv_upload: Scalars["Boolean"]
   readonly happened_ts: Scalars["timestamptz"]
   readonly id: Scalars["uuid"]
   /** An object relationship */
@@ -9500,6 +9527,7 @@ export type InvoiceActivityBoolExp = {
   readonly activity_id?: InputMaybe<UuidComparisonExp>
   readonly activity_revision?: InputMaybe<IntComparisonExp>
   readonly deleted_from_invoice?: InputMaybe<BooleanComparisonExp>
+  readonly from_csv_upload?: InputMaybe<BooleanComparisonExp>
   readonly happened_ts?: InputMaybe<TimestamptzComparisonExp>
   readonly id?: InputMaybe<UuidComparisonExp>
   readonly invoice?: InputMaybe<InvoiceBoolExp>
@@ -9533,6 +9561,7 @@ export type InvoiceActivityInsertInput = {
   readonly activity_id?: InputMaybe<Scalars["uuid"]>
   readonly activity_revision?: InputMaybe<Scalars["Int"]>
   readonly deleted_from_invoice?: InputMaybe<Scalars["Boolean"]>
+  readonly from_csv_upload?: InputMaybe<Scalars["Boolean"]>
   readonly happened_ts?: InputMaybe<Scalars["timestamptz"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly invoice?: InputMaybe<InvoiceObjRelInsertInput>
@@ -9625,6 +9654,7 @@ export type InvoiceActivityOrderBy = {
   readonly activity_id?: InputMaybe<OrderBy>
   readonly activity_revision?: InputMaybe<OrderBy>
   readonly deleted_from_invoice?: InputMaybe<OrderBy>
+  readonly from_csv_upload?: InputMaybe<OrderBy>
   readonly happened_ts?: InputMaybe<OrderBy>
   readonly id?: InputMaybe<OrderBy>
   readonly invoice?: InputMaybe<InvoiceOrderBy>
@@ -9648,6 +9678,7 @@ export type InvoiceActivityRevision = {
   readonly activity_id: Scalars["uuid"]
   readonly activity_revision: Scalars["Int"]
   readonly deleted_from_invoice: Scalars["Boolean"]
+  readonly from_csv_upload: Scalars["Boolean"]
   readonly happened_ts: Scalars["timestamptz"]
   readonly id: Scalars["uuid"]
   /** An object relationship */
@@ -9767,6 +9798,7 @@ export type InvoiceActivityRevisionBoolExp = {
   readonly activity_id?: InputMaybe<UuidComparisonExp>
   readonly activity_revision?: InputMaybe<IntComparisonExp>
   readonly deleted_from_invoice?: InputMaybe<BooleanComparisonExp>
+  readonly from_csv_upload?: InputMaybe<BooleanComparisonExp>
   readonly happened_ts?: InputMaybe<TimestamptzComparisonExp>
   readonly id?: InputMaybe<UuidComparisonExp>
   readonly invoice?: InputMaybe<InvoiceBoolExp>
@@ -9799,6 +9831,7 @@ export type InvoiceActivityRevisionInsertInput = {
   readonly activity_id?: InputMaybe<Scalars["uuid"]>
   readonly activity_revision?: InputMaybe<Scalars["Int"]>
   readonly deleted_from_invoice?: InputMaybe<Scalars["Boolean"]>
+  readonly from_csv_upload?: InputMaybe<Scalars["Boolean"]>
   readonly happened_ts?: InputMaybe<Scalars["timestamptz"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly invoice?: InputMaybe<InvoiceObjRelInsertInput>
@@ -9891,6 +9924,7 @@ export type InvoiceActivityRevisionOrderBy = {
   readonly activity_id?: InputMaybe<OrderBy>
   readonly activity_revision?: InputMaybe<OrderBy>
   readonly deleted_from_invoice?: InputMaybe<OrderBy>
+  readonly from_csv_upload?: InputMaybe<OrderBy>
   readonly happened_ts?: InputMaybe<OrderBy>
   readonly id?: InputMaybe<OrderBy>
   readonly invoice?: InputMaybe<InvoiceOrderBy>
@@ -9919,6 +9953,8 @@ export enum InvoiceActivityRevisionSelectColumn {
   /** column name */
   DeletedFromInvoice = "deleted_from_invoice",
   /** column name */
+  FromCsvUpload = "from_csv_upload",
+  /** column name */
   HappenedTs = "happened_ts",
   /** column name */
   Id = "id",
@@ -9940,12 +9976,16 @@ export enum InvoiceActivityRevisionSelectColumn {
 export enum InvoiceActivityRevisionSelectColumnInvoiceActivityRevisionAggregateBoolExpBoolAndArgumentsColumns {
   /** column name */
   DeletedFromInvoice = "deleted_from_invoice",
+  /** column name */
+  FromCsvUpload = "from_csv_upload",
 }
 
 /** select "invoice_activity_revision_aggregate_bool_exp_bool_or_arguments_columns" columns of table "invoice_activity_revision" */
 export enum InvoiceActivityRevisionSelectColumnInvoiceActivityRevisionAggregateBoolExpBoolOrArgumentsColumns {
   /** column name */
   DeletedFromInvoice = "deleted_from_invoice",
+  /** column name */
+  FromCsvUpload = "from_csv_upload",
 }
 
 /** input type for updating data in table "invoice_activity_revision" */
@@ -9953,6 +9993,7 @@ export type InvoiceActivityRevisionSetInput = {
   readonly activity_id?: InputMaybe<Scalars["uuid"]>
   readonly activity_revision?: InputMaybe<Scalars["Int"]>
   readonly deleted_from_invoice?: InputMaybe<Scalars["Boolean"]>
+  readonly from_csv_upload?: InputMaybe<Scalars["Boolean"]>
   readonly happened_ts?: InputMaybe<Scalars["timestamptz"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_id?: InputMaybe<Scalars["uuid"]>
@@ -10027,6 +10068,7 @@ export type InvoiceActivityRevisionStreamCursorValueInput = {
   readonly activity_id?: InputMaybe<Scalars["uuid"]>
   readonly activity_revision?: InputMaybe<Scalars["Int"]>
   readonly deleted_from_invoice?: InputMaybe<Scalars["Boolean"]>
+  readonly from_csv_upload?: InputMaybe<Scalars["Boolean"]>
   readonly happened_ts?: InputMaybe<Scalars["timestamptz"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_id?: InputMaybe<Scalars["uuid"]>
@@ -10062,6 +10104,8 @@ export enum InvoiceActivityRevisionUpdateColumn {
   ActivityRevision = "activity_revision",
   /** column name */
   DeletedFromInvoice = "deleted_from_invoice",
+  /** column name */
+  FromCsvUpload = "from_csv_upload",
   /** column name */
   HappenedTs = "happened_ts",
   /** column name */
@@ -10149,6 +10193,8 @@ export enum InvoiceActivitySelectColumn {
   /** column name */
   DeletedFromInvoice = "deleted_from_invoice",
   /** column name */
+  FromCsvUpload = "from_csv_upload",
+  /** column name */
   HappenedTs = "happened_ts",
   /** column name */
   Id = "id",
@@ -10166,12 +10212,16 @@ export enum InvoiceActivitySelectColumn {
 export enum InvoiceActivitySelectColumnInvoiceActivityAggregateBoolExpBoolAndArgumentsColumns {
   /** column name */
   DeletedFromInvoice = "deleted_from_invoice",
+  /** column name */
+  FromCsvUpload = "from_csv_upload",
 }
 
 /** select "invoice_activity_aggregate_bool_exp_bool_or_arguments_columns" columns of table "invoice_activity" */
 export enum InvoiceActivitySelectColumnInvoiceActivityAggregateBoolExpBoolOrArgumentsColumns {
   /** column name */
   DeletedFromInvoice = "deleted_from_invoice",
+  /** column name */
+  FromCsvUpload = "from_csv_upload",
 }
 
 /** input type for updating data in table "invoice_activity" */
@@ -10179,6 +10229,7 @@ export type InvoiceActivitySetInput = {
   readonly activity_id?: InputMaybe<Scalars["uuid"]>
   readonly activity_revision?: InputMaybe<Scalars["Int"]>
   readonly deleted_from_invoice?: InputMaybe<Scalars["Boolean"]>
+  readonly from_csv_upload?: InputMaybe<Scalars["Boolean"]>
   readonly happened_ts?: InputMaybe<Scalars["timestamptz"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_id?: InputMaybe<Scalars["uuid"]>
@@ -10245,6 +10296,7 @@ export type InvoiceActivityStreamCursorValueInput = {
   readonly activity_id?: InputMaybe<Scalars["uuid"]>
   readonly activity_revision?: InputMaybe<Scalars["Int"]>
   readonly deleted_from_invoice?: InputMaybe<Scalars["Boolean"]>
+  readonly from_csv_upload?: InputMaybe<Scalars["Boolean"]>
   readonly happened_ts?: InputMaybe<Scalars["timestamptz"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_id?: InputMaybe<Scalars["uuid"]>
@@ -10276,6 +10328,8 @@ export enum InvoiceActivityUpdateColumn {
   ActivityRevision = "activity_revision",
   /** column name */
   DeletedFromInvoice = "deleted_from_invoice",
+  /** column name */
+  FromCsvUpload = "from_csv_upload",
   /** column name */
   HappenedTs = "happened_ts",
   /** column name */
@@ -11745,6 +11799,8 @@ export type InvoiceBoolExp = {
   readonly invoice_valuation_revision?: InputMaybe<IntComparisonExp>
   readonly invoice_valuation_version?: InputMaybe<InvoiceValuationRevisionBoolExp>
   readonly name?: InputMaybe<StringComparisonExp>
+  readonly realty_id?: InputMaybe<UuidComparisonExp>
+  readonly realty_of_invoice?: InputMaybe<RealtyBoolExp>
   readonly reportable?: InputMaybe<BooleanComparisonExp>
   readonly when_begins_to_exist?: InputMaybe<TimestamptzComparisonExp>
   readonly when_to_auto_send?: InputMaybe<TimestamptzComparisonExp>
@@ -11776,7 +11832,7 @@ export type InvoiceEmail = {
   /** The recipe that should be used to generate a PDF for this invoice. */
   readonly pdf_spec: Scalars["jsonb"]
   /** If specified, overrides the default choice of recipient(s). By default the owner of the realty is used, which in turn can be overridden by realty_email, which in turn can be overridden by this here column. */
-  readonly recipient_emails: Scalars["_text"]
+  readonly recipient_emails: ReadonlyArray<Scalars["String"]>
   /** If specified, this is used for the greeting of the email. */
   readonly recipient_first_name?: Maybe<Scalars["String"]>
   readonly rejection_remark?: Maybe<Scalars["String"]>
@@ -11901,7 +11957,7 @@ export type InvoiceEmailBoolExp = {
   readonly invoice_revision?: InputMaybe<IntComparisonExp>
   readonly invoice_version?: InputMaybe<InvoiceRevisionBoolExp>
   readonly pdf_spec?: InputMaybe<JsonbComparisonExp>
-  readonly recipient_emails?: InputMaybe<TextComparisonExp>
+  readonly recipient_emails?: InputMaybe<StringArrayComparisonExp>
   readonly recipient_first_name?: InputMaybe<StringComparisonExp>
   readonly rejection_remark?: InputMaybe<StringComparisonExp>
   readonly terminated?: InputMaybe<BooleanComparisonExp>
@@ -11952,7 +12008,7 @@ export type InvoiceEmailDraft = {
   /** The recipe that should be used to generate a PDF for this invoice. */
   readonly pdf_spec: Scalars["jsonb"]
   /** If specified, overrides the default choice of recipient(s). By default the owner of the realty is used, but that can be overridden by realty_email, which in turn can be overridden by this here column. */
-  readonly recipient_emails: Scalars["_text"]
+  readonly recipient_emails: ReadonlyArray<Scalars["String"]>
   /** If specified, this is used for the greeting of the email. */
   readonly recipient_first_name?: Maybe<Scalars["String"]>
   /** When this draft was first composed. */
@@ -12016,7 +12072,7 @@ export type InvoiceEmailDraftBoolExp = {
   readonly invoice_revision?: InputMaybe<IntComparisonExp>
   readonly invoice_version?: InputMaybe<InvoiceRevisionBoolExp>
   readonly pdf_spec?: InputMaybe<JsonbComparisonExp>
-  readonly recipient_emails?: InputMaybe<TextComparisonExp>
+  readonly recipient_emails?: InputMaybe<StringArrayComparisonExp>
   readonly recipient_first_name?: InputMaybe<StringComparisonExp>
   readonly when_composed?: InputMaybe<TimestampComparisonExp>
 }
@@ -12060,7 +12116,7 @@ export type InvoiceEmailDraftInsertInput = {
   /** The recipe that should be used to generate a PDF for this invoice. */
   readonly pdf_spec?: InputMaybe<Scalars["jsonb"]>
   /** If specified, overrides the default choice of recipient(s). By default the owner of the realty is used, but that can be overridden by realty_email, which in turn can be overridden by this here column. */
-  readonly recipient_emails?: InputMaybe<Scalars["_text"]>
+  readonly recipient_emails?: InputMaybe<ReadonlyArray<Scalars["String"]>>
   /** If specified, this is used for the greeting of the email. */
   readonly recipient_first_name?: InputMaybe<Scalars["String"]>
   /** When this draft was first composed. */
@@ -12073,6 +12129,8 @@ export type InvoiceEmailDraftMaxFields = {
   readonly id?: Maybe<Scalars["uuid"]>
   readonly invoice_id?: Maybe<Scalars["uuid"]>
   readonly invoice_revision?: Maybe<Scalars["Int"]>
+  /** If specified, overrides the default choice of recipient(s). By default the owner of the realty is used, but that can be overridden by realty_email, which in turn can be overridden by this here column. */
+  readonly recipient_emails?: Maybe<ReadonlyArray<Scalars["String"]>>
   /** If specified, this is used for the greeting of the email. */
   readonly recipient_first_name?: Maybe<Scalars["String"]>
   /** When this draft was first composed. */
@@ -12085,6 +12143,8 @@ export type InvoiceEmailDraftMinFields = {
   readonly id?: Maybe<Scalars["uuid"]>
   readonly invoice_id?: Maybe<Scalars["uuid"]>
   readonly invoice_revision?: Maybe<Scalars["Int"]>
+  /** If specified, overrides the default choice of recipient(s). By default the owner of the realty is used, but that can be overridden by realty_email, which in turn can be overridden by this here column. */
+  readonly recipient_emails?: Maybe<ReadonlyArray<Scalars["String"]>>
   /** If specified, this is used for the greeting of the email. */
   readonly recipient_first_name?: Maybe<Scalars["String"]>
   /** When this draft was first composed. */
@@ -12157,7 +12217,7 @@ export type InvoiceEmailDraftSetInput = {
   /** The recipe that should be used to generate a PDF for this invoice. */
   readonly pdf_spec?: InputMaybe<Scalars["jsonb"]>
   /** If specified, overrides the default choice of recipient(s). By default the owner of the realty is used, but that can be overridden by realty_email, which in turn can be overridden by this here column. */
-  readonly recipient_emails?: InputMaybe<Scalars["_text"]>
+  readonly recipient_emails?: InputMaybe<ReadonlyArray<Scalars["String"]>>
   /** If specified, this is used for the greeting of the email. */
   readonly recipient_first_name?: InputMaybe<Scalars["String"]>
   /** When this draft was first composed. */
@@ -12198,7 +12258,7 @@ export type InvoiceEmailDraftStreamCursorValueInput = {
   /** The recipe that should be used to generate a PDF for this invoice. */
   readonly pdf_spec?: InputMaybe<Scalars["jsonb"]>
   /** If specified, overrides the default choice of recipient(s). By default the owner of the realty is used, but that can be overridden by realty_email, which in turn can be overridden by this here column. */
-  readonly recipient_emails?: InputMaybe<Scalars["_text"]>
+  readonly recipient_emails?: InputMaybe<ReadonlyArray<Scalars["String"]>>
   /** If specified, this is used for the greeting of the email. */
   readonly recipient_first_name?: InputMaybe<Scalars["String"]>
   /** When this draft was first composed. */
@@ -12284,7 +12344,7 @@ export type InvoiceEmailInsertInput = {
   /** The recipe that should be used to generate a PDF for this invoice. */
   readonly pdf_spec?: InputMaybe<Scalars["jsonb"]>
   /** If specified, overrides the default choice of recipient(s). By default the owner of the realty is used, which in turn can be overridden by realty_email, which in turn can be overridden by this here column. */
-  readonly recipient_emails?: InputMaybe<Scalars["_text"]>
+  readonly recipient_emails?: InputMaybe<ReadonlyArray<Scalars["String"]>>
   /** If specified, this is used for the greeting of the email. */
   readonly recipient_first_name?: InputMaybe<Scalars["String"]>
   readonly rejection_remark?: InputMaybe<Scalars["String"]>
@@ -12305,6 +12365,8 @@ export type InvoiceEmailMaxFields = {
   readonly id?: Maybe<Scalars["uuid"]>
   readonly invoice_id?: Maybe<Scalars["uuid"]>
   readonly invoice_revision?: Maybe<Scalars["Int"]>
+  /** If specified, overrides the default choice of recipient(s). By default the owner of the realty is used, which in turn can be overridden by realty_email, which in turn can be overridden by this here column. */
+  readonly recipient_emails?: Maybe<ReadonlyArray<Scalars["String"]>>
   /** If specified, this is used for the greeting of the email. */
   readonly recipient_first_name?: Maybe<Scalars["String"]>
   readonly rejection_remark?: Maybe<Scalars["String"]>
@@ -12322,6 +12384,8 @@ export type InvoiceEmailMaxOrderBy = {
   readonly id?: InputMaybe<OrderBy>
   readonly invoice_id?: InputMaybe<OrderBy>
   readonly invoice_revision?: InputMaybe<OrderBy>
+  /** If specified, overrides the default choice of recipient(s). By default the owner of the realty is used, which in turn can be overridden by realty_email, which in turn can be overridden by this here column. */
+  readonly recipient_emails?: InputMaybe<OrderBy>
   /** If specified, this is used for the greeting of the email. */
   readonly recipient_first_name?: InputMaybe<OrderBy>
   readonly rejection_remark?: InputMaybe<OrderBy>
@@ -12340,6 +12404,8 @@ export type InvoiceEmailMinFields = {
   readonly id?: Maybe<Scalars["uuid"]>
   readonly invoice_id?: Maybe<Scalars["uuid"]>
   readonly invoice_revision?: Maybe<Scalars["Int"]>
+  /** If specified, overrides the default choice of recipient(s). By default the owner of the realty is used, which in turn can be overridden by realty_email, which in turn can be overridden by this here column. */
+  readonly recipient_emails?: Maybe<ReadonlyArray<Scalars["String"]>>
   /** If specified, this is used for the greeting of the email. */
   readonly recipient_first_name?: Maybe<Scalars["String"]>
   readonly rejection_remark?: Maybe<Scalars["String"]>
@@ -12357,6 +12423,8 @@ export type InvoiceEmailMinOrderBy = {
   readonly id?: InputMaybe<OrderBy>
   readonly invoice_id?: InputMaybe<OrderBy>
   readonly invoice_revision?: InputMaybe<OrderBy>
+  /** If specified, overrides the default choice of recipient(s). By default the owner of the realty is used, which in turn can be overridden by realty_email, which in turn can be overridden by this here column. */
+  readonly recipient_emails?: InputMaybe<OrderBy>
   /** If specified, this is used for the greeting of the email. */
   readonly recipient_first_name?: InputMaybe<OrderBy>
   readonly rejection_remark?: InputMaybe<OrderBy>
@@ -12468,7 +12536,7 @@ export type InvoiceEmailSetInput = {
   /** The recipe that should be used to generate a PDF for this invoice. */
   readonly pdf_spec?: InputMaybe<Scalars["jsonb"]>
   /** If specified, overrides the default choice of recipient(s). By default the owner of the realty is used, which in turn can be overridden by realty_email, which in turn can be overridden by this here column. */
-  readonly recipient_emails?: InputMaybe<Scalars["_text"]>
+  readonly recipient_emails?: InputMaybe<ReadonlyArray<Scalars["String"]>>
   /** If specified, this is used for the greeting of the email. */
   readonly recipient_first_name?: InputMaybe<Scalars["String"]>
   readonly rejection_remark?: InputMaybe<Scalars["String"]>
@@ -12532,7 +12600,7 @@ export type InvoiceEmailStreamCursorValueInput = {
   /** The recipe that should be used to generate a PDF for this invoice. */
   readonly pdf_spec?: InputMaybe<Scalars["jsonb"]>
   /** If specified, overrides the default choice of recipient(s). By default the owner of the realty is used, which in turn can be overridden by realty_email, which in turn can be overridden by this here column. */
-  readonly recipient_emails?: InputMaybe<Scalars["_text"]>
+  readonly recipient_emails?: InputMaybe<ReadonlyArray<Scalars["String"]>>
   /** If specified, this is used for the greeting of the email. */
   readonly recipient_first_name?: InputMaybe<Scalars["String"]>
   readonly rejection_remark?: InputMaybe<Scalars["String"]>
@@ -12675,6 +12743,9 @@ export type InvoiceInsertInput = {
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly invoice_valuation_version?: InputMaybe<InvoiceValuationRevisionObjRelInsertInput>
   readonly name?: InputMaybe<Scalars["String"]>
+  /** An invoice can be created on a per-client basis (all realties for that client) or on a per-realty basis. The realty's version should be at the booking level; it is not desirable for the realty to be versioned at the invoice level. */
+  readonly realty_id?: InputMaybe<Scalars["uuid"]>
+  readonly realty_of_invoice?: InputMaybe<RealtyObjRelInsertInput>
   /** Sometimes we archive reports to hide them from view. Sometimes we do so because they're not valid and should be disregarded. This field allows us to distinguish between the two cases. Note: if an invoice is deleted, it should be treated as non-reportable by the front-end, regardless of the value of this field. */
   readonly reportable?: InputMaybe<Scalars["Boolean"]>
   /** If present, indicates that, for frontend and reporting purposes, the invoice does not exist until this point in time. It's as though the deleted flag were set to true up until this point and false afterwards. (If deleted is actually set to true, however, the invoice is deleted. Period.) Useful when multiple invoices need to be created all at once for the same long-term booking, ready to be sent out at a future date. We don't want to clutter up the frontend with invoices from, say, three months in the future. This column gives us a way to know what to show and what to hide. */
@@ -12702,6 +12773,8 @@ export type InvoiceMaxFields = {
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
   readonly name?: Maybe<Scalars["String"]>
+  /** An invoice can be created on a per-client basis (all realties for that client) or on a per-realty basis. The realty's version should be at the booking level; it is not desirable for the realty to be versioned at the invoice level. */
+  readonly realty_id?: Maybe<Scalars["uuid"]>
   /** If present, indicates that, for frontend and reporting purposes, the invoice does not exist until this point in time. It's as though the deleted flag were set to true up until this point and false afterwards. (If deleted is actually set to true, however, the invoice is deleted. Period.) Useful when multiple invoices need to be created all at once for the same long-term booking, ready to be sent out at a future date. We don't want to clutter up the frontend with invoices from, say, three months in the future. This column gives us a way to know what to show and what to hide. */
   readonly when_begins_to_exist?: Maybe<Scalars["timestamptz"]>
   /** If present, indicates when this invoice should be automatically sent out via email by Kooptick. */
@@ -12726,6 +12799,8 @@ export type InvoiceMaxOrderBy = {
   readonly invoice_valuation_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
   readonly name?: InputMaybe<OrderBy>
+  /** An invoice can be created on a per-client basis (all realties for that client) or on a per-realty basis. The realty's version should be at the booking level; it is not desirable for the realty to be versioned at the invoice level. */
+  readonly realty_id?: InputMaybe<OrderBy>
   /** If present, indicates that, for frontend and reporting purposes, the invoice does not exist until this point in time. It's as though the deleted flag were set to true up until this point and false afterwards. (If deleted is actually set to true, however, the invoice is deleted. Period.) Useful when multiple invoices need to be created all at once for the same long-term booking, ready to be sent out at a future date. We don't want to clutter up the frontend with invoices from, say, three months in the future. This column gives us a way to know what to show and what to hide. */
   readonly when_begins_to_exist?: InputMaybe<OrderBy>
   /** If present, indicates when this invoice should be automatically sent out via email by Kooptick. */
@@ -12751,6 +12826,8 @@ export type InvoiceMinFields = {
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
   readonly name?: Maybe<Scalars["String"]>
+  /** An invoice can be created on a per-client basis (all realties for that client) or on a per-realty basis. The realty's version should be at the booking level; it is not desirable for the realty to be versioned at the invoice level. */
+  readonly realty_id?: Maybe<Scalars["uuid"]>
   /** If present, indicates that, for frontend and reporting purposes, the invoice does not exist until this point in time. It's as though the deleted flag were set to true up until this point and false afterwards. (If deleted is actually set to true, however, the invoice is deleted. Period.) Useful when multiple invoices need to be created all at once for the same long-term booking, ready to be sent out at a future date. We don't want to clutter up the frontend with invoices from, say, three months in the future. This column gives us a way to know what to show and what to hide. */
   readonly when_begins_to_exist?: Maybe<Scalars["timestamptz"]>
   /** If present, indicates when this invoice should be automatically sent out via email by Kooptick. */
@@ -12775,6 +12852,8 @@ export type InvoiceMinOrderBy = {
   readonly invoice_valuation_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
   readonly name?: InputMaybe<OrderBy>
+  /** An invoice can be created on a per-client basis (all realties for that client) or on a per-realty basis. The realty's version should be at the booking level; it is not desirable for the realty to be versioned at the invoice level. */
+  readonly realty_id?: InputMaybe<OrderBy>
   /** If present, indicates that, for frontend and reporting purposes, the invoice does not exist until this point in time. It's as though the deleted flag were set to true up until this point and false afterwards. (If deleted is actually set to true, however, the invoice is deleted. Period.) Useful when multiple invoices need to be created all at once for the same long-term booking, ready to be sent out at a future date. We don't want to clutter up the frontend with invoices from, say, three months in the future. This column gives us a way to know what to show and what to hide. */
   readonly when_begins_to_exist?: InputMaybe<OrderBy>
   /** If present, indicates when this invoice should be automatically sent out via email by Kooptick. */
@@ -12974,6 +13053,8 @@ export type InvoiceOrderBy = {
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
   readonly invoice_valuation_version?: InputMaybe<InvoiceValuationRevisionOrderBy>
   readonly name?: InputMaybe<OrderBy>
+  readonly realty_id?: InputMaybe<OrderBy>
+  readonly realty_of_invoice?: InputMaybe<RealtyOrderBy>
   readonly reportable?: InputMaybe<OrderBy>
   readonly when_begins_to_exist?: InputMaybe<OrderBy>
   readonly when_to_auto_send?: InputMaybe<OrderBy>
@@ -13017,6 +13098,7 @@ export type InvoiceRevision = {
   readonly invoice_valuation_id: Scalars["uuid"]
   readonly invoice_valuation_revision: Scalars["Int"]
   readonly name: Scalars["String"]
+  readonly realty_id?: Maybe<Scalars["uuid"]>
   readonly reportable: Scalars["Boolean"]
   readonly revision: Scalars["Int"]
   readonly revision_ts: Scalars["timestamptz"]
@@ -13200,6 +13282,7 @@ export type InvoiceRevisionBoolExp = {
   readonly invoice_valuation_id?: InputMaybe<UuidComparisonExp>
   readonly invoice_valuation_revision?: InputMaybe<IntComparisonExp>
   readonly name?: InputMaybe<StringComparisonExp>
+  readonly realty_id?: InputMaybe<UuidComparisonExp>
   readonly reportable?: InputMaybe<BooleanComparisonExp>
   readonly revision?: InputMaybe<IntComparisonExp>
   readonly revision_ts?: InputMaybe<TimestamptzComparisonExp>
@@ -13242,6 +13325,7 @@ export type InvoiceRevisionInsertInput = {
   readonly invoice_valuation_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly name?: InputMaybe<Scalars["String"]>
+  readonly realty_id?: InputMaybe<Scalars["uuid"]>
   readonly reportable?: InputMaybe<Scalars["Boolean"]>
   readonly revision?: InputMaybe<Scalars["Int"]>
   readonly revision_ts?: InputMaybe<Scalars["timestamptz"]>
@@ -13264,6 +13348,7 @@ export type InvoiceRevisionMaxFields = {
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
   readonly name?: Maybe<Scalars["String"]>
+  readonly realty_id?: Maybe<Scalars["uuid"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
   readonly when_begins_to_exist?: Maybe<Scalars["timestamptz"]>
@@ -13284,6 +13369,7 @@ export type InvoiceRevisionMaxOrderBy = {
   readonly invoice_valuation_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
   readonly name?: InputMaybe<OrderBy>
+  readonly realty_id?: InputMaybe<OrderBy>
   readonly revision?: InputMaybe<OrderBy>
   readonly revision_ts?: InputMaybe<OrderBy>
   readonly when_begins_to_exist?: InputMaybe<OrderBy>
@@ -13305,6 +13391,7 @@ export type InvoiceRevisionMinFields = {
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
   readonly name?: Maybe<Scalars["String"]>
+  readonly realty_id?: Maybe<Scalars["uuid"]>
   readonly revision?: Maybe<Scalars["Int"]>
   readonly revision_ts?: Maybe<Scalars["timestamptz"]>
   readonly when_begins_to_exist?: Maybe<Scalars["timestamptz"]>
@@ -13325,6 +13412,7 @@ export type InvoiceRevisionMinOrderBy = {
   readonly invoice_valuation_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
   readonly name?: InputMaybe<OrderBy>
+  readonly realty_id?: InputMaybe<OrderBy>
   readonly revision?: InputMaybe<OrderBy>
   readonly revision_ts?: InputMaybe<OrderBy>
   readonly when_begins_to_exist?: InputMaybe<OrderBy>
@@ -13375,6 +13463,7 @@ export type InvoiceRevisionOrderBy = {
   readonly invoice_valuation_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
   readonly name?: InputMaybe<OrderBy>
+  readonly realty_id?: InputMaybe<OrderBy>
   readonly reportable?: InputMaybe<OrderBy>
   readonly revision?: InputMaybe<OrderBy>
   readonly revision_ts?: InputMaybe<OrderBy>
@@ -13418,6 +13507,8 @@ export enum InvoiceRevisionSelectColumn {
   InvoiceValuationRevision = "invoice_valuation_revision",
   /** column name */
   Name = "name",
+  /** column name */
+  RealtyId = "realty_id",
   /** column name */
   Reportable = "reportable",
   /** column name */
@@ -13466,6 +13557,7 @@ export type InvoiceRevisionSetInput = {
   readonly invoice_valuation_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly name?: InputMaybe<Scalars["String"]>
+  readonly realty_id?: InputMaybe<Scalars["uuid"]>
   readonly reportable?: InputMaybe<Scalars["Boolean"]>
   readonly revision?: InputMaybe<Scalars["Int"]>
   readonly revision_ts?: InputMaybe<Scalars["timestamptz"]>
@@ -13548,6 +13640,7 @@ export type InvoiceRevisionStreamCursorValueInput = {
   readonly invoice_valuation_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly name?: InputMaybe<Scalars["String"]>
+  readonly realty_id?: InputMaybe<Scalars["uuid"]>
   readonly reportable?: InputMaybe<Scalars["Boolean"]>
   readonly revision?: InputMaybe<Scalars["Int"]>
   readonly revision_ts?: InputMaybe<Scalars["timestamptz"]>
@@ -13602,6 +13695,8 @@ export enum InvoiceRevisionUpdateColumn {
   InvoiceValuationRevision = "invoice_valuation_revision",
   /** column name */
   Name = "name",
+  /** column name */
+  RealtyId = "realty_id",
   /** column name */
   Reportable = "reportable",
   /** column name */
@@ -13704,6 +13799,8 @@ export enum InvoiceSelectColumn {
   InvoiceValuationRevision = "invoice_valuation_revision",
   /** column name */
   Name = "name",
+  /** column name */
+  RealtyId = "realty_id",
   /** column name */
   Reportable = "reportable",
   /** column name */
@@ -13909,6 +14006,8 @@ export type InvoiceSetInput = {
   readonly invoice_valuation_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly name?: InputMaybe<Scalars["String"]>
+  /** An invoice can be created on a per-client basis (all realties for that client) or on a per-realty basis. The realty's version should be at the booking level; it is not desirable for the realty to be versioned at the invoice level. */
+  readonly realty_id?: InputMaybe<Scalars["uuid"]>
   /** Sometimes we archive reports to hide them from view. Sometimes we do so because they're not valid and should be disregarded. This field allows us to distinguish between the two cases. Note: if an invoice is deleted, it should be treated as non-reportable by the front-end, regardless of the value of this field. */
   readonly reportable?: InputMaybe<Scalars["Boolean"]>
   /** If present, indicates that, for frontend and reporting purposes, the invoice does not exist until this point in time. It's as though the deleted flag were set to true up until this point and false afterwards. (If deleted is actually set to true, however, the invoice is deleted. Period.) Useful when multiple invoices need to be created all at once for the same long-term booking, ready to be sent out at a future date. We don't want to clutter up the frontend with invoices from, say, three months in the future. This column gives us a way to know what to show and what to hide. */
@@ -13990,6 +14089,8 @@ export type InvoiceStreamCursorValueInput = {
   readonly invoice_valuation_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly name?: InputMaybe<Scalars["String"]>
+  /** An invoice can be created on a per-client basis (all realties for that client) or on a per-realty basis. The realty's version should be at the booking level; it is not desirable for the realty to be versioned at the invoice level. */
+  readonly realty_id?: InputMaybe<Scalars["uuid"]>
   /** Sometimes we archive reports to hide them from view. Sometimes we do so because they're not valid and should be disregarded. This field allows us to distinguish between the two cases. Note: if an invoice is deleted, it should be treated as non-reportable by the front-end, regardless of the value of this field. */
   readonly reportable?: InputMaybe<Scalars["Boolean"]>
   /** If present, indicates that, for frontend and reporting purposes, the invoice does not exist until this point in time. It's as though the deleted flag were set to true up until this point and false afterwards. (If deleted is actually set to true, however, the invoice is deleted. Period.) Useful when multiple invoices need to be created all at once for the same long-term booking, ready to be sent out at a future date. We don't want to clutter up the frontend with invoices from, say, three months in the future. This column gives us a way to know what to show and what to hide. */
@@ -14043,6 +14144,8 @@ export enum InvoiceUpdateColumn {
   InvoiceValuationRevision = "invoice_valuation_revision",
   /** column name */
   Name = "name",
+  /** column name */
+  RealtyId = "realty_id",
   /** column name */
   Reportable = "reportable",
   /** column name */
@@ -22526,7 +22629,7 @@ export type RealtyDeleteKeyInput = {
 export type RealtyEmail = {
   readonly __typename?: "realty_email"
   readonly also_email_owner: Scalars["Boolean"]
-  readonly emails: Scalars["_text"]
+  readonly emails: ReadonlyArray<Scalars["String"]>
   /** An object relationship */
   readonly kooptian: Kooptian
   readonly kooptian_id: Scalars["uuid"]
@@ -22584,7 +22687,7 @@ export type RealtyEmailBoolExp = {
   readonly _not?: InputMaybe<RealtyEmailBoolExp>
   readonly _or?: InputMaybe<ReadonlyArray<RealtyEmailBoolExp>>
   readonly also_email_owner?: InputMaybe<BooleanComparisonExp>
-  readonly emails?: InputMaybe<TextComparisonExp>
+  readonly emails?: InputMaybe<StringArrayComparisonExp>
   readonly kooptian?: InputMaybe<KooptianBoolExp>
   readonly kooptian_id?: InputMaybe<UuidComparisonExp>
   readonly realty?: InputMaybe<RealtyBoolExp>
@@ -22602,7 +22705,7 @@ export enum RealtyEmailConstraint {
 /** input type for inserting data into table "realty_email" */
 export type RealtyEmailInsertInput = {
   readonly also_email_owner?: InputMaybe<Scalars["Boolean"]>
-  readonly emails?: InputMaybe<Scalars["_text"]>
+  readonly emails?: InputMaybe<ReadonlyArray<Scalars["String"]>>
   readonly kooptian?: InputMaybe<KooptianObjRelInsertInput>
   readonly kooptian_id?: InputMaybe<Scalars["uuid"]>
   readonly realty?: InputMaybe<RealtyObjRelInsertInput>
@@ -22613,6 +22716,7 @@ export type RealtyEmailInsertInput = {
 /** aggregate max on columns */
 export type RealtyEmailMaxFields = {
   readonly __typename?: "realty_email_max_fields"
+  readonly emails?: Maybe<ReadonlyArray<Scalars["String"]>>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly realty_id?: Maybe<Scalars["uuid"]>
 }
@@ -22620,6 +22724,7 @@ export type RealtyEmailMaxFields = {
 /** aggregate min on columns */
 export type RealtyEmailMinFields = {
   readonly __typename?: "realty_email_min_fields"
+  readonly emails?: Maybe<ReadonlyArray<Scalars["String"]>>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly realty_id?: Maybe<Scalars["uuid"]>
 }
@@ -22660,7 +22765,7 @@ export type RealtyEmailPkColumnsInput = {
 export type RealtyEmailRevision = {
   readonly __typename?: "realty_email_revision"
   readonly also_email_owner: Scalars["Boolean"]
-  readonly emails: Scalars["_text"]
+  readonly emails: ReadonlyArray<Scalars["String"]>
   readonly kooptian_id: Scalars["uuid"]
   readonly realty_id: Scalars["uuid"]
   readonly revision: Scalars["Int"]
@@ -22762,7 +22867,7 @@ export type RealtyEmailRevisionBoolExp = {
   readonly _not?: InputMaybe<RealtyEmailRevisionBoolExp>
   readonly _or?: InputMaybe<ReadonlyArray<RealtyEmailRevisionBoolExp>>
   readonly also_email_owner?: InputMaybe<BooleanComparisonExp>
-  readonly emails?: InputMaybe<TextComparisonExp>
+  readonly emails?: InputMaybe<StringArrayComparisonExp>
   readonly kooptian_id?: InputMaybe<UuidComparisonExp>
   readonly realty_id?: InputMaybe<UuidComparisonExp>
   readonly revision?: InputMaybe<IntComparisonExp>
@@ -22783,7 +22888,7 @@ export type RealtyEmailRevisionIncInput = {
 /** input type for inserting data into table "realty_email_revision" */
 export type RealtyEmailRevisionInsertInput = {
   readonly also_email_owner?: InputMaybe<Scalars["Boolean"]>
-  readonly emails?: InputMaybe<Scalars["_text"]>
+  readonly emails?: InputMaybe<ReadonlyArray<Scalars["String"]>>
   readonly kooptian_id?: InputMaybe<Scalars["uuid"]>
   readonly realty_id?: InputMaybe<Scalars["uuid"]>
   readonly revision?: InputMaybe<Scalars["Int"]>
@@ -22793,6 +22898,7 @@ export type RealtyEmailRevisionInsertInput = {
 /** aggregate max on columns */
 export type RealtyEmailRevisionMaxFields = {
   readonly __typename?: "realty_email_revision_max_fields"
+  readonly emails?: Maybe<ReadonlyArray<Scalars["String"]>>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly realty_id?: Maybe<Scalars["uuid"]>
   readonly revision?: Maybe<Scalars["Int"]>
@@ -22801,6 +22907,7 @@ export type RealtyEmailRevisionMaxFields = {
 
 /** order by max() on columns of table "realty_email_revision" */
 export type RealtyEmailRevisionMaxOrderBy = {
+  readonly emails?: InputMaybe<OrderBy>
   readonly kooptian_id?: InputMaybe<OrderBy>
   readonly realty_id?: InputMaybe<OrderBy>
   readonly revision?: InputMaybe<OrderBy>
@@ -22810,6 +22917,7 @@ export type RealtyEmailRevisionMaxOrderBy = {
 /** aggregate min on columns */
 export type RealtyEmailRevisionMinFields = {
   readonly __typename?: "realty_email_revision_min_fields"
+  readonly emails?: Maybe<ReadonlyArray<Scalars["String"]>>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
   readonly realty_id?: Maybe<Scalars["uuid"]>
   readonly revision?: Maybe<Scalars["Int"]>
@@ -22818,6 +22926,7 @@ export type RealtyEmailRevisionMinFields = {
 
 /** order by min() on columns of table "realty_email_revision" */
 export type RealtyEmailRevisionMinOrderBy = {
+  readonly emails?: InputMaybe<OrderBy>
   readonly kooptian_id?: InputMaybe<OrderBy>
   readonly realty_id?: InputMaybe<OrderBy>
   readonly revision?: InputMaybe<OrderBy>
@@ -22887,7 +22996,7 @@ export enum RealtyEmailRevisionSelectColumnRealtyEmailRevisionAggregateBoolExpBo
 /** input type for updating data in table "realty_email_revision" */
 export type RealtyEmailRevisionSetInput = {
   readonly also_email_owner?: InputMaybe<Scalars["Boolean"]>
-  readonly emails?: InputMaybe<Scalars["_text"]>
+  readonly emails?: InputMaybe<ReadonlyArray<Scalars["String"]>>
   readonly kooptian_id?: InputMaybe<Scalars["uuid"]>
   readonly realty_id?: InputMaybe<Scalars["uuid"]>
   readonly revision?: InputMaybe<Scalars["Int"]>
@@ -22938,7 +23047,7 @@ export type RealtyEmailRevisionStreamCursorInput = {
 /** Initial value of the column from where the streaming should start */
 export type RealtyEmailRevisionStreamCursorValueInput = {
   readonly also_email_owner?: InputMaybe<Scalars["Boolean"]>
-  readonly emails?: InputMaybe<Scalars["_text"]>
+  readonly emails?: InputMaybe<ReadonlyArray<Scalars["String"]>>
   readonly kooptian_id?: InputMaybe<Scalars["uuid"]>
   readonly realty_id?: InputMaybe<Scalars["uuid"]>
   readonly revision?: InputMaybe<Scalars["Int"]>
@@ -23029,7 +23138,7 @@ export enum RealtyEmailSelectColumn {
 /** input type for updating data in table "realty_email" */
 export type RealtyEmailSetInput = {
   readonly also_email_owner?: InputMaybe<Scalars["Boolean"]>
-  readonly emails?: InputMaybe<Scalars["_text"]>
+  readonly emails?: InputMaybe<ReadonlyArray<Scalars["String"]>>
   readonly kooptian_id?: InputMaybe<Scalars["uuid"]>
   readonly realty_id?: InputMaybe<Scalars["uuid"]>
 }
@@ -23045,7 +23154,7 @@ export type RealtyEmailStreamCursorInput = {
 /** Initial value of the column from where the streaming should start */
 export type RealtyEmailStreamCursorValueInput = {
   readonly also_email_owner?: InputMaybe<Scalars["Boolean"]>
-  readonly emails?: InputMaybe<Scalars["_text"]>
+  readonly emails?: InputMaybe<ReadonlyArray<Scalars["String"]>>
   readonly kooptian_id?: InputMaybe<Scalars["uuid"]>
   readonly realty_id?: InputMaybe<Scalars["uuid"]>
 }
@@ -24323,7 +24432,7 @@ export type RepeatUnitUpdates = {
 /** For rate limiting RWH (RPC watering hole) requests. */
 export type ReqRepHistory = {
   readonly __typename?: "req_rep_history"
-  readonly cumulative_acks: Scalars["_int8"]
+  readonly cumulative_acks: ReadonlyArray<Scalars["bigint"]>
   readonly id: Scalars["uuid"]
   /** This column exists because there will be others later. */
   readonly is_invoice_email: Scalars["Boolean"]
@@ -24356,7 +24465,7 @@ export type ReqRepHistoryBoolExp = {
   readonly _and?: InputMaybe<ReadonlyArray<ReqRepHistoryBoolExp>>
   readonly _not?: InputMaybe<ReqRepHistoryBoolExp>
   readonly _or?: InputMaybe<ReadonlyArray<ReqRepHistoryBoolExp>>
-  readonly cumulative_acks?: InputMaybe<Int8ComparisonExp>
+  readonly cumulative_acks?: InputMaybe<BigintArrayComparisonExp>
   readonly id?: InputMaybe<UuidComparisonExp>
   readonly is_invoice_email?: InputMaybe<BooleanComparisonExp>
   readonly kooptian_id?: InputMaybe<UuidComparisonExp>
@@ -24372,7 +24481,7 @@ export enum ReqRepHistoryConstraint {
 
 /** input type for inserting data into table "req_rep_history" */
 export type ReqRepHistoryInsertInput = {
-  readonly cumulative_acks?: InputMaybe<Scalars["_int8"]>
+  readonly cumulative_acks?: InputMaybe<ReadonlyArray<Scalars["bigint"]>>
   readonly id?: InputMaybe<Scalars["uuid"]>
   /** This column exists because there will be others later. */
   readonly is_invoice_email?: InputMaybe<Scalars["Boolean"]>
@@ -24382,6 +24491,7 @@ export type ReqRepHistoryInsertInput = {
 /** aggregate max on columns */
 export type ReqRepHistoryMaxFields = {
   readonly __typename?: "req_rep_history_max_fields"
+  readonly cumulative_acks?: Maybe<ReadonlyArray<Scalars["bigint"]>>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
 }
@@ -24389,6 +24499,7 @@ export type ReqRepHistoryMaxFields = {
 /** aggregate min on columns */
 export type ReqRepHistoryMinFields = {
   readonly __typename?: "req_rep_history_min_fields"
+  readonly cumulative_acks?: Maybe<ReadonlyArray<Scalars["bigint"]>>
   readonly id?: Maybe<Scalars["uuid"]>
   readonly kooptian_id?: Maybe<Scalars["uuid"]>
 }
@@ -24436,7 +24547,7 @@ export enum ReqRepHistorySelectColumn {
 
 /** input type for updating data in table "req_rep_history" */
 export type ReqRepHistorySetInput = {
-  readonly cumulative_acks?: InputMaybe<Scalars["_int8"]>
+  readonly cumulative_acks?: InputMaybe<ReadonlyArray<Scalars["bigint"]>>
   readonly id?: InputMaybe<Scalars["uuid"]>
   /** This column exists because there will be others later. */
   readonly is_invoice_email?: InputMaybe<Scalars["Boolean"]>
@@ -24453,7 +24564,7 @@ export type ReqRepHistoryStreamCursorInput = {
 
 /** Initial value of the column from where the streaming should start */
 export type ReqRepHistoryStreamCursorValueInput = {
-  readonly cumulative_acks?: InputMaybe<Scalars["_int8"]>
+  readonly cumulative_acks?: InputMaybe<ReadonlyArray<Scalars["bigint"]>>
   readonly id?: InputMaybe<Scalars["uuid"]>
   /** This column exists because there will be others later. */
   readonly is_invoice_email?: InputMaybe<Scalars["Boolean"]>
@@ -28328,7 +28439,7 @@ export type InitBookingValuationsQuery = {
     readonly named_fee_formulas: any
     readonly net_income_formula: any
     readonly is_default: boolean
-    readonly field_names: any
+    readonly field_names: ReadonlyArray<string>
     readonly isPlaceholder: boolean
     readonly booking_valuation_revisions_aggregate: {
       readonly __typename?: "booking_valuation_revision_aggregate"
@@ -28355,7 +28466,7 @@ export type StreamBookingValuationsSubscription = {
     readonly named_fee_formulas: any
     readonly net_income_formula: any
     readonly is_default: boolean
-    readonly field_names: any
+    readonly field_names: ReadonlyArray<string>
     readonly isPlaceholder: boolean
     readonly booking_valuation_revisions_aggregate: {
       readonly __typename?: "booking_valuation_revision_aggregate"
@@ -28382,7 +28493,7 @@ export type InitDefaultBookingValuationQuery = {
     readonly named_fee_formulas: any
     readonly net_income_formula: any
     readonly is_default: boolean
-    readonly field_names: any
+    readonly field_names: ReadonlyArray<string>
     readonly isPlaceholder: boolean
     readonly booking_valuation_revisions_aggregate: {
       readonly __typename?: "booking_valuation_revision_aggregate"
@@ -28409,7 +28520,7 @@ export type StreamDefaultBookingValuationSubscription = {
     readonly named_fee_formulas: any
     readonly net_income_formula: any
     readonly is_default: boolean
-    readonly field_names: any
+    readonly field_names: ReadonlyArray<string>
     readonly isPlaceholder: boolean
     readonly booking_valuation_revisions_aggregate: {
       readonly __typename?: "booking_valuation_revision_aggregate"
@@ -28512,7 +28623,7 @@ export type InitClientsQuery = {
       readonly named_fee_formulas: any
       readonly net_income_formula: any
       readonly is_default: boolean
-      readonly field_names: any
+      readonly field_names: ReadonlyArray<string>
       readonly isPlaceholder: boolean
     } | null
   }>
@@ -28547,7 +28658,7 @@ export type StreamClientsSubscription = {
       readonly named_fee_formulas: any
       readonly net_income_formula: any
       readonly is_default: boolean
-      readonly field_names: any
+      readonly field_names: ReadonlyArray<string>
       readonly isPlaceholder: boolean
     } | null
   }>
@@ -28583,7 +28694,7 @@ export type InitClientQuery = {
       readonly named_fee_formulas: any
       readonly net_income_formula: any
       readonly is_default: boolean
-      readonly field_names: any
+      readonly field_names: ReadonlyArray<string>
       readonly isPlaceholder: boolean
     } | null
   }>
@@ -28619,7 +28730,7 @@ export type StreamClientSubscription = {
       readonly named_fee_formulas: any
       readonly net_income_formula: any
       readonly is_default: boolean
-      readonly field_names: any
+      readonly field_names: ReadonlyArray<string>
       readonly isPlaceholder: boolean
     } | null
   }>
@@ -28827,6 +28938,103 @@ export type DeleteImportRefreshRequestMutation = {
   } | null
 }
 
+export type InsertActivitiesMutationVariables = Exact<{
+  activities?: InputMaybe<ReadonlyArray<ActivityInsertInput> | ActivityInsertInput>
+}>
+
+export type InsertActivitiesMutation = {
+  readonly __typename?: "mutation_root"
+  readonly insert_activity?: {
+    readonly __typename?: "activity_mutation_response"
+    readonly returning: ReadonlyArray<{
+      readonly __typename?: "activity"
+      readonly id: any
+      readonly cost_cents: number
+      readonly details: string
+      readonly name: string
+    }>
+  } | null
+}
+
+export type UpsertInvoiceActivitiesMutationVariables = Exact<{
+  activities?: InputMaybe<ReadonlyArray<InvoiceActivityInsertInput> | InvoiceActivityInsertInput>
+}>
+
+export type UpsertInvoiceActivitiesMutation = {
+  readonly __typename?: "mutation_root"
+  readonly insert_invoice_activity?: {
+    readonly __typename?: "invoice_activity_mutation_response"
+    readonly affected_rows: number
+  } | null
+}
+
+export type InitInvoicesStubsActivityQueryVariables = Exact<{
+  username: Scalars["String"]
+  where?: InputMaybe<InvoiceBoolExp>
+}>
+
+export type InitInvoicesStubsActivityQuery = {
+  readonly __typename?: "query_root"
+  readonly invoice: ReadonlyArray<{
+    readonly __typename?: "invoice"
+    readonly name: string
+    readonly archived: boolean
+    readonly reportable: boolean
+    readonly deleted: boolean
+    readonly when_begins_to_exist?: any | null
+    readonly id: any
+    readonly date: any
+    readonly intended_start_of_bookings?: any | null
+    readonly intended_end_of_bookings?: any | null
+    readonly realty_id?: any | null
+    readonly invoice_revisions_aggregate: {
+      readonly __typename?: "invoice_revision_aggregate"
+      readonly aggregate?: {
+        readonly __typename?: "invoice_revision_aggregate_fields"
+        readonly max?: {
+          readonly __typename?: "invoice_revision_max_fields"
+          readonly revision?: number | null
+        } | null
+      } | null
+    }
+    readonly client_version?: {
+      readonly __typename?: "client_revision"
+      readonly email: string
+      readonly first_name: string
+      readonly last_name: string
+      readonly mailing_address: string
+      readonly phone_number: string
+      readonly management_rate?: any | null
+      readonly id: any
+      readonly revision: number
+      readonly kooptian?: { readonly __typename?: "kooptian"; readonly prefs?: any | null } | null
+    } | null
+    readonly invoice_activities: ReadonlyArray<{
+      readonly __typename?: "invoice_activity"
+      readonly id: any
+      readonly deleted_from_invoice: boolean
+      readonly happened_ts: any
+      readonly realty_version?: {
+        readonly __typename?: "realty_revision"
+        readonly address: any
+        readonly name: string
+        readonly time_zone_id: string
+        readonly id: any
+        readonly revision: number
+        readonly cleaningFeeCents?: number | null
+        readonly archived: boolean
+      } | null
+      readonly activity: {
+        readonly __typename?: "activity"
+        readonly name: string
+        readonly cost_cents: number
+        readonly details: string
+        readonly id: any
+      }
+    }>
+  }>
+}
+
 export type InitInvoiceEmailRequestCountQueryVariables = Exact<{
   username: Scalars["String"]
 }>
@@ -28958,6 +29166,7 @@ export type InitInvoicesQuery = {
     readonly date: any
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
+    readonly realty_id?: any | null
     readonly invoice_revisions_aggregate: {
       readonly __typename?: "invoice_revision_aggregate"
       readonly aggregate?: {
@@ -29000,7 +29209,7 @@ export type InitInvoicesQuery = {
     }>
     readonly default_booking_valuation_version?: {
       readonly __typename?: "booking_valuation_revision"
-      readonly field_names: any
+      readonly field_names: ReadonlyArray<string>
       readonly id: any
       readonly revision: number
       readonly is_default: boolean
@@ -29029,6 +29238,7 @@ export type StreamInvoicesSubscription = {
     readonly date: any
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
+    readonly realty_id?: any | null
     readonly invoice_revisions_aggregate: {
       readonly __typename?: "invoice_revision_aggregate"
       readonly aggregate?: {
@@ -29071,7 +29281,7 @@ export type StreamInvoicesSubscription = {
     }>
     readonly default_booking_valuation_version?: {
       readonly __typename?: "booking_valuation_revision"
-      readonly field_names: any
+      readonly field_names: ReadonlyArray<string>
       readonly id: any
       readonly revision: number
       readonly is_default: boolean
@@ -29100,6 +29310,7 @@ export type GetInvoiceQuery = {
     readonly date: any
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
+    readonly realty_id?: any | null
     readonly invoice_revisions_aggregate: {
       readonly __typename?: "invoice_revision_aggregate"
       readonly aggregate?: {
@@ -29191,7 +29402,7 @@ export type GetInvoiceQuery = {
       } | null
       readonly booking_valuation_version?: {
         readonly __typename?: "booking_valuation_revision"
-        readonly field_names: any
+        readonly field_names: ReadonlyArray<string>
         readonly id: any
         readonly revision: number
         readonly named_fee_formulas: any
@@ -29220,7 +29431,7 @@ export type GetInvoiceQuery = {
     }>
     readonly default_booking_valuation_version?: {
       readonly __typename?: "booking_valuation_revision"
-      readonly field_names: any
+      readonly field_names: ReadonlyArray<string>
       readonly id: any
       readonly revision: number
       readonly is_default: boolean
@@ -29249,6 +29460,7 @@ export type StreamInvoiceSubscription = {
     readonly date: any
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
+    readonly realty_id?: any | null
     readonly invoice_revisions_aggregate: {
       readonly __typename?: "invoice_revision_aggregate"
       readonly aggregate?: {
@@ -29340,7 +29552,7 @@ export type StreamInvoiceSubscription = {
       } | null
       readonly booking_valuation_version?: {
         readonly __typename?: "booking_valuation_revision"
-        readonly field_names: any
+        readonly field_names: ReadonlyArray<string>
         readonly id: any
         readonly revision: number
         readonly named_fee_formulas: any
@@ -29369,7 +29581,7 @@ export type StreamInvoiceSubscription = {
     }>
     readonly default_booking_valuation_version?: {
       readonly __typename?: "booking_valuation_revision"
-      readonly field_names: any
+      readonly field_names: ReadonlyArray<string>
       readonly id: any
       readonly revision: number
       readonly is_default: boolean
@@ -29406,6 +29618,7 @@ export type CreateInvoiceMutation = {
       readonly date: any
       readonly intended_start_of_bookings?: any | null
       readonly intended_end_of_bookings?: any | null
+      readonly realty_id?: any | null
       readonly invoice_revisions_aggregate: {
         readonly __typename?: "invoice_revision_aggregate"
         readonly aggregate?: {
@@ -29497,7 +29710,7 @@ export type CreateInvoiceMutation = {
         } | null
         readonly booking_valuation_version?: {
           readonly __typename?: "booking_valuation_revision"
-          readonly field_names: any
+          readonly field_names: ReadonlyArray<string>
           readonly id: any
           readonly revision: number
           readonly named_fee_formulas: any
@@ -29526,7 +29739,7 @@ export type CreateInvoiceMutation = {
       }>
       readonly default_booking_valuation_version?: {
         readonly __typename?: "booking_valuation_revision"
-        readonly field_names: any
+        readonly field_names: ReadonlyArray<string>
         readonly id: any
         readonly revision: number
         readonly is_default: boolean
@@ -29896,6 +30109,25 @@ export type RealtyPartsVersionedFragment = {
   readonly time_zone_id: string
   readonly archived: boolean
   readonly cleaningFeeCents?: number | null
+}
+
+export type InitRealtiesOnlyQueryVariables = Exact<{
+  username: Scalars["String"]
+  where?: InputMaybe<RealtyBoolExp>
+}>
+
+export type InitRealtiesOnlyQuery = {
+  readonly __typename?: "query_root"
+  readonly realty: ReadonlyArray<{
+    readonly __typename?: "realty"
+    readonly client_id?: any | null
+    readonly id: any
+    readonly address: any
+    readonly name: string
+    readonly time_zone_id: string
+    readonly archived: boolean
+    readonly cleaningFeeCents?: number | null
+  }>
 }
 
 export type InitRealtiesQueryVariables = Exact<{
@@ -30301,7 +30533,7 @@ export type InitInvoicesHeavyQuery = {
       } | null
       readonly booking_valuation_version?: {
         readonly __typename?: "booking_valuation_revision"
-        readonly field_names: any
+        readonly field_names: ReadonlyArray<string>
         readonly id: any
         readonly revision: number
         readonly named_fee_formulas: any
@@ -30330,7 +30562,7 @@ export type InitInvoicesHeavyQuery = {
     }>
     readonly default_booking_valuation_version?: {
       readonly __typename?: "booking_valuation_revision"
-      readonly field_names: any
+      readonly field_names: ReadonlyArray<string>
       readonly id: any
       readonly revision: number
       readonly is_default: boolean
@@ -30450,7 +30682,7 @@ export type StreamInvoicesHeavySubscription = {
       } | null
       readonly booking_valuation_version?: {
         readonly __typename?: "booking_valuation_revision"
-        readonly field_names: any
+        readonly field_names: ReadonlyArray<string>
         readonly id: any
         readonly revision: number
         readonly named_fee_formulas: any
@@ -30479,7 +30711,7 @@ export type StreamInvoicesHeavySubscription = {
     }>
     readonly default_booking_valuation_version?: {
       readonly __typename?: "booking_valuation_revision"
-      readonly field_names: any
+      readonly field_names: ReadonlyArray<string>
       readonly id: any
       readonly revision: number
       readonly is_default: boolean
@@ -32538,6 +32770,227 @@ export type DeleteImportRefreshRequestMutationOptions = Apollo.BaseMutationOptio
   DeleteImportRefreshRequestMutation,
   DeleteImportRefreshRequestMutationVariables
 >
+export const InsertActivitiesDocument = gql`
+  mutation InsertActivities($activities: [activity_insert_input!] = {}) {
+    insert_activity(
+      objects: $activities
+      on_conflict: { constraint: activity_pkey, update_columns: [] }
+    ) {
+      returning {
+        id
+        cost_cents
+        details
+        name
+      }
+    }
+  }
+`
+export type InsertActivitiesMutationFn = Apollo.MutationFunction<
+  InsertActivitiesMutation,
+  InsertActivitiesMutationVariables
+>
+
+/**
+ * __useInsertActivitiesMutation__
+ *
+ * To run a mutation, you first call `useInsertActivitiesMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useInsertActivitiesMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [insertActivitiesMutation, { data, loading, error }] = useInsertActivitiesMutation({
+ *   variables: {
+ *      activities: // value for 'activities'
+ *   },
+ * });
+ */
+export function useInsertActivitiesMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    InsertActivitiesMutation,
+    InsertActivitiesMutationVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useMutation<InsertActivitiesMutation, InsertActivitiesMutationVariables>(
+    InsertActivitiesDocument,
+    options
+  )
+}
+export type InsertActivitiesMutationHookResult = ReturnType<typeof useInsertActivitiesMutation>
+export type InsertActivitiesMutationResult = Apollo.MutationResult<InsertActivitiesMutation>
+export type InsertActivitiesMutationOptions = Apollo.BaseMutationOptions<
+  InsertActivitiesMutation,
+  InsertActivitiesMutationVariables
+>
+export const UpsertInvoiceActivitiesDocument = gql`
+  mutation UpsertInvoiceActivities($activities: [invoice_activity_insert_input!] = {}) {
+    insert_invoice_activity(
+      objects: $activities
+      on_conflict: {
+        constraint: invoice_activity_pkey
+        update_columns: [deleted_from_invoice, happened_ts, activity_id, activity_revision]
+      }
+    ) {
+      affected_rows
+    }
+  }
+`
+export type UpsertInvoiceActivitiesMutationFn = Apollo.MutationFunction<
+  UpsertInvoiceActivitiesMutation,
+  UpsertInvoiceActivitiesMutationVariables
+>
+
+/**
+ * __useUpsertInvoiceActivitiesMutation__
+ *
+ * To run a mutation, you first call `useUpsertInvoiceActivitiesMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpsertInvoiceActivitiesMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [upsertInvoiceActivitiesMutation, { data, loading, error }] = useUpsertInvoiceActivitiesMutation({
+ *   variables: {
+ *      activities: // value for 'activities'
+ *   },
+ * });
+ */
+export function useUpsertInvoiceActivitiesMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    UpsertInvoiceActivitiesMutation,
+    UpsertInvoiceActivitiesMutationVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useMutation<
+    UpsertInvoiceActivitiesMutation,
+    UpsertInvoiceActivitiesMutationVariables
+  >(UpsertInvoiceActivitiesDocument, options)
+}
+export type UpsertInvoiceActivitiesMutationHookResult = ReturnType<
+  typeof useUpsertInvoiceActivitiesMutation
+>
+export type UpsertInvoiceActivitiesMutationResult =
+  Apollo.MutationResult<UpsertInvoiceActivitiesMutation>
+export type UpsertInvoiceActivitiesMutationOptions = Apollo.BaseMutationOptions<
+  UpsertInvoiceActivitiesMutation,
+  UpsertInvoiceActivitiesMutationVariables
+>
+export const InitInvoicesStubsActivityDocument = gql`
+  query InitInvoicesStubsActivity($username: String!, $where: invoice_bool_exp = {}) {
+    invoice(
+      where: { _and: [{ client_version: { kooptian: { username: { _eq: $username } } } }, $where] }
+    ) {
+      name
+      archived
+      reportable
+      deleted
+      when_begins_to_exist
+      id
+      date
+      intended_start_of_bookings
+      intended_end_of_bookings
+      realty_id
+      invoice_revisions_aggregate {
+        aggregate {
+          max {
+            revision
+          }
+        }
+      }
+      client_version {
+        kooptian {
+          prefs
+        }
+        email
+        first_name
+        last_name
+        mailing_address
+        phone_number
+        management_rate
+        id
+        revision
+      }
+      invoice_activities {
+        id
+        realty_version {
+          address
+          name
+          time_zone_id
+          id
+          revision
+          cleaningFeeCents
+          archived
+        }
+        activity {
+          name
+          cost_cents
+          details
+          id
+        }
+        deleted_from_invoice
+        happened_ts
+      }
+    }
+  }
+`
+
+/**
+ * __useInitInvoicesStubsActivityQuery__
+ *
+ * To run a query within a React component, call `useInitInvoicesStubsActivityQuery` and pass it any options that fit your needs.
+ * When your component renders, `useInitInvoicesStubsActivityQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useInitInvoicesStubsActivityQuery({
+ *   variables: {
+ *      username: // value for 'username'
+ *      where: // value for 'where'
+ *   },
+ * });
+ */
+export function useInitInvoicesStubsActivityQuery(
+  baseOptions: Apollo.QueryHookOptions<
+    InitInvoicesStubsActivityQuery,
+    InitInvoicesStubsActivityQueryVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useQuery<InitInvoicesStubsActivityQuery, InitInvoicesStubsActivityQueryVariables>(
+    InitInvoicesStubsActivityDocument,
+    options
+  )
+}
+export function useInitInvoicesStubsActivityLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    InitInvoicesStubsActivityQuery,
+    InitInvoicesStubsActivityQueryVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useLazyQuery<
+    InitInvoicesStubsActivityQuery,
+    InitInvoicesStubsActivityQueryVariables
+  >(InitInvoicesStubsActivityDocument, options)
+}
+export type InitInvoicesStubsActivityQueryHookResult = ReturnType<
+  typeof useInitInvoicesStubsActivityQuery
+>
+export type InitInvoicesStubsActivityLazyQueryHookResult = ReturnType<
+  typeof useInitInvoicesStubsActivityLazyQuery
+>
+export type InitInvoicesStubsActivityQueryResult = Apollo.QueryResult<
+  InitInvoicesStubsActivityQuery,
+  InitInvoicesStubsActivityQueryVariables
+>
 export const InitInvoiceEmailRequestCountDocument = gql`
   query InitInvoiceEmailRequestCount($username: String!) {
     invoice_email_aggregate(
@@ -32962,6 +33415,7 @@ export const InitInvoicesDocument = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
+      realty_id
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -33066,6 +33520,7 @@ export const StreamInvoicesDocument = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
+      realty_id
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -33160,6 +33615,7 @@ export const GetInvoiceDocument = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
+      realty_id
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -33326,6 +33782,7 @@ export const StreamInvoiceDocument = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
+      realty_id
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -33510,6 +33967,7 @@ export const CreateInvoiceDocument = gql`
         date
         intended_start_of_bookings
         intended_end_of_bookings
+        realty_id
         invoice_revisions_aggregate {
           aggregate {
             max {
@@ -34868,6 +35326,57 @@ export type StreamKubscriptionTiersSubscriptionHookResult = ReturnType<
 >
 export type StreamKubscriptionTiersSubscriptionResult =
   Apollo.SubscriptionResult<StreamKubscriptionTiersSubscription>
+export const InitRealtiesOnlyDocument = gql`
+  query InitRealtiesOnly($username: String!, $where: realty_bool_exp = {}) {
+    realty(where: { _and: [{ kooptian: { username: { _eq: $username } } }, $where] }) {
+      ...RealtyParts
+      client_id
+    }
+  }
+  ${RealtyPartsFragmentDoc}
+`
+
+/**
+ * __useInitRealtiesOnlyQuery__
+ *
+ * To run a query within a React component, call `useInitRealtiesOnlyQuery` and pass it any options that fit your needs.
+ * When your component renders, `useInitRealtiesOnlyQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useInitRealtiesOnlyQuery({
+ *   variables: {
+ *      username: // value for 'username'
+ *      where: // value for 'where'
+ *   },
+ * });
+ */
+export function useInitRealtiesOnlyQuery(
+  baseOptions: Apollo.QueryHookOptions<InitRealtiesOnlyQuery, InitRealtiesOnlyQueryVariables>
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useQuery<InitRealtiesOnlyQuery, InitRealtiesOnlyQueryVariables>(
+    InitRealtiesOnlyDocument,
+    options
+  )
+}
+export function useInitRealtiesOnlyLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<InitRealtiesOnlyQuery, InitRealtiesOnlyQueryVariables>
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useLazyQuery<InitRealtiesOnlyQuery, InitRealtiesOnlyQueryVariables>(
+    InitRealtiesOnlyDocument,
+    options
+  )
+}
+export type InitRealtiesOnlyQueryHookResult = ReturnType<typeof useInitRealtiesOnlyQuery>
+export type InitRealtiesOnlyLazyQueryHookResult = ReturnType<typeof useInitRealtiesOnlyLazyQuery>
+export type InitRealtiesOnlyQueryResult = Apollo.QueryResult<
+  InitRealtiesOnlyQuery,
+  InitRealtiesOnlyQueryVariables
+>
 export const InitRealtiesDocument = gql`
   query InitRealties($username: String!, $where: realty_bool_exp = {}) {
     realty(where: { _and: [{ kooptian: { username: { _eq: $username } } }, $where] }) {

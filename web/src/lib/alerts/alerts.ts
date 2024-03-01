@@ -8,6 +8,7 @@ export type Alert = {
   readonly message: string
   readonly timestamp: number
   readonly severity: Severity
+  readonly timeout?: number
 }
 
 export type AlertState = {
@@ -35,7 +36,7 @@ export class Alerter {
     this.getKtg = getKtg
   }
 
-  tellKooptian(message: string, severity: Severity = "error"): void {
+  tellKooptian(message: string, severity: Severity = "error", timeout?: number): void {
     if (severity === "error") {
       console.error(message)
     }
@@ -43,7 +44,7 @@ export class Alerter {
       // they already know
       return
     }
-    alerts = [...alerts, { message, severity, timestamp: new Date().getTime() }]
+    alerts = [...alerts, { message, severity, timestamp: new Date().getTime(), timeout }]
     this.onChange(alerts)
   }
 

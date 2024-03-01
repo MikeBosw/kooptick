@@ -42,7 +42,7 @@ import InvoiceStub from "../../entity/invoice-stub"
 import Booking from "../../entity/booking"
 import BookingComposite from "../../entity/booking-composite"
 import moment, { Moment } from "moment"
-import { doesExist } from "../../entity/invoice"
+import { hasExisted } from "../../entity/invoice"
 
 Arrays.extend()
 
@@ -131,6 +131,7 @@ const INIT_INVOICES = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
+      realty_id
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -194,6 +195,7 @@ const STREAM_INVOICES = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
+      realty_id
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -257,6 +259,7 @@ const QUERY_ONE = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
+      realty_id
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -391,6 +394,7 @@ const SUBSCRIBE_ONE = gql`
       date
       intended_start_of_bookings
       intended_end_of_bookings
+      realty_id
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -544,6 +548,7 @@ const CREATE_ONE = gql`
         date
         intended_start_of_bookings
         intended_end_of_bookings
+        realty_id
         invoice_revisions_aggregate {
           aggregate {
             max {
@@ -1143,6 +1148,7 @@ export const useCreateInvoiceBatch = (): ((
           id: invoice.id,
           client_id: invoice.client.id,
           name: invoice.name,
+          realty_id: invoice.realtyId,
           invoice_valuation_id: valuation.id,
           default_booking_valuation_id: defaultBookingValuation.id,
           intended_start_of_bookings: invoice.intendedStartOfBookings?.toISOString(),
@@ -1353,7 +1359,7 @@ export const useInvoiceCount = ({
 
 export const useInvoicesOfClient = (
   clientId: string,
-  includeDeleted?: "includeDeleted"
+  includeDeleted: "includeDeleted" | "excludeDeleted" = "excludeDeleted"
 ): KtgResult<KooptianInvoiceStubs> => {
   const { alerter } = useAlerts()
   return useStream<InitInvoicesQuery, KooptianInvoiceStubs, { where: InvoiceBoolExp }>(
@@ -1364,8 +1370,8 @@ export const useInvoicesOfClient = (
       reify: (info: InitInvoicesQuery, kooptian: Kooptian) => {
         const invoices = mapToInvoiceStubs(info, alerter)
         return {
-          // need to filter on doesExist because the subscription doesn't check when_begins_to_exist
-          invoices: invoices.filter((i) => includeDeleted || doesExist(i)),
+          // need to filter on hasExisted because the subscription doesn't check when_begins_to_exist
+          invoices: invoices.filter((i) => hasExisted(i) && (includeDeleted || !i.deleted)),
           kooptian,
         }
       },
@@ -1373,15 +1379,22 @@ export const useInvoicesOfClient = (
     {
       where: {
         client_id: { _eq: clientId },
-        ...(includeDeleted ? {} : { deleted: { _eq: false } }),
+        ...(includeDeleted === "includeDeleted" ? {} : { deleted: { _eq: false } }),
       },
     }
   )
 }
 
-export const useInvoices = (includeDeleted?: "includeDeleted"): KtgResult<KooptianInvoiceStubs> => {
+export const useInvoices = (
+  includeDeleted: "includeDeleted" | "excludeDeleted" = "excludeDeleted",
+  includeArchived: "includeArchived" | "excludeArchived" = "includeArchived"
+): KtgResult<KooptianInvoiceStubs> => {
   const { alerter } = useAlerts()
-  return useStream<InitInvoicesQuery, KooptianInvoiceStubs>(
+  const where: InvoiceBoolExp = {
+    ...(includeDeleted === "includeDeleted" ? {} : { deleted: { _eq: false } }),
+    ...(includeArchived === "includeArchived" ? {} : { archived: { _eq: false } }),
+  }
+  return useStream<InitInvoicesQuery, KooptianInvoiceStubs, { where: InvoiceBoolExp }>(
     "invoices",
     INIT_INVOICES,
     STREAM_INVOICES,
@@ -1389,12 +1402,12 @@ export const useInvoices = (includeDeleted?: "includeDeleted"): KtgResult<Koopti
       reify: (info: InitInvoicesQuery, kooptian: Kooptian) => {
         const invoices = mapToInvoiceStubs(info, alerter)
         return {
-          // need to filter on doesExist because the subscription doesn't check when_begins_to_exist
-          invoices: invoices.filter((i) => includeDeleted || doesExist(i)),
+          // need to filter on hasExisted because the subscription doesn't check when_begins_to_exist
+          invoices: invoices.filter((i) => hasExisted(i) && (includeDeleted || !i.deleted)),
           kooptian,
         }
       },
     },
-    undefined
+    { where }
   )
 }

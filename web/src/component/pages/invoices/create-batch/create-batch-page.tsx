@@ -81,6 +81,7 @@ function toInvoice(
   bookings: readonly BookingComposite[],
   invoiceValuation: InvoiceValuation,
   intendedBookingRange: { start: Moment; end: Moment; timeZone: string },
+  realtyId: string | undefined,
   meta: EntityMeta<InvoiceComposite>
 ): InvoiceComposite {
   return {
@@ -99,6 +100,7 @@ function toInvoice(
     intendedEndOfBookings: intendedBookingRange.end,
     whenBeginsToExist: null,
     revision: undefined,
+    realtyId,
     kind: "invoiceComposite",
     meta,
   }
@@ -228,17 +230,18 @@ const BatchReviewView: React.FunctionComponent<{
     bookingsInSelection.push(booking)
     bookingsSelectedByRealtyId.set(booking.realty.id, bookingsInSelection)
   })
-  const bookingsSelectedByEntity: ReadonlyArray<[Client, BookingComposite[]]> =
+  const bookingsSelectedByEntity: ReadonlyArray<[Client, BookingComposite[], string | undefined]> =
     invoicePer === "client"
       ? Array.from(bookingsSelectedByClientId).map(([clientId, bookings]) => [
         be(clientById.get(clientId)),
         bookings,
+        undefined,
       ])
-      : Array.from(bookingsSelectedByRealtyId.values()).map((bookings) => {
+      : Array.from(bookingsSelectedByRealtyId.entries()).map(([realtyId, bookings]) => {
         const client = be(clientByBookingId.get(be(bookings.first()).id))
-        return [client, bookings]
+        return [client, bookings, realtyId]
       })
-  const invoices = bookingsSelectedByEntity.map(([client, bookings]) => {
+  const invoices = bookingsSelectedByEntity.map(([client, bookings, realtyId]) => {
     do {
       invoiceNum += 1
     } while (pastInvoiceNames.has(`Invoice ${invoiceNum}`))
@@ -248,6 +251,7 @@ const BatchReviewView: React.FunctionComponent<{
       bookings,
       defaultInvoiceValuation,
       { start, end, timeZone },
+      realtyId,
       meta
     )
   })

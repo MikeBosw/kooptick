@@ -45,6 +45,8 @@ const Confirm: React.FunctionComponent<{
   canConfirm?: boolean
   warning?: boolean
   hideCancelButton?: boolean
+  noMaxWidth?: boolean
+  dialogContentRef?: React.Ref<HTMLElement>
 }> = ({
   title,
   footer,
@@ -55,6 +57,8 @@ const Confirm: React.FunctionComponent<{
   warning,
   canConfirm,
   hideCancelButton,
+  noMaxWidth,
+  dialogContentRef,
 }) => {
   const classes = useStyles()
   return (
@@ -64,6 +68,7 @@ const Confirm: React.FunctionComponent<{
         TransitionComponent={Transition}
         onClose={onCancel}
         style={{ maxHeight: "calc(100vh - 50px)" }}
+        maxWidth={noMaxWidth ? false : "md"}
         keepMounted
       >
         <DialogTitle>
@@ -76,7 +81,11 @@ const Confirm: React.FunctionComponent<{
             title
           )}
         </DialogTitle>
-        <DialogContent>
+        <DialogContent
+          id={`dialogContent-${title}-${Math.random()}`}
+          style={{ maxWidth: noMaxWidth ? undefined : 1000 }}
+          ref={dialogContentRef}
+        >
           <div className={classes.confirmationText}>
             <Gv spacious>
               {(Array.isArray(children) ? children : [children]).map((c, i) => {

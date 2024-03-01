@@ -13,7 +13,7 @@
     "ecmaFeatures": {
       "jsx": true
     },
-    "ecmaVersion": 12,
+    "ecmaVersion": 13,
     "sourceType": "module"
   },
   "plugins": ["react", "@typescript-eslint"],
@@ -28,7 +28,10 @@
     {
       "files": ["graphql.tsx"],
       "rules": {
-        "@typescript-eslint/no-explicit-any": "off"
+        "@typescript-eslint/no-explicit-any": "off",
+        "quotes": "off",
+        "semi": "off",
+        "indent": "off"
       }
     }
   ]
