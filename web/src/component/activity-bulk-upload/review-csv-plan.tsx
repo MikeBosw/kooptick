@@ -6,13 +6,31 @@ import Gv from "../grid/gv"
 import { ActivityCsvRowsForm } from "./activity-csv-rows-form"
 import InvoiceStubActivities from "../../entity/invoice-stub-activities"
 
+function getProblem(
+  draft: ActivitiesFromCsv,
+  excluded: ReadonlySet<ActivityFromCsv["row"]>
+): string | undefined {
+  if (!draft.activityByInvoice.size) {
+    return "Information appears to be missing."
+  }
+  const eligible = Array.from(draft.activityByInvoice.values())
+    .map((a) => a.filter((v) => !v.duplicate).length)
+    .reduce((a, b) => a + b, 0)
+  if (eligible === 0) {
+    return "Everything has already been added."
+  }
+  if (eligible - excluded.size === 0) {
+    return "Nothing to add."
+  }
+  return undefined
+}
+
 export const ReviewCsvPlan: React.FC<{
   invoices: readonly InvoiceStubActivities[] | undefined
   realties: readonly RealtyLite[] | undefined
   activities: ActivitiesFromCsv | undefined
   onConfirm: (activities: ActivitiesFromCsv | false) => void
 }> = ({ invoices: invoicesArray, realties, activities, onConfirm }) => {
-  console.log("rendering ReviewCsvPlan")
   const dialogContentRef = useRef<HTMLElement>(null)
   const invoices = new Map<string, InvoiceStubActivities>()
   invoicesArray?.forEach((i) => {
@@ -20,18 +38,19 @@ export const ReviewCsvPlan: React.FC<{
   })
   const [draftState, setDraft] = useState(activities)
   const draft = draftState || activities
-  const excluded = useRef(new Set<ActivityFromCsv["row"]>())
+  const [excluded, setExcluded] = useState(draft?.excluded || new Set<ActivityFromCsv["row"]>())
   const onConfirmDraft = useCallback(() => {
-    const copy = draft && { ...draft, excluded: excluded.current }
+    const copy = draft && { ...draft, excluded }
     setDraft(undefined)
     onConfirm(copy || false)
   }, [onConfirm, draft])
   const onStatusChange = useCallback(
     (status, which) => {
+      const copy = new Set(excluded)
       if (status === "included") {
-        excluded.current.delete(which.row)
+        copy.delete(which.row)
       } else {
-        excluded.current.add(which.row)
+        copy.add(which.row)
       }
       // whenever the Kooptian checked a box in the activities table, the table's scroll position would jigger. heinous.
       // bewilderingly, the act of simply *reading* the following value manages to fix that problem, at least in dev:
@@ -40,10 +59,13 @@ export const ReviewCsvPlan: React.FC<{
         // restores it when needed.
         console.log("this never happens")
       }
+      // the fact we trigger a re-render, also, resolves the scroll issue, I believe, obviating the fix above. keeping
+      // the fix anyway in case we decide to avoid triggering a re-render.
+      setExcluded(copy)
     },
     [excluded, dialogContentRef]
   )
-  const problem = draft && !draft.activityByInvoice.size
+  const problem = draft && getProblem(draft, excluded)
   const onCancel = useCallback(() => {
     setDraft(undefined)
     onConfirm(false)
@@ -61,7 +83,7 @@ export const ReviewCsvPlan: React.FC<{
       onCancel={onCancel}
       canConfirm={!problem}
       title={"Review activities to be uploaded"}
-      footer={problem ? "Information is missing." : ""}
+      footer={problem}
       dialogContentRef={dialogContentRef}
     >
       <div id={"reviewCsvPlanOuter"}>

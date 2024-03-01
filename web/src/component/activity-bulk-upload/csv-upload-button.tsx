@@ -28,7 +28,6 @@ function getActivityBaseKey(a: Omit<ActivityBase, "meta" | "kind">) {
 const CsvUploadButtonImpl: React.FC<{
   invoices: ReadonlyArray<InvoiceStubActivities> | undefined
 }> = ({ invoices: invoicesMaybe }) => {
-  console.log("rendering CsvUploadButton")
   const { alerter } = useAlerts()
   const erroneous = invoicesMaybe?.find((invoice) => invoice.client.revision === undefined)
   // exception to the invoices rule because we are using the invoices' versioned client identifiers to do the lookup

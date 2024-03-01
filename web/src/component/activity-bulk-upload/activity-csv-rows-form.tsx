@@ -16,11 +16,11 @@ import {
   TableCell,
   TableHead,
   TableRow,
+  Typography,
 } from "@mui/material"
 import { centsToDollarString } from "../../lib/money/money"
 import InvoiceStubActivities from "../../entity/invoice-stub-activities"
 import { RealtyLite } from "../../entity/realty"
-import { AUTH0_BYPASS } from "../../lib/auth/auth-dev"
 
 const Bad: React.FC = ({ children }) => <span style={{ color: "red" }}>{children}</span>
 
@@ -31,9 +31,6 @@ const ActivityRow: React.FC<{
   headers: ActivityCsvHeadersLite
   markAs: (status: "included" | "excluded", which: ActivityFromCsv) => void
 }> = ({ activity, invoice, realty, headers, markAs }) => {
-  if (activity.row === 30 && AUTH0_BYPASS) {
-    console.log(`redrawing activity row ${activity.row}`)
-  }
   const realtyLabel = activity.cells[headers.realtyHeader1.index]
   const fuzzyRealtyMatch =
     (realty &&
@@ -98,7 +95,6 @@ export const ActivityCsvRowsForm: React.FC<{
   onStatusChange: (status: "included" | "excluded", which: ActivityFromCsv) => void
   draft: ActivitiesFromCsv
 }> = ({ invoices, realties, draft, onStatusChange }) => {
-  console.log("rendering ActivityCsvRowsForm")
   const itemsToBeAdded = Array.from(draft.activityByInvoice.values())
     .map((a) => a.filter((v) => !v.duplicate))
     .map((a) => a.length)
@@ -146,37 +142,49 @@ export const ActivityCsvRowsForm: React.FC<{
       }),
     [draft.activitiesIncomplete, invoices, realties]
   )
-  const partialsAndFull = [...fullActivities, ...partials]
+  const partialsAndFull = useMemo(
+    () => [...fullActivities, ...partials],
+    [fullActivities, partials]
+  )
 
+  const inclusionCount = itemsToBeAdded - excluded
   return (
     <Gv>
-      <Gh>Items to be added: {itemsToBeAdded - excluded || "0"}</Gh>
+      <Gh>
+        {inclusionCount ? (
+          <Typography variant={"h6"}>Items to add: {inclusionCount}</Typography>
+        ) : (
+          <Typography variant={"h6"}>Nothing to add.</Typography>
+        )}
+      </Gh>
       <Gh>Items missing info: {draft.activitiesIncomplete.size || "0"}</Gh>
-      <Gh>Duplicate items to be ignored: {`${itemsDuplicated || "0"}`}</Gh>
-      <Table>
-        <TableHead>
-          <TableRow>
-            <TableCell>Date</TableCell>
-            <TableCell>Item</TableCell>
-            <TableCell>Amount</TableCell>
-            <TableCell>Invoice</TableCell>
-            <TableCell>Property</TableCell>
-            <TableCell></TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {partialsAndFull.map(({ activity, invoice, realty }) => (
-            <ActivityRow
-              key={activity.row}
-              activity={activity}
-              invoice={invoice}
-              realty={realty}
-              headers={draft.headers}
-              markAs={markAs}
-            />
-          ))}
-        </TableBody>
-      </Table>
+      <Gh>Duplicate items ignored: {`${itemsDuplicated || "0"}`}</Gh>
+      {partialsAndFull.length < 1000 && (
+        <Table>
+          <TableHead>
+            <TableRow>
+              <TableCell>Date</TableCell>
+              <TableCell>Item</TableCell>
+              <TableCell>Amount</TableCell>
+              <TableCell>Invoice</TableCell>
+              <TableCell>Property</TableCell>
+              <TableCell></TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {partialsAndFull.map(({ activity, invoice, realty }) => (
+              <ActivityRow
+                key={activity.row}
+                activity={activity}
+                invoice={invoice}
+                realty={realty}
+                headers={draft.headers}
+                markAs={markAs}
+              />
+            ))}
+          </TableBody>
+        </Table>
+      )}
     </Gv>
   )
 }
