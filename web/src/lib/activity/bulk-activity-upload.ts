@@ -398,11 +398,6 @@ export const parseActivityUpload = async (
   return { ...meaningsMaybe, rows }
 }
 
-export type DuplicateInvoiceActivity = {
-  readonly invoice: InvoiceStubActivities
-  readonly activity: ActivityFromCsv
-}
-
 export const cleanRealtyLabel = (label: string): string =>
   label
     .replaceAll(".", "")
