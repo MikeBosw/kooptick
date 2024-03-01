@@ -620,7 +620,7 @@ const InvoicesPage: React.FunctionComponent = () => {
     isNarrow ? noFields : mediumFields.concat(isWide ? wideFields : noFields)
   )
   const showReports = !!invoiceCount
-  const showBulkActivities = !!invoiceUnarchivedCount && !!AUTH0_BYPASS
+  const showBulkActivities = !!invoiceUnarchivedCount
   const InvoiceFilter = useCallback(
     () => (
       <FormControlLabel
