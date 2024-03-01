@@ -1,4 +1,4 @@
-import React, { FunctionComponent, useState } from "react"
+import React, { FunctionComponent } from "react"
 import { useCreateImportRefreshRequest, useImportStream } from "../../lib/data/integration-ops"
 import moment from "moment"
 import Gv from "../grid/gv"
@@ -29,7 +29,6 @@ export const RefreshConfirmBox: FunctionComponent<{ open: boolean; onClose: () =
   const { data, error, loading } = useImportStream()
   const createImportRefreshRequest = useCreateImportRefreshRequest()
   const whenRefreshedTs = data?.import?.most_recent_success_ts || undefined
-  const [modifyInvoices, setModifyInvoices] = useState(false)
 
   if (error || loading) {
     return <span />

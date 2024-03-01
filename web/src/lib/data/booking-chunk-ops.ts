@@ -165,6 +165,7 @@ const STREAM_CHUNKABLE_BOOKINGS = gql`
   }
 `
 
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 const INIT_CHUNKY_INVOICES = gql`
   query ChunkyInvoices($username: String!) {
     invoice(

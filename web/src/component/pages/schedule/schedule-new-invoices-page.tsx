@@ -320,7 +320,6 @@ const BookingsChunkifySelectView: React.FunctionComponent<{
           tableProps={{
             dense: true,
             tableBodyClass: classes.tableBody,
-            cellClass: () => classes.tableCell,
           }}
           onRowClick={(row) => console.log(row)}
           fields={["email", "startTs", "endTs", "realty", "frequency"]}
@@ -398,7 +397,7 @@ const BookingsChunkifyTweakView: React.FunctionComponent<{
   setSelection: (selection: ReadonlyMap<string, SchedulingRow>) => void
   isActiveView: boolean
   direction: "left" | "right"
-}> = ({ isActiveView, direction, selection, setSelection, data }) => {
+}> = ({ isActiveView, direction, selection }) => {
   const router = useRouter()
   const classes = useStyles()
   useEffect(() => {
