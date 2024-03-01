@@ -13,6 +13,7 @@ export const ReviewCsvPlan: React.FC<{
   onConfirm: (activities: ActivitiesFromCsv | false) => void
 }> = ({ invoices: invoicesArray, realties, activities, onConfirm }) => {
   console.log("rendering ReviewCsvPlan")
+  const dialogContentRef = useRef<HTMLElement>(null)
   const invoices = new Map<string, InvoiceStubActivities>()
   invoicesArray?.forEach((i) => {
     invoices.set(i.id, i)
@@ -32,8 +33,15 @@ export const ReviewCsvPlan: React.FC<{
       } else {
         excluded.current.add(which.row)
       }
+      // whenever the Kooptian checked a box in the activities table, the table's scroll position would jigger. heinous.
+      // bewilderingly, the act of simply *reading* the following value manages to fix that problem, at least in dev:
+      if (Number.isNaN(dialogContentRef.current?.scrollTop || 0)) {
+        // ...and if this fix doesn't work in prod, we can add an effect that incessantly checks the scroll position and
+        // restores it when needed.
+        console.log("this never happens")
+      }
     },
-    [excluded]
+    [excluded, dialogContentRef]
   )
   const problem = draft && !draft.activityByInvoice.size
   const onCancel = useCallback(() => {
@@ -54,6 +62,7 @@ export const ReviewCsvPlan: React.FC<{
       canConfirm={!problem}
       title={"Review activities to be uploaded"}
       footer={problem ? "Information is missing." : ""}
+      dialogContentRef={dialogContentRef}
     >
       <div id={"reviewCsvPlanOuter"}>
         <Gv>

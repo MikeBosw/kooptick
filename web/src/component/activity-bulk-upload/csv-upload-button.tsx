@@ -107,6 +107,7 @@ const CsvUploadButtonImpl: React.FC<{
         alerter.tellKooptian("CSV upload cancelled.", "warning", 2500)
         return
       }
+      // TODO: there may be a bug where the bulk-add doesn't actually add *all* the items. investigate.
       createActivities(activities)
         .then(() => undefined)
         .catch((reason) => {

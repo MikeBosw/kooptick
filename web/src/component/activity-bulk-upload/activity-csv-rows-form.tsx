@@ -128,7 +128,9 @@ export const ActivityCsvRowsForm: React.FC<{
             return { invoice, realty, activity }
           })
         )
-        .reduce((a, b) => a.concat(b), []),
+        .reduce((a, b) => a.concat(b), [])
+        .sortStable((a, b) => a.activity.row - b.activity.row)
+        .sortStable((a, b) => (a.activity.duplicate ? 1 : 0) - (b.activity.duplicate ? 1 : 0)),
     [draft.activityByInvoice, realties]
   )
   const partials = useMemo(
