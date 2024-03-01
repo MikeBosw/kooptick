@@ -456,13 +456,14 @@ function getWordMap(realtyByLabel: Map<string, RealtyLite>): Map<string, RealtyL
   return wordMap
 }
 
-function findRealty(
+function findRealtyFuzzyMatch(
   realtyLabel: string,
   realtyByWord: Map<string, RealtyLite[]>
 ): RealtyLite | undefined {
   const words = realtyLabel.split(" ")
   const all = new Set<RealtyLite["id"]>()
   let singular: RealtyLite | undefined = undefined
+  let singularMatch = 0
   for (const word of words) {
     const realties = realtyByWord.get(word)
     if (!realties) {
@@ -471,15 +472,18 @@ function findRealty(
     if (realties.length === 1) {
       if (!singular) {
         singular = realties[0]
+        singularMatch += 1
       } else if (singular.id !== realties[0].id) {
         singular = undefined
         break
+      } else {
+        singularMatch += 1
       }
     } else {
       realties.forEach((r) => all.add(r.id))
     }
   }
-  if (singular && all.has(singular.id)) {
+  if (singular && (all.has(singular.id) || singularMatch > 1)) {
     return singular
   }
   return undefined
@@ -515,7 +519,7 @@ export const prepareActivityUpload = (
       const rowIndex = i + 1 // count the header
       const realtyLabel1 = cleanRealtyLabel(row[realtyHeader1.index])
       const realtyLabel2 = realtyHeader2 && cleanRealtyLabel(row[realtyHeader2.index])
-      // TODO: fuzzier matching, e.g., "734 Union Unit 300" for "734 Union 300"; be it GPT or string diffing
+      // it'd be nice to have a bit more fuzzy matching, be it GPT or string distance
       const realtyDirect =
         realtyByName.get(realtyLabel1) ||
         realtyByAddr.get(realtyLabel1) ||
@@ -523,10 +527,10 @@ export const prepareActivityUpload = (
         undefined
       const realty =
         realtyDirect ||
-        findRealty(realtyLabel1, realtyByNameWord) ||
-        findRealty(realtyLabel1, realtyByAddrWord) ||
-        (realtyLabel2 && findRealty(realtyLabel2, realtyByAddrWord)) ||
-        (realtyLabel2 && findRealty(realtyLabel2, realtyByNameWord))
+        findRealtyFuzzyMatch(realtyLabel1, realtyByNameWord) ||
+        findRealtyFuzzyMatch(realtyLabel1, realtyByAddrWord) ||
+        (realtyLabel2 && findRealtyFuzzyMatch(realtyLabel2, realtyByAddrWord)) ||
+        (realtyLabel2 && findRealtyFuzzyMatch(realtyLabel2, realtyByNameWord))
       const realtyId = realty && realty.id
       const amount = parseAmountCents(row[amountHeader.index])
       const note = row[noteHeader.index].trim() || undefined
