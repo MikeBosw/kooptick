@@ -1,5 +1,5 @@
 FROM openjdk:21-slim
-# RUN apt update
+RUN apt update
 RUN apt install -y curl tar bash
 ARG MAVEN_VERSION=3.9.6
 RUN mkdir -p /usr/share/maven && \
