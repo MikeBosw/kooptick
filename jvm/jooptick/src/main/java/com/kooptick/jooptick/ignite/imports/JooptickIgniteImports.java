@@ -132,7 +132,7 @@ public final class JooptickIgniteImports {
       shutdown.initiate();
       return;
     }
-    logger.atInfo().log("init is complete; will now service requests");
+    logger.atInfo().log("init is complete; will now service requests...");
     while (true) {
       try {
         ImpAttempt.Request request = needsAttention.take();
