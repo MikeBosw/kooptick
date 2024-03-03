@@ -51,7 +51,7 @@ public final class JooptickIgniteImports {
     approach would, courtesy of postgres, guarantee the Kooptian and JooptickIgnite couldn't race.
 
   - it is assumed that only one JooptickIgniteBot ever runs at one time. otherwise there would be race
-    conditions in pollAndHandleAll. if we want it to scale horizontally we'll need to shard.
+    conditions when polling. if we want it to scale horizontally we'll need to shard.
 
   - a Kooptian must only be permitted to delete refresh requests once the request has been handled. as
     such, the backend must have exclusive permission to update the request's when_terminated column as

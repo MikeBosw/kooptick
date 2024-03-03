@@ -1,30 +1,19 @@
 package com.kooptick.jooptick.ignite.alert;
 
 import com.kooptick.jooptick.entity.alert.Event;
-import com.loopathena.scaffold.common.alert.AlertSender;
 import com.loopathena.scaffold.common.process.Startup;
 import com.loopathena.scaffold.common.thread.async.StateMachineLoop;
-import com.loopathena.scaffold.common.time.WallClock;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
 @Singleton
 public final class JooptickIgniteAlerts {
   private final StateMachineLoop<Event.Ref> loop;
-  private final AlertSender alerts;
-  private final WallClock clock;
 
   @Inject
-  JooptickIgniteAlerts(
-      Startup startup,
-      StateMachineLoop.Factory loops,
-      AlertStateMachine machine,
-      AlertSender alerts,
-      WallClock clock) {
-    this.clock = clock;
+  JooptickIgniteAlerts(Startup startup, StateMachineLoop.Factory loops, AlertStateMachine machine) {
     startup.postscript("let admin know of app start", this::onStarted);
     loop = loops.create("alert-sender", machine);
-    this.alerts = alerts;
   }
 
   public void start() {

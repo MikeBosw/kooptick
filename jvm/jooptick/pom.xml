@@ -50,7 +50,7 @@
             <plugin>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <configuration>
-                    <source>18</source>
+                    <source>21</source>
                     <target>18</target>
                     <compilerArgs>
                         <!-- so that JDBC constructor-based row mapping works (reflection issue) -->

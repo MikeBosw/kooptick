@@ -135,6 +135,7 @@ final class ImportStateMachine {
     ImpState impState = getImpState(db, request);
     NeedAndAttempt needAndAttempt = getNeed(request, impState);
     Need need = needAndAttempt.need();
+    logger.atInfo().log("iterating on %s: need=%s", request, need.name());
     Optional<ImpAttempt> attempt = needAndAttempt.attempt();
     return switch (need) {
           case NONE -> Work.NO_WORK_RIGHT_NOW;
