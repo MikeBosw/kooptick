@@ -3,7 +3,6 @@
 set -eux
 
 if [ "${BUILD_CACHE:-false}" = "true" ]; then
-  mvn dependency:go-offline
   # for some reason, this doesn't stick if we do it in the Dockerfile, so do it here
   mvn install:install-file \
        -Dfile=/usr/src/app/lib/flagz-2.2.0.jar \
@@ -12,6 +11,7 @@ if [ "${BUILD_CACHE:-false}" = "true" ]; then
        -Dversion=2.2.0 \
        -Dpackaging=jar \
        -Dsources=/usr/src/app/lib/flagz-2.2.0-sources.jar
+  mvn dependency:go-offline
 else
   while true; do
     sleep 10000000000000000
