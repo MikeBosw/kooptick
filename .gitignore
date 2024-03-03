@@ -12,3 +12,4 @@ scrap.json
 pom.xml.versionsBackup
 web/__tests__/realties.json
 web/__tests__/activity.csv
+infra/prod.env
