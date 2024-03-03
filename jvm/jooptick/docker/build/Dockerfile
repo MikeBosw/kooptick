@@ -13,6 +13,7 @@ ENV MAVEN_OPTS="-XX:+TieredCompilation -XX:TieredStopAtLevel=1"
 WORKDIR /usr/src/app
 COPY app/lib /usr/src/app/lib
 COPY app/pom.xml /usr/src/app/pom.xml
+COPY docker-entrypoint.sh /usr/src/app/docker-entrypoint.sh
 RUN ls -ltra /usr/src/app
 ENTRYPOINT ["/usr/src/app/docker-entrypoint.sh"]
 
