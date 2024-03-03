@@ -1,4 +1,4 @@
-FROM openjdk:18-slim
+FROM openjdk:21-slim
 RUN apt-get update
 RUN apt-get install -y curl telnet postgresql postgresql-contrib
 WORKDIR /usr/src/app
