@@ -248,7 +248,10 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
         "Kooptick has been notified of this issue.",
         "If this keeps happening, please email help@kooptick.com.",
       ]
-      alerter.alertAdmin("email_failed_to_send", `email ${email} failed to send: ${status.remark}`)
+      alerter.alertAdmin(
+        "email_failed_to_send",
+        `email ${email.id} to ${invoiceStub.client.email} failed to send: ${status.remark}`
+      )
     }
   }
   if (kubscription && !kubscription.tier_active) {
