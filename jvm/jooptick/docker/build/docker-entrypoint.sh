@@ -3,6 +3,7 @@
 set -eux
 
 if [ "${BUILD_CACHE:-false}" = "true" ]; then
+  echo "installing flagz manually"
   # for some reason, this doesn't stick if we do it in the Dockerfile, so do it here
   mvn install:install-file \
        -Dfile=/usr/src/app/lib/flagz-2.2.0.jar \
