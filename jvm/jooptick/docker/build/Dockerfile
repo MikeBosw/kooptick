@@ -15,6 +15,7 @@ COPY app/lib /usr/src/app/lib
 COPY app/pom.xml /usr/src/app/pom.xml
 COPY docker-entrypoint.sh /usr/src/app/docker-entrypoint.sh
 RUN ls -ltra /usr/src/app
+RUN cat /usr/src/app/docker-entrypoint.sh
 ENTRYPOINT ["/usr/src/app/docker-entrypoint.sh"]
 
 # docker-compose (or whoever) needs to have set up /usr/src/app as a volume containing source files,
