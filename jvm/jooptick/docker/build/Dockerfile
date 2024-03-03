@@ -1,7 +1,7 @@
-FROM openjdk:18-slim
+FROM openjdk:21-slim
 RUN apt update
 RUN apt install -y curl tar bash
-ARG MAVEN_VERSION=3.8.6
+ARG MAVEN_VERSION=3.9.6
 RUN mkdir -p /usr/share/maven && \
   curl -fsSL http://apache.osuosl.org/maven/maven-3/$MAVEN_VERSION/binaries/apache-maven-$MAVEN_VERSION-bin.tar.gz | \
     tar -xzC /usr/share/maven --strip-components=1 && \
