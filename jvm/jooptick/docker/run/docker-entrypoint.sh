@@ -66,6 +66,8 @@ else
   child=$!
 fi
 
+echo "java PID is $child"
+
 wait "$child"
 
 set +eux
