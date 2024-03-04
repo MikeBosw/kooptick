@@ -304,14 +304,14 @@ export const IntegrationAwaitView: React.FunctionComponent<{
       } else if (bookingsToCreate) {
         if (bookingCount) {
           phase = 5
-          status = `Created ${bookingCount} out of ${bookingsToCreate} bookings...`
+          status = `Importing ${bookingsToCreate} bookings...`
         } else {
           phase = 5
-          status = `Preparing to create ${bookingsToCreate} bookings...`
+          status = `Preparing to import ${bookingsToCreate} bookings...`
         }
       } else {
         phase = 5
-        status = "Preparing to create bookings"
+        status = "Preparing to import bookings"
       }
     } else {
       if (failed) {
