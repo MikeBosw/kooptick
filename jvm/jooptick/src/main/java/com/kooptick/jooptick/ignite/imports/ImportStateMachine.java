@@ -61,9 +61,14 @@ final class ImportStateMachine {
     return db.getImpStateHostfully(request.credentialsHostfully().orElseThrow()).orElseThrow();
   }
 
-  /** This happens before anything else. It must be called exactly once, prior to {@link #step}. */
+  /** This happens before anything else. It must be called at least once, prior to {@link #step}. */
   void init() {
-    checkState(initStarted.compareAndSet(false, true), "reset already underway or completed");
+    if (!initStarted.compareAndSet(false, true)) {
+      logger.atInfo().log(
+          "init already started, not re-rerunning (calling thread=%s)",
+          Thread.currentThread().getName());
+      return;
+    }
     ImmutableList<ImpAttempt> attempts = ktdb.getImpAttempts();
     Optional<Instant> maxDeadline =
         attempts.stream()

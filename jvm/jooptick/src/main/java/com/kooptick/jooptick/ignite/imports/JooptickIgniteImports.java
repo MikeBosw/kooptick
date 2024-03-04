@@ -121,7 +121,7 @@ public final class JooptickIgniteImports {
 
   public void start() {
     bus.register(this);
-    mutator.submit(this::runStateMachineForeverSafely);
+    mutator.scheduleWithFixedDelay(this::runStateMachineForeverSafely, 0, 1, TimeUnit.SECONDS);
     requestPollExecutor.scheduleWithFixedDelay(
         this::pollForNewKooptianRequestsSafely, 0, 1, TimeUnit.SECONDS);
     autoRefreshExecutor.scheduleWithFixedDelay(
