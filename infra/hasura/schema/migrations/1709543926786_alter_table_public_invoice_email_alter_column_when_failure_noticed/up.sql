@@ -1,0 +1,1 @@
+comment on column "public"."invoice_email"."when_failure_noticed" is E'When the Kooptian noticed that the email failed to go out. Once the front-end has marked this non-null, it allows the Kooptian to retry.';

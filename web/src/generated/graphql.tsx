@@ -11839,6 +11839,9 @@ export type InvoiceEmail = {
   readonly terminated: Scalars["Boolean"]
   readonly when_acked?: Maybe<Scalars["timestamptz"]>
   readonly when_failed?: Maybe<Scalars["timestamptz"]>
+  /** When the alert went out regarding the failure, if any, associated with this email attempt. */
+  readonly when_failure_alerted?: Maybe<Scalars["timestamptz"]>
+  /** When the Kooptian noticed that the email failed to go out. Once the front-end has marked this non-null, it allows the Kooptian to retry. */
   readonly when_failure_noticed?: Maybe<Scalars["timestamptz"]>
   readonly when_requested: Scalars["timestamptz"]
   readonly when_succeeded?: Maybe<Scalars["timestamptz"]>
@@ -11963,6 +11966,7 @@ export type InvoiceEmailBoolExp = {
   readonly terminated?: InputMaybe<BooleanComparisonExp>
   readonly when_acked?: InputMaybe<TimestamptzComparisonExp>
   readonly when_failed?: InputMaybe<TimestamptzComparisonExp>
+  readonly when_failure_alerted?: InputMaybe<TimestamptzComparisonExp>
   readonly when_failure_noticed?: InputMaybe<TimestamptzComparisonExp>
   readonly when_requested?: InputMaybe<TimestamptzComparisonExp>
   readonly when_succeeded?: InputMaybe<TimestamptzComparisonExp>
@@ -12353,6 +12357,9 @@ export type InvoiceEmailInsertInput = {
   readonly terminated?: InputMaybe<Scalars["Boolean"]>
   readonly when_acked?: InputMaybe<Scalars["timestamptz"]>
   readonly when_failed?: InputMaybe<Scalars["timestamptz"]>
+  /** When the alert went out regarding the failure, if any, associated with this email attempt. */
+  readonly when_failure_alerted?: InputMaybe<Scalars["timestamptz"]>
+  /** When the Kooptian noticed that the email failed to go out. Once the front-end has marked this non-null, it allows the Kooptian to retry. */
   readonly when_failure_noticed?: InputMaybe<Scalars["timestamptz"]>
   readonly when_requested?: InputMaybe<Scalars["timestamptz"]>
   readonly when_succeeded?: InputMaybe<Scalars["timestamptz"]>
@@ -12374,6 +12381,9 @@ export type InvoiceEmailMaxFields = {
   readonly rejection_remark?: Maybe<Scalars["String"]>
   readonly when_acked?: Maybe<Scalars["timestamptz"]>
   readonly when_failed?: Maybe<Scalars["timestamptz"]>
+  /** When the alert went out regarding the failure, if any, associated with this email attempt. */
+  readonly when_failure_alerted?: Maybe<Scalars["timestamptz"]>
+  /** When the Kooptian noticed that the email failed to go out. Once the front-end has marked this non-null, it allows the Kooptian to retry. */
   readonly when_failure_noticed?: Maybe<Scalars["timestamptz"]>
   readonly when_requested?: Maybe<Scalars["timestamptz"]>
   readonly when_succeeded?: Maybe<Scalars["timestamptz"]>
@@ -12394,6 +12404,9 @@ export type InvoiceEmailMaxOrderBy = {
   readonly rejection_remark?: InputMaybe<OrderBy>
   readonly when_acked?: InputMaybe<OrderBy>
   readonly when_failed?: InputMaybe<OrderBy>
+  /** When the alert went out regarding the failure, if any, associated with this email attempt. */
+  readonly when_failure_alerted?: InputMaybe<OrderBy>
+  /** When the Kooptian noticed that the email failed to go out. Once the front-end has marked this non-null, it allows the Kooptian to retry. */
   readonly when_failure_noticed?: InputMaybe<OrderBy>
   readonly when_requested?: InputMaybe<OrderBy>
   readonly when_succeeded?: InputMaybe<OrderBy>
@@ -12415,6 +12428,9 @@ export type InvoiceEmailMinFields = {
   readonly rejection_remark?: Maybe<Scalars["String"]>
   readonly when_acked?: Maybe<Scalars["timestamptz"]>
   readonly when_failed?: Maybe<Scalars["timestamptz"]>
+  /** When the alert went out regarding the failure, if any, associated with this email attempt. */
+  readonly when_failure_alerted?: Maybe<Scalars["timestamptz"]>
+  /** When the Kooptian noticed that the email failed to go out. Once the front-end has marked this non-null, it allows the Kooptian to retry. */
   readonly when_failure_noticed?: Maybe<Scalars["timestamptz"]>
   readonly when_requested?: Maybe<Scalars["timestamptz"]>
   readonly when_succeeded?: Maybe<Scalars["timestamptz"]>
@@ -12435,6 +12451,9 @@ export type InvoiceEmailMinOrderBy = {
   readonly rejection_remark?: InputMaybe<OrderBy>
   readonly when_acked?: InputMaybe<OrderBy>
   readonly when_failed?: InputMaybe<OrderBy>
+  /** When the alert went out regarding the failure, if any, associated with this email attempt. */
+  readonly when_failure_alerted?: InputMaybe<OrderBy>
+  /** When the Kooptian noticed that the email failed to go out. Once the front-end has marked this non-null, it allows the Kooptian to retry. */
   readonly when_failure_noticed?: InputMaybe<OrderBy>
   readonly when_requested?: InputMaybe<OrderBy>
   readonly when_succeeded?: InputMaybe<OrderBy>
@@ -12472,6 +12491,7 @@ export type InvoiceEmailOrderBy = {
   readonly terminated?: InputMaybe<OrderBy>
   readonly when_acked?: InputMaybe<OrderBy>
   readonly when_failed?: InputMaybe<OrderBy>
+  readonly when_failure_alerted?: InputMaybe<OrderBy>
   readonly when_failure_noticed?: InputMaybe<OrderBy>
   readonly when_requested?: InputMaybe<OrderBy>
   readonly when_succeeded?: InputMaybe<OrderBy>
@@ -12515,6 +12535,8 @@ export enum InvoiceEmailSelectColumn {
   /** column name */
   WhenFailed = "when_failed",
   /** column name */
+  WhenFailureAlerted = "when_failure_alerted",
+  /** column name */
   WhenFailureNoticed = "when_failure_noticed",
   /** column name */
   WhenRequested = "when_requested",
@@ -12553,6 +12575,9 @@ export type InvoiceEmailSetInput = {
   readonly terminated?: InputMaybe<Scalars["Boolean"]>
   readonly when_acked?: InputMaybe<Scalars["timestamptz"]>
   readonly when_failed?: InputMaybe<Scalars["timestamptz"]>
+  /** When the alert went out regarding the failure, if any, associated with this email attempt. */
+  readonly when_failure_alerted?: InputMaybe<Scalars["timestamptz"]>
+  /** When the Kooptian noticed that the email failed to go out. Once the front-end has marked this non-null, it allows the Kooptian to retry. */
   readonly when_failure_noticed?: InputMaybe<Scalars["timestamptz"]>
   readonly when_requested?: InputMaybe<Scalars["timestamptz"]>
   readonly when_succeeded?: InputMaybe<Scalars["timestamptz"]>
@@ -12618,6 +12643,9 @@ export type InvoiceEmailStreamCursorValueInput = {
   readonly terminated?: InputMaybe<Scalars["Boolean"]>
   readonly when_acked?: InputMaybe<Scalars["timestamptz"]>
   readonly when_failed?: InputMaybe<Scalars["timestamptz"]>
+  /** When the alert went out regarding the failure, if any, associated with this email attempt. */
+  readonly when_failure_alerted?: InputMaybe<Scalars["timestamptz"]>
+  /** When the Kooptian noticed that the email failed to go out. Once the front-end has marked this non-null, it allows the Kooptian to retry. */
   readonly when_failure_noticed?: InputMaybe<Scalars["timestamptz"]>
   readonly when_requested?: InputMaybe<Scalars["timestamptz"]>
   readonly when_succeeded?: InputMaybe<Scalars["timestamptz"]>
@@ -12660,6 +12688,8 @@ export enum InvoiceEmailUpdateColumn {
   WhenAcked = "when_acked",
   /** column name */
   WhenFailed = "when_failed",
+  /** column name */
+  WhenFailureAlerted = "when_failure_alerted",
   /** column name */
   WhenFailureNoticed = "when_failure_noticed",
   /** column name */
