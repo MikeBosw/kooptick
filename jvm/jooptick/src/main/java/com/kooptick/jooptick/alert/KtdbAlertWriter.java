@@ -8,7 +8,7 @@ import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.alert.Event;
 import com.kooptick.jooptick.entity.alert.EventBuilder;
 import com.kooptick.jooptick.ktdb.Ktdb;
-import com.loopathena.scaffold.bootstrap.Modules;
+import com.kooptick.jooptick.modules.Modules;
 import com.loopathena.scaffold.common.App;
 import com.loopathena.scaffold.common.Env;
 import com.loopathena.scaffold.common.alert.AlertSender;

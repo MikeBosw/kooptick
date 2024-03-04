@@ -14,7 +14,7 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyImpBlob;
 import com.kooptick.jooptick.entity.imp.*;
 import com.kooptick.jooptick.imp.JooptickImpExecutor;
 import com.kooptick.jooptick.ktdb.Ktdb;
-import com.loopathena.scaffold.bootstrap.Modules;
+import com.kooptick.jooptick.modules.Modules;
 import com.loopathena.scaffold.common.App;
 import com.loopathena.scaffold.common.Env;
 import com.loopathena.scaffold.common.array.Arrays2;

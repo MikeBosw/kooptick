@@ -16,7 +16,7 @@ import com.kooptick.jooptick.entity.Realty;
 import com.kooptick.jooptick.entity.hostfully.*;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.kooptick.jooptick.ktdb.KtdbTestSupport;
-import com.loopathena.scaffold.bootstrap.Modules;
+import com.kooptick.jooptick.modules.Modules;
 import com.loopathena.scaffold.common.App;
 import com.loopathena.scaffold.common.Env;
 import java.io.IOException;

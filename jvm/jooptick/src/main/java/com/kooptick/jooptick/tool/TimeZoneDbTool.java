@@ -1,7 +1,7 @@
 package com.kooptick.jooptick.tool;
 
 import com.kooptick.jooptick.geo.TimeZoneService;
-import com.loopathena.scaffold.bootstrap.Modules;
+import com.kooptick.jooptick.modules.Modules;
 import com.loopathena.scaffold.common.App;
 import com.loopathena.scaffold.common.Env;
 import com.loopathena.scaffold.common.flags.Flags;

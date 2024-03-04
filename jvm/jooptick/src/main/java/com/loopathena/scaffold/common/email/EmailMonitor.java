@@ -7,7 +7,7 @@ import com.google.common.base.Throwables;
 import com.google.common.collect.ImmutableList;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.ignite.email.constants.EmailConstants;
-import com.loopathena.scaffold.bootstrap.Modules;
+import com.kooptick.jooptick.modules.Modules;
 import com.loopathena.scaffold.common.App;
 import com.loopathena.scaffold.common.Env;
 import com.loopathena.scaffold.common.alert.AlertSender;

@@ -7,7 +7,7 @@ import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.Realty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyLeadAndOrder;
 import com.kooptick.jooptick.ktdb.Ktdb;
-import com.loopathena.scaffold.bootstrap.Modules;
+import com.kooptick.jooptick.modules.Modules;
 import com.loopathena.scaffold.common.App;
 import com.loopathena.scaffold.common.AppEnvFlagz;
 import com.loopathena.scaffold.common.flags.Flags;
@@ -23,13 +23,6 @@ final class BookingDebugTool {
   @Inject
   BookingDebugTool(Ktdb ktdb) {
     this.ktdb = ktdb;
-  }
-
-  public static void main(String[] args) {
-    Logging.setFormat();
-    Logging.setLevel(Level.FINE);
-    Flags.initFlagz(args);
-    Modules.injector(AppEnvFlagz.env(), App.CLI_TOOL).getInstance(BookingDebugTool.class).run();
   }
 
   private void run() {
@@ -54,5 +47,12 @@ final class BookingDebugTool {
             .orElseThrow()
             .getKey();
     ktdb.upsertBookings(realty, ImmutableMap.of(leadAndOrder, booking));
+  }
+
+  public static void main(String[] args) {
+    Logging.setFormat();
+    Logging.setLevel(Level.FINE);
+    Flags.initFlagz(args);
+    Modules.injector(AppEnvFlagz.env(), App.CLI_TOOL).getInstance(BookingDebugTool.class).run();
   }
 }

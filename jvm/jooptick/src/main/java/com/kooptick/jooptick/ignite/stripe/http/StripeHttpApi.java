@@ -21,7 +21,7 @@ import com.kooptick.jooptick.ignite.stripe.StripeEntities.PriceSpec;
 import com.kooptick.jooptick.ignite.stripe.StripeSubscriptions;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.kooptick.jooptick.ktdb.KtdbEntities;
-import com.loopathena.scaffold.bootstrap.Modules;
+import com.kooptick.jooptick.modules.Modules;
 import com.loopathena.scaffold.common.App;
 import com.loopathena.scaffold.common.AppEnvFlagz;
 import com.loopathena.scaffold.common.alert.AlertSender;

@@ -13,7 +13,7 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyCredentialsManager;
 import com.kooptick.jooptick.entity.imp.ImpAttempt;
 import com.kooptick.jooptick.imp.JooptickImpExecutor;
 import com.kooptick.jooptick.ktdb.Ktdb;
-import com.loopathena.scaffold.bootstrap.Modules;
+import com.kooptick.jooptick.modules.Modules;
 import com.loopathena.scaffold.common.App;
 import com.loopathena.scaffold.common.AppEnvFlagz;
 import com.loopathena.scaffold.common.flags.Flags;

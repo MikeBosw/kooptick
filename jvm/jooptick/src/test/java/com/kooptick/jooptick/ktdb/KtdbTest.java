@@ -28,7 +28,7 @@ import com.kooptick.jooptick.entity.stripe.*;
 import com.kooptick.jooptick.entity.subscription.Kubscription;
 import com.kooptick.jooptick.entity.subscription.KubscriptionBuilder;
 import com.kooptick.jooptick.entity.subscription.KubscriptionTier;
-import com.loopathena.scaffold.bootstrap.Modules;
+import com.kooptick.jooptick.modules.Modules;
 import com.loopathena.scaffold.common.App;
 import com.loopathena.scaffold.common.Env;
 import com.loopathena.scaffold.common.jdbi.JdbiCredentialsBuilder;
