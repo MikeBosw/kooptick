@@ -142,7 +142,7 @@ const ProgressLineItems: React.FC<{ phase: number }> = ({ phase }) => (
 
 export const IntegrationAwaitView: React.FunctionComponent<{
   beganImport: boolean
-  embed: boolean
+  embed?: boolean
 }> = ({ beganImport, embed }) => {
   const classes = useStyles()
   const router = useRouter()
