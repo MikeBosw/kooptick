@@ -292,7 +292,6 @@ public final class JooptickImpExecutor {
           case ImpTaskInit init -> onImpTaskInit(init);
           case MaxFailuresReached failure -> onMaxFailuresReached(failure);
           case TaskletCompletion result -> onTaskletCompletion(result);
-          default -> throw new RuntimeException("unrecognized event type: %s".formatted(event));
         }
       } catch (Exception e) {
         Optional.ofNullable(kooptian.get())
@@ -474,7 +473,7 @@ public final class JooptickImpExecutor {
     }
   }
 
-  interface ImpEvent {}
+  sealed interface ImpEvent {}
 
   record ImpTaskInit(ImpSpec target, ImpState impState, boolean hasPastImp, Instant timeout)
       implements ImpEvent {}
