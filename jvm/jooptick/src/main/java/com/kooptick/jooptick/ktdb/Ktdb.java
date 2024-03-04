@@ -105,7 +105,7 @@ public final class Ktdb {
     jdbi.registerRowMapper(
         RowMapperFactory.of(
             StripeCustomer.class,
-            (rs, ctx) -> new StripeCustomer(rs.getString("stripe_customer_id"))));
+            (rs, _) -> new StripeCustomer(rs.getString("stripe_customer_id"))));
     jdbi.registerRowMapper(ConstructorMapper.factory(Kooptian.class));
     jdbi.registerRowMapper(ConstructorMapper.factory(Kubscription.class));
     jdbi.registerRowMapper(ConstructorMapper.factory(KtdbEntities.KubscriptionTierDef.class));
@@ -113,7 +113,7 @@ public final class Ktdb {
     jdbi.registerRowMapper(ConstructorMapper.factory(BlobStorageUrls.class));
     jdbi.registerColumnMapper(
         ImmutableJsonObject.class,
-        (rs, col, ctx) ->
+        (rs, col, _) ->
             Json.parseImmutable(rs.getObject(col, String.class)).getAsImmutableJsonObject());
     if (app == App.FOOPTICK_HOOKED || app == App.JOOPTICK_IGNITE || app == App.JOOPTICK_IMP) {
       ExecutorService dbTest = Threads.newSingleDaemonExecutor("test-db-connection", shutdown);
@@ -324,7 +324,7 @@ SELECT *,
               h.registerRowMapper(JoinRowMapper.forTypes(Kooptian.class, Event.class));
               h.registerColumnMapper(
                   ImmutableJsonElement.class,
-                  (r, columnNumber, ctx) -> {
+                  (r, columnNumber, _) -> {
                     Object object = r.getObject(columnNumber);
                     gson.fromJson(object.toString(), JsonObject.class);
                     return Json.parseImmutable(object.toString());
@@ -1216,7 +1216,7 @@ DELETE FROM import_refresh_request WHERE kooptian_id = :id
     }
 
     void useLock(Runnable cmd) {
-      ReentrantLock lock = lockByKooptian.computeIfAbsent(kooptian, (k) -> new ReentrantLock(true));
+      ReentrantLock lock = lockByKooptian.computeIfAbsent(kooptian, (_) -> new ReentrantLock(true));
       lock.lock();
       try {
         cmd.run();
@@ -1253,7 +1253,7 @@ WHERE id = :event_id AND kooptian_id = :kooptian_id
     }
 
     <T> T withLock(Supplier<T> supplier) {
-      ReentrantLock lock = lockByKooptian.computeIfAbsent(kooptian, (k) -> new ReentrantLock(true));
+      ReentrantLock lock = lockByKooptian.computeIfAbsent(kooptian, (_) -> new ReentrantLock(true));
       lock.lock();
       try {
         return supplier.get();
@@ -1837,7 +1837,7 @@ WHERE realty.kooptian_id = :kooptian_id
     private ImmutableList<RealtyHostfully> getRealtiesHostfully(Handle ht, Query query) {
       return query
           .map(
-              (r, k) -> {
+              (r, _) -> {
                 Optional<Client> client =
                     Optional.ofNullable(r.getObject("client_id", UUID.class))
                         .flatMap(id -> getClient(ht, id));
@@ -1869,7 +1869,7 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
           .bind("kooptian_id", kooptian.id())
           .bind("client_id", clientId)
           .map(
-              (r, k) ->
+              (r, _) ->
                   new Client(
                       r.getObject("id", UUID.class),
                       r.getString("first_name"),
@@ -1886,7 +1886,7 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
       useLock(
           () ->
               jdbi.useHandle(
-                  h -> h.useTransaction(t -> upsertBookings(realty, bookingByLeadAndOrder, h))));
+                  h -> h.useTransaction(_ -> upsertBookings(realty, bookingByLeadAndOrder, h))));
     }
 
     private void upsertBookings(
@@ -2188,7 +2188,7 @@ AND r.id = :realty_id
 """)
           .bind("realty_id", realty.id())
           .bind("kooptian_id", kooptian.id())
-          .map((row, ctx) -> getBookingHostfully(row))
+          .map((row, _) -> getBookingHostfully(row))
           .stream()
           .collect(toImmutableList());
     }
@@ -2252,7 +2252,7 @@ WHERE client.kooptian_id = :kooptian_id
 """)
                           .bind("kooptian_id", this.kooptian.id())
                           .map(
-                              (r, k) ->
+                              (r, _) ->
                                   new ClientWithHostfullyOwner(
                                       new Client(
                                           r.getObject("id", UUID.class),
@@ -2312,7 +2312,7 @@ AND r.kooptian_id = :kooptian_id
 """)
           .bind("lead_id", leadId.value())
           .bind("kooptian_id", kooptian.id())
-          .map((row, ctx) -> getBookingHostfully(row))
+          .map((row, _) -> getBookingHostfully(row))
           .stream()
           .findFirst();
     }
@@ -2347,7 +2347,7 @@ AND r.id = :realty_id
 """)
                   .bind("realty_id", realtyId)
                   .bind("kooptian_id", kooptian.id())
-                  .map((row, ctx) -> getBookingHostfully(row))
+                  .map((row, _) -> getBookingHostfully(row))
                   .map(row -> new HostfullyLeadAndOrder(row.lead(), row.order()))
                   .stream()
                   .collect(toImmutableList()));
