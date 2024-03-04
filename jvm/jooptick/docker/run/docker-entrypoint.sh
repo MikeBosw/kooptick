@@ -21,7 +21,9 @@ export DB_PASS
 
 if [ "${ENV:-}" = "dev" ] ; then
   if [ "${IGNITE:-false}" = "true" ]; then
-    java --enable-preview \
+    java \
+      -Xmx1750m \
+     --enable-preview \
       -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=8123 \
       -cp /usr/src/app/jooptick.jar \
       com.kooptick.jooptick.Jooptick \
@@ -33,7 +35,9 @@ if [ "${ENV:-}" = "dev" ] ; then
        "$@" &
      child=$!
   else
-    java --enable-preview \
+    java \
+      -Xmx1750m \
+      --enable-preview \
       -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=8123 \
       -cp /usr/src/app/jooptick.jar \
       com.kooptick.jooptick.Jooptick \
@@ -55,6 +59,7 @@ else
     DEBUG_OPTS="-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:${REMOTE_DEBUG_PORT}"
   fi
   java \
+    -Xmx1750m \
     --enable-preview \
     -cp /usr/src/app/jooptick.jar \
     "${DEBUG_OPTS}" \
