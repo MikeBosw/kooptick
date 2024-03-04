@@ -21,6 +21,7 @@ import com.loopathena.scaffold.common.thread.Threads;
 import com.loopathena.scaffold.common.time.WallClock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.LinkedBlockingDeque;
@@ -64,16 +65,6 @@ public final class JooptickIgniteImports {
 
   @FlagInfo(help = "whether to disable auto-refresh when in dev", name = "disable_imps")
   private static final Flag<Boolean> DISABLE_AUTO_REFRESH_IN_DEV = Flagz.valueOf(false);
-
-  private record StartStop(Instant start, Optional<Instant> stop) {
-    static StartStop start(Instant instant) {
-      return new StartStop(instant, Optional.empty());
-    }
-
-    StartStop stop(Instant instant) {
-      return new StartStop(this.start, Optional.of(instant));
-    }
-  }
 
   private final AtomicReference<Optional<StartStop>> lastStepStart =
       new AtomicReference<>(Optional.empty());
@@ -323,6 +314,19 @@ public final class JooptickIgniteImports {
     Instant nHoursAgo = clock.ago(Duration.ofSeconds(ImportFlagz.REFRESH_INTERVAL_SEC.get()));
     ImmutableList<ImpSpecAndState> imps = ktdb.getImpsTerminatedBefore(nHoursAgo);
     if (imps.isEmpty()) {
+      final var allImps = ktdb.getImpsTerminatedBefore(clock.rightNow());
+      final var nextFive =
+          allImps.stream()
+              .filter(imp -> imp.request().kooptian().enabled())
+              .filter(imp -> !imp.request().kooptian().waitlisted())
+              .filter(imp -> !imp.request().kooptian().username().endsWith("@hostfully.com"))
+              .filter(imp -> imp.state().lastImpTermination().isPresent())
+              .sorted(Comparator.comparing(v -> v.state().lastImpTermination().get()))
+              .limit(5)
+              .map(imp -> imp.request().kooptian().username())
+              .collect(toImmutableList());
+      logger.atInfo().atMostEvery(15, TimeUnit.MINUTES).log(
+          "next five Kooptians to refresh will be: %s", nextFive);
       logger.atInfo().atMostEvery(1, TimeUnit.HOURS).log("no imps need a refresh right now");
       return;
     }
@@ -383,5 +387,15 @@ public final class JooptickIgniteImports {
     logger.atInfo().log("enqueuing attempt for attention ASAP: %s", event.request());
     // this happens when there's in-memory knowledge that hasn't yet hit the database. top priority.
     needsAttention.addFirst(event.request());
+  }
+
+  private record StartStop(Instant start, Optional<Instant> stop) {
+    static StartStop start(Instant instant) {
+      return new StartStop(instant, Optional.empty());
+    }
+
+    StartStop stop(Instant instant) {
+      return new StartStop(this.start, Optional.of(instant));
+    }
   }
 }
