@@ -336,6 +336,7 @@ export const IntegrationAwaitView: React.FunctionComponent<{
   if (embed) {
     return (
       <Gv>
+        {status}
         <ProgressLineItems phase={phase} />
         <LinearProgress
           className={failed || unstarted ? classes.hidden : ""}
