@@ -154,8 +154,8 @@ public final class JooptickIgniteImports {
           // thanks to the monitoring thread - see checkLivenessOfStateMachine.
           boolean shouldPutBack = stateMachine.step(request);
           if (shouldPutBack) {
-            logger.atInfo().log("enqueuing attempt for further attention");
             needsAttention.add(request);
+            logger.atInfo().log("re-enqueued attempt for further attention");
           }
         } catch (Exception e) {
           logger.atSevere().withCause(e).log("failed to iterate; pausing for 10s: %s", request);
