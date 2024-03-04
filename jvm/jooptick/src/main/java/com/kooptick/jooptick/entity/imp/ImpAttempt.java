@@ -3,6 +3,7 @@ package com.kooptick.jooptick.entity.imp;
 import static com.google.common.base.Preconditions.checkArgument;
 import static com.google.common.collect.ImmutableList.toImmutableList;
 
+import com.google.common.base.MoreObjects;
 import com.google.common.collect.ImmutableList;
 import com.kooptick.jooptick.entity.HasId.ComparableById;
 import com.kooptick.jooptick.entity.Kooptian;
@@ -39,7 +40,16 @@ public record ImpAttempt(
       Kooptian kooptian,
       Vendor vendor,
       Optional<HostfullyCredentials> credentialsHostfully,
-      Origin origin) {}
+      Origin origin) {
+    @Override
+    public String toString() {
+      return MoreObjects.toStringHelper(this)
+          .add("kooptian", kooptian)
+          .add("origin", origin)
+          .add("requestId", requestId)
+          .toString();
+    }
+  }
 
   public enum Status {
     NOT_STARTED,

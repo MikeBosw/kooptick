@@ -164,6 +164,9 @@ public final class JooptickIgniteImports {
   private void checkLivenessOfStateMachine() {
     Instant lastStepStart = this.lastStepStart.get();
     if (clock.ago(Duration.ofSeconds(20)).isBefore(lastStepStart)) {
+      logger.atInfo().log(
+          "state machine is alive, last update was %s ago",
+          Duration.between(lastStepStart, clock.rightNow()));
       return;
     }
     logger.atSevere().log(
