@@ -1145,16 +1145,17 @@ SELECT j.blob::text FROM booking b INNER JOIN raw_json j ON b.named_fees_blob_id
     k1db.updateImp(failure);
     clock.thaw();
 
-    Optional<ImpState> result = ktdbAll.getImpStateLite(spec);
+    Optional<ImpStateLite> result = ktdbAll.getImpStateLite(spec);
 
     assertThat(result)
         .hasValue(
             TestEntities.withTerminationTs(
                     TestEntities.withUpdateTs(
-                        failure, result.map(ImpState::lastUpdate).orElseThrow()),
+                        failure, result.map(ImpStateLite::lastUpdate).orElseThrow()),
                     terminationTs)
                 .withoutFailures()
-                .withoutBlobFromHostfully());
+                .withoutBlobFromHostfully()
+                .lite());
   }
 
   @Test

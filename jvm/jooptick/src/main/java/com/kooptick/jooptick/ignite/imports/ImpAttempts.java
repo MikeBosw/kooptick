@@ -4,10 +4,7 @@ import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
 import com.google.common.flogger.FluentLogger;
 import com.google.common.flogger.StackSize;
-import com.kooptick.jooptick.entity.imp.ImpAttempt;
-import com.kooptick.jooptick.entity.imp.ImpState;
-import com.kooptick.jooptick.entity.imp.ImpStatus;
-import com.kooptick.jooptick.entity.imp.ImpSuccess;
+import com.kooptick.jooptick.entity.imp.*;
 import java.util.concurrent.TimeUnit;
 
 final class ImpAttempts {
@@ -17,7 +14,7 @@ final class ImpAttempts {
     throw new UnsupportedOperationException();
   }
 
-  static boolean isSecretlySuccessful(ImpAttempt attempt, ImpState impState) {
+  static boolean isSecretlySuccessful(ImpAttempt attempt, ImpStateLite impState) {
     // This could happen if JooptickImp completed and the only failure was in its response to us.
 
     // I am also now starting to see this happen for mysterious reasons where an ImpAttempt is

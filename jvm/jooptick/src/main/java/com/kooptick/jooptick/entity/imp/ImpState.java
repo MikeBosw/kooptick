@@ -204,4 +204,8 @@ public record ImpState(
         lastImpTermination,
         when);
   }
+
+  public ImpStateLite lite() {
+    return ImpStateLite.from(this);
+  }
 }

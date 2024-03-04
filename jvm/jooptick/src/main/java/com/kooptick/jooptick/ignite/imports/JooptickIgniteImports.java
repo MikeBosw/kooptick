@@ -166,7 +166,7 @@ public final class JooptickIgniteImports {
           lastStepStart.updateAndGet((o) -> o.map(s -> s.stop(clock.rightNow())));
         }
       } catch (InterruptedException e) {
-        logger.atInfo().log("attempt state mutation loop exiting due to interrupt");
+        logger.atInfo().log("runStateMachineForeverSafely exiting due to interrupt");
         Thread.currentThread().interrupt();
         break;
       }
@@ -246,7 +246,7 @@ public final class JooptickIgniteImports {
             .filter(a -> a.request().kooptian().enabled())
             .filter(a -> !a.request().kooptian().waitlisted())
             .collect(toImmutableList());
-    ImmutableMap<ImpSpec, ImpState> impStates = getImpStates(impsOfPossibleInterest);
+    ImmutableMap<ImpSpec, ImpStateLite> impStates = getImpStates(impsOfPossibleInterest);
     ImmutableList<ImpAttempt> imps =
         impsOfPossibleInterest.stream()
             .peek(
@@ -272,7 +272,7 @@ public final class JooptickIgniteImports {
         });
   }
 
-  private boolean doesNeedAttention(ImpAttempt a, ImpState impState) {
+  private boolean doesNeedAttention(ImpAttempt a, ImpStateLite impState) {
     {
       if (a.state().whenAckedByIgnite().isEmpty()) {
         logger.atInfo().log("not yet acked, will enqueue for attention: %s", a.request());
@@ -290,8 +290,8 @@ public final class JooptickIgniteImports {
     return false;
   }
 
-  private ImmutableMap<ImpSpec, ImpState> getImpStates(ImmutableList<ImpAttempt> imps) {
-    ImmutableMap.Builder<ImpSpec, ImpState> impStatesBuilder = ImmutableMap.builder();
+  private ImmutableMap<ImpSpec, ImpStateLite> getImpStates(ImmutableList<ImpAttempt> imps) {
+    ImmutableMap.Builder<ImpSpec, ImpStateLite> impStatesBuilder = ImmutableMap.builder();
     imps.forEach(
         a ->
             ktdb.getImpStateLite(a.target())

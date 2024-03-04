@@ -823,8 +823,10 @@ SELECT *,
     return jdbi.withHandle(h -> getImpState(h, request.id())).map(ImpStateRow::state);
   }
 
-  public Optional<ImpState> getImpStateLite(ImpSpec request) {
-    return jdbi.withHandle(h -> getImpStateLite(h, request.id())).map(ImpStateRow::state);
+  public Optional<ImpStateLite> getImpStateLite(ImpSpec request) {
+    return jdbi.withHandle(h -> getImpStateLite(h, request.id()))
+        .map(ImpStateRow::state)
+        .map(ImpStateLite::from);
   }
 
   private Optional<ImpStateRow> getImpStateLite(Handle h, ImpSpecId requestId) {
@@ -1526,6 +1528,11 @@ WHERE id = :request_id
     public Optional<ImpState> getImpStateHostfully(HostfullyCredentials credentials) {
       return withLock(
           () -> getImpRequestHostfully(credentials).flatMap(Ktdb.this::getFullImpState));
+    }
+
+    public Optional<ImpStateLite> getImpStateHostfullyLite(HostfullyCredentials credentials) {
+      return withLock(
+          () -> getImpRequestHostfully(credentials).flatMap(Ktdb.this::getImpStateLite));
     }
 
     public Optional<ImpSpec> getImpRequestHostfully(HostfullyCredentials credentials) {

@@ -9,7 +9,7 @@ import com.google.common.eventbus.EventBus;
 import com.google.common.flogger.FluentLogger;
 import com.kooptick.jooptick.entity.imp.ImpAttempt;
 import com.kooptick.jooptick.entity.imp.ImpAttempt.Request;
-import com.kooptick.jooptick.entity.imp.ImpState;
+import com.kooptick.jooptick.entity.imp.ImpStateLite;
 import com.kooptick.jooptick.entity.imp.ImpSuccess;
 import com.kooptick.jooptick.ignite.imports.Entities.AttemptNeedsAttention;
 import com.kooptick.jooptick.ktdb.Ktdb;
@@ -57,8 +57,8 @@ final class ImportStateMachine {
     this.alertSender = alertSender;
   }
 
-  private static ImpState getImpState(DbOfKooptian db, Request request) {
-    return db.getImpStateHostfully(request.credentialsHostfully().orElseThrow()).orElseThrow();
+  private static ImpStateLite getImpStateLite(DbOfKooptian db, Request request) {
+    return db.getImpStateHostfullyLite(request.credentialsHostfully().orElseThrow()).orElseThrow();
   }
 
   /** This happens before anything else. It must be called at least once, prior to {@link #step}. */
@@ -139,7 +139,7 @@ final class ImportStateMachine {
   private boolean step(DbOfKooptian db, Request request) {
     logger.atInfo().log("iterating: fetching imp state for %s", request);
     Instant beforeGet = clock.rightNow();
-    ImpState impState = getImpState(db, request);
+    ImpStateLite impState = getImpStateLite(db, request);
     long secondsForGet = clock.since(beforeGet).toSeconds();
     NeedAndAttempt needAndAttempt = getNeed(request, impState);
     Need need = needAndAttempt.need();
@@ -165,7 +165,7 @@ final class ImportStateMachine {
     return Work.NO_WORK_RIGHT_NOW;
   }
 
-  private NeedAndAttempt getNeed(Request request, ImpState impState) {
+  private NeedAndAttempt getNeed(Request request, ImpStateLite impState) {
     long activeImportKeys = ktdb.countActiveImportKeys();
     if (activeImportKeys > limits.maxActiveImportKeys()) {
       logger.atInfo().log(
@@ -206,7 +206,7 @@ final class ImportStateMachine {
     return new NeedAndAttempt(getNeed(attemptMaybe.get(), impState), attemptMaybe);
   }
 
-  private Need getNeed(ImpAttempt attempt, ImpState impState) {
+  private Need getNeed(ImpAttempt attempt, ImpStateLite impState) {
     boolean secretlySuccessful = ImpAttempts.isSecretlySuccessful(attempt, impState);
     logger.atInfo().log(
         "attempt %s secret successfulness = %s", attempt.request().requestId(), secretlySuccessful);
