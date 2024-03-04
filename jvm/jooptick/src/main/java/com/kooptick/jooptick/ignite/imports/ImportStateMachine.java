@@ -137,11 +137,15 @@ final class ImportStateMachine {
   }
 
   private boolean step(DbOfKooptian db, Request request) {
-    logger.atInfo().log("iterating on %s: fetching imp state", request);
+    logger.atInfo().log("iterating: fetching imp state for %s", request);
+    Instant beforeGet = clock.rightNow();
     ImpState impState = getImpState(db, request);
+    long secondsForGet = clock.since(beforeGet).toSeconds();
     NeedAndAttempt needAndAttempt = getNeed(request, impState);
     Need need = needAndAttempt.need();
-    logger.atInfo().log("iterating on %s: need=%s", request, need.name());
+    logger.atInfo().log(
+        "iterating: need=%s (took %s seconds to get imp state) for %s",
+        need.name(), secondsForGet, request);
     Optional<ImpAttempt> attempt = needAndAttempt.attempt();
     return switch (need) {
           case NONE -> Work.NO_WORK_RIGHT_NOW;
