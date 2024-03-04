@@ -21,6 +21,7 @@ import com.loopathena.scaffold.common.thread.Threads;
 import com.loopathena.scaffold.common.time.WallClock;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.LinkedBlockingDeque;
 import java.util.concurrent.ScheduledExecutorService;
@@ -64,7 +65,18 @@ public final class JooptickIgniteImports {
   @FlagInfo(help = "whether to disable auto-refresh when in dev", name = "disable_imps")
   private static final Flag<Boolean> DISABLE_AUTO_REFRESH_IN_DEV = Flagz.valueOf(false);
 
-  private final AtomicReference<Instant> lastStepStart = new AtomicReference<>(Instant.MAX);
+  private record StartStop(Instant start, Optional<Instant> stop) {
+    static StartStop start(Instant instant) {
+      return new StartStop(instant, Optional.empty());
+    }
+
+    StartStop stop(Instant instant) {
+      return new StartStop(this.start, Optional.of(instant));
+    }
+  }
+
+  private final AtomicReference<Optional<StartStop>> lastStepStart =
+      new AtomicReference<>(Optional.empty());
   private final ScheduledExecutorService livenessMonitor;
   private final ScheduledExecutorService mutator;
   private final ScheduledExecutorService requestPollExecutor;
@@ -137,7 +149,7 @@ public final class JooptickIgniteImports {
       try {
         ImpAttempt.Request request = needsAttention.take();
         try {
-          lastStepStart.set(clock.rightNow());
+          lastStepStart.set(Optional.of(StartStop.start(clock.rightNow())));
           // this should be virtually instantaneous. if it's not, should get a warning in the logs
           // thanks to the monitoring thread - see checkLivenessOfStateMachine.
           boolean shouldPutBack = stateMachine.step(request);
@@ -151,7 +163,7 @@ public final class JooptickIgniteImports {
           //noinspection BusyWait
           Thread.sleep(Duration.ofSeconds(10).toMillis());
         } finally {
-          lastStepStart.set(Instant.MAX);
+          lastStepStart.updateAndGet((o) -> o.map(s -> s.stop(clock.rightNow())));
         }
       } catch (InterruptedException e) {
         logger.atInfo().log("attempt state mutation loop exiting due to interrupt");
@@ -162,16 +174,36 @@ public final class JooptickIgniteImports {
   }
 
   private void checkLivenessOfStateMachine() {
-    Instant lastStepStart = this.lastStepStart.get();
-    if (clock.ago(Duration.ofSeconds(20)).isBefore(lastStepStart)) {
+    Optional<StartStop> maybe = this.lastStepStart.get();
+    if (maybe.isEmpty()) {
       logger.atInfo().log(
-          "state machine is alive, last update was %s ago",
-          Duration.between(lastStepStart, clock.rightNow()));
+          "state machine has not yet done anything; no requests have needed attention");
       return;
     }
-    logger.atSevere().log(
-        "JooptickIgnite state machine has stalled! last update was %s ago",
-        Duration.between(lastStepStart, clock.rightNow()));
+    StartStop startStop = maybe.get();
+    Duration sinceBegan = Duration.between(startStop.start, clock.rightNow());
+    if (startStop.stop.isEmpty()) {
+      if (sinceBegan.toSeconds() < 1) {
+        logger.atInfo().log(
+            "state machine is at work, last update %s millis ago", sinceBegan.toMillis());
+      } else if (sinceBegan.toSeconds() < 10) {
+        logger.atInfo().log(
+            "state machine is at work, last update %s ~seconds ago", sinceBegan.toSeconds());
+      } else if (sinceBegan.toSeconds() < 20) {
+        logger.atWarning().log(
+            "state machine is working slowly, last update %s ~seconds ago", sinceBegan.toSeconds());
+      } else {
+        logger.atSevere().log(
+            "JooptickIgnite state machine has stalled! last update %s seconds ago",
+            sinceBegan.toSeconds());
+      }
+      return;
+    }
+    Duration sinceStopped = Duration.between(startStop.stop.get(), clock.rightNow());
+    if (sinceStopped.toSeconds() < 15) {
+      return;
+    }
+    logger.atInfo().log("state machine last did work %s seconds ago", sinceStopped.toSeconds());
   }
 
   private void pollForNewKooptianRequestsSafely() {
