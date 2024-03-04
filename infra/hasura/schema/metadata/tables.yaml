@@ -1606,9 +1606,11 @@
           - invoice_id
           - invoice_revision
           - pdf_spec
+          - recipient_first_name
           - rejection_remark
           - when_acked
           - when_failed
+          - when_failure_noticed
           - when_requested
           - when_succeeded
         filter:
@@ -1618,6 +1620,23 @@
                 username:
                   _eq: X-Hasura-User-Id
         allow_aggregations: true
+  update_permissions:
+    - role: kooptian
+      permission:
+        columns:
+          - when_failure_noticed
+        filter:
+          invoice_version:
+            client:
+              kooptian:
+                _and:
+                  - username:
+                      _eq: X-Hasura-User-Id
+                  - kooptian_subscription:
+                      tier_active:
+                        _is_null: false
+        check: null
+      comment: ""
   delete_permissions:
     - role: kooptian
       permission:
