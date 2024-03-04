@@ -1314,26 +1314,28 @@ INSERT INTO event (
       checkArgument(update.from().request().kooptian().equals(kooptian));
       checkArgument(update.from().request().vendor() == Vendor.HOSTFULLY);
       final var key = Math.random();
-      ImpAttempt updated = withLock(
-          () ->
-              jdbi.withHandle(
-                  z ->
-                      z.inTransaction(
-                          h -> {
-                            ImpAttempt asInDb =
-                                getImpAttempt(update.from().request()).orElseThrow();
-                            if (!asInDb.state().equals(update.from().state())) {
-                              logger.atSevere().log(
-                                  "will not update refresh state because in-mem state is stale, id:"
-                                      + " %s",
-                                  update.from().request().requestId());
-                              logger.atSevere().log("stale state of %s: %s", update.from().state());
-                              logger.atSevere().log("fresh state of %s: %s", asInDb.state());
-                              // it is a bug if this ever happens, not something to code for.
-                              throw new StateOutOfDateException();
-                            }
-                            h.createUpdate(
-                                    """
+      ImpAttempt updated =
+          withLock(
+              () ->
+                  jdbi.withHandle(
+                      z ->
+                          z.inTransaction(
+                              h -> {
+                                ImpAttempt asInDb =
+                                    getImpAttempt(update.from().request()).orElseThrow();
+                                if (!asInDb.state().equals(update.from().state())) {
+                                  logger.atSevere().log(
+                                      "will not update refresh state because in-mem state is stale,"
+                                          + " id: %s",
+                                      update.from().request().requestId());
+                                  logger.atSevere().log(
+                                      "stale state of %s: %s", update.from().state());
+                                  logger.atSevere().log("fresh state of %s: %s", asInDb.state());
+                                  // it is a bug if this ever happens, not something to code for.
+                                  throw new StateOutOfDateException();
+                                }
+                                h.createUpdate(
+                                        """
                                         UPDATE import_refresh_request SET
                                         when_acknowledged = :when_acked,
                                         when_terminated = :when_terminated,
@@ -1343,68 +1345,72 @@ INSERT INTO event (
                                         needs_resurrection = :needs_resurrection
                                         WHERE id = :id
                                         """)
-                                .bind("id", update.from().request().requestId().value())
-                                .bind("when_acked", update.to().whenAckedByIgnite())
-                                .bind("when_terminated", update.to().whenEnded())
-                                .bind("rejection_remark", update.to().rejectionRemark())
-                                .bind("did_succeed", update.to().didSucceed())
-                                .bind("deadline", update.to().deadline())
-                                .bind("needs_resurrection", update.to().needsResurrection())
-                                .execute();
-                            logger.atInfo().log(
-                                "updating import_refresh_request %s [key=%s] to: %s",
-                                update.from().request().requestId().value(), key, update.to());
-                            String vendorKey =
-                                update
-                                    .from()
-                                    .request()
-                                    .credentialsHostfully()
-                                    .orElseThrow()
-                                    .uuidOrApiKey();
-                            if (update.to().didSucceed()
-                                || update.to().rejectionRemark().isPresent()) {
-                              ImpState oldState =
-                                  getImpState(update.from().request()).orElseThrow();
-                              if (update.to().didSucceed()) {
-                                updateImp(
-                                    h,
-                                    oldState.withStatus(ImpSuccess.SUCCESS, ImpStatus.TERMINATED));
-                              } else {
-                                updateImp(
-                                    h,
-                                    oldState.withTerminalFailure(
-                                        update.to().rejectionRemark().orElseThrow(),
-                                        clock.rightNow()));
-                              }
-                            }
-                            if (update.to().whenEnded().isPresent()
-                                && update.to().rejectionRemark().isEmpty()) {
-                              logger.atInfo().log(
-                                  "updating import_refresh_history for %s [key=%s]", kooptian, key);
-                              h.createUpdate(
-                                      """
+                                    .bind("id", update.from().request().requestId().value())
+                                    .bind("when_acked", update.to().whenAckedByIgnite())
+                                    .bind("when_terminated", update.to().whenEnded())
+                                    .bind("rejection_remark", update.to().rejectionRemark())
+                                    .bind("did_succeed", update.to().didSucceed())
+                                    .bind("deadline", update.to().deadline())
+                                    .bind("needs_resurrection", update.to().needsResurrection())
+                                    .execute();
+                                logger.atInfo().log(
+                                    "updating import_refresh_request %s [key=%s] to: %s",
+                                    update.from().request().requestId().value(), key, update.to());
+                                String vendorKey =
+                                    update
+                                        .from()
+                                        .request()
+                                        .credentialsHostfully()
+                                        .orElseThrow()
+                                        .uuidOrApiKey();
+                                if (update.to().didSucceed()
+                                    || update.to().rejectionRemark().isPresent()) {
+                                  ImpState oldState =
+                                      getImpState(update.from().request()).orElseThrow();
+                                  if (update.to().didSucceed()) {
+                                    updateImp(
+                                        h,
+                                        oldState.withStatus(
+                                            ImpSuccess.SUCCESS, ImpStatus.TERMINATED));
+                                  } else {
+                                    updateImp(
+                                        h,
+                                        oldState.withTerminalFailure(
+                                            update.to().rejectionRemark().orElseThrow(),
+                                            clock.rightNow()));
+                                  }
+                                }
+                                if (update.to().whenEnded().isPresent()
+                                    && update.to().rejectionRemark().isEmpty()) {
+                                  logger.atInfo().log(
+                                      "updating import_refresh_history for %s [key=%s]",
+                                      kooptian, key);
+                                  h.createUpdate(
+                                          """
                                           INSERT INTO import_refresh_history (kooptian_id, vendor, vendor_key, when_acknowledged_cumulative)
                                           VALUES (:kooptian_id, 'hostfully', :vendor_key, :acks)
                                           ON CONFLICT (vendor, vendor_key, kooptian_id) DO UPDATE SET when_acknowledged_cumulative = :acks
                                           """)
-                                  .bind("kooptian_id", update.from().request().kooptian().id())
-                                  .bind("vendor_key", vendorKey)
-                                  .bindArray(
-                                      "acks",
-                                      Long.class,
-                                      update.getAckHistory(Duration.ofDays(3)).stream()
-                                          .map(Instant::toEpochMilli)
-                                          .collect(toImmutableList()))
-                                  .execute();
-                            }
-                            ImpAttempt result = getImpAttempts(
-                                h, Optional.of(update.from().request().requestId()))
-                                .stream()
-                                .findAny()
-                                .orElseThrow();
-                            logger.atInfo().log("applied import attempt update for %s [key=%s]", kooptian, key);
-                            return result;
-                          })));
+                                      .bind("kooptian_id", update.from().request().kooptian().id())
+                                      .bind("vendor_key", vendorKey)
+                                      .bindArray(
+                                          "acks",
+                                          Long.class,
+                                          update.getAckHistory(Duration.ofDays(3)).stream()
+                                              .map(Instant::toEpochMilli)
+                                              .collect(toImmutableList()))
+                                      .execute();
+                                }
+                                ImpAttempt result =
+                                    getImpAttempts(
+                                            h, Optional.of(update.from().request().requestId()))
+                                        .stream()
+                                        .findAny()
+                                        .orElseThrow();
+                                logger.atInfo().log(
+                                    "applied import attempt update for %s [key=%s]", kooptian, key);
+                                return result;
+                              })));
       logger.atInfo().log("returning from import attempt update for %s [key=%s]", kooptian, key);
       return updated;
     }
@@ -1490,6 +1496,7 @@ most_recent_succeeded = :succeeded
             "not recording vendor data because blob and status didn't change:" + " %s",
             newState.requestId());
       }
+      String summary = gson.toJson(newState.hostfullySummary());
       h.createUpdate(
               """
 UPDATE import_request
@@ -1507,10 +1514,12 @@ WHERE id = :request_id
           .bind("now", clock.rightNow())
           .bind("terminated", newState.status() == ImpStatus.TERMINATED)
           .bind("succeeded", succeeded)
-          .bind("summary", gson.toJson(newState.hostfullySummary()))
+          .bind("summary", summary)
           .bind("past_failures", gson.toJson(newState.history()))
           .bind("version", newState.version())
           .execute();
+      logger.atInfo().atMostEvery(15, TimeUnit.SECONDS).log(
+          "post-update state summary for %s: %s", kooptian, summary);
     }
 
     public Optional<ImpState> getImpStateHostfully(HostfullyCredentials credentials) {
