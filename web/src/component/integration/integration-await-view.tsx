@@ -265,7 +265,7 @@ export const IntegrationAwaitView: React.FunctionComponent<{
     status = ""
   } else if (apiKeyDenied) {
     status = "This API key does not appear to work."
-  } else if (success) {
+  } else if (success && !embed) {
     status = "Import complete!"
   } else if (importState?.most_recent_summary?.gotAgency === undefined) {
     status = "Verifying API key..."

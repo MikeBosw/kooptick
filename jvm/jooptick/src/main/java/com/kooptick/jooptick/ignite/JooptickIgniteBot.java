@@ -15,7 +15,7 @@ import javax.inject.Singleton;
  * state. Said work may or may not be executed directly within the JooptickIgnite instance.
  *
  * <p>Launches one-off instances of JooptickImp, either in response to a Kooptian's data refresh
- * request, because it's been 24 hours since the last refresh, or as part of a Kooptian's sign-up.
+ * request, because it's been N hours since the last refresh, or as part of a Kooptian's sign-up.
  *
  * <p>Sends client emails on behalf of Kooptians.
  *
