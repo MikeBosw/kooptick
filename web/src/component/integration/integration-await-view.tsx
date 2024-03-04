@@ -115,9 +115,35 @@ const ImportPhaseListItem: React.FunctionComponent<{
     </ListItem>
   )
 }
-export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolean }> = ({
-  beganImport,
-}) => {
+
+const ProgressLineItems: React.FC<{ phase: number }> = ({ phase }) => (
+  <span>
+    <Typography variant={"h6"}>Current Status</Typography>
+    {/* display a list of items with icons numbered from 1 to 5 using material UI*/}
+    <List component="nav" aria-label="main mailbox folders">
+      <ImportPhaseListItem beginsAt={1} current={phase}>
+        Import of owners
+      </ImportPhaseListItem>
+      <ImportPhaseListItem beginsAt={2} current={phase}>
+        Import of property listings
+      </ImportPhaseListItem>
+      <ImportPhaseListItem beginsAt={3} current={phase}>
+        Import of booking dates for each property
+      </ImportPhaseListItem>
+      <ImportPhaseListItem beginsAt={4} current={phase}>
+        Import of revenue and expenses for each booking
+      </ImportPhaseListItem>
+      <ImportPhaseListItem beginsAt={5} current={phase}>
+        Creation of bookings in Kooptick
+      </ImportPhaseListItem>
+    </List>
+  </span>
+)
+
+export const IntegrationAwaitView: React.FunctionComponent<{
+  beganImport: boolean
+  embed: boolean
+}> = ({ beganImport, embed }) => {
   const classes = useStyles()
   const router = useRouter()
   const { data, loading } = useImportSummaryStream()
@@ -136,6 +162,9 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
     loading: chargebackLoading,
   } = valuationStore.getOrCreateChargebackDefault()
   useEffect(() => {
+    if (embed) {
+      return
+    }
     if (disbursementLoading) {
       return
     }
@@ -152,6 +181,9 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
   ])
   const { alerter } = useAlerts()
   useEffect(() => {
+    if (embed) {
+      return
+    }
     if (initializedPrefs) {
       return
     }
@@ -212,6 +244,9 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
     !!defaultValuationDisbursement &&
     !!defaultValuationChargeback
   useEffect(() => {
+    if (embed) {
+      return
+    }
     if (!success) {
       return
     }
@@ -295,6 +330,18 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
   if (typeof window !== "undefined") {
     (window as unknown as { blobFromHostfully: unknown }).blobFromHostfully = data
   }
+  if (embed) {
+    return (
+      <Gv>
+        <ProgressLineItems phase={phase} />
+        <LinearProgress
+          className={failed || unstarted ? classes.hidden : ""}
+          color={"secondary"}
+          variant={"indeterminate"}
+        />
+      </Gv>
+    )
+  }
   return (
     <Card>
       <CardHeader
@@ -362,25 +409,7 @@ export const IntegrationAwaitView: React.FunctionComponent<{ beganImport: boolea
             </Collapse>
             <p />
             <Collapse in={!failed && phase >= 0}>
-              <Typography variant={"h6"}>Current Status</Typography>
-              {/* display a list of items with icons numbered from 1 to 5 using material UI*/}
-              <List component="nav" aria-label="main mailbox folders">
-                <ImportPhaseListItem beginsAt={1} current={phase}>
-                  Import of owners
-                </ImportPhaseListItem>
-                <ImportPhaseListItem beginsAt={2} current={phase}>
-                  Import of property listings
-                </ImportPhaseListItem>
-                <ImportPhaseListItem beginsAt={3} current={phase}>
-                  Import of booking dates for each property
-                </ImportPhaseListItem>
-                <ImportPhaseListItem beginsAt={4} current={phase}>
-                  Import of revenue and expenses for each booking
-                </ImportPhaseListItem>
-                <ImportPhaseListItem beginsAt={5} current={phase}>
-                  Creation of bookings in Kooptick
-                </ImportPhaseListItem>
-              </List>
+              <ProgressLineItems phase={phase} />
             </Collapse>
             <Collapse in={failed}>
               {noProperties ? (

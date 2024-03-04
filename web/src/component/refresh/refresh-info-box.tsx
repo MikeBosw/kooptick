@@ -10,6 +10,7 @@ import moment from "moment"
 import Announce from "../announce/announce"
 import Gv from "../grid/gv"
 import { Typography } from "@mui/material"
+import { IntegrationAwaitView } from "../integration/integration-await-view"
 
 export const RefreshInfoBox: FunctionComponent<{ open: boolean; onClose: () => void }> = ({
   open,
@@ -26,6 +27,7 @@ export const RefreshInfoBox: FunctionComponent<{ open: boolean; onClose: () => v
   let uhOh: boolean
   let alert: { key: string; message: string } | undefined
   let deleteOnClose: boolean
+  let isUnderway = false
   const messages: Array<string> = []
   if (error && !loadingAuth && !signingIn) {
     title = "Unable to refresh at this time."
@@ -59,6 +61,7 @@ export const RefreshInfoBox: FunctionComponent<{ open: boolean; onClose: () => v
           )}s`,
         }
         deleteOnClose = true
+        isUnderway = true
         break
       case "rejected":
         title = "Refresh is not available just yet."
@@ -83,10 +86,12 @@ export const RefreshInfoBox: FunctionComponent<{ open: boolean; onClose: () => v
             .toDate()
             .toLocaleTimeString()}.`
         )
+        isUnderway = true
         break
       case "slow":
         title = "Refresh is taking a while."
         messages.push("The refresh is taking a while, but is making progress.")
+        isUnderway = true
         break
       case "glacial":
         title = "Refresh is taking way too long."
@@ -99,6 +104,7 @@ export const RefreshInfoBox: FunctionComponent<{ open: boolean; onClose: () => v
             moment(data.refresh.when_requested).diff(moment(), "seconds")
           )}s)`,
         }
+        isUnderway = true
         break
       case "succeeded":
         title = "Refresh completed just now."
@@ -132,6 +138,7 @@ export const RefreshInfoBox: FunctionComponent<{ open: boolean; onClose: () => v
             <Typography>{value}</Typography>
           </div>
         ))}
+        {isUnderway && <IntegrationAwaitView beganImport={true} embed={true} />}
       </Gv>
     </Announce>
   )
