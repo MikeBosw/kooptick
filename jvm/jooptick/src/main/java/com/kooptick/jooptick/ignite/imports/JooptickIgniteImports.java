@@ -157,7 +157,7 @@ public final class JooptickIgniteImports {
             needsAttention.add(request);
             logger.atInfo().log("re-enqueued attempt for further attention");
           }
-        } catch (Exception e) {
+        } catch (Exception | Error e) {
           logger.atSevere().withCause(e).log("failed to iterate; pausing for 10s: %s", request);
           // This wait is the exception, not the rule. It's not a busy-wait problem.
           //noinspection BusyWait
