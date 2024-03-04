@@ -1314,6 +1314,7 @@ INSERT INTO event (
       checkArgument(update.from().request().kooptian().equals(kooptian));
       checkArgument(update.from().request().vendor() == Vendor.HOSTFULLY);
       final var key = Math.random();
+      logger.atInfo().log("about to update import attempt for %s [key=%s]", kooptian, key);
       ImpAttempt updated =
           withLock(
               () ->
