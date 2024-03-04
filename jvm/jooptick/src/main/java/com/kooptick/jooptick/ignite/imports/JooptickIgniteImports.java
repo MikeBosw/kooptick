@@ -186,10 +186,10 @@ public final class JooptickIgniteImports {
       if (sinceBegan.toSeconds() < 1) {
         logger.atInfo().log(
             "state machine is at work, last update %s millis ago", sinceBegan.toMillis());
-      } else if (sinceBegan.toSeconds() < 10) {
+      } else if (sinceBegan.toSeconds() < 4) {
         logger.atInfo().log(
             "state machine is at work, last update ~%s seconds ago", sinceBegan.toSeconds());
-      } else if (sinceBegan.toSeconds() < 20) {
+      } else if (sinceBegan.toSeconds() < 10) {
         logger.atWarning().log(
             "state machine is working slowly, last update ~%s seconds ago", sinceBegan.toSeconds());
       } else {
