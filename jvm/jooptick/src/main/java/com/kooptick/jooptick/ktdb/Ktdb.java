@@ -1313,7 +1313,8 @@ INSERT INTO event (
           "can only update attempts from Jooptick Ignite");
       checkArgument(update.from().request().kooptian().equals(kooptian));
       checkArgument(update.from().request().vendor() == Vendor.HOSTFULLY);
-      return withLock(
+      final var key = Math.random();
+      ImpAttempt updated = withLock(
           () ->
               jdbi.withHandle(
                   z ->
@@ -1333,15 +1334,15 @@ INSERT INTO event (
                             }
                             h.createUpdate(
                                     """
-UPDATE import_refresh_request SET
-when_acknowledged = :when_acked,
-when_terminated = :when_terminated,
-rejection_remark = :rejection_remark,
-did_succeed = :did_succeed,
-deadline = :deadline,
-needs_resurrection = :needs_resurrection
-WHERE id = :id
-""")
+                                        UPDATE import_refresh_request SET
+                                        when_acknowledged = :when_acked,
+                                        when_terminated = :when_terminated,
+                                        rejection_remark = :rejection_remark,
+                                        did_succeed = :did_succeed,
+                                        deadline = :deadline,
+                                        needs_resurrection = :needs_resurrection
+                                        WHERE id = :id
+                                        """)
                                 .bind("id", update.from().request().requestId().value())
                                 .bind("when_acked", update.to().whenAckedByIgnite())
                                 .bind("when_terminated", update.to().whenEnded())
@@ -1351,8 +1352,8 @@ WHERE id = :id
                                 .bind("needs_resurrection", update.to().needsResurrection())
                                 .execute();
                             logger.atInfo().log(
-                                "updating import_refresh_request %s to: %s",
-                                update.from().request().requestId().value(), update.to());
+                                "updating import_refresh_request %s [key=%s] to: %s",
+                                update.from().request().requestId().value(), key, update.to());
                             String vendorKey =
                                 update
                                     .from()
@@ -1378,12 +1379,14 @@ WHERE id = :id
                             }
                             if (update.to().whenEnded().isPresent()
                                 && update.to().rejectionRemark().isEmpty()) {
+                              logger.atInfo().log(
+                                  "updating import_refresh_history for %s [key=%s]", kooptian, key);
                               h.createUpdate(
                                       """
-INSERT INTO import_refresh_history (kooptian_id, vendor, vendor_key, when_acknowledged_cumulative)
-VALUES (:kooptian_id, 'hostfully', :vendor_key, :acks)
-ON CONFLICT (vendor, vendor_key, kooptian_id) DO UPDATE SET when_acknowledged_cumulative = :acks
-""")
+                                          INSERT INTO import_refresh_history (kooptian_id, vendor, vendor_key, when_acknowledged_cumulative)
+                                          VALUES (:kooptian_id, 'hostfully', :vendor_key, :acks)
+                                          ON CONFLICT (vendor, vendor_key, kooptian_id) DO UPDATE SET when_acknowledged_cumulative = :acks
+                                          """)
                                   .bind("kooptian_id", update.from().request().kooptian().id())
                                   .bind("vendor_key", vendorKey)
                                   .bindArray(
@@ -1394,12 +1397,16 @@ ON CONFLICT (vendor, vendor_key, kooptian_id) DO UPDATE SET when_acknowledged_cu
                                           .collect(toImmutableList()))
                                   .execute();
                             }
-                            return getImpAttempts(
-                                    h, Optional.of(update.from().request().requestId()))
+                            ImpAttempt result = getImpAttempts(
+                                h, Optional.of(update.from().request().requestId()))
                                 .stream()
                                 .findAny()
                                 .orElseThrow();
+                            logger.atInfo().log("applied import attempt update for %s [key=%s]", kooptian, key);
+                            return result;
                           })));
+      logger.atInfo().log("returning from import attempt update for %s [key=%s]", kooptian, key);
+      return updated;
     }
 
     public Optional<ImpAttempt> getImpAttempt(ImpAttempt.Request request) {
