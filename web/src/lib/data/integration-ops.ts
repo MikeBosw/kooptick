@@ -361,8 +361,9 @@ export const useDeleteImportRefreshRequest = (): ((refresh: { id: string }) => P
     DeleteImportRefreshRequestMutationVariables
   >(DELETE_IMPORT_REFRESH_REQUEST)
   return async ({ id }) => {
+    const variables = { id }
     const { errors, data } = await update({
-      variables: { id },
+      variables,
     })
     if (errors) {
       throw new Error(`error deleting import request: ${JsonSafe.stringify(errors)}`)
@@ -370,7 +371,7 @@ export const useDeleteImportRefreshRequest = (): ((refresh: { id: string }) => P
     if ((data?.delete_import_refresh_request?.affected_rows || 0) < 1) {
       console.warn(
         `deletion of import refresh request ${id} "succeeded" but was a no-op: ${JsonSafe.stringify(
-          data
+          { variables, data }
         )}`
       )
     }
