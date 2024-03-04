@@ -9,8 +9,8 @@ import com.kooptick.jooptick.entity.HasId.ComparableById;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
-import java.time.Duration;
 import java.time.Instant;
+import java.time.temporal.TemporalAmount;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Function;
@@ -173,7 +173,7 @@ public record ImpAttempt(
           from.acks.stream().noneMatch(t -> t.isAfter(to.whenAckedByIgnite().orElseThrow())));
     }
 
-    public ImmutableList<Instant> getAckHistory(Duration maxHistorySpan) {
+    public ImmutableList<Instant> getAckHistory(TemporalAmount maxHistorySpan) {
       Instant now = to.whenAckedByIgnite().orElseThrow();
       return Stream.concat(
               from.acks().stream()
