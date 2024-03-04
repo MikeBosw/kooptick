@@ -253,6 +253,9 @@ export const IntegrationAwaitView: React.FunctionComponent<{
     const timeout = setTimeout(() => Routes.go(router, "/onboard/verify", "non-click").then(), 750)
     return () => clearTimeout(timeout)
   }, [success])
+  useEffect(() => {
+    console.log("import summary:", summary)
+  }, [summary])
 
   let phase = -1
   let status: string
