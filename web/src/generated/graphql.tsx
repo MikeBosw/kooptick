@@ -5407,7 +5407,7 @@ export enum CursorOrdering {
   Desc = "DESC",
 }
 
-/** Event reporting for debug purposes, metrics, health checks, and potentially product research. */
+/** Alerts. Also serves as event reporting for debug purposes, metrics, health checks, and potentially product research. */
 export type Event = {
   readonly __typename?: "event"
   readonly detail: Scalars["jsonb"]
@@ -5426,7 +5426,7 @@ export type Event = {
   readonly worth_mentioning_even_if_benign: Scalars["Boolean"]
 }
 
-/** Event reporting for debug purposes, metrics, health checks, and potentially product research. */
+/** Alerts. Also serves as event reporting for debug purposes, metrics, health checks, and potentially product research. */
 export type EventDetailArgs = {
   path?: InputMaybe<Scalars["String"]>
 }
