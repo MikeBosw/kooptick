@@ -53,6 +53,8 @@ import Arrays from "../../../lib/arrays"
 import {
   useCreateInvoiceEmail,
   useInvoiceEmailRequestCount,
+  useUpdateInvoiceEmailFailureAlerted,
+  useUpdateInvoiceEmailFailureNoticed,
 } from "../../../lib/data/invoice-email-ops"
 import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../../lib/data/kooptian-ops"
 import { useAlerts } from "../../../lib/alerts/alerts-context"
@@ -68,6 +70,7 @@ import { Env } from "../../../lib/env/env"
 import { useRouter } from "next/router"
 import { ifPlural } from "../../../lib/text/text"
 import { CsvUploadButton } from "../../activity-bulk-upload/csv-upload-button"
+import moment from "moment/moment"
 
 Arrays.extend()
 
@@ -98,9 +101,13 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
     fetch: getInvoice,
     result: { data: invoice, loading, error },
   } = useInvoiceLazy(invoiceStub.id)
+  const email = invoiceStub.emails.first()
+  const status = email && InvoiceEmails.getStatus(email)
+  const createdThisOne = email?.invoice_revision === invoiceStub.revision
+
   const [clearUpdatingSoon, setClearUpdatingSoon] = useState(false)
   const [showEmailPrompt, setShowEmailPrompt] = useState(false)
-  const [didShowFailureMessage, setDidShowFailureMessage] = useState(false)
+  const [didShowFailureMessage, setDidShowFailureMessage] = useState(!!email?.when_failure_noticed)
   const [emailPromptTitle, setEmailPromptTitle] = useState<string>("")
   const [emailPromptText, setEmailPromptText] = useState<ReadonlyArray<string | ReactElement>>([])
   const { data: kubscription } = useKubscription()
@@ -111,14 +118,14 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
   const { data: prefs } = useKooptianPrefs()
   const { data: blobStorage } = useBlobStorage()
   const createInvoiceEmail = useCreateInvoiceEmail()
+  const updateInvoiceEmailFailureAlertedTs = useUpdateInvoiceEmailFailureAlerted()
+  const updateInvoiceEmailFailureNoticedTs = useUpdateInvoiceEmailFailureNoticed()
   const { data: invoiceEmailsRequested } = useInvoiceEmailRequestCount()
   const { alerter } = useAlerts()
   const updatePrefs = useUpdateKooptianPrefs()
   const router = useRouter()
+  const [didAlert, setDidAlert] = useState(false)
 
-  const email = invoiceStub.emails.first()
-  const status = email && InvoiceEmails.getStatus(email)
-  const createdThisOne = email?.invoice_revision === invoiceStub.revision
   useEffect(() => {
     if (!needToSendEmail) {
       return
@@ -170,6 +177,31 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
     }
     setUpdating(false)
   }, [createdThisOne])
+  useEffect(() => {
+    if (!email || !status) {
+      return
+    }
+    if (email.when_failure_alerted) {
+      return
+    }
+    if (status.name !== "failed") {
+      return
+    }
+    if (didAlert) {
+      return
+    }
+    alerter.alertAdmin(
+      "email_failed_to_send",
+      `email ${email.id} to ${invoiceStub.client.email} failed to send: ${status.remark}`
+    )
+    setDidAlert(true)
+    updateInvoiceEmailFailureAlertedTs({
+      emailId: email.id,
+      whenFailureAlerted: moment(),
+    })
+      .then()
+      .catch((e) => console.error("failed to mark email failure as alerted:", e))
+  }, [!!email?.when_failure_alerted, status, didAlert])
 
   let caption: string
   let showConfirm = false
@@ -248,10 +280,6 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
         "Kooptick has been notified of this issue.",
         "If this keeps happening, please email help@kooptick.com.",
       ]
-      alerter.alertAdmin(
-        "email_failed_to_send",
-        `email ${email.id} to ${invoiceStub.client.email} failed to send: ${status.remark}`
-      )
     }
   }
   if (kubscription && !kubscription.tier_active) {
@@ -276,6 +304,14 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
       setShowEmailPrompt(true)
       if (isFailurePrompt) {
         setDidShowFailureMessage(true)
+        if (email) {
+          updateInvoiceEmailFailureNoticedTs({
+            emailId: email.id,
+            whenFailureNoticed: moment(),
+          })
+            .then()
+            .catch((e) => console.error("failed to mark email failure as noticed:", e))
+        }
       }
     } else {
       onConfirmEmail(e)

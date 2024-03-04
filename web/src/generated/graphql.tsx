@@ -29125,10 +29125,52 @@ export type InsertInvoiceEmailMutation = {
     readonly when_acked?: any | null
     readonly when_failed?: any | null
     readonly when_succeeded?: any | null
+    readonly when_failure_alerted?: any | null
+    readonly when_failure_noticed?: any | null
     readonly rejection_remark?: string | null
     readonly error_remark?: string | null
     readonly invoice_revision: number
   } | null
+}
+
+export type UpdateInvoiceEmailFailureAlertedTsMutationVariables = Exact<{
+  id: Scalars["uuid"]
+  when_failure_alerted: Scalars["timestamptz"]
+}>
+
+export type UpdateInvoiceEmailFailureAlertedTsMutation = {
+  readonly __typename?: "mutation_root"
+  readonly update_invoice_email?: {
+    readonly __typename?: "invoice_email_mutation_response"
+    readonly affected_rows: number
+  } | null
+}
+
+export type UpdateInvoiceEmailFailureNoticedTsMutationVariables = Exact<{
+  id: Scalars["uuid"]
+  when_failure_noticed: Scalars["timestamptz"]
+}>
+
+export type UpdateInvoiceEmailFailureNoticedTsMutation = {
+  readonly __typename?: "mutation_root"
+  readonly update_invoice_email?: {
+    readonly __typename?: "invoice_email_mutation_response"
+    readonly affected_rows: number
+  } | null
+}
+
+export type InvoiceEmailPartsFragment = {
+  readonly __typename?: "invoice_email"
+  readonly id: any
+  readonly when_requested: any
+  readonly when_acked?: any | null
+  readonly when_failed?: any | null
+  readonly when_succeeded?: any | null
+  readonly rejection_remark?: string | null
+  readonly error_remark?: string | null
+  readonly invoice_revision: number
+  readonly when_failure_alerted?: any | null
+  readonly when_failure_noticed?: any | null
 }
 
 export type InitInvoiceBatchesQueryVariables = Exact<{
@@ -29249,6 +29291,8 @@ export type InitInvoicesQuery = {
       readonly rejection_remark?: string | null
       readonly error_remark?: string | null
       readonly invoice_revision: number
+      readonly when_failure_alerted?: any | null
+      readonly when_failure_noticed?: any | null
     }>
     readonly default_booking_valuation_version?: {
       readonly __typename?: "booking_valuation_revision"
@@ -29321,6 +29365,8 @@ export type StreamInvoicesSubscription = {
       readonly rejection_remark?: string | null
       readonly error_remark?: string | null
       readonly invoice_revision: number
+      readonly when_failure_alerted?: any | null
+      readonly when_failure_noticed?: any | null
     }>
     readonly default_booking_valuation_version?: {
       readonly __typename?: "booking_valuation_revision"
@@ -29471,6 +29517,8 @@ export type GetInvoiceQuery = {
       readonly rejection_remark?: string | null
       readonly error_remark?: string | null
       readonly invoice_revision: number
+      readonly when_failure_alerted?: any | null
+      readonly when_failure_noticed?: any | null
     }>
     readonly default_booking_valuation_version?: {
       readonly __typename?: "booking_valuation_revision"
@@ -29621,6 +29669,8 @@ export type StreamInvoiceSubscription = {
       readonly rejection_remark?: string | null
       readonly error_remark?: string | null
       readonly invoice_revision: number
+      readonly when_failure_alerted?: any | null
+      readonly when_failure_noticed?: any | null
     }>
     readonly default_booking_valuation_version?: {
       readonly __typename?: "booking_valuation_revision"
@@ -29779,6 +29829,8 @@ export type CreateInvoiceMutation = {
         readonly rejection_remark?: string | null
         readonly error_remark?: string | null
         readonly invoice_revision: number
+        readonly when_failure_alerted?: any | null
+        readonly when_failure_noticed?: any | null
       }>
       readonly default_booking_valuation_version?: {
         readonly __typename?: "booking_valuation_revision"
@@ -30817,6 +30869,20 @@ export type StreamLandingImportStateSubscription = {
   }>
 }
 
+export const InvoiceEmailPartsFragmentDoc = gql`
+  fragment InvoiceEmailParts on invoice_email {
+    id
+    when_requested
+    when_acked
+    when_failed
+    when_succeeded
+    rejection_remark
+    error_remark
+    invoice_revision
+    when_failure_alerted
+    when_failure_noticed
+  }
+`
 export const RealtyPartsFragmentDoc = gql`
   fragment RealtyParts on realty {
     id
@@ -33169,6 +33235,8 @@ export const InsertInvoiceEmailDocument = gql`
       when_acked
       when_failed
       when_succeeded
+      when_failure_alerted
+      when_failure_noticed
       rejection_remark
       error_remark
       invoice_revision
@@ -33218,6 +33286,114 @@ export type InsertInvoiceEmailMutationResult = Apollo.MutationResult<InsertInvoi
 export type InsertInvoiceEmailMutationOptions = Apollo.BaseMutationOptions<
   InsertInvoiceEmailMutation,
   InsertInvoiceEmailMutationVariables
+>
+export const UpdateInvoiceEmailFailureAlertedTsDocument = gql`
+  mutation UpdateInvoiceEmailFailureAlertedTs($id: uuid!, $when_failure_alerted: timestamptz!) {
+    update_invoice_email(
+      where: { id: { _eq: $id } }
+      _set: { when_failure_alerted: $when_failure_alerted }
+    ) {
+      affected_rows
+    }
+  }
+`
+export type UpdateInvoiceEmailFailureAlertedTsMutationFn = Apollo.MutationFunction<
+  UpdateInvoiceEmailFailureAlertedTsMutation,
+  UpdateInvoiceEmailFailureAlertedTsMutationVariables
+>
+
+/**
+ * __useUpdateInvoiceEmailFailureAlertedTsMutation__
+ *
+ * To run a mutation, you first call `useUpdateInvoiceEmailFailureAlertedTsMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateInvoiceEmailFailureAlertedTsMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateInvoiceEmailFailureAlertedTsMutation, { data, loading, error }] = useUpdateInvoiceEmailFailureAlertedTsMutation({
+ *   variables: {
+ *      id: // value for 'id'
+ *      when_failure_alerted: // value for 'when_failure_alerted'
+ *   },
+ * });
+ */
+export function useUpdateInvoiceEmailFailureAlertedTsMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    UpdateInvoiceEmailFailureAlertedTsMutation,
+    UpdateInvoiceEmailFailureAlertedTsMutationVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useMutation<
+    UpdateInvoiceEmailFailureAlertedTsMutation,
+    UpdateInvoiceEmailFailureAlertedTsMutationVariables
+  >(UpdateInvoiceEmailFailureAlertedTsDocument, options)
+}
+export type UpdateInvoiceEmailFailureAlertedTsMutationHookResult = ReturnType<
+  typeof useUpdateInvoiceEmailFailureAlertedTsMutation
+>
+export type UpdateInvoiceEmailFailureAlertedTsMutationResult =
+  Apollo.MutationResult<UpdateInvoiceEmailFailureAlertedTsMutation>
+export type UpdateInvoiceEmailFailureAlertedTsMutationOptions = Apollo.BaseMutationOptions<
+  UpdateInvoiceEmailFailureAlertedTsMutation,
+  UpdateInvoiceEmailFailureAlertedTsMutationVariables
+>
+export const UpdateInvoiceEmailFailureNoticedTsDocument = gql`
+  mutation UpdateInvoiceEmailFailureNoticedTs($id: uuid!, $when_failure_noticed: timestamptz!) {
+    update_invoice_email(
+      where: { id: { _eq: $id } }
+      _set: { when_failure_noticed: $when_failure_noticed }
+    ) {
+      affected_rows
+    }
+  }
+`
+export type UpdateInvoiceEmailFailureNoticedTsMutationFn = Apollo.MutationFunction<
+  UpdateInvoiceEmailFailureNoticedTsMutation,
+  UpdateInvoiceEmailFailureNoticedTsMutationVariables
+>
+
+/**
+ * __useUpdateInvoiceEmailFailureNoticedTsMutation__
+ *
+ * To run a mutation, you first call `useUpdateInvoiceEmailFailureNoticedTsMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateInvoiceEmailFailureNoticedTsMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateInvoiceEmailFailureNoticedTsMutation, { data, loading, error }] = useUpdateInvoiceEmailFailureNoticedTsMutation({
+ *   variables: {
+ *      id: // value for 'id'
+ *      when_failure_noticed: // value for 'when_failure_noticed'
+ *   },
+ * });
+ */
+export function useUpdateInvoiceEmailFailureNoticedTsMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    UpdateInvoiceEmailFailureNoticedTsMutation,
+    UpdateInvoiceEmailFailureNoticedTsMutationVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useMutation<
+    UpdateInvoiceEmailFailureNoticedTsMutation,
+    UpdateInvoiceEmailFailureNoticedTsMutationVariables
+  >(UpdateInvoiceEmailFailureNoticedTsDocument, options)
+}
+export type UpdateInvoiceEmailFailureNoticedTsMutationHookResult = ReturnType<
+  typeof useUpdateInvoiceEmailFailureNoticedTsMutation
+>
+export type UpdateInvoiceEmailFailureNoticedTsMutationResult =
+  Apollo.MutationResult<UpdateInvoiceEmailFailureNoticedTsMutation>
+export type UpdateInvoiceEmailFailureNoticedTsMutationOptions = Apollo.BaseMutationOptions<
+  UpdateInvoiceEmailFailureNoticedTsMutation,
+  UpdateInvoiceEmailFailureNoticedTsMutationVariables
 >
 export const InitInvoiceBatchesDocument = gql`
   query InitInvoiceBatches($username: String!) {
@@ -33486,14 +33662,7 @@ export const InitInvoicesDocument = gql`
         isDefault
       }
       invoice_emails(order_by: { when_requested: desc }) {
-        id
-        when_requested
-        when_acked
-        when_failed
-        when_succeeded
-        rejection_remark
-        error_remark
-        invoice_revision
+        ...InvoiceEmailParts
       }
       default_booking_valuation_version {
         field_names
@@ -33506,6 +33675,7 @@ export const InitInvoicesDocument = gql`
       }
     }
   }
+  ${InvoiceEmailPartsFragmentDoc}
 `
 
 /**
@@ -33591,14 +33761,7 @@ export const StreamInvoicesDocument = gql`
         isDefault
       }
       invoice_emails(order_by: { when_requested: desc }) {
-        id
-        when_requested
-        when_acked
-        when_failed
-        when_succeeded
-        rejection_remark
-        error_remark
-        invoice_revision
+        ...InvoiceEmailParts
       }
       default_booking_valuation_version {
         field_names
@@ -33611,6 +33774,7 @@ export const StreamInvoicesDocument = gql`
       }
     }
   }
+  ${InvoiceEmailPartsFragmentDoc}
 `
 
 /**
@@ -33757,14 +33921,7 @@ export const GetInvoiceDocument = gql`
         isDefault
       }
       invoice_emails(order_by: { when_requested: desc }) {
-        id
-        when_requested
-        when_acked
-        when_failed
-        when_succeeded
-        rejection_remark
-        error_remark
-        invoice_revision
+        ...InvoiceEmailParts
       }
       default_booking_valuation_version {
         field_names
@@ -33777,6 +33934,7 @@ export const GetInvoiceDocument = gql`
       }
     }
   }
+  ${InvoiceEmailPartsFragmentDoc}
 `
 
 /**
@@ -33924,14 +34082,7 @@ export const StreamInvoiceDocument = gql`
         isDefault
       }
       invoice_emails(order_by: { when_requested: desc }) {
-        id
-        when_requested
-        when_acked
-        when_failed
-        when_succeeded
-        rejection_remark
-        error_remark
-        invoice_revision
+        ...InvoiceEmailParts
       }
       default_booking_valuation_version {
         field_names
@@ -33944,6 +34095,7 @@ export const StreamInvoiceDocument = gql`
       }
     }
   }
+  ${InvoiceEmailPartsFragmentDoc}
 `
 
 /**
@@ -34109,14 +34261,7 @@ export const CreateInvoiceDocument = gql`
           isDefault
         }
         invoice_emails(order_by: { when_requested: desc }) {
-          id
-          when_requested
-          when_acked
-          when_failed
-          when_succeeded
-          rejection_remark
-          error_remark
-          invoice_revision
+          ...InvoiceEmailParts
         }
         default_booking_valuation_version {
           field_names
@@ -34130,6 +34275,7 @@ export const CreateInvoiceDocument = gql`
       }
     }
   }
+  ${InvoiceEmailPartsFragmentDoc}
 `
 export type CreateInvoiceMutationFn = Apollo.MutationFunction<
   CreateInvoiceMutation,

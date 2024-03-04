@@ -11,6 +11,8 @@ export type InvoiceEmail = Pick<
   | "rejection_remark"
   | "error_remark"
   | "invoice_revision"
+  | "when_failure_alerted"
+  | "when_failure_noticed"
 >
 
 export type InvoiceEmailStatus =
@@ -93,6 +95,8 @@ const pure = (email: InvoiceEmail): InvoiceEmail => {
     when_requested,
     when_succeeded,
     invoice_revision,
+    when_failure_alerted,
+    when_failure_noticed,
   } = email
   return {
     error_remark,
@@ -103,6 +107,8 @@ const pure = (email: InvoiceEmail): InvoiceEmail => {
     when_requested,
     when_succeeded,
     invoice_revision,
+    when_failure_alerted,
+    when_failure_noticed,
   }
 }
 

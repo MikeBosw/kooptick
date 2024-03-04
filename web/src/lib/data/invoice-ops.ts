@@ -46,6 +46,21 @@ import { hasExisted } from "../../entity/invoice"
 
 Arrays.extend()
 
+const FRAGMENT_INVOICE_EMAIL = gql`
+  fragment InvoiceEmailParts on invoice_email {
+    id
+    when_requested
+    when_acked
+    when_failed
+    when_succeeded
+    rejection_remark
+    error_remark
+    invoice_revision
+    when_failure_alerted
+    when_failure_noticed
+  }
+`
+
 const INIT_INVOICE_BATCHES = gql`
   query InitInvoiceBatches($username: String!) {
     invoice(
@@ -118,6 +133,7 @@ const STREAM_INVOICE_COUNT = gql`
 `
 
 const INIT_INVOICES = gql`
+  ${FRAGMENT_INVOICE_EMAIL}
   query InitInvoices($username: String!, $where: invoice_bool_exp = {}) {
     invoice(
       where: { _and: [{ client_version: { kooptian: { username: { _eq: $username } } } }, $where] }
@@ -159,14 +175,7 @@ const INIT_INVOICES = gql`
         isDefault
       }
       invoice_emails(order_by: { when_requested: desc }) {
-        id
-        when_requested
-        when_acked
-        when_failed
-        when_succeeded
-        rejection_remark
-        error_remark
-        invoice_revision
+        ...InvoiceEmailParts
       }
       default_booking_valuation_version {
         field_names
@@ -182,6 +191,7 @@ const INIT_INVOICES = gql`
 `
 
 const STREAM_INVOICES = gql`
+  ${FRAGMENT_INVOICE_EMAIL}
   subscription StreamInvoices($username: String!, $where: invoice_bool_exp = {}) {
     invoice(
       where: { _and: [{ client_version: { kooptian: { username: { _eq: $username } } } }, $where] }
@@ -223,14 +233,7 @@ const STREAM_INVOICES = gql`
         isDefault
       }
       invoice_emails(order_by: { when_requested: desc }) {
-        id
-        when_requested
-        when_acked
-        when_failed
-        when_succeeded
-        rejection_remark
-        error_remark
-        invoice_revision
+        ...InvoiceEmailParts
       }
       default_booking_valuation_version {
         field_names
@@ -246,6 +249,7 @@ const STREAM_INVOICES = gql`
 `
 
 const QUERY_ONE = gql`
+  ${FRAGMENT_INVOICE_EMAIL}
   query GetInvoice($username: String!, $id: uuid!) {
     invoice(
       where: { client_version: { kooptian: { username: { _eq: $username } } }, id: { _eq: $id } }
@@ -358,14 +362,7 @@ const QUERY_ONE = gql`
         isDefault
       }
       invoice_emails(order_by: { when_requested: desc }) {
-        id
-        when_requested
-        when_acked
-        when_failed
-        when_succeeded
-        rejection_remark
-        error_remark
-        invoice_revision
+        ...InvoiceEmailParts
       }
       default_booking_valuation_version {
         field_names
@@ -381,6 +378,7 @@ const QUERY_ONE = gql`
 `
 
 const SUBSCRIBE_ONE = gql`
+  ${FRAGMENT_INVOICE_EMAIL}
   subscription StreamInvoice($username: String!, $id: uuid!) {
     invoice(
       where: { client_version: { kooptian: { username: { _eq: $username } } }, id: { _eq: $id } }
@@ -493,14 +491,7 @@ const SUBSCRIBE_ONE = gql`
         isDefault
       }
       invoice_emails(order_by: { when_requested: desc }) {
-        id
-        when_requested
-        when_acked
-        when_failed
-        when_succeeded
-        rejection_remark
-        error_remark
-        invoice_revision
+        ...InvoiceEmailParts
       }
       default_booking_valuation_version {
         field_names
@@ -516,6 +507,7 @@ const SUBSCRIBE_ONE = gql`
 `
 
 const CREATE_ONE = gql`
+  ${FRAGMENT_INVOICE_EMAIL}
   mutation CreateInvoice(
     $clientId: uuid!
     $name: String!
@@ -647,14 +639,7 @@ const CREATE_ONE = gql`
           isDefault
         }
         invoice_emails(order_by: { when_requested: desc }) {
-          id
-          when_requested
-          when_acked
-          when_failed
-          when_succeeded
-          rejection_remark
-          error_remark
-          invoice_revision
+          ...InvoiceEmailParts
         }
         default_booking_valuation_version {
           field_names

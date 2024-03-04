@@ -5,6 +5,10 @@ import {
   InitInvoiceEmailRequestCountQuery,
   InsertInvoiceEmailMutation,
   InsertInvoiceEmailMutationVariables,
+  UpdateInvoiceEmailFailureAlertedTsMutation,
+  UpdateInvoiceEmailFailureAlertedTsMutationVariables,
+  UpdateInvoiceEmailFailureNoticedTsMutation,
+  UpdateInvoiceEmailFailureNoticedTsMutationVariables,
 } from "../../generated/graphql"
 import JsonSafe from "../json-safe"
 import gql from "graphql-tag"
@@ -14,6 +18,7 @@ import { NamedKtgResult } from "../ktg/ktg"
 import { useStream } from "./data-ops"
 import { BlobStorage } from "./blob-storage-ops"
 import { useAlerts } from "../alerts/alerts-context"
+import { Moment } from "moment"
 
 const INIT_EMAIL_REQUEST_COUNT = gql`
   query InitInvoiceEmailRequestCount($username: String!) {
@@ -67,12 +72,100 @@ const INSERT_INVOICE_EMAIL_REQUEST = gql`
       when_acked
       when_failed
       when_succeeded
+      when_failure_alerted
+      when_failure_noticed
       rejection_remark
       error_remark
       invoice_revision
     }
   }
 `
+
+const UPDATE_INVOICE_EMAIL_REQUEST_FAILURE_ALERTED_TS = gql`
+  mutation UpdateInvoiceEmailFailureAlertedTs($id: uuid!, $when_failure_alerted: timestamptz!) {
+    update_invoice_email(
+      where: { id: { _eq: $id } }
+      _set: { when_failure_alerted: $when_failure_alerted }
+    ) {
+      affected_rows
+    }
+  }
+`
+
+const UPDATE_INVOICE_EMAIL_REQUEST_FAILURE_NOTICED_TS = gql`
+  mutation UpdateInvoiceEmailFailureNoticedTs($id: uuid!, $when_failure_noticed: timestamptz!) {
+    update_invoice_email(
+      where: { id: { _eq: $id } }
+      _set: { when_failure_noticed: $when_failure_noticed }
+    ) {
+      affected_rows
+    }
+  }
+`
+
+export const useUpdateInvoiceEmailFailureAlerted = (): (({
+  emailId,
+  whenFailureAlerted,
+}: {
+  emailId: string
+  whenFailureAlerted: Moment
+}) => Promise<void>) => {
+  const { kooptian } = useAuth()
+  const [update] = useMutation<
+    UpdateInvoiceEmailFailureAlertedTsMutation,
+    UpdateInvoiceEmailFailureAlertedTsMutationVariables
+  >(UPDATE_INVOICE_EMAIL_REQUEST_FAILURE_ALERTED_TS)
+  if (!kooptian) {
+    return () => {
+      throw new Error("not signed in")
+    }
+  }
+  return async ({ whenFailureAlerted, emailId }) => {
+    const variables: UpdateInvoiceEmailFailureAlertedTsMutationVariables = {
+      id: emailId,
+      when_failure_alerted: whenFailureAlerted.toISOString(),
+    }
+    const { errors, data } = await update({ variables })
+    if (errors) {
+      throw new Error(
+        `error updating invoice email failure alert status: ${JsonSafe.stringify(errors)}`
+      )
+    }
+    console.log("update_invoice_email_failure_alerted_ts executed:", { variables, data })
+  }
+}
+
+export const useUpdateInvoiceEmailFailureNoticed = (): (({
+  emailId,
+  whenFailureNoticed,
+}: {
+  emailId: string
+  whenFailureNoticed: Moment
+}) => Promise<void>) => {
+  const { kooptian } = useAuth()
+  const [update] = useMutation<
+    UpdateInvoiceEmailFailureNoticedTsMutation,
+    UpdateInvoiceEmailFailureNoticedTsMutationVariables
+  >(UPDATE_INVOICE_EMAIL_REQUEST_FAILURE_NOTICED_TS)
+  if (!kooptian) {
+    return () => {
+      throw new Error("not signed in")
+    }
+  }
+  return async ({ emailId, whenFailureNoticed }) => {
+    const variables: UpdateInvoiceEmailFailureNoticedTsMutationVariables = {
+      id: emailId,
+      when_failure_noticed: whenFailureNoticed.toISOString(),
+    }
+    const { data, errors } = await update({ variables })
+    if (errors) {
+      throw new Error(
+        `error updating invoice email failure observation status: ${JsonSafe.stringify(errors)}`
+      )
+    }
+    console.log("update_invoice_email_failure_noticed_ts executed:", { variables, data })
+  }
+}
 
 export const useCreateInvoiceEmail = (): ((
   invoice: InvoiceComposite,
