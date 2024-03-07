@@ -138,15 +138,25 @@ final class JsonObjectAnonymizer {
     if (string.length() >= 512) {
       return new JsonPrimitive("...");
     }
-    // check if string matches UUID format
+    if (isDateTime(string)) {
+      return primitive;
+    }
     if (isUuid(string)) {
       return new JsonPrimitive(fakeId(UUID.fromString(string)).toString());
     }
-    // check if string matches number format
-    if (string.replaceAll("[$. ,]", "").matches("\\d+")) {
+    if (isNumeric(string)) {
       return primitive;
     }
     return new JsonPrimitive(fakeId(UUID.nameUUIDFromBytes(string.getBytes(UTF_8))).toString());
+  }
+
+  private boolean isDateTime(String string) {
+    return string.matches("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}([.,]\\d{3})?Z?")
+        || string.matches("\\d{4}-\\d{2}-\\d{2}( \\d{2}:\\d{2})?");
+  }
+
+  private static boolean isNumeric(String string) {
+    return string.replaceAll("[$. ,]", "").matches("\\d+");
   }
 
   private static boolean isUuid(String string) {

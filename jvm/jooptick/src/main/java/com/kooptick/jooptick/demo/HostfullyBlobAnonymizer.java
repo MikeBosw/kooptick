@@ -1,7 +1,6 @@
 package com.kooptick.jooptick.demo;
 
 import static com.kooptick.jooptick.demo.JsonObjectAnonymizer.except;
-import static com.kooptick.jooptick.demo.JsonObjectAnonymizer.exceptLike;
 
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
@@ -169,8 +168,14 @@ public class HostfullyBlobAnonymizer {
     JsonObject blob =
         anonymizer.anonymizeNonNumericFields(
             hostfullyLead.blob().getAsJsonObject(),
-            except("firstName", "lastName", "source", "status"),
-            exceptLike(".*Date.*"));
+            except(
+                "firstName",
+                "lastName",
+                "source",
+                "status",
+                "preferredCurrency",
+                "preferredLocale",
+                "countryCode"));
     if (blob.has("firstName")) {
       blob.addProperty(
           "firstName",
@@ -252,8 +257,7 @@ public class HostfullyBlobAnonymizer {
                     "currency",
                     "currencySymbol",
                     "state",
-                    "type"),
-                exceptLike(".*Date.*"))
+                    "type"))
             .getAsJsonObject();
     anonymizer.anonymizeIds(anonymized, "uid", "airBnBID", "externalID", "homeAwayID");
     anonymizer.anonymizeNumbers(anonymized, "latitude", "longitude");
