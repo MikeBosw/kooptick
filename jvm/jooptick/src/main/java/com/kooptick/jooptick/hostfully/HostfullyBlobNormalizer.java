@@ -81,16 +81,16 @@ final class HostfullyBlobNormalizer {
         lines,
         address1,
         JsonParser.parseString(
-                """
-                                        {
-                                          "address1": "%s",
-                                          "address2": "%s",
-                                          "zip": "%s",
-                                          "city": "%s",
-                                          "state": "%s",
-                                          "country": "%s"
-                                        }
-                                        """
+                    """
+                    {
+                      "address1": "%s",
+                      "address2": "%s",
+                      "zip": "%s",
+                      "city": "%s",
+                      "state": "%s",
+                      "country": "%s"
+                    }
+                    """
                     .formatted(address1, address2, zip, city, state, country))
             .getAsJsonObject());
   }
@@ -302,25 +302,10 @@ final class HostfullyBlobNormalizer {
     }
     return new Booking(
         UUID.randomUUID(),
-        parseChrono(zoneId, checkIn),
-        parseChrono(zoneId, checkOut).minus(Duration.ofSeconds(1)),
+        HostfullyTime.parseChrono(zoneId, checkIn),
+        HostfullyTime.parseChrono(zoneId, checkOut).minus(Duration.ofSeconds(1)),
         status,
         leadAndOrder.normalized().guestPaymentCentsImaginary(),
         platform);
-  }
-
-  private Instant parseChrono(ZoneId zoneId, String chrono) {
-    if (chrono.strip().contains(" ")) {
-      String[] parts = chrono.strip().split(" ");
-      if (parts.length != 2) {
-        throw new IllegalArgumentException(
-            "expected either \"YYYY-MM-DD\" or \"YYYY-MM-DD HH:mm\" format, got: %s"
-                .formatted(chrono));
-      }
-      return ZonedDateTime.of(LocalDate.parse(parts[0]).atTime(LocalTime.parse(parts[1])), zoneId)
-          .toInstant();
-    } else {
-      return ZonedDateTime.of(LocalDate.parse(chrono).atTime(LocalTime.NOON), zoneId).toInstant();
-    }
   }
 }
