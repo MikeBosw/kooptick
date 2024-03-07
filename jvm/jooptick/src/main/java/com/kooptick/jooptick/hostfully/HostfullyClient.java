@@ -8,7 +8,10 @@ import com.kooptick.jooptick.entity.imp.ImpTask;
 import java.util.Optional;
 
 public interface HostfullyClient {
-  WithCredentials withCredentials(ImpTask task);
+  default WithCredentials withCredentials(ImpTask task) {
+    return withCredentials(
+        task.request().kooptian(), task.request().credentialsHostfully().orElseThrow());
+  }
 
   WithCredentials withCredentials(Kooptian kooptian, HostfullyCredentials credentials);
 

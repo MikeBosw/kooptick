@@ -19,7 +19,6 @@ import com.kooptick.jooptick.entity.hostfully.HostfullyOwner;
 import com.kooptick.jooptick.entity.hostfully.HostfullyOwnerOrNobody;
 import com.kooptick.jooptick.entity.hostfully.HostfullyProperty;
 import com.kooptick.jooptick.entity.hostfully.HostfullyPropertyId;
-import com.kooptick.jooptick.entity.imp.ImpTask;
 import com.loopathena.scaffold.common.alert.AlertSender;
 import com.loopathena.scaffold.common.alert.entity.Alert;
 import com.loopathena.scaffold.common.error.ReadableException;
@@ -40,12 +39,6 @@ final class HostfullyClientImpl implements HostfullyClient {
   HostfullyClientImpl(HostfullyMeasuredHttp http, AlertSender alerts) {
     this.http = http;
     this.alerts = alerts;
-  }
-
-  @Override
-  public WithCredentials withCredentials(ImpTask task) {
-    return withCredentials(
-        task.request().kooptian(), task.request().credentialsHostfully().orElseThrow());
   }
 
   @Override
