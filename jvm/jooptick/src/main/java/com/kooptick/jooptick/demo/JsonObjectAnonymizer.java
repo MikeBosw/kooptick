@@ -168,6 +168,7 @@ final class JsonObjectAnonymizer {
     return new ExceptFields(ImmutableSet.copyOf(keys));
   }
 
+  @SuppressWarnings("unused")
   static ExceptFieldsLike exceptLike(String regex) {
     return new ExceptFieldsLike(regex);
   }
