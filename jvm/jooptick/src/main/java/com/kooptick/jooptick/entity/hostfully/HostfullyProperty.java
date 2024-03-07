@@ -2,6 +2,7 @@ package com.kooptick.jooptick.entity.hostfully;
 
 import static com.google.common.base.Preconditions.checkArgument;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
 import com.google.gson.JsonObject;
 import com.kooptick.jooptick.entity.HasId;
@@ -51,6 +52,29 @@ public final class HostfullyProperty implements HasId<HostfullyPropertyId> {
     this.absentMeansError = absentMeansError;
   }
 
+  @VisibleForTesting
+  public static HostfullyProperty createForTest(
+      HostfullyPropertyId id,
+      Optional<ImmutableJsonObject> blob,
+      Optional<HostfullyOwnerOrNobody> owner,
+      HostfullyLeadsResult leadsResult,
+      HostfullyOrdersResult ordersResult,
+      Optional<TimeZoneResult> timeZone) {
+    var property =
+        new HostfullyProperty(id, blob, owner, Optional.empty(), Optional.empty(), timeZone, null);
+    if (leadsResult instanceof HostfullyLeads leads) {
+      property = property.withLeads(leads.leads());
+    } else if (leadsResult instanceof Unsuccessful) {
+      property = property.withLeadsError();
+    }
+    if (ordersResult instanceof HostfullyOrders orders) {
+      property = property.withOrders(orders.orders());
+    } else if (ordersResult instanceof Unsuccessful) {
+      property = property.withOrdersError();
+    }
+    return property;
+  }
+
   public static HostfullyProperty create(HostfullyPropertyId id) {
     return new HostfullyProperty(
         id,
@@ -89,22 +113,46 @@ public final class HostfullyProperty implements HasId<HostfullyPropertyId> {
 
   public HostfullyProperty withLeads(ImmutableList<HostfullyLead> leads) {
     return new HostfullyProperty(
-        id, blob, owner, Optional.of(leads), orders, timeZone, inCaseOfAbsence().leads(false));
+        id,
+        blob,
+        owner,
+        Optional.of(leads),
+        orders,
+        timeZone,
+        inCaseOfAbsence().leads(Absence.IS_VALID));
   }
 
   public HostfullyProperty withLeadsError() {
     return new HostfullyProperty(
-        id, blob, owner, Optional.empty(), orders, timeZone, inCaseOfAbsence().leads(true));
+        id,
+        blob,
+        owner,
+        Optional.empty(),
+        orders,
+        timeZone,
+        inCaseOfAbsence().leads(Absence.IS_ERROR));
   }
 
   public HostfullyProperty withOrders(ImmutableList<HostfullyOrder> orders) {
     return new HostfullyProperty(
-        id, blob, owner, leads, Optional.of(orders), timeZone, inCaseOfAbsence().orders(false));
+        id,
+        blob,
+        owner,
+        leads,
+        Optional.of(orders),
+        timeZone,
+        inCaseOfAbsence().orders(Absence.IS_VALID));
   }
 
   public HostfullyProperty withOrdersError() {
     return new HostfullyProperty(
-        id, blob, owner, leads, Optional.empty(), timeZone, inCaseOfAbsence().orders(true));
+        id,
+        blob,
+        owner,
+        leads,
+        Optional.empty(),
+        timeZone,
+        inCaseOfAbsence().orders(Absence.IS_ERROR));
   }
 
   public HostfullyProperty withOwner(HostfullyOwnerOrNobody owner) {
@@ -190,19 +238,22 @@ public final class HostfullyProperty implements HasId<HostfullyPropertyId> {
                         : "address unknown"));
   }
 
+  public enum Absence {
+    IS_ERROR,
+    IS_VALID,
+  }
+
   public record AbsentMeansError(boolean absentLeadsMeansError, boolean absentOrdersMeansError) {
     public AbsentMeansError() {
       this(false, false);
     }
 
-    @SuppressWarnings("BooleanParameter")
-    public AbsentMeansError leads(boolean absenceMeansError) {
-      return new AbsentMeansError(absenceMeansError, absentOrdersMeansError);
+    public AbsentMeansError leads(Absence meaning) {
+      return new AbsentMeansError(meaning == Absence.IS_ERROR, absentOrdersMeansError);
     }
 
-    @SuppressWarnings("BooleanParameter")
-    public AbsentMeansError orders(boolean absenceMeansError) {
-      return new AbsentMeansError(absentLeadsMeansError, absenceMeansError);
+    public AbsentMeansError orders(Absence meaning) {
+      return new AbsentMeansError(absentLeadsMeansError, meaning == Absence.IS_ERROR);
     }
 
     public HostfullyResult.Sentinel leads() {

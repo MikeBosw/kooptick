@@ -234,30 +234,32 @@ public final class Ktdb {
     ImmutableMap<UUID, Kooptian> kooptians =
         getKooptians(h).stream().collect(toImmutableMap(Kooptian::id, k -> k));
     String sql =
-        """
-        SELECT r.id, r.when_requested, r.when_acknowledged, r.when_terminated, r.vendor_key,
-          r.rejection_remark, r.did_succeed, r.kooptian_id, r.deadline, r.requested_by_ignite,
-          r.needs_resurrection, irh.when_acknowledged_cumulative,
-          ir.created_ts as target_created_ts, ir.id as target_id, ir.most_recent_attempt_ts
-        FROM import_refresh_request r
-        INNER JOIN kooptian k on r.kooptian_id = k.id
-        INNER JOIN import_request ir on (
-          r.kooptian_id = ir.kooptian_id
-          and r.vendor = ir.vendor
-          and r.vendor_key = ir.vendor_key
-        )
-        LEFT JOIN import_refresh_history irh on (
-          ir.kooptian_id = irh.kooptian_id
-          and ir.vendor = irh.vendor
-          and ir.vendor_key = irh.vendor_key
-        )
-        """
+            """
+            SELECT r.id, r.when_requested, r.when_acknowledged, r.when_terminated, r.vendor_key,
+              r.rejection_remark, r.did_succeed, r.kooptian_id, r.deadline, r.requested_by_ignite,
+              r.needs_resurrection, irh.when_acknowledged_cumulative,
+              ir.created_ts as target_created_ts, ir.id as target_id, ir.most_recent_attempt_ts
+            FROM import_refresh_request r
+            INNER JOIN kooptian k on r.kooptian_id = k.id
+            INNER JOIN import_request ir on (
+              r.kooptian_id = ir.kooptian_id
+              and r.vendor = ir.vendor
+              and r.vendor_key = ir.vendor_key
+            )
+            LEFT JOIN import_refresh_history irh on (
+              ir.kooptian_id = irh.kooptian_id
+              and ir.vendor = irh.vendor
+              and ir.vendor_key = irh.vendor_key
+            )
+            """
             .concat(
                 id.isPresent()
-                    ? """
-                  WHERE r.id = :id
-                """
-                    : ("""
+                    ?
+                    """
+                      WHERE r.id = :id
+                    """
+                    : (
+                    """
                       WHERE r.vendor = 'hostfully'
                     """));
     Query query = h.createQuery(sql);
@@ -332,28 +334,28 @@ SELECT *,
               return h
                   .createQuery(
                       """
-    SELECT
-      event.id as event_id,
-      event.topic as event_topic,
-      event.detail as event_detail,
-      event.severity as event_severity,
-      event.when_observed as event_when_observed,
-      event.when_persisted as event_when_persisted,
-      event.when_reported as event_when_reported,
-      event.service as event_service,
-      event.worth_mentioning_even_if_benign as event_worth_mentioning_even_if_benign,
-      kooptian.id as kooptian_id,
-      kooptian.username as kooptian_username,
-      kooptian.role as kooptian_role,
-      kooptian.test__username_of_kooptian_whose_vendor_data_to_clone AS kooptian_username_of_clonee,
-      kooptian.enabled as kooptian_enabled,
-      kooptian.stripe_customer_id as kooptian_stripe_customer_id,
-      kooptian.waitlisted as kooptian_waitlisted
-    FROM event
-    LEFT JOIN kooptian ON event.kooptian_id = kooptian.id
-    WHERE (severity >= 2 OR worth_mentioning_even_if_benign) AND when_reported IS NULL
-    ORDER BY when_observed
-                    """)
+SELECT
+  event.id as event_id,
+  event.topic as event_topic,
+  event.detail as event_detail,
+  event.severity as event_severity,
+  event.when_observed as event_when_observed,
+  event.when_persisted as event_when_persisted,
+  event.when_reported as event_when_reported,
+  event.service as event_service,
+  event.worth_mentioning_even_if_benign as event_worth_mentioning_even_if_benign,
+  kooptian.id as kooptian_id,
+  kooptian.username as kooptian_username,
+  kooptian.role as kooptian_role,
+  kooptian.test__username_of_kooptian_whose_vendor_data_to_clone AS kooptian_username_of_clonee,
+  kooptian.enabled as kooptian_enabled,
+  kooptian.stripe_customer_id as kooptian_stripe_customer_id,
+  kooptian.waitlisted as kooptian_waitlisted
+FROM event
+LEFT JOIN kooptian ON event.kooptian_id = kooptian.id
+WHERE (severity >= 2 OR worth_mentioning_even_if_benign) AND when_reported IS NULL
+ORDER BY when_observed
+""")
                   .mapTo(JoinRow.class)
                   .stream()
                   .map(
@@ -457,10 +459,10 @@ WHERE when_acked IS NULL OR (
         h ->
             h.createQuery(
                     """
-        SELECT irh.when_acknowledged_cumulative
-        FROM import_refresh_history irh
-        WHERE irh.vendor = :vendor AND irh.kooptian_id = :kooptian_id
-        """)
+                    SELECT irh.when_acknowledged_cumulative
+                    FROM import_refresh_history irh
+                    WHERE irh.vendor = :vendor AND irh.kooptian_id = :kooptian_id
+                    """)
                 .bind("vendor", vendor.name().toLowerCase())
                 .bind("kooptian_id", kooptian.id())
                 .map(
@@ -484,37 +486,37 @@ WHERE when_acked IS NULL OR (
                 h
                     .createQuery(
                         """
-                    SELECT
-                      kooptian_id,
-                      kooptian.*,
-                      kooptian.test__username_of_kooptian_whose_vendor_data_to_clone
-                        as username_of_clonee,
-                      import_request.id as request_id,
-                      import_request.created_ts as created,
-                      import_request.vendor,
-                      import_request.vendor_key,
-                      import_request.ever_succeeded,
-                      import_request.version,
-                      import_request.most_recent_succeeded,
-                      import_request.most_recent_terminated,
-                      import_request.most_recent_attempt_ts as last_import_attempt_ts,
-                      import_request.past_failures::text,
-                      null as hostfully_blob,
-                      vendor_import_state.most_recent_attempt_ts as last_fetch_attempt_ts,
-                      GREATEST(import_request.most_recent_update_ts, vendor_import_state.version_ts)
-                        as last_update_ts
-                    FROM import_request
-                    INNER JOIN kooptian on import_request.kooptian_id = kooptian.id
-                    LEFT JOIN vendor_import_state ON (
-                      import_request.vendor = vendor_import_state.vendor
-                      AND import_request.vendor_key = vendor_import_state.vendor_key
-                    )
-                    WHERE import_request.vendor = 'hostfully'
-                      AND import_request.most_recent_terminated = TRUE
-                      AND import_request.most_recent_attempt_ts < :time
-                      AND kooptian.test = FALSE
-                    ORDER BY import_request.created_ts DESC
-                    """)
+SELECT
+  kooptian_id,
+  kooptian.*,
+  kooptian.test__username_of_kooptian_whose_vendor_data_to_clone
+    as username_of_clonee,
+  import_request.id as request_id,
+  import_request.created_ts as created,
+  import_request.vendor,
+  import_request.vendor_key,
+  import_request.ever_succeeded,
+  import_request.version,
+  import_request.most_recent_succeeded,
+  import_request.most_recent_terminated,
+  import_request.most_recent_attempt_ts as last_import_attempt_ts,
+  import_request.past_failures::text,
+  null as hostfully_blob,
+  vendor_import_state.most_recent_attempt_ts as last_fetch_attempt_ts,
+  GREATEST(import_request.most_recent_update_ts, vendor_import_state.version_ts)
+    as last_update_ts
+FROM import_request
+INNER JOIN kooptian on import_request.kooptian_id = kooptian.id
+LEFT JOIN vendor_import_state ON (
+  import_request.vendor = vendor_import_state.vendor
+  AND import_request.vendor_key = vendor_import_state.vendor_key
+)
+WHERE import_request.vendor = 'hostfully'
+  AND import_request.most_recent_terminated = TRUE
+  AND import_request.most_recent_attempt_ts < :time
+  AND kooptian.test = FALSE
+ORDER BY import_request.created_ts DESC
+""")
                     .bind("time", time)
                     .map(this::toImpStateRow)
                     .stream()
@@ -604,37 +606,37 @@ WHERE when_acked IS NULL OR (
     return h
         .createQuery(
             """
-        SELECT
-          kooptian_id,
-          kooptian.*,
-          kooptian.test__username_of_kooptian_whose_vendor_data_to_clone
-            as username_of_clonee,
-          import_request.id as request_id,
-          import_request.created_ts as created,
-          import_request.vendor,
-          import_request.vendor_key,
-          import_request.ever_succeeded,
-          import_request.version,
-          import_request.most_recent_succeeded,
-          import_request.most_recent_terminated,
-          import_request.most_recent_attempt_ts as last_import_attempt_ts,
-          import_request.past_failures::text,
-          vendor_import_state.blob::text as hostfully_blob,
-          vendor_import_state.most_recent_attempt_ts as last_fetch_attempt_ts,
-          GREATEST(import_request.most_recent_update_ts, vendor_import_state.version_ts)
-            as last_update_ts
-        FROM import_request
-        INNER JOIN kooptian on import_request.kooptian_id = kooptian.id
-        LEFT JOIN vendor_import_state ON (
-          import_request.vendor = vendor_import_state.vendor
-          AND import_request.vendor_key = vendor_import_state.vendor_key
-        )
-        WHERE import_request.vendor = 'hostfully' AND (
-          import_request.most_recent_attempt_ts IS NOT NULL
-          AND import_request.most_recent_terminated = FALSE
-        )
-        ORDER BY import_request.created_ts DESC
-        """)
+            SELECT
+              kooptian_id,
+              kooptian.*,
+              kooptian.test__username_of_kooptian_whose_vendor_data_to_clone
+                as username_of_clonee,
+              import_request.id as request_id,
+              import_request.created_ts as created,
+              import_request.vendor,
+              import_request.vendor_key,
+              import_request.ever_succeeded,
+              import_request.version,
+              import_request.most_recent_succeeded,
+              import_request.most_recent_terminated,
+              import_request.most_recent_attempt_ts as last_import_attempt_ts,
+              import_request.past_failures::text,
+              vendor_import_state.blob::text as hostfully_blob,
+              vendor_import_state.most_recent_attempt_ts as last_fetch_attempt_ts,
+              GREATEST(import_request.most_recent_update_ts, vendor_import_state.version_ts)
+                as last_update_ts
+            FROM import_request
+            INNER JOIN kooptian on import_request.kooptian_id = kooptian.id
+            LEFT JOIN vendor_import_state ON (
+              import_request.vendor = vendor_import_state.vendor
+              AND import_request.vendor_key = vendor_import_state.vendor_key
+            )
+            WHERE import_request.vendor = 'hostfully' AND (
+              import_request.most_recent_attempt_ts IS NOT NULL
+              AND import_request.most_recent_terminated = FALSE
+            )
+            ORDER BY import_request.created_ts DESC
+            """)
         .map(this::toImpStateRow)
         .stream()
         .map(
@@ -658,36 +660,36 @@ WHERE when_acked IS NULL OR (
                 h
                     .createQuery(
                         """
-                    SELECT
-                      kooptian_id,
-                      kooptian.*,
-                      kooptian.test__username_of_kooptian_whose_vendor_data_to_clone
-                        as username_of_clonee,
-                      import_request.id as request_id,
-                      import_request.created_ts as created,
-                      import_request.vendor,
-                      import_request.vendor_key,
-                      import_request.ever_succeeded,
-                      import_request.version,
-                      import_request.most_recent_succeeded,
-                      import_request.most_recent_terminated,
-                      import_request.most_recent_attempt_ts as last_import_attempt_ts,
-                      import_request.past_failures::text,
-                      vendor_import_state.blob::text as hostfully_blob,
-                      vendor_import_state.most_recent_attempt_ts as last_fetch_attempt_ts,
-                      GREATEST(import_request.most_recent_update_ts, vendor_import_state.version_ts)
-                        as last_update_ts
-                    FROM import_request
-                    INNER JOIN kooptian on import_request.kooptian_id = kooptian.id
-                    LEFT JOIN vendor_import_state ON (
-                      import_request.vendor = vendor_import_state.vendor
-                      AND import_request.vendor_key = vendor_import_state.vendor_key
-                    )
-                    WHERE import_request.vendor = 'hostfully' AND (
-                      import_request.most_recent_attempt_ts IS NULL
-                    )
-                    ORDER BY import_request.created_ts DESC
-                    """)
+SELECT
+  kooptian_id,
+  kooptian.*,
+  kooptian.test__username_of_kooptian_whose_vendor_data_to_clone
+    as username_of_clonee,
+  import_request.id as request_id,
+  import_request.created_ts as created,
+  import_request.vendor,
+  import_request.vendor_key,
+  import_request.ever_succeeded,
+  import_request.version,
+  import_request.most_recent_succeeded,
+  import_request.most_recent_terminated,
+  import_request.most_recent_attempt_ts as last_import_attempt_ts,
+  import_request.past_failures::text,
+  vendor_import_state.blob::text as hostfully_blob,
+  vendor_import_state.most_recent_attempt_ts as last_fetch_attempt_ts,
+  GREATEST(import_request.most_recent_update_ts, vendor_import_state.version_ts)
+    as last_update_ts
+FROM import_request
+INNER JOIN kooptian on import_request.kooptian_id = kooptian.id
+LEFT JOIN vendor_import_state ON (
+  import_request.vendor = vendor_import_state.vendor
+  AND import_request.vendor_key = vendor_import_state.vendor_key
+)
+WHERE import_request.vendor = 'hostfully' AND (
+  import_request.most_recent_attempt_ts IS NULL
+)
+ORDER BY import_request.created_ts DESC
+""")
                     .map(this::toImpStateRow)
                     .stream()
                     .collect(toImmutableList()))
@@ -766,10 +768,10 @@ INSERT INTO time_zone (latitude, longitude, time_zone_id) VALUES (:lat, :lng, :z
             h
                 .createQuery(
                     """
-                SELECT *,
-                  test__username_of_kooptian_whose_vendor_data_to_clone as username_of_clonee
-                  FROM kooptian WHERE id = :id
-                                """)
+                    SELECT *,
+                      test__username_of_kooptian_whose_vendor_data_to_clone as username_of_clonee
+                      FROM kooptian WHERE id = :id
+                    """)
                 .bind("id", uuid)
                 .mapTo(Kooptian.class)
                 .stream()
@@ -789,7 +791,7 @@ INSERT INTO time_zone (latitude, longitude, time_zone_id) VALUES (:lat, :lng, :z
 SELECT *,
   test__username_of_kooptian_whose_vendor_data_to_clone as username_of_clonee
   FROM kooptian WHERE username = :username
-                """)
+""")
                 .bind("username", username)
                 .mapTo(Kooptian.class)
                 .stream()
@@ -802,10 +804,10 @@ SELECT *,
             h
                 .createQuery(
                     """
-                SELECT *,
-                  test__username_of_kooptian_whose_vendor_data_to_clone as username_of_clonee
-                  FROM kooptian WHERE stripe_customer_id = :stripeCustomerId
-                                """)
+                    SELECT *,
+                      test__username_of_kooptian_whose_vendor_data_to_clone as username_of_clonee
+                      FROM kooptian WHERE stripe_customer_id = :stripeCustomerId
+                    """)
                 .bind("stripeCustomerId", customer.id())
                 .mapTo(Kooptian.class)
                 .stream()
@@ -833,33 +835,33 @@ SELECT *,
     return h.createQuery(
             """
 
-            SELECT
-              kooptian_id,
-              kooptian.*,
-              kooptian.test__username_of_kooptian_whose_vendor_data_to_clone
-                as username_of_clonee,
-              import_request.id as request_id,
-              import_request.created_ts as created,
-              import_request.vendor,
-              import_request.vendor_key,
-              import_request.ever_succeeded,
-              import_request.version,
-              import_request.most_recent_succeeded,
-              import_request.most_recent_terminated,
-              import_request.most_recent_attempt_ts as last_import_attempt_ts,
-              '{"failures": []}'::jsonb as past_failures,
-              null as hostfully_blob,
-              vendor_import_state.most_recent_attempt_ts as last_fetch_attempt_ts,
-              GREATEST(import_request.most_recent_update_ts, vendor_import_state.version_ts)
-                        as last_update_ts
-            FROM import_request
-            INNER JOIN kooptian on import_request.kooptian_id = kooptian.id
-            LEFT JOIN vendor_import_state ON (
-              import_request.vendor = vendor_import_state.vendor
-              AND import_request.vendor_key = vendor_import_state.vendor_key
-            )
-            WHERE import_request.id = :import_request_id
-            """)
+SELECT
+  kooptian_id,
+  kooptian.*,
+  kooptian.test__username_of_kooptian_whose_vendor_data_to_clone
+    as username_of_clonee,
+  import_request.id as request_id,
+  import_request.created_ts as created,
+  import_request.vendor,
+  import_request.vendor_key,
+  import_request.ever_succeeded,
+  import_request.version,
+  import_request.most_recent_succeeded,
+  import_request.most_recent_terminated,
+  import_request.most_recent_attempt_ts as last_import_attempt_ts,
+  '{"failures": []}'::jsonb as past_failures,
+  null as hostfully_blob,
+  vendor_import_state.most_recent_attempt_ts as last_fetch_attempt_ts,
+  GREATEST(import_request.most_recent_update_ts, vendor_import_state.version_ts)
+            as last_update_ts
+FROM import_request
+INNER JOIN kooptian on import_request.kooptian_id = kooptian.id
+LEFT JOIN vendor_import_state ON (
+  import_request.vendor = vendor_import_state.vendor
+  AND import_request.vendor_key = vendor_import_state.vendor_key
+)
+WHERE import_request.id = :import_request_id
+""")
         .bind("import_request_id", requestId.value())
         .map(this::toImpStateRow)
         .findOne();
@@ -869,33 +871,33 @@ SELECT *,
     return h.createQuery(
             """
 
-            SELECT
-              kooptian_id,
-              kooptian.*,
-              kooptian.test__username_of_kooptian_whose_vendor_data_to_clone
-                as username_of_clonee,
-              import_request.id as request_id,
-              import_request.created_ts as created,
-              import_request.vendor,
-              import_request.vendor_key,
-              import_request.ever_succeeded,
-              import_request.version,
-              import_request.most_recent_succeeded,
-              import_request.most_recent_terminated,
-              import_request.most_recent_attempt_ts as last_import_attempt_ts,
-              import_request.past_failures::text,
-              vendor_import_state.blob::text as hostfully_blob,
-              vendor_import_state.most_recent_attempt_ts as last_fetch_attempt_ts,
-              GREATEST(import_request.most_recent_update_ts, vendor_import_state.version_ts)
-                        as last_update_ts
-            FROM import_request
-            INNER JOIN kooptian on import_request.kooptian_id = kooptian.id
-            LEFT JOIN vendor_import_state ON (
-              import_request.vendor = vendor_import_state.vendor
-              AND import_request.vendor_key = vendor_import_state.vendor_key
-            )
-            WHERE import_request.id = :import_request_id
-            """)
+SELECT
+  kooptian_id,
+  kooptian.*,
+  kooptian.test__username_of_kooptian_whose_vendor_data_to_clone
+    as username_of_clonee,
+  import_request.id as request_id,
+  import_request.created_ts as created,
+  import_request.vendor,
+  import_request.vendor_key,
+  import_request.ever_succeeded,
+  import_request.version,
+  import_request.most_recent_succeeded,
+  import_request.most_recent_terminated,
+  import_request.most_recent_attempt_ts as last_import_attempt_ts,
+  import_request.past_failures::text,
+  vendor_import_state.blob::text as hostfully_blob,
+  vendor_import_state.most_recent_attempt_ts as last_fetch_attempt_ts,
+  GREATEST(import_request.most_recent_update_ts, vendor_import_state.version_ts)
+            as last_update_ts
+FROM import_request
+INNER JOIN kooptian on import_request.kooptian_id = kooptian.id
+LEFT JOIN vendor_import_state ON (
+  import_request.vendor = vendor_import_state.vendor
+  AND import_request.vendor_key = vendor_import_state.vendor_key
+)
+WHERE import_request.id = :import_request_id
+""")
         .bind("import_request_id", requestId.value())
         .map(this::toImpStateRow)
         .findOne();
@@ -940,7 +942,8 @@ id, stripe_event_type, stripe_event_id, stripe_when_created, blob, stripe_custom
             h.useTransaction(
                 t -> {
                   Integer count =
-                      t.createQuery("""
+                      t.createQuery(
+                              """
 SELECT COUNT(*) FROM webhook_stripe WHERE id = :id
 """)
                           .bind("id", event.id())
@@ -1030,18 +1033,18 @@ ON kooptian.id = kooptian_subscription.kooptian_id
             h.registerRowMapper(Event.class, ConstructorMapper.of(Event.class, ""))
                 .createQuery(
                     """
-      SELECT id,
-             topic,
-             detail::text as detail,
-             severity,
-             when_observed,
-             when_persisted,
-             when_reported,
-             service,
-             worth_mentioning_even_if_benign
-      FROM event
-      WHERE id = :event_id
-      """)
+                    SELECT id,
+                           topic,
+                           detail::text as detail,
+                           severity,
+                           when_observed,
+                           when_persisted,
+                           when_reported,
+                           service,
+                           worth_mentioning_even_if_benign
+                    FROM event
+                    WHERE id = :event_id
+                    """)
                 .bind("event_id", eventId)
                 .mapTo(Event.class)
                 .one());
@@ -1072,7 +1075,8 @@ id, topic, detail, severity, when_observed, when_reported, service, worth_mentio
   public KtdbEntities.KubscriptionTierDef getKubscriptionTier(KubscriptionTier tier) {
     return jdbi.withHandle(
         h ->
-            h.createQuery("""
+            h.createQuery(
+                    """
 SELECT * FROM kubscription_tier
 WHERE id = :id
 """)
@@ -1192,12 +1196,14 @@ VALUES (:id, :vendor, :vendor_key, :kooptian_id)
     public void clearAttempts(Kooptian kooptian) {
       jdbi.useHandle(
           h -> {
-            h.createUpdate("""
+            h.createUpdate(
+                    """
 DELETE FROM import_refresh_history WHERE kooptian_id = :id
 """)
                 .bind("id", kooptian.id())
                 .execute();
-            h.createUpdate("""
+            h.createUpdate(
+                    """
 DELETE FROM import_refresh_request WHERE kooptian_id = :id
 """)
                 .bind("id", kooptian.id())
@@ -1390,10 +1396,10 @@ INSERT INTO event (
                                       kooptian, key);
                                   h.createUpdate(
                                           """
-                                          INSERT INTO import_refresh_history (kooptian_id, vendor, vendor_key, when_acknowledged_cumulative)
-                                          VALUES (:kooptian_id, 'hostfully', :vendor_key, :acks)
-                                          ON CONFLICT (vendor, vendor_key, kooptian_id) DO UPDATE SET when_acknowledged_cumulative = :acks
-                                          """)
+INSERT INTO import_refresh_history (kooptian_id, vendor, vendor_key, when_acknowledged_cumulative)
+VALUES (:kooptian_id, 'hostfully', :vendor_key, :acks)
+ON CONFLICT (vendor, vendor_key, kooptian_id) DO UPDATE SET when_acknowledged_cumulative = :acks
+""")
                                       .bind("kooptian_id", update.from().request().kooptian().id())
                                       .bind("vendor_key", vendorKey)
                                       .bindArray(
@@ -1528,6 +1534,27 @@ WHERE id = :request_id
     public Optional<ImpState> getImpStateHostfully(HostfullyCredentials credentials) {
       return withLock(
           () -> getImpRequestHostfully(credentials).flatMap(Ktdb.this::getFullImpState));
+    }
+
+    public Optional<HostfullyImpBlob> getHostfullyBlobLatest() {
+      return withLock(
+          () ->
+              jdbi.withHandle(
+                      h ->
+                          h
+                              .createQuery(
+                                  """
+SELECT vs.vendor_key FROM import_request ir
+INNER JOIN vendor_import_state vs ON ir.vendor_key = vs.vendor_key
+WHERE kooptian_id = :kooptian_id AND ir.ever_succeeded AND ir.vendor = 'hostfully'
+ORDER BY ir.most_recent_succeeded DESC limit 1;
+""")
+                              .bind("kooptian_id", kooptian.id())
+                              .mapTo(String.class)
+                              .stream()
+                              .findFirst())
+                  .flatMap(k -> this.getImpRequestHostfully(hostfullyCredentials.create(k)))
+                  .flatMap(this::getHostfullyBlob));
     }
 
     public Optional<ImpStateLite> getImpStateHostfullyLite(HostfullyCredentials credentials) {
@@ -1676,10 +1703,10 @@ DO UPDATE SET
                               PreparedBatch propertyUpdateBatch =
                                   t.prepareBatch(
                                       """
-            INSERT INTO hostfully_realty (hostfully_id, blob)
-            VALUES (:hostfully_id, :blob::jsonb)
-            ON CONFLICT (hostfully_id) DO UPDATE SET blob = :blob::jsonb
-            """);
+                                      INSERT INTO hostfully_realty (hostfully_id, blob)
+                                      VALUES (:hostfully_id, :blob::jsonb)
+                                      ON CONFLICT (hostfully_id) DO UPDATE SET blob = :blob::jsonb
+                                      """);
                               realtyByProperty.keySet().stream()
                                   .filter(
                                       property -> {
@@ -1776,14 +1803,14 @@ hostfully_id
                                 PreparedBatch realtyUpdateBatch =
                                     t.prepareBatch(
                                         """
-                  UPDATE realty
-                  SET client_id = :client_id,
-                  name = :name,
-                  time_zone_id = :time_zone_id,
-                  cleaning_fee_cents = :cleaning_fee_cents,
-                  disabled_by_vendor = :disabled_by_vendor
-                  WHERE id = :realty_id
-                  """);
+                                        UPDATE realty
+                                        SET client_id = :client_id,
+                                        name = :name,
+                                        time_zone_id = :time_zone_id,
+                                        cleaning_fee_cents = :cleaning_fee_cents,
+                                        disabled_by_vendor = :disabled_by_vendor
+                                        WHERE id = :realty_id
+                                        """);
                                 realtiesChanged.forEach(
                                     e -> {
                                       HostfullyProperty property = e.getKey();
@@ -1817,8 +1844,8 @@ hostfully_id
                                 PreparedBatch bookingUpdateBatch =
                                     t.prepareBatch(
                                         """
-                    UPDATE booking SET realty_id = realty_id WHERE realty_id = :realty_id;
-                    """);
+UPDATE booking SET realty_id = realty_id WHERE realty_id = :realty_id;
+""");
                                 realtiesChanged.forEach(
                                     e ->
                                         bookingUpdateBatch
@@ -1846,7 +1873,7 @@ SELECT
   disabled_by_vendor
 FROM realty INNER JOIN hostfully_realty hr on realty.hostfully_id = hr.hostfully_id
 WHERE realty.kooptian_id = :kooptian_id
-              """)
+""")
               .bind("kooptian_id", kooptian.id());
       return getRealtiesHostfully(ht, query);
     }
@@ -1923,11 +1950,11 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
       ImmutableMap<UUID, Optional<JsonElement>> namedFeesByBookingId =
           h.createQuery(
                   """
-          SELECT b.id, rj.blob::text as named_fees, o.blob::text as order_blob FROM booking b
-          INNER JOIN hostfully_booking_order o ON b.hostfully_order_id = o.hostfully_id
-          INNER JOIN raw_json rj ON b.named_fees_blob_id = rj.id
-          WHERE hostfully_order_id IS NOT NULL;
-          """)
+SELECT b.id, rj.blob::text as named_fees, o.blob::text as order_blob FROM booking b
+INNER JOIN hostfully_booking_order o ON b.hostfully_order_id = o.hostfully_id
+INNER JOIN raw_json rj ON b.named_fees_blob_id = rj.id
+WHERE hostfully_order_id IS NOT NULL;
+""")
               .map(
                   r ->
                       new BookingIdAndNamedFees(
@@ -2398,7 +2425,7 @@ SELECT
   disabled_by_vendor
 FROM realty INNER JOIN hostfully_realty hr on realty.hostfully_id = hr.hostfully_id
 WHERE realty.kooptian_id = :kooptian_id AND hr.hostfully_id = :property_id
-              """)
+""")
               .bind("kooptian_id", kooptian.id())
               .bind("property_id", propertyId.value());
       return getRealtiesHostfully(ht, query).stream().findFirst();
@@ -2435,12 +2462,12 @@ WHERE realty.kooptian_id = :kooptian_id AND hr.hostfully_id = :property_id
                             int modified =
                                 h.createUpdate(
                                         """
-                                    INSERT INTO import_refresh_request (
-                                      id, vendor, vendor_key, kooptian_id, requested_by_ignite
-                                    )
-                                    VALUES (:id, :vendor, :vendor_key, :kooptian_id, :requested_by_ignite)
-                                    ON CONFLICT (vendor, vendor_key) DO NOTHING
-                                    """)
+INSERT INTO import_refresh_request (
+  id, vendor, vendor_key, kooptian_id, requested_by_ignite
+)
+VALUES (:id, :vendor, :vendor_key, :kooptian_id, :requested_by_ignite)
+ON CONFLICT (vendor, vendor_key) DO NOTHING
+""")
                                     .bind("id", req.requestId().id())
                                     .bind("vendor", req.vendor().toString().toLowerCase())
                                     .bind(
@@ -2467,7 +2494,8 @@ WHERE realty.kooptian_id = :kooptian_id AND hr.hostfully_id = :property_id
           () ->
               jdbi.useHandle(
                   h ->
-                      h.createUpdate("""
+                      h.createUpdate(
+                              """
 DELETE FROM import_refresh_request WHERE id = :id
 """)
                           .bind("id", request.requestId().value())
@@ -2567,7 +2595,7 @@ INNER JOIN kooptian k on c.kooptian_id = k.id
 -- the database should ensure that there is only one req_rep_history row with is_invoice_email=true.
 LEFT JOIN req_rep_history rrh on (rrh.is_invoice_email = true and rrh.kooptian_id = k.id)
 WHERE e.id = :id
-          """)
+""")
           .bind("id", id.value())
           .map(Ktdb.this::rowToInvoiceEmail)
           .findFirst();
@@ -2602,9 +2630,9 @@ UPDATE kooptian SET stripe_customer_id = :stripe_customer_id WHERE id = :kooptia
               StripeCustomer.class, ConstructorMapper.of(StripeCustomer.class, "stripe_customer_"))
           .createQuery(
               """
-                              SELECT stripe_customer_id FROM kooptian
-                                WHERE id = :kooptian_id AND stripe_customer_id IS NOT NULL
-                              """)
+              SELECT stripe_customer_id FROM kooptian
+                WHERE id = :kooptian_id AND stripe_customer_id IS NOT NULL
+              """)
           .bind("kooptian_id", kooptian.id())
           .mapTo(StripeCustomer.class)
           .findOne();
@@ -2812,7 +2840,7 @@ SELECT id FROM realty_revision WHERE
                             // Then find anything even momentarily active during the period.
                             ImmutableSet<UUID> activeDuringPeriod =
                                 h.createQuery(
-                                        """
+                                            """
 SELECT id FROM realty_revision
   WHERE revision_ts >= :from
   %s
