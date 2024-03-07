@@ -66,11 +66,15 @@ public final class HostfullyProperty implements HasId<HostfullyPropertyId> {
       property = property.withLeads(leads.leads());
     } else if (leadsResult instanceof Unsuccessful) {
       property = property.withLeadsError();
+    } else {
+      // leads are unfetched
     }
     if (ordersResult instanceof HostfullyOrders orders) {
       property = property.withOrders(orders.orders());
     } else if (ordersResult instanceof Unsuccessful) {
       property = property.withOrdersError();
+    } else {
+      // orders are unfetched
     }
     return property;
   }
