@@ -268,7 +268,7 @@ public class HostfullyBlobAnonymizer {
     String address = STR."\{streetNumber} \{streetName}";
     String name = STR."\{descriptor} \{homeType} at \{address} St";
     anonymized.addProperty("name", name);
-    anonymized.addProperty("address1", address + "Street");
+    anonymized.addProperty("address1", STR."\{address} Street");
     anonymized.addProperty("address2", "");
     return Json.toImmutable(anonymized);
   }
