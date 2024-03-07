@@ -299,17 +299,17 @@
         <dependency>
             <artifactId>guava</artifactId>
             <groupId>com.google.guava</groupId>
-            <version>31.1-jre</version>
+            <version>33.0.0-jre</version>
         </dependency>
         <dependency>
             <artifactId>guice</artifactId>
             <groupId>com.google.inject</groupId>
-            <version>5.1.0</version>
+            <version>6.0.0</version>
         </dependency>
         <dependency>
             <groupId>com.google.inject.extensions</groupId>
             <artifactId>guice-assistedinject</artifactId>
-            <version>5.1.0</version>
+            <version>6.0.0</version>
         </dependency>
         <dependency>
             <artifactId>jaxb-api</artifactId>
