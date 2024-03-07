@@ -102,7 +102,7 @@ final class HostfullyClient {
       return new HostfullyAgency(agencies.get(0).getAsJsonObject());
     }
 
-    public ImmutableList<HostfullyProperty> getProperties(HostfullyAgency agency)
+    public ImmutableList<HostfullyPropertyId> getProperties(HostfullyAgency agency)
         throws InterruptedException {
       var propertyUids =
           http.get(
@@ -113,7 +113,7 @@ final class HostfullyClient {
               .get("propertiesUids")
               .getAsJsonArray();
       return ImmutableList.copyOf(propertyUids).stream()
-          .map(uid -> HostfullyProperty.create(new HostfullyPropertyId(uid.getAsString())))
+          .map(uid -> new HostfullyPropertyId(uid.getAsString()))
           .collect(toImmutableList());
     }
 

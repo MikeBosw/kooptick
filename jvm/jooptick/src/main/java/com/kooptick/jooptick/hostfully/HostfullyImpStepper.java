@@ -319,10 +319,10 @@ public final class HostfullyImpStepper implements ImpStepper {
         hostfully
             .withCredentials(init)
             .getProperties(
-                init.impState()
-                    .blobFromHostfully()
-                    .flatMap(HostfullyImpBlob::agency)
-                    .orElseThrow());
+                init.impState().blobFromHostfully().flatMap(HostfullyImpBlob::agency).orElseThrow())
+            .stream()
+            .map(HostfullyProperty::create)
+            .collect(toImmutableList());
     if (properties.isEmpty()) {
       String error;
       try {
