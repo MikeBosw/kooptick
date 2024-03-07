@@ -500,8 +500,8 @@ export const prepareActivityUpload = (
   const activitiesIncomplete = new Map<number, PartialActivity>()
   {
     const rows = headers.rows
-    const realtyByName = new Map(realties.map((r) => [cleanRealtyLabel(r.name), r]))
-    const realtyByAddr = new Map(realties.map((r) => [cleanRealtyLabel(r.address.concise), r]))
+    const realtyByName = toRealtiesByName(realties)
+    const realtyByAddr = toRealtiesByAddr(realties)
     const realtyByNameWord: Map<string, RealtyLite[]> = getWordMap(realtyByName)
     const realtyByAddrWord: Map<string, RealtyLite[]> = getWordMap(realtyByAddr)
     const amountHeader = headers.amountHeader
@@ -588,4 +588,49 @@ export const prepareActivityUpload = (
     activitiesIncomplete,
     excluded: new Set(),
   }
+}
+
+function toRealtiesByName(realties: readonly RealtyLite[]) {
+  const result = new Map(
+    realties.filter((r) => !r.archived).map((r) => [cleanRealtyLabel(r.name), r])
+  )
+  realties
+    .filter((r) => r.archived)
+    .forEach((r) => {
+      const name = cleanRealtyLabel(r.name)
+      if (result.has(name)) {
+        return
+      }
+      result.set(name, r)
+    })
+  return result
+}
+
+function toRealtiesByAddr(realties: readonly RealtyLite[]) {
+  const result = new Map(
+    realties.filter((r) => !r.archived).map((r) => [cleanRealtyLabel(r.address.concise), r])
+  )
+  realties
+    .filter((r) => r.archived)
+    .forEach((r) => {
+      const addr = cleanRealtyLabel(r.address.concise)
+      if (result.has(addr)) {
+        return
+      }
+      result.set(addr, r)
+    })
+  return result
+}
+
+export function toRealtyById(realties: readonly RealtyLite[]) {
+  const map = new Map(realties.filter((r) => !r.archived).map((r) => [r.id, r]))
+  realties
+    .filter((r) => r.archived)
+    .forEach((r) => {
+      if (map.has(r.id)) {
+        return
+      }
+      map.set(r.id, r)
+    })
+  return map
 }

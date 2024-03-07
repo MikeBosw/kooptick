@@ -1,6 +1,10 @@
 import React, { useCallback, useMemo, useRef, useState } from "react"
 import { RealtyLite } from "../../entity/realty"
-import { ActivitiesFromCsv, ActivityFromCsv } from "../../lib/activity/bulk-activity-upload"
+import {
+  ActivitiesFromCsv,
+  ActivityFromCsv,
+  toRealtyById,
+} from "../../lib/activity/bulk-activity-upload"
 import Confirm from "../confirm/confirm"
 import Gv from "../grid/gv"
 import { ActivityCsvRowsForm } from "./activity-csv-rows-form"
@@ -23,19 +27,6 @@ function getProblem(
     return "Nothing to add."
   }
   return undefined
-}
-
-function toRealtyById(realties: readonly RealtyLite[]) {
-  const map = new Map(realties.filter((r) => !r.archived).map((r) => [r.id, r]))
-  realties
-    .filter((r) => r.archived)
-    .forEach((r) => {
-      if (map.has(r.id)) {
-        return
-      }
-      map.set(r.id, r)
-    })
-  return map
 }
 
 export const ReviewCsvPlan: React.FC<{
