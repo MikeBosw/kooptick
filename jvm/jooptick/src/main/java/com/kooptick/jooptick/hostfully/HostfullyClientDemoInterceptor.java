@@ -36,14 +36,18 @@ final class HostfullyClientDemoInterceptor implements HostfullyClient {
     }
 
     @Override
-    public ImmutableList<HostfullyPropertyId> getProperties(HostfullyAgency agency) {
+    public ImmutableList<HostfullyPropertyId> getProperties(HostfullyAgency agency)
+        throws InterruptedException {
+      Thread.sleep(1000);
       return demo.getBlob().properties().orElseThrow().stream()
           .map(HostfullyProperty::id)
           .collect(toImmutableList());
     }
 
     @Override
-    public ImmutableList<HostfullyLead> getLeads(HostfullyProperty property) {
+    public ImmutableList<HostfullyLead> getLeads(HostfullyProperty property)
+        throws InterruptedException {
+      Thread.sleep(1000);
       return demo.getBlob().properties().orElseThrow().stream()
           .filter(p -> p.id().equals(property.id()))
           .findFirst()
@@ -53,7 +57,9 @@ final class HostfullyClientDemoInterceptor implements HostfullyClient {
     }
 
     @Override
-    public ImmutableList<HostfullyOrder> getOrders(HostfullyProperty property) {
+    public ImmutableList<HostfullyOrder> getOrders(HostfullyProperty property)
+        throws InterruptedException {
+      Thread.sleep(1000);
       return demo.getBlob().properties().orElseThrow().stream()
           .filter(p -> p.id().equals(property.id()))
           .findFirst()
@@ -63,7 +69,9 @@ final class HostfullyClientDemoInterceptor implements HostfullyClient {
     }
 
     @Override
-    public Optional<HostfullyOwner> getOwner(HostfullyProperty property) {
+    public Optional<HostfullyOwner> getOwner(HostfullyProperty property)
+        throws InterruptedException {
+      Thread.sleep(1000);
       return demo.getBlob().properties().orElseThrow().stream()
           .filter(p -> p.id().equals(property.id()))
           .findFirst()
@@ -74,7 +82,9 @@ final class HostfullyClientDemoInterceptor implements HostfullyClient {
     }
 
     @Override
-    public HostfullyProperty getPropertyWithBlob(HostfullyProperty property) {
+    public HostfullyProperty getPropertyWithBlob(HostfullyProperty property)
+        throws InterruptedException {
+      Thread.sleep(100);
       return demo.getBlob().properties().orElseThrow().stream()
           .filter(p -> p.id().equals(property.id()))
           .findFirst()

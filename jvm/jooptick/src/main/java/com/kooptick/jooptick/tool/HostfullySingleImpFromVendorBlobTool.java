@@ -16,7 +16,7 @@ import com.kooptick.jooptick.imp.JooptickImpExecutor;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.kooptick.jooptick.modules.Modules;
 import com.loopathena.scaffold.common.App;
-import com.loopathena.scaffold.common.Env;
+import com.loopathena.scaffold.common.AppEnvFlagz;
 import com.loopathena.scaffold.common.array.Arrays2;
 import com.loopathena.scaffold.common.init.Init;
 import com.loopathena.scaffold.common.time.WallClock;
@@ -34,6 +34,9 @@ import org.flagz.Flagz;
 public final class HostfullySingleImpFromVendorBlobTool {
   @FlagInfo(name = "blob_path", help = "where to find the file containing the Hostfully JSON blob")
   private static final Flag<String> BLOB_PATH = Flagz.valueOf("");
+
+  @FlagInfo(name = "kooptian", help = "the kooptian to use for the import")
+  private static final Flag<String> KOOPTIAN = Flagz.valueOf("info@booknola.com");
 
   private final Ktdb ktdb;
   private final WallClock clock;
@@ -59,7 +62,7 @@ public final class HostfullySingleImpFromVendorBlobTool {
             "--hostfully_recording_dir=/tmp/garbage",
             "--imp_tasklet_runner_count=1",
             "--fall_back_to_real_http"));
-    Injector injector = Modules.injector(Env.TEST, App.CLI_TOOL);
+    Injector injector = Modules.injector(AppEnvFlagz.env(), App.CLI_TOOL);
     var instance = injector.getInstance(HostfullySingleImpFromVendorBlobTool.class);
     instance.run();
   }
@@ -77,7 +80,7 @@ public final class HostfullySingleImpFromVendorBlobTool {
   private void run() throws IOException {
     String json = Files.readString(Path.of(BLOB_PATH.get()));
     HostfullyImpBlob blob = gson.fromJson(json, HostfullyImpBlob.class);
-    Kooptian kooptian = ktdb.findKooptian("info@booknola.com").orElseThrow();
+    Kooptian kooptian = ktdb.findKooptian(KOOPTIAN.get()).orElseThrow();
     HostfullyCredentials credentials = ktdb.admin().getHostfullyCredentials(kooptian);
     ImpAttempt.Request request = createRequest(kooptian, credentials);
     insertImportRequest(request);
