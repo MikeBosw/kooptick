@@ -25,6 +25,19 @@ function getProblem(
   return undefined
 }
 
+function toRealtyById(realties: readonly RealtyLite[]) {
+  const map = new Map(realties.filter((r) => !r.archived).map((r) => [r.id, r]))
+  realties
+    .filter((r) => r.archived)
+    .forEach((r) => {
+      if (map.has(r.id)) {
+        return
+      }
+      map.set(r.id, r)
+    })
+  return map
+}
+
 export const ReviewCsvPlan: React.FC<{
   invoices: readonly InvoiceStubActivities[] | undefined
   realties: readonly RealtyLite[] | undefined
@@ -71,7 +84,7 @@ export const ReviewCsvPlan: React.FC<{
     setDraft(undefined)
     onConfirm(false)
   }, [onConfirm])
-  const realtyById = useMemo(() => realties && new Map(realties.map((r) => [r.id, r])), [realties])
+  const realtyById = useMemo(() => realties && toRealtyById(realties), [realties])
   const hidden = !invoices || !realties || !activities || !draft
   if (hidden) {
     // not sure whether it's more performant to do this, or to just rely on open={!hidden}
