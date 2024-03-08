@@ -4,15 +4,12 @@ import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
-import com.kooptick.jooptick.demo.HostfullyBlobAnonymizer;
-import com.kooptick.jooptick.demo.HostfullyBlobPruner;
-import com.kooptick.jooptick.ktdb.Ktdb;
+import com.kooptick.jooptick.hostfully.HostfullyDemoBlobProvider;
 import com.kooptick.jooptick.modules.Modules;
 import com.loopathena.scaffold.common.App;
 import com.loopathena.scaffold.common.AppEnvFlagz;
 import com.loopathena.scaffold.common.flags.Flags;
 import com.loopathena.scaffold.common.logging.Logging;
-import com.loopathena.scaffold.common.time.WallClock;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
@@ -28,33 +25,19 @@ public class AnonymizerTool {
 
   private static final FluentLogger logger = forEnclosingClass();
 
-  private final HostfullyBlobAnonymizer anonymizer;
-  private final HostfullyBlobPruner pruner;
-  private final Ktdb ktdb;
   private final Gson gson;
-  private final WallClock clock;
+  private final HostfullyDemoBlobProvider provider;
 
   @Inject
-  AnonymizerTool(
-      HostfullyBlobAnonymizer anonymizer,
-      HostfullyBlobPruner pruner,
-      Ktdb ktdb,
-      Gson gson,
-      WallClock clock) {
-    this.anonymizer = anonymizer;
-    this.pruner = pruner;
-    this.ktdb = ktdb;
+  AnonymizerTool(Gson gson, HostfullyDemoBlobProvider provider) {
     this.gson = gson;
-    this.clock = clock;
+    this.provider = provider;
   }
 
   private void run() throws IOException {
-    final var kooptian = ktdb.findKooptian("info@booknola.com").orElseThrow();
-    final var blob = ktdb.of(kooptian).getHostfullyBlobLatest().orElseThrow();
-    final var pruned = pruner.prune(blob, HostfullyBlobPruner.Constraints.modest(clock));
-    final var anonymized = anonymizer.anonymize(pruned);
+    final var blob = provider.getBlob();
     logger.atInfo().log("writing anonymized blob to --out file %s", out.get());
-    Files.write(Paths.get(out.get()), gson.toJson(anonymized).getBytes());
+    Files.write(Paths.get(out.get()), gson.toJson(blob).getBytes());
   }
 
   public static void main(String[] args) throws IOException {

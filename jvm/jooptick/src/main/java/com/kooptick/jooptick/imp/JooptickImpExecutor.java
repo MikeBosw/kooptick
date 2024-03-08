@@ -81,7 +81,7 @@ public final class JooptickImpExecutor {
   }
 
   @VisibleForTesting
-  JooptickImpExecutor(
+  public JooptickImpExecutor(
       Ktdb db,
       WallClock clock,
       AlertSender alerter,
@@ -397,12 +397,12 @@ public final class JooptickImpExecutor {
                   .affecting(request.kooptian())
                   .about(createFailureNotificationKey(request))
                   .saying(
-                      """
-  %s is aborting task %s due to max failures limit or ReadableException: "%s"
+                          """
+%s is aborting task %s due to max failures limit or ReadableException: "%s"
 
-  Stack trace:
+Stack trace:
 
-  %s"""
+%s"""
                           .formatted(
                               Thread.currentThread().getName(),
                               tasklet.id(),

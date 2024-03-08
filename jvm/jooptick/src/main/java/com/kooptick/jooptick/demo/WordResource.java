@@ -31,7 +31,7 @@ final class WordResource {
           String text = new String(blob);
           String[] lines = text.split("\n");
           return ImmutableList.copyOf(
-              Arrays.stream(lines).map(String::toLowerCase).map(String::strip).iterator());
+              Arrays.stream(lines).map(String::strip).filter(s -> !s.isBlank()).iterator());
         });
   }
 

@@ -7,7 +7,6 @@ import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
 import com.google.inject.Injector;
 import com.kooptick.jooptick.entity.Kooptian;
-import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentials;
 import com.kooptick.jooptick.entity.hostfully.HostfullyCredentialsManager;
 import com.kooptick.jooptick.entity.imp.ImpAttempt;
@@ -22,8 +21,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Optional;
-import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import org.jdbi.v3.core.Jdbi;
@@ -72,43 +69,29 @@ final class HostfullySingleImpTool {
       logger.atInfo().atMostEvery(1, TimeUnit.DAYS).log("waiting for request to be inserted");
       Thread.sleep(250);
     }
-    Kooptian kooptian = ktdb.findKooptian("mb@kooptick.com").orElseThrow();
-    ImpAttempt.RequestId requestId = new ImpAttempt.RequestId(UUID.randomUUID());
-    ImpAttempt.Request attempt =
-        new ImpAttempt.Request(
-            requestId,
-            kooptian,
-            Vendor.HOSTFULLY,
-            Optional.of(credentials),
-            ImpAttempt.Origin.IGNITE);
+    Kooptian kooptian = ktdb.findKooptian(ToolFlagz.KOOPTIAN.get()).orElseThrow();
     try {
       ktdb.getUnderwayImps()
           .forEach(
               i ->
                   ktdb.of(i.request().kooptian())
                       .updateImp(i.state().withTerminalFailure("timed out", Instant.now())));
-      ktdb.getImpAttempts().stream()
-          .filter(a -> a.request().kooptian().equals(kooptian))
-          .forEach(a -> ktdb.of(kooptian).deleteAttemptIfPresent(a));
-      ktdb.admin().clearAttempts(kooptian);
-      if (!ktdb.of(kooptian).insertAttemptRequestUnlessPresent(attempt)) {
-        throw new RuntimeException("failed to insert imp request");
-      }
-      ImpAttempt attemptInit = ktdb.of(kooptian).getImpAttempt(attempt).orElseThrow();
+      ImpAttempt attempt =
+          ktdb.getImpAttempts().stream()
+              .filter(a -> a.request().kooptian().equals(kooptian))
+              .findFirst()
+              .orElseThrow();
       Instant deadline = Instant.now().plus(Duration.ofMinutes(15));
       ktdb.of(kooptian)
           .updateAttemptState(
-              new ImpAttempt.Update(
-                  attemptInit, attemptInit.state().withNewAck(Instant.now(), deadline)));
+              new ImpAttempt.Update(attempt, attempt.state().withNewAck(Instant.now(), deadline)));
       ImpAttempt.Result result =
-          new HostfullySingleImpTool().runMultiThreaded(attempt.requestId(), deadline);
+          new HostfullySingleImpTool().runMultiThreaded(attempt.request().requestId(), deadline);
       Path out = Path.of("./single-import-%s.json.secret".formatted(System.currentTimeMillis()));
       System.out.println("printing single import to " + out.toAbsolutePath());
       Files.writeString(out, injector.getInstance(Gson.class).toJson(result));
     } catch (Exception e) {
       logger.atSevere().withCause(e).log("uh oh");
-    } finally {
-      ktdb.of(kooptian).deleteAttemptIfPresent(attempt);
     }
   }
 }

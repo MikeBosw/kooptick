@@ -109,11 +109,11 @@ class InvoiceEmailSenderTest {
                 .formatted(
                     email.bcc().stream().map(InternetAddress::toString).collect(joining(","))),
         "Subject: %s\n".formatted(email.subject()),
-        """
+            """
 MIME-Version: 1.0
 Content-Type: multipart/mixed;\s
 
-Content-Type: text/html; charset=us-ascii
+Content-Type: text/html; charset=UTF-8
 Content-Transfer-Encoding: 7bit
 
 %s
@@ -123,7 +123,7 @@ Content-Transfer-Encoding: 7bit
             .attachment()
             .map(
                 attachment ->
-                    """
+                        """
 Content-Type: %s; name=%s
 Content-Transfer-Encoding: 7bit
 Content-Disposition: attachment; filename=%s
@@ -134,7 +134,8 @@ Content-Disposition: attachment; filename=%s
   }
 
   private String getExpectedMessage(InvoiceEmail email) {
-    return """
+    return
+        """
         From: "info@booknola.com" <service@kooptick.com>
         Reply-To: info@booknola.com
         To: recipient@nowhere.com
@@ -143,7 +144,7 @@ Content-Disposition: attachment; filename=%s
         MIME-Version: 1.0
         Content-Type: multipart/mixed;\s
 
-        Content-Type: text/html; charset=us-ascii
+        Content-Type: text/html; charset=UTF-8
         Content-Transfer-Encoding: 7bit
 
         %s

@@ -59,7 +59,7 @@ public final class Modules {
         try {
           injector = Guice.createInjector(modules(env, app, business, custom));
         } catch (Exception e) {
-          logger.atSevere().log("Guice bindings are invalid");
+          logger.atSevere().log("Guice bindings are invalid: %s", e.getMessage());
           throw e;
         }
       }

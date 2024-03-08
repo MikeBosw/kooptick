@@ -4,6 +4,7 @@ import com.google.common.collect.ImmutableList;
 import com.google.inject.Injector;
 import com.google.inject.Module;
 import com.kooptick.jooptick.alert.AlertModule;
+import com.kooptick.jooptick.demo.HostfullyDemoModule;
 import com.kooptick.jooptick.endpoint.NoHttpModule;
 import com.kooptick.jooptick.fooptick.endpoint.FooptickChattyEndpointModule;
 import com.kooptick.jooptick.fooptick.endpoint.FooptickHookedEndpointModule;
@@ -50,7 +51,8 @@ public final class Modules {
         endpointModule,
         USE_SIMULATED_HOSTFULLY.get()
             ? new HostfullyClientSimulatedModule()
-            : new HostfullyClientModule());
+            : new HostfullyClientModule(),
+        new HostfullyDemoModule());
   }
 
   public static Injector injector(Env env, App app) {

@@ -84,7 +84,7 @@ public class HostfullyBlobPruner {
     public static Constraints modest(WallClock clock) {
       return ConstraintsBuilder.builder()
           .maxBookingsPerRealty(10)
-          .maxRealties(7)
+          .maxRealties(10)
           .maxCheckIn(clock.rightNow().plus(Duration.ofDays(45)))
           .minCheckIn(clock.rightNow().minus(Duration.ofDays(31)))
           .build();

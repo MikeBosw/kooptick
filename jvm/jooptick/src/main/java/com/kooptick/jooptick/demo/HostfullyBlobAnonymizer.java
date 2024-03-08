@@ -11,7 +11,6 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.kooptick.jooptick.entity.TimeZoneResult;
 import com.kooptick.jooptick.entity.hostfully.*;
-import com.loopathena.scaffold.common.json.ImmutableJsonElement;
 import com.loopathena.scaffold.common.json.ImmutableJsonObject;
 import com.loopathena.scaffold.common.json.Json;
 import com.loopathena.scaffold.common.text.Text;
@@ -56,19 +55,13 @@ public class HostfullyBlobAnonymizer {
   private static <T> T fakeUnique(BiMap<T, T> map, T realValue, T fakeValue) {
     T prevAssignedTo = map.inverse().get(fakeValue);
     if (prevAssignedTo != null && !prevAssignedTo.equals(realValue)) {
-      throw new IllegalStateException(STR."fakeValue \{fakeValue} has already been faked");
+      throw new IllegalStateException(
+          STR."fakeValue \{
+              fakeValue} has already been faked for real value \{
+              prevAssignedTo}, cannot assign to \{
+              realValue}");
     }
     return fakeNonUnique(map, realValue, fakeValue);
-  }
-
-  private static String stringOr(ImmutableJsonElement value, String fallback) {
-    if (value.isJsonNull()) {
-      return fallback;
-    }
-    if (!value.isPrimitive()) {
-      return fallback;
-    }
-    return value.getAsString();
   }
 
   private static String stringOr(JsonElement value, String fallback) {
@@ -101,7 +94,7 @@ public class HostfullyBlobAnonymizer {
     final var uid = anonymizer.fakeId(UUID.fromString(agency.id().value()));
     final var streetAddress = "1234 Fake St";
     final var realEmail = agency.blob().get("agencyEmailAddress").getAsString();
-    final var emailAddress = fakeEmail(realEmail, "demo@kooptick.com");
+    final var emailAddress = fakeUnique(fakeEmailByRealEmail, realEmail, "demo@kooptick.com");
     final var blob =
         STR."""
   {
@@ -193,23 +186,21 @@ public class HostfullyBlobAnonymizer {
   }
 
   private HostfullyOwner anonymize(HostfullyOwner owner) {
+    String realEmail = owner.blob().get("email").getAsString();
+    String firstName = firstNames.draw(realEmail);
+    String lastName = lastNames.draw(realEmail);
     final var blob =
         STR."""
 {
   "ccs": [],
   "commissionRate": "\{
-            owner.blob().get("commissionRate")}",
+            owner.blob().get("commissionRate").getAsString()}",
   "email": "\{
-            fakeEmail(owner.blob().get("email").getAsString())}",
+            fakeEmail(realEmail, firstName, lastName)}",
   "firstName": "\{
-            Text.toSentenceCase(
-                firstNames.draw(
-                    stringOr(owner.blob().get("firstName"), "Jane")))}",
+            Text.toSentenceCase(firstName)}",
   "lastName": "\{
-            Text.toSentenceCase(
-                lastNames.draw(
-                    stringOr(
-                        owner.blob().get("lastName"), "Doe")))}",
+            Text.toSentenceCase(lastName)}",
   "phoneNumber": "",
   "uid": "\{
             anonymizer.fakeId(owner.id().value())}"
@@ -218,29 +209,16 @@ public class HostfullyBlobAnonymizer {
     return new HostfullyOwner(Json.parseImmutable(blob).getAsImmutableJsonObject());
   }
 
-  private String fakeEmail(String realEmail) {
+  private String fakeEmail(String realEmail, String firstName, String lastName) {
     String fakeEmail;
     {
       final var builder = new StringBuilder("demo+");
-      builder.append(firstNames.draw(realEmail)).append(".").append(lastNames.draw(realEmail));
+      builder.append(firstName.toLowerCase()).append(".").append(lastName.toLowerCase());
       if (builder.length() > 32) {
         builder.setLength(32);
       }
       fakeEmail = builder.append("@kooptick.com").toString();
     }
-    String prevRealEmail = fakeEmailByRealEmail.inverse().get(fakeEmail);
-    if (prevRealEmail != null && !prevRealEmail.equals(realEmail)) {
-      // if this happens, we need to reduce the probability of collision
-      throw new IllegalStateException(
-          STR."fake email \{
-              fakeEmail} has already been associated with real email \{
-              prevRealEmail}, cannot re-associate with \{
-              realEmail}");
-    }
-    return fakeEmail(realEmail, fakeEmail);
-  }
-
-  private String fakeEmail(String realEmail, String fakeEmail) {
     return fakeUnique(fakeEmailByRealEmail, realEmail, fakeEmail);
   }
 
@@ -259,7 +237,7 @@ public class HostfullyBlobAnonymizer {
                     "state",
                     "type"))
             .getAsJsonObject();
-    anonymizer.anonymizeIds(anonymized, "uid", "airBnBID", "externalID", "homeAwayID");
+    anonymizer.anonymizeIds(anonymized, "airBnBID", "externalID", "homeAwayID");
     anonymizer.anonymizeNumbers(anonymized, "latitude", "longitude");
     String streetName = Text.toSentenceCase(words.draw(blob.get("name").getAsString()));
     int streetNumber = Math.abs(streetName.hashCode() % 983);

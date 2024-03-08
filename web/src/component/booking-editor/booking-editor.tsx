@@ -112,7 +112,7 @@ const BookingEditor: React.FunctionComponent<{
       <span />
       <Gh>
         <Typography style={{ fontWeight: "normal" }}>
-          Changes made to this booking do not affect the others.
+          Changes made to this booking do not affect other bookings.
         </Typography>
       </Gh>
       <span />
