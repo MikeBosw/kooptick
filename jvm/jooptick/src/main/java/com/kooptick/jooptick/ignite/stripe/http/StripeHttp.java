@@ -47,6 +47,7 @@ class StripeHttp {
   private static final int DEFAULT_NUM_RETRIES = 2;
   private final WallClock clock;
   private final Keychain keychain;
+
   /** Solely for testing purposes. Lets us mock out the part where we talk to the internet. */
   private final StripeHttpCmdRunner runner;
 
@@ -248,13 +249,13 @@ class StripeHttp {
                 .setCustomer(kooptian.stripeCustomer().orElseThrow().id())
                 .setClientReferenceId(kooptian.username())
                 .setSubscriptionData(
-                    SessionCreateParams.SubscriptionData.builder()
-                        .setTrialPeriodDays(
-                            switch (trialOrNot) {
-                              case WITH_TRIAL -> 14L;
-                              case SANS_TRIAL -> 0L;
-                            })
-                        .build())
+                    switch (trialOrNot) {
+                      case WITH_TRIAL ->
+                          SessionCreateParams.SubscriptionData.builder()
+                              .setTrialPeriodDays(14L)
+                              .build();
+                      case SANS_TRIAL -> SessionCreateParams.SubscriptionData.builder().build();
+                    })
                 .setAutomaticTax(
                     SessionCreateParams.AutomaticTax.builder().setEnabled(false).build())
                 .addLineItem(

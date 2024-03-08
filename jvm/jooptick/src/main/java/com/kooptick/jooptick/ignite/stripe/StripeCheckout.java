@@ -94,8 +94,7 @@ final class StripeCheckout {
   private void createSession(Kooptian kooptian, KubscriptionTier tier) {
     int realties = ktdb.of(kooptian).getRealtiesActiveBetween(clock.rightNow(), Instant.MAX).size();
     ImmutableList<Subscription> subscriptions = stripe.getKnownSubscriptions(kooptian);
-    TrialOrNot trialOrNot =
-        subscriptions.size() == 0 ? TrialOrNot.WITH_TRIAL : TrialOrNot.SANS_TRIAL;
+    TrialOrNot trialOrNot = subscriptions.isEmpty() ? TrialOrNot.WITH_TRIAL : TrialOrNot.SANS_TRIAL;
     StripeSignUp session = stripe.createCheckout(kooptian, tier, realties, trialOrNot);
     ktdb.of(kooptian).upsertCheckoutSession(session);
     logger.atInfo().log("made Stripe checkout session for %s at %s: %s", kooptian, tier, session);
