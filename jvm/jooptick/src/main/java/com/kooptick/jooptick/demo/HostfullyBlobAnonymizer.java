@@ -193,6 +193,8 @@ public class HostfullyBlobAnonymizer {
   }
 
   private HostfullyOwner anonymize(HostfullyOwner owner) {
+    String firstName = firstNames.draw(stringOr(owner.blob().get("firstName"), "Jane"));
+    String lastName = lastNames.draw(stringOr(owner.blob().get("lastName"), "Doe"));
     final var blob =
         STR."""
 {
@@ -200,16 +202,12 @@ public class HostfullyBlobAnonymizer {
   "commissionRate": "\{
             owner.blob().get("commissionRate")}",
   "email": "\{
-            fakeEmail(owner.blob().get("email").getAsString())}",
+            fakeEmail(
+                owner.blob().get("email").getAsString(), firstName, lastName)}",
   "firstName": "\{
-            Text.toSentenceCase(
-                firstNames.draw(
-                    stringOr(owner.blob().get("firstName"), "Jane")))}",
+            Text.toSentenceCase(firstName)}",
   "lastName": "\{
-            Text.toSentenceCase(
-                lastNames.draw(
-                    stringOr(
-                        owner.blob().get("lastName"), "Doe")))}",
+            Text.toSentenceCase(lastName)}",
   "phoneNumber": "",
   "uid": "\{
             anonymizer.fakeId(owner.id().value())}"
@@ -218,11 +216,11 @@ public class HostfullyBlobAnonymizer {
     return new HostfullyOwner(Json.parseImmutable(blob).getAsImmutableJsonObject());
   }
 
-  private String fakeEmail(String realEmail) {
+  private String fakeEmail(String realEmail, String firstName, String lastName) {
     String fakeEmail;
     {
       final var builder = new StringBuilder("demo+");
-      builder.append(firstNames.draw(realEmail)).append(".").append(lastNames.draw(realEmail));
+      builder.append(firstName).append(".").append(lastName);
       if (builder.length() > 32) {
         builder.setLength(32);
       }
