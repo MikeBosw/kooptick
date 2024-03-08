@@ -2,6 +2,7 @@ package com.kooptick.jooptick.demo;
 
 import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
+import com.google.common.annotations.VisibleForTesting;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.google.common.flogger.FluentLogger;
@@ -34,6 +35,7 @@ public final class HostfullyDemoNuke {
     final var kooptian = kooptianMaybe.get();
     final var hostfullyIds = getHostfullyIds(kooptian);
     final var vendorKey = getVendorKey(kooptian);
+    logger.atInfo().log("demo kooptian found, nuking data for %s", kooptian);
     razeTopLevelEntities(kooptian);
     razeHostfullyOrderTables(hostfullyIds.orders());
     razeHostfullyLeadTables(hostfullyIds.leads());
@@ -47,7 +49,8 @@ public final class HostfullyDemoNuke {
     return ktdb.findKooptian(demo.demoUsername());
   }
 
-  private HostfullyIds getHostfullyIds(Kooptian kooptian) {
+  @VisibleForTesting
+  HostfullyIds getHostfullyIds(Kooptian kooptian) {
     final var maybe = ktdb.of(kooptian).getHostfullyBlobLatest();
     if (maybe.isEmpty()) {
       return new HostfullyIds(
@@ -83,7 +86,8 @@ public final class HostfullyDemoNuke {
   }
 
   private void razeTopLevelEntities(Kooptian kooptian) {
-    ImmutableList.of(
+    ImmutableList<KtdbTable> tables =
+        ImmutableList.of(
             KtdbTable.ACTIVITY_REVISION,
             KtdbTable.ACTIVITY,
             KtdbTable.BOOKING_REVISION,
@@ -105,32 +109,38 @@ public final class HostfullyDemoNuke {
             KtdbTable.REALTY_REVISION,
             KtdbTable.REALTY,
             KtdbTable.CLIENT_REVISION,
-            KtdbTable.CLIENT)
-        .forEach(table -> razeKooptianTable(table, kooptian));
+            KtdbTable.CLIENT);
+    logger.atInfo().log("nuking data in %s tables for %s", tables.size(), kooptian);
+    tables.forEach(table -> razeKooptianTable(table, kooptian));
   }
 
   private void razeHostfullyOrderTables(ImmutableSet<HostfullyOrderId> orders) {
+    logger.atInfo().log("nuking hostfully order tables for %s orders", orders.size());
     ktdb.admin().deleteHostfullyRows(KtdbTable.HOSTFULLY_BOOKING_ORDER_REVISION, orders);
     ktdb.admin().deleteHostfullyRows(KtdbTable.HOSTFULLY_BOOKING_ORDER, orders);
   }
 
   private void razeHostfullyLeadTables(ImmutableSet<HostfullyLeadId> leads) {
+    logger.atInfo().log("nuking hostfully lead tables for %s leads", leads.size());
     ktdb.admin().deleteHostfullyRows(KtdbTable.HOSTFULLY_BOOKING_LEAD_REVISION, leads);
     ktdb.admin().deleteHostfullyRows(KtdbTable.HOSTFULLY_BOOKING_LEAD, leads);
   }
 
   private void razeHostfullyClientTables(ImmutableSet<HostfullyOwnerId> owners) {
+    logger.atInfo().log("nuking hostfully client tables for %s owners", owners.size());
     ktdb.admin().deleteHostfullyRows(KtdbTable.HOSTFULLY_CLIENT_REVISION, owners);
     ktdb.admin().deleteHostfullyRows(KtdbTable.HOSTFULLY_CLIENT, owners);
   }
 
   private void razeHostfullyRealtyTables(ImmutableSet<HostfullyPropertyId> properties) {
+    logger.atInfo().log("nuking hostfully realty tables for %s properties", properties.size());
     ktdb.admin().deleteHostfullyRows(KtdbTable.HOSTFULLY_REALTY_REVISION, properties);
     ktdb.admin().deleteHostfullyRows(KtdbTable.HOSTFULLY_REALTY, properties);
   }
 
   private void razeBottomLevelEntities(Kooptian kooptian) {
-    ImmutableList.of(
+    ImmutableList<KtdbTable> tables =
+        ImmutableList.of(
             KtdbTable.REQ_REP_HISTORY,
             KtdbTable.EVENT,
             KtdbTable.KOOPTIAN_REVISION,
@@ -138,11 +148,13 @@ public final class HostfullyDemoNuke {
             KtdbTable.KOOPTIAN_SUBSCRIPTION,
             KtdbTable.BLOB_UPLOAD_DOWNLOAD_URL,
             KtdbTable.RAW_JSON_KOOPTIAN,
-            KtdbTable.KOOPTIAN)
-        .forEach(table -> razeKooptianTable(table, kooptian));
+            KtdbTable.KOOPTIAN);
+    logger.atInfo().log("nuking data in %s tables for %s", tables.size(), kooptian);
+    tables.forEach(table -> razeKooptianTable(table, kooptian));
   }
 
   private void razeVendorImportTables(String vendorKey) {
+    logger.atInfo().log("nuking vendor import tables");
     ktdb.admin().deleteVendorRows(KtdbTable.VENDOR_IMPORT_STATE, vendorKey);
     ktdb.admin().deleteVendorRows(KtdbTable.VENDOR_IMPORT_STATE_BLOB_REVISION, vendorKey);
   }
