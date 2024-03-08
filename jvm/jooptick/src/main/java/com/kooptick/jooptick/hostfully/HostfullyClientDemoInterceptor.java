@@ -10,6 +10,12 @@ import java.util.Optional;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
+/**
+ * For the demo user, imports are based off of a fake Hostfully blob. The fake blob is a pruned and
+ * anonymized version of info@booknola.com's real Hostfully blob. Artificial delays are introduced
+ * aiming to hit the sweet spot between an instantaneous import too fast for an audience to see and
+ * a long import too slow for the audience to endure.
+ */
 @Singleton
 final class HostfullyClientDemoInterceptor implements HostfullyClient {
   private final HostfullyClient real;
