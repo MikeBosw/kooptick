@@ -143,8 +143,9 @@ class HostfullyLeadAndOrderTest {
 
     HostfullyBookingNormalized result = raw.normalized();
 
-    // 19 order fees, 1 top-level fee (taxAmount), and the synthetic fee
-    assertThat(result.fees()).hasSize(19 + 1 + 1);
+    // 19 order fees, 4 top-level fees (taxAmount, subTotal, total, regulatorAndPlatformFees),
+    // and the synthetic fee
+    assertThat(result.fees()).hasSize(19 + 4 + 1);
     assertThat(result.fees().contains(new HostfullyFee(SYNTHETIC_MYSTERY_FEE, 125072 - 94500)));
     assertThat(result.fees().contains(new HostfullyFee("Airbnb Host Service Fee", 3255)));
   }

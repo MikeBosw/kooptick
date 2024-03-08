@@ -66,8 +66,9 @@ class KtdbTest {
   @BeforeEach
   void setUp() {
     Injector injector = Modules.injector(Env.TEST, App.JOOPTICK_IGNITE);
-    gson = injector.getInstance(Gson.class);
     jdbi = injector.getInstance(Jdbi.class);
+    KtdbTestSupport.nukeTestTables(jdbi);
+    gson = injector.getInstance(Gson.class);
     var hostfullyCredentials = injector.getInstance(HostfullyCredentialsManager.class);
     JdbiFactory jdbiFactory = injector.getInstance(JdbiFactory.class);
     Jdbi jdbiRestricted =

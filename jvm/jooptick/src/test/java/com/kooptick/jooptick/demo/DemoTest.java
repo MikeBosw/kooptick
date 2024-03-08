@@ -21,6 +21,7 @@ import com.loopathena.scaffold.common.logging.Logging;
 import com.loopathena.scaffold.common.time.testing.FakeClock;
 import java.io.IOException;
 import java.io.InputStream;
+import java.time.Instant;
 import java.util.UUID;
 import java.util.logging.Level;
 import org.jdbi.v3.core.Jdbi;
@@ -39,6 +40,8 @@ class DemoTest {
   private Jdbi jdbi;
   private HostfullyDemoBlobProvider demo;
   private Gson gson;
+  private Instant oldNow;
+  private FakeClock clock;
 
   @BeforeAll
   static void beforeAll() {
@@ -50,11 +53,12 @@ class DemoTest {
   void beforeEach() {
     Injector injector = Modules.injector(Env.TEST, App.JOOPTICK_IGNITE);
     Ktdb ktdbAll = injector.getInstance(Ktdb.class);
-    FakeClock clock = injector.getInstance(FakeClock.class);
+    clock = injector.getInstance(FakeClock.class);
     imp = injector.getInstance(HostfullySingleImpFromVendorBlob.class);
     demo = injector.getInstance(HostfullyDemoBlobProvider.class);
     nuke = injector.getInstance(HostfullyDemoNuke.class);
     gson = injector.getInstance(Gson.class);
+    oldNow = clock.rightNow();
     clock.set(HostfullyTime.parseChrono(TIME_ZONE, "2024-04-18 16:00"));
     clock.freeze();
     jdbi = injector.getInstance(Jdbi.class);
@@ -63,6 +67,8 @@ class DemoTest {
 
   @AfterEach()
   void afterEach() {
+    clock.set(oldNow);
+    clock.thaw();
     KtdbTestSupport.nukeTestTables(jdbi);
     jdbi.useHandle(
         h ->
