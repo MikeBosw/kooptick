@@ -30,7 +30,8 @@ final class WordResource {
           }
           String text = new String(blob);
           String[] lines = text.split("\n");
-          return ImmutableList.copyOf(Arrays.stream(lines).map(String::strip).iterator());
+          return ImmutableList.copyOf(
+              Arrays.stream(lines).map(String::strip).filter(s -> !s.isBlank()).iterator());
         });
   }
 
