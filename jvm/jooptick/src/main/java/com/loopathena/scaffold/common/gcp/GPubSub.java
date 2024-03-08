@@ -1,5 +1,6 @@
 package com.loopathena.scaffold.common.gcp;
 
+import com.google.api.gax.core.CredentialsProvider;
 import com.google.cloud.pubsub.v1.MessageReceiver;
 import com.google.cloud.pubsub.v1.Subscriber;
 import com.google.pubsub.v1.ProjectSubscriptionName;
@@ -24,9 +25,11 @@ public final class GPubSub {
     }
   }
 
-  public GSubscription subscribe(MessageReceiver receiver, String subscriptionId) {
+  public GSubscription subscribe(
+      MessageReceiver receiver, String subscriptionId, CredentialsProvider auth) {
     final var subscriptionName = ProjectSubscriptionName.of(projectId, subscriptionId);
-    final var subscriber = Subscriber.newBuilder(subscriptionName, receiver).build();
+    final var subscriber =
+        Subscriber.newBuilder(subscriptionName, receiver).setCredentialsProvider(auth).build();
     subscriber.startAsync().awaitRunning();
     return (timeout) -> {
       try {

@@ -31,9 +31,6 @@ public final class GcpAuth {
 
   /** Idempotent. */
   public void init() {
-    if (env != Env.PROD) {
-      return;
-    }
     if (!initialized.compareAndSet(false, true)) {
       return;
     }

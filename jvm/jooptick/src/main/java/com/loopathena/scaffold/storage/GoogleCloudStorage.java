@@ -42,6 +42,15 @@ public final class GoogleCloudStorage {
         SignUrlOption.httpMethod(HttpMethod.PUT),
         SignUrlOption.withV4Signature());
   }
+
+  private Storage getService(String projectId) {
+    return StorageOptions.newBuilder()
+        .setCredentials(auth.credentials())
+        .setProjectId(projectId)
+        .build()
+        .getService();
+  }
+
   /**
    * Creates an authorized URL that anyone can use to download a file from Google Cloud Storage.
    *
@@ -55,13 +64,5 @@ public final class GoogleCloudStorage {
     BlobInfo blobInfo = BlobInfo.newBuilder(BlobId.of(bucketName, objectName)).build();
     logger.atInfo().log("project %s, bucket %s, object %s", projectId, bucketName, objectName);
     return storage.signUrl(blobInfo, 7, TimeUnit.DAYS, SignUrlOption.withV4Signature());
-  }
-
-  private Storage getService(String projectId) {
-    return StorageOptions.newBuilder()
-        .setCredentials(auth.credentials())
-        .setProjectId(projectId)
-        .build()
-        .getService();
   }
 }
