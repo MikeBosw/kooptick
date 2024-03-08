@@ -1215,9 +1215,12 @@ SELECT j.blob::text FROM booking b INNER JOIN raw_json j ON b.named_fees_blob_id
     jdbi.useHandle(
         h ->
             h.useTransaction(
-                t -> t.createUpdate("""
+                t ->
+                    t.createUpdate(
+                            """
 UPDATE kooptian SET enabled = FALSE;
-""").execute()));
+""")
+                        .execute()));
 
     ImmutableList<ImpAttempt> attempts = ktdbAll.getImpAttempts();
 
@@ -1757,7 +1760,8 @@ UPDATE kooptian SET enabled = FALSE;
         h ->
             h.useTransaction(
                 t ->
-                    t.createUpdate("""
+                    t.createUpdate(
+                            """
 UPDATE kooptian SET enabled = TRUE, waitlisted = FALSE
 """)
                         .execute()));
@@ -1777,8 +1781,8 @@ UPDATE kooptian SET enabled = TRUE, waitlisted = FALSE
                 t ->
                     t.createUpdate(
                             """
-                        UPDATE kooptian SET stripe_customer_id = null WHERE id = :kooptian_id
-                        """)
+                            UPDATE kooptian SET stripe_customer_id = null WHERE id = :kooptian_id
+                            """)
                         .bind("kooptian_id", TestEntities.SOMEBODY.id())
                         .execute()));
   }
@@ -1816,5 +1820,24 @@ UPDATE kooptian SET enabled = TRUE, waitlisted = FALSE
   @Test
   public void countEngagedKooptians_doesNotCrash() {
     logger.atInfo().log("engaged kooptians: %s", ktdbAll.countEngagedKooptians());
+  }
+
+  @Test
+  public void getHostfullyBlobLatest_success() {
+    assertThat(
+            ktdbAll.getUnstartedImps().stream()
+                .map(ImpSpecAndState::state)
+                .map(ImpState::status)
+                .collect(toImmutableSet()))
+        .containsExactlyElementsIn(ImmutableSet.of(ImpStatus.NOT_YET_STARTED));
+    final ImpState success =
+        TestEntities.createInProgressImportState(REQUEST_ID_1)
+            .withStatus(ImpSuccess.SUCCESS, ImpStatus.TERMINATED);
+    k1db.updateImp(success);
+    Optional<HostfullyImpBlob> expected = success.blobFromHostfully();
+
+    Optional<HostfullyImpBlob> result = k1db.getHostfullyBlobLatest();
+
+    assertThat(result).isEqualTo(expected);
   }
 }

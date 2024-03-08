@@ -1110,7 +1110,6 @@ AND kooptian.username NOT LIKE '%@booknola.com'
             h.createQuery(
                     """
 SELECT COUNT(DISTINCT username) FROM invoice
-INNER JOIN client ON client.id = client_id
 INNER JOIN kooptian ON kooptian.id = kooptian_id
 WHERE kooptian.enabled
 AND kooptian.username NOT LIKE '%@hostfully.com'
@@ -1209,6 +1208,31 @@ DELETE FROM import_refresh_request WHERE kooptian_id = :id
                 .bind("id", kooptian.id())
                 .execute();
           });
+    }
+
+    public void deleteKooptianRows(KtdbTable table, Kooptian kooptian) {
+      jdbi.useHandle(
+          h ->
+              h.createUpdate("DELETE FROM %s WHERE kooptian_id = :id".formatted(table))
+                  .bind("id", kooptian.id())
+                  .execute());
+    }
+
+    public void deleteVendorRows(KtdbTable table, String vendorKey) {
+      jdbi.useHandle(
+          h ->
+              h.createUpdate("DELETE FROM %s WHERE vendor_key = :vendor_key".formatted(table))
+                  .bind("vendor_key", vendorKey)
+                  .execute());
+    }
+
+    public void deleteHostfullyRows(
+        KtdbTable table, ImmutableCollection<? extends HasId<UUID>> entities) {
+      jdbi.useHandle(
+          h ->
+              h.createUpdate("DELETE FROM %s WHERE hostfully_id in (:ids)".formatted(table))
+                  .bindList("ids", entities)
+                  .execute());
     }
   }
 
