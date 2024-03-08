@@ -1239,7 +1239,7 @@ DELETE FROM import_refresh_request WHERE kooptian_id = :id
     public void deleteHostfullyRows(
         KtdbTable table, ImmutableCollection<? extends HasId<UUID>> entities) {
       if (entities.isEmpty()) {
-        logger.atInfo().log("no entities to delete from %s", table);
+        logger.atInfo().log("no entities to delete from %s", table.name().toLowerCase());
         return;
       }
       jdbi.useHandle(
