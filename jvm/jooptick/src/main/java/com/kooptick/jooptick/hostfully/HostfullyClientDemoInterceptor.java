@@ -5,7 +5,9 @@ import static com.google.common.collect.ImmutableList.toImmutableList;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableSet;
 import com.kooptick.jooptick.entity.Kooptian;
+import com.kooptick.jooptick.entity.TimeZoneResult;
 import com.kooptick.jooptick.entity.hostfully.*;
+import com.kooptick.jooptick.geo.TimeZones;
 import java.util.Optional;
 import javax.inject.Inject;
 import javax.inject.Singleton;
@@ -94,7 +96,11 @@ final class HostfullyClientDemoInterceptor implements HostfullyClient {
       return demo.getBlob().properties().orElseThrow().stream()
           .filter(p -> p.id().equals(property.id()))
           .findFirst()
-          .map(p -> HostfullyProperty.create(p.id()).withBlob(p.blob().orElseThrow()))
+          .map(
+              p ->
+                  HostfullyProperty.create(p.id())
+                      .withBlob(p.blob().orElseThrow())
+                      .withTimeZone(new TimeZoneResult(Optional.of(TimeZones.HOME))))
           .orElseThrow();
     }
 
