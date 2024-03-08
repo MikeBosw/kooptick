@@ -64,6 +64,11 @@ class DemoTest {
   @AfterEach()
   void afterEach() {
     KtdbTestSupport.nukeTestTables(jdbi);
+    jdbi.useHandle(
+        h ->
+            h.createUpdate("DELETE FROM kooptian WHERE id = :id")
+                .bind("id", DEMO_KOOPTIAN.id())
+                .execute());
   }
 
   @Test
