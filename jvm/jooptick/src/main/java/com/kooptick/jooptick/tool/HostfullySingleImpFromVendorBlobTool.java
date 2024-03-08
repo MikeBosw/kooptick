@@ -1,6 +1,7 @@
 package com.kooptick.jooptick.tool;
 
 import static com.google.common.base.Preconditions.checkState;
+import static com.kooptick.jooptick.tool.ToolFlagz.KOOPTIAN;
 
 import com.google.common.collect.ImmutableList;
 import com.google.gson.Gson;
@@ -26,6 +27,7 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
+import java.util.logging.Level;
 import org.flagz.Flag;
 import org.flagz.FlagInfo;
 import org.flagz.Flagz;
@@ -34,9 +36,6 @@ import org.flagz.Flagz;
 public final class HostfullySingleImpFromVendorBlobTool {
   @FlagInfo(name = "blob_path", help = "where to find the file containing the Hostfully JSON blob")
   private static final Flag<String> BLOB_PATH = Flagz.valueOf("");
-
-  @FlagInfo(name = "kooptian", help = "the kooptian to use for the import")
-  private static final Flag<String> KOOPTIAN = Flagz.valueOf("info@booknola.com");
 
   private final Ktdb ktdb;
   private final WallClock clock;
@@ -61,7 +60,9 @@ public final class HostfullySingleImpFromVendorBlobTool {
             "--use_cached_hostfully_responses",
             "--hostfully_recording_dir=/tmp/garbage",
             "--imp_tasklet_runner_count=1",
-            "--fall_back_to_real_http"));
+            "--fall_back_to_real_http"),
+        Level.INFO,
+        Optional.empty());
     Injector injector = Modules.injector(AppEnvFlagz.env(), App.CLI_TOOL);
     var instance = injector.getInstance(HostfullySingleImpFromVendorBlobTool.class);
     instance.run();

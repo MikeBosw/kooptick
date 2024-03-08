@@ -259,7 +259,7 @@ public class HostfullyBlobAnonymizer {
                     "state",
                     "type"))
             .getAsJsonObject();
-    anonymizer.anonymizeIds(anonymized, "uid", "airBnBID", "externalID", "homeAwayID");
+    anonymizer.anonymizeIds(anonymized, "airBnBID", "externalID", "homeAwayID");
     anonymizer.anonymizeNumbers(anonymized, "latitude", "longitude");
     String streetName = Text.toSentenceCase(words.draw(blob.get("name").getAsString()));
     int streetNumber = Math.abs(streetName.hashCode() % 983);

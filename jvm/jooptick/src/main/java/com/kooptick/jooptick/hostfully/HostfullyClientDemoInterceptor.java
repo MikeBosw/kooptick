@@ -38,7 +38,7 @@ final class HostfullyClientDemoInterceptor implements HostfullyClient {
     @Override
     public ImmutableList<HostfullyPropertyId> getProperties(HostfullyAgency agency)
         throws InterruptedException {
-      Thread.sleep(1000);
+      Thread.sleep(500);
       return demo.getBlob().properties().orElseThrow().stream()
           .map(HostfullyProperty::id)
           .collect(toImmutableList());
@@ -47,7 +47,7 @@ final class HostfullyClientDemoInterceptor implements HostfullyClient {
     @Override
     public ImmutableList<HostfullyLead> getLeads(HostfullyProperty property)
         throws InterruptedException {
-      Thread.sleep(1000);
+      Thread.sleep(500);
       return demo.getBlob().properties().orElseThrow().stream()
           .filter(p -> p.id().equals(property.id()))
           .findFirst()
@@ -59,7 +59,7 @@ final class HostfullyClientDemoInterceptor implements HostfullyClient {
     @Override
     public ImmutableList<HostfullyOrder> getOrders(HostfullyProperty property)
         throws InterruptedException {
-      Thread.sleep(1000);
+      Thread.sleep(500);
       return demo.getBlob().properties().orElseThrow().stream()
           .filter(p -> p.id().equals(property.id()))
           .findFirst()
@@ -71,7 +71,7 @@ final class HostfullyClientDemoInterceptor implements HostfullyClient {
     @Override
     public Optional<HostfullyOwner> getOwner(HostfullyProperty property)
         throws InterruptedException {
-      Thread.sleep(1000);
+      Thread.sleep(500);
       return demo.getBlob().properties().orElseThrow().stream()
           .filter(p -> p.id().equals(property.id()))
           .findFirst()
@@ -84,7 +84,7 @@ final class HostfullyClientDemoInterceptor implements HostfullyClient {
     @Override
     public HostfullyProperty getPropertyWithBlob(HostfullyProperty property)
         throws InterruptedException {
-      Thread.sleep(100);
+      Thread.sleep(500);
       return demo.getBlob().properties().orElseThrow().stream()
           .filter(p -> p.id().equals(property.id()))
           .findFirst()
@@ -93,7 +93,9 @@ final class HostfullyClientDemoInterceptor implements HostfullyClient {
     }
 
     @Override
-    public ImmutableSet<HostfullyOwner> getOwners(HostfullyAgency agency) {
+    public ImmutableSet<HostfullyOwner> getOwners(HostfullyAgency agency)
+        throws InterruptedException {
+      Thread.sleep(500);
       return demo.getBlob().owners().orElseThrow();
     }
   }
