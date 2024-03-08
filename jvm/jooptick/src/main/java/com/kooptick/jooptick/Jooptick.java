@@ -43,11 +43,11 @@ public final class Jooptick extends ServerMain {
   public static void main(String[] args) throws Exception {
     if (Optional.ofNullable(System.getenv("PREPEND_PROC_ID")).orElse("").equalsIgnoreCase("true")) {
       setLogPrefix(
-          "proc="
-              + Hashing.sha256()
-                  .hashString("" + System.currentTimeMillis(), Charsets.UTF_8)
+          STR."proc=\{
+              Hashing.sha256()
+                  .hashString(STR."\{System.currentTimeMillis()}", Charsets.UTF_8)
                   .toString()
-                  .substring(0, 8));
+                  .substring(0, 8)}");
     }
     ServerMain.run(args, Jooptick.class, Jooptick::getAppFromFlag);
   }

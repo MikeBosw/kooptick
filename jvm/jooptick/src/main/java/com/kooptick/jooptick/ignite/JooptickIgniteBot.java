@@ -5,6 +5,7 @@ import com.kooptick.jooptick.ignite.alert.JooptickIgniteAlerts;
 import com.kooptick.jooptick.ignite.email.JooptickIgniteEmail;
 import com.kooptick.jooptick.ignite.imports.JooptickIgniteImports;
 import com.kooptick.jooptick.ignite.prune.JooptickIgniteDbPruning;
+import com.kooptick.jooptick.ignite.pubsub.JooptickIgnitePubSub;
 import com.kooptick.jooptick.ignite.stripe.JooptickIgniteStripe;
 import com.kooptick.jooptick.ignite.upload.JooptickIgniteBlobStorage;
 import javax.inject.Inject;
@@ -33,6 +34,7 @@ public final class JooptickIgniteBot {
   private final JooptickIgniteImports imports;
   private final JooptickIgniteBlobStorage uploads;
   private final JooptickIgniteDbPruning pruning;
+  private final JooptickIgnitePubSub pubSub;
   private final OneOffMigrations migrations;
 
   @Inject
@@ -43,6 +45,7 @@ public final class JooptickIgniteBot {
       JooptickIgniteImports imports,
       JooptickIgniteBlobStorage uploads,
       JooptickIgniteDbPruning pruning,
+      JooptickIgnitePubSub pubSub,
       OneOffMigrations migrations) {
     this.email = email;
     this.alerts = alerts;
@@ -50,6 +53,7 @@ public final class JooptickIgniteBot {
     this.imports = imports;
     this.uploads = uploads;
     this.pruning = pruning;
+    this.pubSub = pubSub;
     this.migrations = migrations;
   }
 
@@ -61,8 +65,11 @@ public final class JooptickIgniteBot {
     stripe.start();
     uploads.start();
     pruning.start();
+    pubSub.start();
     logger.atInfo().log("started Jooptick Ignite");
   }
 
-  public void stop() {}
+  public void stop() {
+    pubSub.stop();
+  }
 }

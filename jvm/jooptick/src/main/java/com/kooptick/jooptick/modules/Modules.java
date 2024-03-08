@@ -16,6 +16,7 @@ import com.kooptick.jooptick.ignite.endpoint.JooptickIgniteEndpointModule;
 import com.kooptick.jooptick.imp.ImpModule;
 import com.kooptick.jooptick.imp.endpoint.JooptickImpEndpointModule;
 import com.kooptick.jooptick.ktdb.KtdbModule;
+import com.kooptick.jooptick.pubsub.PubSubModule;
 import com.kooptick.jooptick.service.echo.EchoServiceModule;
 import com.loopathena.scaffold.common.App;
 import com.loopathena.scaffold.common.Env;
@@ -52,7 +53,8 @@ public final class Modules {
         USE_SIMULATED_HOSTFULLY.get()
             ? new HostfullyClientSimulatedModule()
             : new HostfullyClientModule(),
-        new HostfullyDemoModule());
+        new HostfullyDemoModule(),
+        new PubSubModule());
   }
 
   public static Injector injector(Env env, App app) {

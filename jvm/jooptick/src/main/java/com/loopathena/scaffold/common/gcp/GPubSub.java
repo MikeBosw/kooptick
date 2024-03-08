@@ -6,7 +6,9 @@ import com.google.pubsub.v1.ProjectSubscriptionName;
 import java.time.Duration;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import javax.inject.Singleton;
 
+@Singleton
 public final class GPubSub {
   private final String projectId;
 
