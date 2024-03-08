@@ -25,14 +25,10 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class DemoTest {
-  private static final UUID REQUEST_ID_1 = TestEntities.IMPORT_SPEC_1.id().value();
   private static final Kooptian DEMO_KOOPTIAN =
       new Kooptian(new UUID(0, 2), "demo@kooptick.com", "kooptian");
 
   private HostfullyDemoNuke nuke;
-  private Ktdb ktdbAll;
-  private FakeClock clock;
-  private Ktdb.DbOfKooptian k1db;
   private HostfullySingleImpFromVendorBlob imp;
   private Jdbi jdbi;
   private HostfullyDemoBlobProvider demo;
@@ -41,14 +37,13 @@ class DemoTest {
   @BeforeEach
   void beforeEach() {
     Injector injector = Modules.injector(Env.TEST, App.JOOPTICK_IGNITE);
-    ktdbAll = injector.getInstance(Ktdb.class);
-    clock = injector.getInstance(FakeClock.class);
+    Ktdb ktdbAll = injector.getInstance(Ktdb.class);
+    FakeClock clock = injector.getInstance(FakeClock.class);
     imp = injector.getInstance(HostfullySingleImpFromVendorBlob.class);
     demo = injector.getInstance(HostfullyDemoBlobProvider.class);
     nuke = injector.getInstance(HostfullyDemoNuke.class);
     gson = injector.getInstance(Gson.class);
     clock.freeze();
-    k1db = ktdbAll.of(TestEntities.SOMEBODY);
     jdbi = injector.getInstance(Jdbi.class);
     KtdbTestSupport.insertTestData(jdbi, ktdbAll, clock, DEMO_KOOPTIAN);
   }
