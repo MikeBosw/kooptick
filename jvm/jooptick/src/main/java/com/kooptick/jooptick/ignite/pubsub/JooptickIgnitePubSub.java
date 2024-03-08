@@ -3,6 +3,7 @@ package com.kooptick.jooptick.ignite.pubsub;
 import static com.google.common.flogger.FluentLogger.forEnclosingClass;
 
 import com.google.common.flogger.FluentLogger;
+import com.loopathena.scaffold.auth.google.GcpAuth;
 import com.loopathena.scaffold.common.gcp.GPubSub;
 import com.loopathena.scaffold.common.gcp.GPubSub.GSubscription;
 import java.time.Duration;
@@ -11,11 +12,13 @@ import javax.inject.Inject;
 
 public final class JooptickIgnitePubSub {
   private static final FluentLogger logger = forEnclosingClass();
+  private final GcpAuth auth;
   private final GPubSub pubSub;
   private final AtomicReference<GSubscription> subscription = new AtomicReference<>();
 
   @Inject
-  JooptickIgnitePubSub(GPubSub pubSub) {
+  JooptickIgnitePubSub(GcpAuth auth, GPubSub pubSub) {
+    this.auth = auth;
     this.pubSub = pubSub;
   }
 
@@ -33,7 +36,8 @@ public final class JooptickIgnitePubSub {
                   logger.atInfo().log("received pub-sub message: %s", payload);
                   consumer.ack();
                 },
-                "ignite-general-sub");
+                "ignite-general-sub",
+                auth::credentials);
           });
     } catch (Exception e) {
       logger.atSevere().withCause(e).log("failed to start pub-sub subscription");

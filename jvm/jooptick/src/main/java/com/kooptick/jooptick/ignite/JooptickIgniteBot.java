@@ -8,6 +8,7 @@ import com.kooptick.jooptick.ignite.prune.JooptickIgniteDbPruning;
 import com.kooptick.jooptick.ignite.pubsub.JooptickIgnitePubSub;
 import com.kooptick.jooptick.ignite.stripe.JooptickIgniteStripe;
 import com.kooptick.jooptick.ignite.upload.JooptickIgniteBlobStorage;
+import com.loopathena.scaffold.auth.google.GcpAuth;
 import javax.inject.Inject;
 import javax.inject.Singleton;
 
@@ -36,6 +37,7 @@ public final class JooptickIgniteBot {
   private final JooptickIgniteDbPruning pruning;
   private final JooptickIgnitePubSub pubSub;
   private final OneOffMigrations migrations;
+  private final GcpAuth gcpAuth;
 
   @Inject
   JooptickIgniteBot(
@@ -46,7 +48,8 @@ public final class JooptickIgniteBot {
       JooptickIgniteBlobStorage uploads,
       JooptickIgniteDbPruning pruning,
       JooptickIgnitePubSub pubSub,
-      OneOffMigrations migrations) {
+      OneOffMigrations migrations,
+      GcpAuth gcpAuth) {
     this.email = email;
     this.alerts = alerts;
     this.stripe = stripe;
@@ -55,9 +58,11 @@ public final class JooptickIgniteBot {
     this.pruning = pruning;
     this.pubSub = pubSub;
     this.migrations = migrations;
+    this.gcpAuth = gcpAuth;
   }
 
   public void start() {
+    gcpAuth.init();
     migrations.run();
     imports.start();
     email.start();

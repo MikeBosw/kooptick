@@ -121,7 +121,6 @@ public final class JooptickIgniteImports {
         this::pollForAttemptsNeedingCleanupSafely, 0, 29, TimeUnit.SECONDS);
     livenessMonitor.scheduleWithFixedDelay(
         this::checkLivenessOfStateMachine, 0, 30, TimeUnit.SECONDS);
-    gcpAuth.init();
     jooptickClient.init();
     logger.atInfo().log("started JooptickIgniteImports");
   }

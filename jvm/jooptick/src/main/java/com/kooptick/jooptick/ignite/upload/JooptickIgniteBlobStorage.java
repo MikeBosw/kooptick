@@ -11,6 +11,7 @@ import com.kooptick.jooptick.entity.BlobStorageUrlsBuilder;
 import com.kooptick.jooptick.entity.Kooptian;
 import com.kooptick.jooptick.ktdb.Ktdb;
 import com.loopathena.scaffold.auth.google.GcpAuth;
+import com.loopathena.scaffold.common.Env;
 import com.loopathena.scaffold.common.id.UuidSource;
 import com.loopathena.scaffold.common.process.Shutdown;
 import com.loopathena.scaffold.common.thread.Backoff;
@@ -42,6 +43,7 @@ public final class JooptickIgniteBlobStorage {
   private final WallClock clock;
   private final UuidSource uuids;
   private final GcpAuth auth;
+  private final Env env;
 
   @Inject
   JooptickIgniteBlobStorage(
@@ -52,11 +54,13 @@ public final class JooptickIgniteBlobStorage {
       Ktdb ktdb,
       WallClock clock,
       UuidSource uuids,
-      GcpAuth auth) {
+      GcpAuth auth,
+      Env env) {
     this.loopForPolling =
         Threads.newSingleThreadExecutor("poll for blob URLs to be verified", shutdown);
     this.loopForWorking =
         Threads.newSingleThreadExecutor("verify blob URLs exist, else create", shutdown);
+    this.env = env;
     // do a check on all Kooptians every 15 minutes
     this.backoffForBatch = backoffs.quadratic(rateLimits.create(Duration.ofMinutes(15), 1), logger);
     // cap the number of GCP calls to 2x per second
@@ -69,6 +73,10 @@ public final class JooptickIgniteBlobStorage {
   }
 
   public void start() {
+    if (env != Env.PROD) {
+      logger.atInfo().log("not in prod, so not generating blob URLs");
+      return;
+    }
     try {
       GoogleCredentials credentials = auth.credentials();
       logger.atInfo().log("Google credentials loaded: %s", credentials);
