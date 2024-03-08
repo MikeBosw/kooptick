@@ -53,12 +53,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 class KtdbTest {
-
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
-  private static final double LAT = 3.14;
-  private static final double LNG = 1.59;
-  private static final ZoneId TIME_ZONE_ID = ZoneId.of("Z");
-  private static final UUID REQUEST_ID_1 = TestEntities.IMPORT_SPEC_1.id().value();
+
   private Ktdb ktdbAll;
   private Ktdb ktdbAllRestricted;
   private Jdbi jdbi;
@@ -100,30 +96,7 @@ class KtdbTest {
     if ("true".equals(System.getenv("NO_FAKE_DATA"))) {
       return;
     }
-    jdbi.useHandle(
-        h ->
-            h.useTransaction(
-                handle -> {
-                  handle
-                      .createUpdate("INSERT INTO kooptian (id, username) VALUES (:id, :username)")
-                      .bind("id", TestEntities.SOMEBODY.id())
-                      .bind("username", TestEntities.SOMEBODY.username())
-                      .execute();
-                  handle
-                      .createUpdate(
-                          "INSERT INTO kooptian (id, username, stripe_customer_id) VALUES (:id,"
-                              + " :username, :stripe_customer_id)")
-                      .bind("id", TestEntities.SOMEBODY_ELSE.id())
-                      .bind("username", TestEntities.SOMEBODY_ELSE.username())
-                      .bind("stripe_customer_id", TestEntities.STRIPE_CUSTOMER_ID)
-                      .execute();
-                  ktdbAll.admin().createRequest(TestEntities.IMPORT_SPEC_1);
-                  ktdbAll.admin().createRequest(TestEntities.IMPORT_SPEC_2);
-                }));
-    ktdbAll.storeTimeZoneId(TIME_ZONE_ID, LAT, LNG);
-    k1db.upsertEvent(TestEntities.EVENT_KOOPTIAN);
-    k2db.upsertEvent(TestEntities.EVENT_KOOPTIAN_BENIGN_BUT_WORTH_MENTIONING);
-    ktdbAll.upsertEvent(TestEntities.EVENT_SYSTEM);
+    KtdbTestSupport.insertTestData(jdbi, ktdbAll, clock);
   }
 
   @Test
@@ -1044,7 +1017,7 @@ SELECT j.blob::text FROM booking b INNER JOIN raw_json j ON b.named_fees_blob_id
                 .map(ImpState::status)
                 .collect(toImmutableSet()))
         .containsExactlyElementsIn(ImmutableSet.of(ImpStatus.NOT_YET_STARTED));
-    final ImpState expected = TestEntities.createInProgressImportState(REQUEST_ID_1);
+    final ImpState expected = TestEntities.createInProgressImportState(IMPORT_REQUEST_ID_1);
 
     k1db.updateImp(expected);
     ImmutableList<ImpSpecAndState> underway = ktdbAll.getUnderwayImps();
@@ -1070,17 +1043,17 @@ SELECT j.blob::text FROM booking b INNER JOIN raw_json j ON b.named_fees_blob_id
                 .collect(toImmutableSet()))
         .containsExactlyElementsIn(ImmutableSet.of(ImpStatus.NOT_YET_STARTED));
     final ImpState success =
-        TestEntities.createInProgressImportState(REQUEST_ID_1)
+        TestEntities.createInProgressImportState(IMPORT_REQUEST_ID_1)
             .withStatus(ImpSuccess.SUCCESS, ImpStatus.TERMINATED);
     final ImpState failure =
-        TestEntities.createInProgressImportState(REQUEST_ID_1)
+        TestEntities.createInProgressImportState(IMPORT_REQUEST_ID_1)
             .withStatus(ImpSuccess.NON_SUCCESS, ImpStatus.TERMINATED);
 
     k1db.updateImp(success);
     k1db.updateImp(failure);
     Optional<Boolean> result1 =
         ktdbAll.getImpsTerminatedBefore(clock.rightNow().plusMillis(1)).stream()
-            .filter(i -> i.request().id().value().equals(REQUEST_ID_1))
+            .filter(i -> i.request().id().value().equals(IMPORT_REQUEST_ID_1))
             .findAny()
             .map(ImpSpecAndState::succeededEver);
     Optional<Boolean> result2 =
@@ -1099,10 +1072,10 @@ SELECT j.blob::text FROM booking b INNER JOIN raw_json j ON b.named_fees_blob_id
                 .collect(toImmutableSet()))
         .containsExactlyElementsIn(ImmutableSet.of(ImpStatus.NOT_YET_STARTED));
     final ImpState success =
-        TestEntities.createInProgressImportState(REQUEST_ID_1)
+        TestEntities.createInProgressImportState(IMPORT_REQUEST_ID_1)
             .withStatus(ImpSuccess.SUCCESS, ImpStatus.TERMINATED);
     final ImpState failure =
-        TestEntities.createInProgressImportState(REQUEST_ID_1)
+        TestEntities.createInProgressImportState(IMPORT_REQUEST_ID_1)
             .withStatus(ImpSuccess.NON_SUCCESS, ImpStatus.TERMINATED);
     k1db.updateImp(success);
     // here I'm forcing the termination timestamp to a known value for test reliability.
@@ -1132,10 +1105,10 @@ SELECT j.blob::text FROM booking b INNER JOIN raw_json j ON b.named_fees_blob_id
         .containsExactlyElementsIn(ImmutableSet.of(ImpStatus.NOT_YET_STARTED));
     ImpSpec spec = unstartedImps.stream().findFirst().orElseThrow().request();
     final ImpState success =
-        TestEntities.createInProgressImportState(REQUEST_ID_1)
+        TestEntities.createInProgressImportState(IMPORT_REQUEST_ID_1)
             .withStatus(ImpSuccess.SUCCESS, ImpStatus.TERMINATED);
     final ImpState failure =
-        TestEntities.createInProgressImportState(REQUEST_ID_1)
+        TestEntities.createInProgressImportState(IMPORT_REQUEST_ID_1)
             .withStatus(ImpSuccess.NON_SUCCESS, ImpStatus.TERMINATED);
     k1db.updateImp(success);
     // here I'm forcing the termination timestamp to a known value for test reliability.
@@ -1167,10 +1140,10 @@ SELECT j.blob::text FROM booking b INNER JOIN raw_json j ON b.named_fees_blob_id
                 .collect(toImmutableSet()))
         .containsExactlyElementsIn(ImmutableSet.of(ImpStatus.NOT_YET_STARTED));
     final ImpState success =
-        TestEntities.createInProgressImportState(REQUEST_ID_1)
+        TestEntities.createInProgressImportState(IMPORT_REQUEST_ID_1)
             .withStatus(ImpSuccess.SUCCESS, ImpStatus.TERMINATED);
     final ImpState failure =
-        TestEntities.createInProgressImportState(REQUEST_ID_1)
+        TestEntities.createInProgressImportState(IMPORT_REQUEST_ID_1)
             .withStatus(ImpSuccess.NON_SUCCESS, ImpStatus.TERMINATED);
     k1db.updateImp(success);
     k1db.updateImp(failure);
@@ -1283,7 +1256,7 @@ UPDATE kooptian SET enabled = FALSE;
         k1db.updateAttemptState(
             initial.update(
                 s -> s.withNewAck(Instant.EPOCH.plusSeconds(12), Instant.EPOCH.plusSeconds(132))));
-    k1db.updateImp(TestEntities.createInProgressImportState(REQUEST_ID_1));
+    k1db.updateImp(TestEntities.createInProgressImportState(IMPORT_REQUEST_ID_1));
     ImpState importPrecondition =
         k1db.getImpStateHostfully(TestEntities.HOSTFULLY_API_KEY).orElseThrow();
     assertThat(importPrecondition.status() == ImpStatus.IN_PROGRESS);
@@ -1308,7 +1281,7 @@ UPDATE kooptian SET enabled = FALSE;
         k1db.updateAttemptState(
             initial.update(
                 s -> s.withNewAck(Instant.EPOCH.plusSeconds(12), Instant.EPOCH.plusSeconds(132))));
-    k1db.updateImp(TestEntities.createInProgressImportState(REQUEST_ID_1));
+    k1db.updateImp(TestEntities.createInProgressImportState(IMPORT_REQUEST_ID_1));
     ImpState importPrecondition =
         k1db.getImpStateHostfully(TestEntities.HOSTFULLY_API_KEY).orElseThrow();
     assertThat(importPrecondition.status()).isSameInstanceAs(ImpStatus.IN_PROGRESS);
@@ -1753,38 +1726,7 @@ UPDATE kooptian SET enabled = FALSE;
 
   @AfterEach
   void tearDown() {
-    if ("true".equals(System.getenv("NO_FAKE_DATA"))) {
-      return;
-    }
-    jdbi.useHandle(
-        h ->
-            h.useTransaction(
-                t ->
-                    t.createUpdate(
-                            """
-UPDATE kooptian SET enabled = TRUE, waitlisted = FALSE
-""")
-                        .execute()));
-    jdbi.useHandle(
-        handle ->
-            KtdbTestSupport.TABLES_TO_NUKE.forEach(
-                table -> {
-                  try {
-                    handle.createUpdate("DELETE FROM %s WHERE true".formatted(table)).execute();
-                  } catch (Exception e) {
-                    logger.atSevere().withCause(e).log("could not delete from %s", table);
-                  }
-                }));
-    jdbi.useHandle(
-        h ->
-            h.useTransaction(
-                t ->
-                    t.createUpdate(
-                            """
-                            UPDATE kooptian SET stripe_customer_id = null WHERE id = :kooptian_id
-                            """)
-                        .bind("kooptian_id", TestEntities.SOMEBODY.id())
-                        .execute()));
+    KtdbTestSupport.nukeTestTables(jdbi);
   }
 
   @Test
@@ -1831,7 +1773,7 @@ UPDATE kooptian SET enabled = TRUE, waitlisted = FALSE
                 .collect(toImmutableSet()))
         .containsExactlyElementsIn(ImmutableSet.of(ImpStatus.NOT_YET_STARTED));
     final ImpState success =
-        TestEntities.createInProgressImportState(REQUEST_ID_1)
+        TestEntities.createInProgressImportState(IMPORT_REQUEST_ID_1)
             .withStatus(ImpSuccess.SUCCESS, ImpStatus.TERMINATED);
     k1db.updateImp(success);
     Optional<HostfullyImpBlob> expected = success.blobFromHostfully();

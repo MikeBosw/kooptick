@@ -65,6 +65,7 @@ import javax.inject.Singleton;
 import org.jdbi.v3.core.Handle;
 import org.jdbi.v3.core.Jdbi;
 import org.jdbi.v3.core.generic.GenericType;
+import org.jdbi.v3.core.generic.GenericTypes;
 import org.jdbi.v3.core.mapper.JoinRow;
 import org.jdbi.v3.core.mapper.JoinRowMapper;
 import org.jdbi.v3.core.mapper.RowMapperFactory;
@@ -1211,11 +1212,20 @@ DELETE FROM import_refresh_request WHERE kooptian_id = :id
     }
 
     public void deleteKooptianRows(KtdbTable table, Kooptian kooptian) {
-      jdbi.useHandle(
-          h ->
-              h.createUpdate("DELETE FROM %s WHERE kooptian_id = :id".formatted(table))
-                  .bind("id", kooptian.id())
-                  .execute());
+      switch (table) {
+        case KOOPTIAN, KOOPTIAN_REVISION ->
+            jdbi.useHandle(
+                h ->
+                    h.createUpdate("DELETE FROM %s WHERE id = :id".formatted(table))
+                        .bind("id", kooptian.id())
+                        .execute());
+        default ->
+            jdbi.useHandle(
+                h ->
+                    h.createUpdate("DELETE FROM %s WHERE kooptian_id = :id".formatted(table))
+                        .bind("id", kooptian.id())
+                        .execute());
+      }
     }
 
     public void deleteVendorRows(KtdbTable table, String vendorKey) {
@@ -1228,10 +1238,19 @@ DELETE FROM import_refresh_request WHERE kooptian_id = :id
 
     public void deleteHostfullyRows(
         KtdbTable table, ImmutableCollection<? extends HasId<UUID>> entities) {
+      if (entities.isEmpty()) {
+        logger.atInfo().log("no entities to delete from %s", table);
+        return;
+      }
       jdbi.useHandle(
           h ->
-              h.createUpdate("DELETE FROM %s WHERE hostfully_id in (:ids)".formatted(table))
-                  .bindList("ids", entities)
+              h.createUpdate(
+                      "DELETE FROM %s WHERE hostfully_id = ANY(CAST(:ids AS UUID[]))"
+                          .formatted(table))
+                  .bindByType(
+                      "ids",
+                      entities.stream().map(HasId::id).toList().toArray(),
+                      GenericTypes.arrayType(UUID.class))
                   .execute());
     }
   }

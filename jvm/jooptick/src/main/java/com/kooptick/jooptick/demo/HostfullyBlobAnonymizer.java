@@ -194,7 +194,7 @@ public class HostfullyBlobAnonymizer {
 {
   "ccs": [],
   "commissionRate": "\{
-            owner.blob().get("commissionRate")}",
+            owner.blob().get("commissionRate").getAsString()}",
   "email": "\{
             fakeEmail(realEmail, firstName, lastName)}",
   "firstName": "\{

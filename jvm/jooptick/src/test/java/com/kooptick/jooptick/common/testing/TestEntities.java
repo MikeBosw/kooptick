@@ -49,7 +49,7 @@ public final class TestEntities {
           ImpAttempt.Origin.KOOPTIAN);
   public static final StripeCustomer STRIPE_CUSTOMER_ALT = new StripeCustomer("xyz_stripe_alt_id");
   public static final Kooptian SOMEBODY =
-      new Kooptian(TestIds.KOOPTIAN_UUID_A, "somebody", "kooptian");
+      new Kooptian(TestIds.KOOPTIAN_UUID_A, "info@booknola.com", "kooptian");
   public static final HostfullyCredentials HOSTFULLY_API_KEY =
       HostfullyCredentials.forTest("secret");
   public static final ImpSpec IMPORT_SPEC_1 =
@@ -59,6 +59,7 @@ public final class TestEntities {
           TestEntities.SOMEBODY,
           Vendor.HOSTFULLY,
           Optional.of(TestEntities.HOSTFULLY_API_KEY));
+  public static final UUID IMPORT_REQUEST_ID_1 = TestEntities.IMPORT_SPEC_1.id().value();
   public static final ImpAttempt.Request REFRESH_REQUEST =
       new ImpAttempt.Request(
           new ImpAttempt.RequestId(TestIds.IMPORT_REQ_UUID_A),
@@ -185,6 +186,9 @@ public final class TestEntities {
           Optional.empty(),
           App.JOOPTICK_IGNITE,
           false);
+  public static final double LAT = 3.14;
+  public static final double LNG = 1.59;
+  public static final ZoneId TIME_ZONE_ID = ZoneId.of("Z");
 
   public static ImpState createInProgressImportState(UUID requestId) {
     String key = HOSTFULLY_API_KEY.uuidOrApiKey();
@@ -199,9 +203,9 @@ public final class TestEntities {
                 Optional.of(
                     new HostfullyAgency(
                         JsonParser.parseString(
-                                """
-                                {"uid": "%s"}
-                                """
+                                    """
+                                    {"uid": "%s"}
+                                    """
                                     .formatted(TestIds.HOSTFULLY_AGENCY_UUID_A))
                             .getAsJsonObject())),
                 Optional.of(ImmutableList.of(Hostfully.PROPERTY_A, Hostfully.PROPERTY_C)),
@@ -269,9 +273,9 @@ public final class TestEntities {
             Optional.of(new BigDecimal("0.2")),
             Json.toImmutable(
                 JsonParser.parseString(
-                        """
+                            """
 {"uid": "%s", "commissionRate": 80}
-                          """
+"""
                             .formatted(TestIds.HOSTFULLY_OWNER_UUID_A))
                     .getAsJsonObject()));
 
@@ -281,9 +285,9 @@ public final class TestEntities {
             Optional.of(new BigDecimal("0.15")),
             Json.toImmutable(
                 JsonParser.parseString(
-                        """
+                            """
 {"uid": "%s", "commissionRate": 85}
-              """
+"""
                             .formatted(TestIds.HOSTFULLY_OWNER_UUID_B))
                     .getAsJsonObject()));
 
@@ -293,9 +297,9 @@ public final class TestEntities {
             Optional.of(new BigDecimal("0.15")),
             Json.toImmutable(
                 JsonParser.parseString(
-                        """
+                            """
 {"uid": "%s", "commissionRate": 85}
-              """
+"""
                             .formatted(TestIds.HOSTFULLY_OWNER_UUID_C))
                     .getAsJsonObject()));
 
@@ -305,9 +309,9 @@ public final class TestEntities {
             Optional.of(new BigDecimal("0.15")),
             Json.toImmutable(
                 JsonParser.parseString(
-                        """
+                            """
 {"uid": "%s", "commissionRate": 85}
-              """
+"""
                             .formatted(TestIds.HOSTFULLY_OWNER_UUID_D))
                     .getAsJsonObject()));
 
@@ -326,18 +330,18 @@ public final class TestEntities {
     public static final HostfullyLead LEAD =
         new HostfullyLead(
             JsonParser.parseString(
-                    """
+                        """
 {"uid": "%s", "checkInDate": "2020-12-26", "checkOutDate": "2020-12-26", "source": "DIRECT_AIRBNB"}
-      """
+"""
                         .formatted(TestIds.HOSTFULLY_LEAD_UUID_A))
                 .getAsJsonObject());
 
     public static final HostfullyLead LEAD_CANCELLED =
         new HostfullyLead(
             JsonParser.parseString(
-                    """
+                        """
 {"uid": "%s", "checkInDate": "2020-12-26", "checkOutDate": "2020-12-26", "status": "CANCELLED", "source": "DIRECT_AIRBNB"}
-      """
+"""
                         .formatted(TestIds.HOSTFULLY_LEAD_UUID_A))
                 .getAsJsonObject());
 
@@ -346,14 +350,14 @@ public final class TestEntities {
             Optional.of(new HostfullyOrderId(TestIds.HOSTFULLY_ORDER_UUID_A.toString())),
             LEAD.id(),
             Json.parseImmutable(
-                    """
+                        """
 {
 "uid": "%s",
 "leadUid": "%s",
 "total": "1,000.00",
 "subTotal": "810.10"
 }
-    """
+"""
                         .formatted(TestIds.HOSTFULLY_ORDER_UUID_A, TestIds.HOSTFULLY_LEAD_UUID_A))
                 .getAsImmutableJsonObject());
 
@@ -365,12 +369,12 @@ public final class TestEntities {
                 new HostfullyPropertyId(TestIds.HOSTFULLY_PROPERTY_UUID_A.toString()))
             .withBlob(
                 JsonParser.parseString(
-                        """
+                            """
 {
   "uid": "%s",
   "name": "some property"
 }
-                """
+"""
                             .formatted(TestIds.HOSTFULLY_PROPERTY_UUID_A))
                     .getAsJsonObject())
             .withLeads(ImmutableList.of(LEAD))
@@ -383,12 +387,12 @@ public final class TestEntities {
                 new HostfullyPropertyId(TestIds.HOSTFULLY_PROPERTY_UUID_B.toString()))
             .withBlob(
                 JsonParser.parseString(
-                        """
+                            """
 {
   "uid": "%s",
   "name": "some property"
 }
-                """
+"""
                             .formatted(TestIds.HOSTFULLY_PROPERTY_UUID_B))
                     .getAsJsonObject())
             .withOwner(OWNER_KNOWN)
@@ -399,12 +403,12 @@ public final class TestEntities {
                 new HostfullyPropertyId(TestIds.HOSTFULLY_PROPERTY_UUID_C.toString()))
             .withBlob(
                 JsonParser.parseString(
-                        """
+                            """
 {
   "uid": "%s",
   "name": "some property"
 }
-                """
+"""
                             .formatted(TestIds.HOSTFULLY_PROPERTY_UUID_C))
                     .getAsJsonObject())
             .withLeadsError()

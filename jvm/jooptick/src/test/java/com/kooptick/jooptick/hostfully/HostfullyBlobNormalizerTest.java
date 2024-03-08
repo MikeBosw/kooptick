@@ -72,14 +72,7 @@ INSERT INTO import_request (vendor_key, kooptian_id) VALUES (:vendor_key, :koopt
 
   @AfterEach
   void tearDown() {
-    jdbi.useHandle(
-        handle ->
-            handle.useTransaction(
-                h ->
-                    KtdbTestSupport.TABLES_TO_NUKE.forEach(
-                        table ->
-                            h.createUpdate("DELETE FROM %s WHERE true".formatted(table))
-                                .execute())));
+    KtdbTestSupport.nukeTestTables(jdbi);
   }
 
   @Test
