@@ -9,6 +9,7 @@ export default interface Client extends Entity<Client> {
   readonly email: string
   readonly vendorManagementRate?: number
   readonly revision?: number
+  readonly disabledByVendor: boolean
 }
 
 export const ClientMeta = entityMetaFactory<Client>(() => ({
@@ -31,5 +32,6 @@ export const ClientMeta = entityMetaFactory<Client>(() => ({
       modifiable: true,
       contentFormat: "percentage",
     },
+    disabledByVendor: { name: "Disabled" },
   },
 }))

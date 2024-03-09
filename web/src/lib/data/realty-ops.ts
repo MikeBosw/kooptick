@@ -17,6 +17,7 @@ import { bookingFromKtg } from "./transform/booking-transform"
 import { realtyFromKtg } from "./transform/realty-transform"
 import { useOneQuery, useStream } from "./data-ops"
 import { Env } from "../env/env"
+import { CLIENT_FIELDS_FRAGMENT } from "./client-ops"
 
 export const REALTY_FIELDS_FRAGMENT = gql`
   fragment RealtyParts on realty {
@@ -49,17 +50,12 @@ const INIT_REALTIES_ONLY = gql`
 
 const INIT_REALTIES = gql`
   ${REALTY_FIELDS_FRAGMENT}
+  ${CLIENT_FIELDS_FRAGMENT}
   query InitRealties($username: String!, $where: realty_bool_exp = {}) {
     realty(where: { _and: [{ kooptian: { username: { _eq: $username } } }, $where] }) {
       ...RealtyParts
       client_version {
-        id
-        revision
-        email
-        first_name
-        last_name
-        phone_number
-        management_rate
+        ...ClientRevisionParts
       }
       bookings(
         where: {
@@ -92,17 +88,12 @@ const INIT_REALTIES = gql`
 
 const STREAM_REALTIES = gql`
   ${REALTY_FIELDS_FRAGMENT}
+  ${CLIENT_FIELDS_FRAGMENT}
   subscription StreamRealties($username: String!, $where: realty_bool_exp = {}) {
     realty(where: { _and: [{ kooptian: { username: { _eq: $username } } }, $where] }) {
       ...RealtyParts
       client_version {
-        id
-        revision
-        email
-        first_name
-        last_name
-        phone_number
-        management_rate
+        ...ClientRevisionParts
       }
       bookings(
         where: {
@@ -150,6 +141,7 @@ const STREAM_REALTY_CLIENT_CHECK = gql`
 
 const INIT_REALTIES_OF_CLIENT = gql`
   ${REALTY_FIELDS_FRAGMENT}
+  ${CLIENT_FIELDS_FRAGMENT}
   query InitRealtiesOfClient($username: String!, $clientId: uuid!) {
     realty(
       where: {
@@ -159,13 +151,7 @@ const INIT_REALTIES_OF_CLIENT = gql`
     ) {
       ...RealtyParts
       client_version {
-        id
-        revision
-        email
-        first_name
-        last_name
-        phone_number
-        management_rate
+        ...ClientRevisionParts
       }
       bookings(
         where: {
@@ -206,6 +192,7 @@ const INIT_REALTIES_OF_CLIENT = gql`
 
 const STREAM_REALTIES_OF_CLIENT = gql`
   ${REALTY_FIELDS_FRAGMENT}
+  ${CLIENT_FIELDS_FRAGMENT}
   subscription StreamRealtiesOfClient($username: String!, $clientId: uuid!) {
     realty(
       where: {
@@ -215,13 +202,7 @@ const STREAM_REALTIES_OF_CLIENT = gql`
     ) {
       ...RealtyParts
       client_version {
-        id
-        revision
-        email
-        first_name
-        last_name
-        phone_number
-        management_rate
+        ...ClientRevisionParts
       }
       bookings(
         where: {

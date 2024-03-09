@@ -9,8 +9,10 @@ import Client from "../../entity/client"
 import { clientFromKtg } from "./transform/client-transform"
 import { realtyFromKtg } from "./transform/realty-transform"
 import { be } from "../nulls"
+import { CLIENT_FIELDS_FRAGMENT } from "./client-ops"
 
 const INIT_CHUNKABLE_BOOKINGS = gql`
+  ${CLIENT_FIELDS_FRAGMENT}
   query InitChunkableBookings($username: String!) {
     booking(
       where: {
@@ -49,13 +51,7 @@ const INIT_CHUNKABLE_BOOKINGS = gql`
         archived
         cleaningFeeCents
         client {
-          id
-          revision
-          email
-          first_name
-          last_name
-          phone_number
-          management_rate
+          ...ClientRevisionParts
         }
       }
 
@@ -88,6 +84,7 @@ const INIT_CHUNKABLE_BOOKINGS = gql`
 `
 
 const STREAM_CHUNKABLE_BOOKINGS = gql`
+  ${CLIENT_FIELDS_FRAGMENT}
   subscription StreamChunkableBookings($username: String!) {
     booking(
       where: {
@@ -126,13 +123,7 @@ const STREAM_CHUNKABLE_BOOKINGS = gql`
         archived
         cleaningFeeCents
         client {
-          id
-          revision
-          email
-          first_name
-          last_name
-          phone_number
-          management_rate
+          ...ClientRevisionParts
         }
       }
 

@@ -27,8 +27,10 @@ import { EntityMeta } from "../../entity/entity"
 import { Moment } from "moment"
 import { createComputationContext } from "../invoice/booking-computation"
 import { useDefaultBookingValuationStream } from "./booking-valuation-ops"
+import { CLIENT_FIELDS_FRAGMENT } from "./client-ops"
 
 const INIT_FRESH_BOOKINGS = gql`
+  ${CLIENT_FIELDS_FRAGMENT}
   query InitFreshBookings($username: String!, $where: booking_bool_exp = {}) {
     booking(
       where: {
@@ -62,13 +64,7 @@ const INIT_FRESH_BOOKINGS = gql`
         archived
         cleaningFeeCents
         client {
-          id
-          revision
-          email
-          first_name
-          last_name
-          phone_number
-          management_rate
+          ...ClientRevisionParts
         }
       }
     }
@@ -76,6 +72,7 @@ const INIT_FRESH_BOOKINGS = gql`
 `
 
 const STREAM_FRESH_BOOKINGS = gql`
+  ${CLIENT_FIELDS_FRAGMENT}
   subscription StreamFreshBookings($username: String!, $where: booking_bool_exp = {}) {
     booking(
       where: {
@@ -116,13 +113,7 @@ const STREAM_FRESH_BOOKINGS = gql`
         archived
         cleaningFeeCents
         client {
-          id
-          revision
-          email
-          first_name
-          last_name
-          phone_number
-          management_rate
+          ...ClientRevisionParts
         }
       }
     }

@@ -28453,13 +28453,15 @@ export type InitChunkableBookingsQuery = {
       readonly cleaningFeeCents?: number | null
       readonly client?: {
         readonly __typename?: "client_revision"
-        readonly id: any
-        readonly revision: number
         readonly email: string
         readonly first_name: string
+        readonly id: any
+        readonly revision: number
         readonly last_name: string
         readonly phone_number: string
+        readonly prefs?: any | null
         readonly management_rate?: any | null
+        readonly disabled_by_vendor: boolean
       } | null
     } | null
     readonly invoice_bookings: ReadonlyArray<{
@@ -28521,13 +28523,15 @@ export type StreamChunkableBookingsSubscription = {
       readonly cleaningFeeCents?: number | null
       readonly client?: {
         readonly __typename?: "client_revision"
-        readonly id: any
-        readonly revision: number
         readonly email: string
         readonly first_name: string
+        readonly id: any
+        readonly revision: number
         readonly last_name: string
         readonly phone_number: string
+        readonly prefs?: any | null
         readonly management_rate?: any | null
+        readonly disabled_by_vendor: boolean
       } | null
     } | null
     readonly invoice_bookings: ReadonlyArray<{
@@ -28624,13 +28628,15 @@ export type InitFreshBookingsQuery = {
       readonly cleaningFeeCents?: number | null
       readonly client?: {
         readonly __typename?: "client_revision"
-        readonly id: any
-        readonly revision: number
         readonly email: string
         readonly first_name: string
+        readonly id: any
+        readonly revision: number
         readonly last_name: string
         readonly phone_number: string
+        readonly prefs?: any | null
         readonly management_rate?: any | null
+        readonly disabled_by_vendor: boolean
       } | null
     } | null
   }>
@@ -28672,13 +28678,15 @@ export type StreamFreshBookingsSubscription = {
       readonly cleaningFeeCents?: number | null
       readonly client?: {
         readonly __typename?: "client_revision"
-        readonly id: any
-        readonly revision: number
         readonly email: string
         readonly first_name: string
+        readonly id: any
+        readonly revision: number
         readonly last_name: string
         readonly phone_number: string
+        readonly prefs?: any | null
         readonly management_rate?: any | null
+        readonly disabled_by_vendor: boolean
       } | null
     } | null
   }>
@@ -28851,6 +28859,31 @@ export type UpdateBookingValuationMutation = {
   } | null
 }
 
+export type ClientPartsFragment = {
+  readonly __typename?: "client"
+  readonly email: string
+  readonly first_name: string
+  readonly id: any
+  readonly last_name: string
+  readonly phone_number: string
+  readonly prefs?: any | null
+  readonly management_rate?: any | null
+  readonly disabled_by_vendor: boolean
+}
+
+export type ClientRevisionPartsFragment = {
+  readonly __typename?: "client_revision"
+  readonly email: string
+  readonly first_name: string
+  readonly id: any
+  readonly revision: number
+  readonly last_name: string
+  readonly phone_number: string
+  readonly prefs?: any | null
+  readonly management_rate?: any | null
+  readonly disabled_by_vendor: boolean
+}
+
 export type InitClientsQueryVariables = Exact<{
   username: Scalars["String"]
 }>
@@ -28866,6 +28899,7 @@ export type InitClientsQuery = {
     readonly phone_number: string
     readonly prefs?: any | null
     readonly management_rate?: any | null
+    readonly disabled_by_vendor: boolean
     readonly realties_aggregate: {
       readonly __typename?: "realty_aggregate"
       readonly aggregate?: {
@@ -28901,6 +28935,7 @@ export type StreamClientsSubscription = {
     readonly phone_number: string
     readonly prefs?: any | null
     readonly management_rate?: any | null
+    readonly disabled_by_vendor: boolean
     readonly realties_aggregate: {
       readonly __typename?: "realty_aggregate"
       readonly aggregate?: {
@@ -28937,6 +28972,7 @@ export type InitClientQuery = {
     readonly phone_number: string
     readonly prefs?: any | null
     readonly management_rate?: any | null
+    readonly disabled_by_vendor: boolean
     readonly realties_aggregate: {
       readonly __typename?: "realty_aggregate"
       readonly aggregate?: {
@@ -28973,6 +29009,7 @@ export type StreamClientSubscription = {
     readonly phone_number: string
     readonly prefs?: any | null
     readonly management_rate?: any | null
+    readonly disabled_by_vendor: boolean
     readonly realties_aggregate: {
       readonly __typename?: "realty_aggregate"
       readonly aggregate?: {
@@ -29258,12 +29295,13 @@ export type InitInvoicesStubsActivityQuery = {
       readonly __typename?: "client_revision"
       readonly email: string
       readonly first_name: string
-      readonly last_name: string
-      readonly mailing_address: string
-      readonly phone_number: string
-      readonly management_rate?: any | null
       readonly id: any
       readonly revision: number
+      readonly last_name: string
+      readonly phone_number: string
+      readonly prefs?: any | null
+      readonly management_rate?: any | null
+      readonly disabled_by_vendor: boolean
       readonly kooptian?: { readonly __typename?: "kooptian"; readonly prefs?: any | null } | null
     } | null
     readonly invoice_activities: ReadonlyArray<{
@@ -29480,12 +29518,13 @@ export type InitInvoicesQuery = {
       readonly __typename?: "client_revision"
       readonly email: string
       readonly first_name: string
-      readonly last_name: string
-      readonly mailing_address: string
-      readonly phone_number: string
-      readonly management_rate?: any | null
       readonly id: any
       readonly revision: number
+      readonly last_name: string
+      readonly phone_number: string
+      readonly prefs?: any | null
+      readonly management_rate?: any | null
+      readonly disabled_by_vendor: boolean
       readonly kooptian?: { readonly __typename?: "kooptian"; readonly prefs?: any | null } | null
     } | null
     readonly invoice_valuation_version?: {
@@ -29554,12 +29593,13 @@ export type StreamInvoicesSubscription = {
       readonly __typename?: "client_revision"
       readonly email: string
       readonly first_name: string
-      readonly last_name: string
-      readonly mailing_address: string
-      readonly phone_number: string
-      readonly management_rate?: any | null
       readonly id: any
       readonly revision: number
+      readonly last_name: string
+      readonly phone_number: string
+      readonly prefs?: any | null
+      readonly management_rate?: any | null
+      readonly disabled_by_vendor: boolean
       readonly kooptian?: { readonly __typename?: "kooptian"; readonly prefs?: any | null } | null
     } | null
     readonly invoice_valuation_version?: {
@@ -29628,12 +29668,13 @@ export type GetInvoiceQuery = {
       readonly __typename?: "client_revision"
       readonly email: string
       readonly first_name: string
-      readonly last_name: string
-      readonly mailing_address: string
-      readonly phone_number: string
-      readonly management_rate?: any | null
       readonly id: any
       readonly revision: number
+      readonly last_name: string
+      readonly phone_number: string
+      readonly prefs?: any | null
+      readonly management_rate?: any | null
+      readonly disabled_by_vendor: boolean
       readonly kooptian?: { readonly __typename?: "kooptian"; readonly prefs?: any | null } | null
     } | null
     readonly invoice_activities: ReadonlyArray<{
@@ -29780,12 +29821,13 @@ export type StreamInvoiceSubscription = {
       readonly __typename?: "client_revision"
       readonly email: string
       readonly first_name: string
-      readonly last_name: string
-      readonly mailing_address: string
-      readonly phone_number: string
-      readonly management_rate?: any | null
       readonly id: any
       readonly revision: number
+      readonly last_name: string
+      readonly phone_number: string
+      readonly prefs?: any | null
+      readonly management_rate?: any | null
+      readonly disabled_by_vendor: boolean
       readonly kooptian?: { readonly __typename?: "kooptian"; readonly prefs?: any | null } | null
     } | null
     readonly invoice_activities: ReadonlyArray<{
@@ -29940,12 +29982,13 @@ export type CreateInvoiceMutation = {
         readonly __typename?: "client_revision"
         readonly email: string
         readonly first_name: string
-        readonly last_name: string
-        readonly mailing_address: string
-        readonly phone_number: string
-        readonly management_rate?: any | null
         readonly id: any
         readonly revision: number
+        readonly last_name: string
+        readonly phone_number: string
+        readonly prefs?: any | null
+        readonly management_rate?: any | null
+        readonly disabled_by_vendor: boolean
         readonly kooptian?: { readonly __typename?: "kooptian"; readonly prefs?: any | null } | null
       } | null
       readonly invoice_activities: ReadonlyArray<{
@@ -30456,13 +30499,15 @@ export type InitRealtiesQuery = {
     readonly cleaningFeeCents?: number | null
     readonly client_version?: {
       readonly __typename?: "client_revision"
-      readonly id: any
-      readonly revision: number
       readonly email: string
       readonly first_name: string
+      readonly id: any
+      readonly revision: number
       readonly last_name: string
       readonly phone_number: string
+      readonly prefs?: any | null
       readonly management_rate?: any | null
+      readonly disabled_by_vendor: boolean
     } | null
     readonly bookings: ReadonlyArray<{
       readonly __typename?: "booking"
@@ -30503,13 +30548,15 @@ export type StreamRealtiesSubscription = {
     readonly cleaningFeeCents?: number | null
     readonly client_version?: {
       readonly __typename?: "client_revision"
-      readonly id: any
-      readonly revision: number
       readonly email: string
       readonly first_name: string
+      readonly id: any
+      readonly revision: number
       readonly last_name: string
       readonly phone_number: string
+      readonly prefs?: any | null
       readonly management_rate?: any | null
+      readonly disabled_by_vendor: boolean
     } | null
     readonly bookings: ReadonlyArray<{
       readonly __typename?: "booking"
@@ -30574,13 +30621,15 @@ export type InitRealtiesOfClientQuery = {
     readonly cleaningFeeCents?: number | null
     readonly client_version?: {
       readonly __typename?: "client_revision"
-      readonly id: any
-      readonly revision: number
       readonly email: string
       readonly first_name: string
+      readonly id: any
+      readonly revision: number
       readonly last_name: string
       readonly phone_number: string
+      readonly prefs?: any | null
       readonly management_rate?: any | null
+      readonly disabled_by_vendor: boolean
     } | null
     readonly bookings: ReadonlyArray<{
       readonly __typename?: "booking"
@@ -30629,13 +30678,15 @@ export type StreamRealtiesOfClientSubscription = {
     readonly cleaningFeeCents?: number | null
     readonly client_version?: {
       readonly __typename?: "client_revision"
-      readonly id: any
-      readonly revision: number
       readonly email: string
       readonly first_name: string
+      readonly id: any
+      readonly revision: number
       readonly last_name: string
       readonly phone_number: string
+      readonly prefs?: any | null
       readonly management_rate?: any | null
+      readonly disabled_by_vendor: boolean
     } | null
     readonly bookings: ReadonlyArray<{
       readonly __typename?: "booking"
@@ -30766,12 +30817,13 @@ export type InitInvoicesHeavyQuery = {
       readonly __typename?: "client_revision"
       readonly email: string
       readonly first_name: string
-      readonly last_name: string
-      readonly mailing_address: string
-      readonly phone_number: string
-      readonly management_rate?: any | null
       readonly id: any
       readonly revision: number
+      readonly last_name: string
+      readonly phone_number: string
+      readonly prefs?: any | null
+      readonly management_rate?: any | null
+      readonly disabled_by_vendor: boolean
       readonly kooptian?: { readonly __typename?: "kooptian"; readonly prefs?: any | null } | null
     } | null
     readonly invoice_activities: ReadonlyArray<{
@@ -30915,12 +30967,13 @@ export type StreamInvoicesHeavySubscription = {
       readonly __typename?: "client_revision"
       readonly email: string
       readonly first_name: string
-      readonly last_name: string
-      readonly mailing_address: string
-      readonly phone_number: string
-      readonly management_rate?: any | null
       readonly id: any
       readonly revision: number
+      readonly last_name: string
+      readonly phone_number: string
+      readonly prefs?: any | null
+      readonly management_rate?: any | null
+      readonly disabled_by_vendor: boolean
       readonly kooptian?: { readonly __typename?: "kooptian"; readonly prefs?: any | null } | null
     } | null
     readonly invoice_activities: ReadonlyArray<{
@@ -31083,6 +31136,31 @@ export type StreamLandingImportStateSubscription = {
   }>
 }
 
+export const ClientPartsFragmentDoc = gql`
+  fragment ClientParts on client {
+    email
+    first_name
+    id
+    last_name
+    phone_number
+    prefs
+    management_rate
+    disabled_by_vendor
+  }
+`
+export const ClientRevisionPartsFragmentDoc = gql`
+  fragment ClientRevisionParts on client_revision {
+    email
+    first_name
+    id
+    revision
+    last_name
+    phone_number
+    prefs
+    management_rate
+    disabled_by_vendor
+  }
+`
 export const InvoiceEmailPartsFragmentDoc = gql`
   fragment InvoiceEmailParts on invoice_email {
     id
@@ -31497,13 +31575,7 @@ export const InitChunkableBookingsDocument = gql`
         archived
         cleaningFeeCents
         client {
-          id
-          revision
-          email
-          first_name
-          last_name
-          phone_number
-          management_rate
+          ...ClientRevisionParts
         }
       }
       invoice_bookings(
@@ -31531,6 +31603,7 @@ export const InitChunkableBookingsDocument = gql`
       }
     }
   }
+  ${ClientRevisionPartsFragmentDoc}
 `
 
 /**
@@ -31617,13 +31690,7 @@ export const StreamChunkableBookingsDocument = gql`
         archived
         cleaningFeeCents
         client {
-          id
-          revision
-          email
-          first_name
-          last_name
-          phone_number
-          management_rate
+          ...ClientRevisionParts
         }
       }
       invoice_bookings(
@@ -31652,6 +31719,7 @@ export const StreamChunkableBookingsDocument = gql`
       }
     }
   }
+  ${ClientRevisionPartsFragmentDoc}
 `
 
 /**
@@ -31796,17 +31864,12 @@ export const InitFreshBookingsDocument = gql`
         archived
         cleaningFeeCents
         client {
-          id
-          revision
-          email
-          first_name
-          last_name
-          phone_number
-          management_rate
+          ...ClientRevisionParts
         }
       }
     }
   }
+  ${ClientRevisionPartsFragmentDoc}
 `
 
 /**
@@ -31891,17 +31954,12 @@ export const StreamFreshBookingsDocument = gql`
         archived
         cleaningFeeCents
         client {
-          id
-          revision
-          email
-          first_name
-          last_name
-          phone_number
-          management_rate
+          ...ClientRevisionParts
         }
       }
     }
   }
+  ${ClientRevisionPartsFragmentDoc}
 `
 
 /**
@@ -32346,13 +32404,7 @@ export type UpdateBookingValuationMutationOptions = Apollo.BaseMutationOptions<
 export const InitClientsDocument = gql`
   query InitClients($username: String!) {
     client(where: { kooptian: { username: { _eq: $username } } }) {
-      email
-      first_name
-      id
-      last_name
-      phone_number
-      prefs
-      management_rate
+      ...ClientParts
       realties_aggregate {
         aggregate {
           count
@@ -32369,6 +32421,7 @@ export const InitClientsDocument = gql`
       }
     }
   }
+  ${ClientPartsFragmentDoc}
 `
 
 /**
@@ -32408,13 +32461,7 @@ export type InitClientsQueryResult = Apollo.QueryResult<InitClientsQuery, InitCl
 export const StreamClientsDocument = gql`
   subscription StreamClients($username: String!) {
     client(where: { kooptian: { username: { _eq: $username } } }) {
-      email
-      first_name
-      id
-      last_name
-      phone_number
-      prefs
-      management_rate
+      ...ClientParts
       realties_aggregate {
         aggregate {
           count
@@ -32431,6 +32478,7 @@ export const StreamClientsDocument = gql`
       }
     }
   }
+  ${ClientPartsFragmentDoc}
 `
 
 /**
@@ -32466,13 +32514,7 @@ export type StreamClientsSubscriptionResult = Apollo.SubscriptionResult<StreamCl
 export const InitClientDocument = gql`
   query InitClient($username: String!, $id: uuid!) {
     client(where: { kooptian: { username: { _eq: $username } }, id: { _eq: $id } }) {
-      email
-      first_name
-      id
-      last_name
-      phone_number
-      prefs
-      management_rate
+      ...ClientParts
       realties_aggregate {
         aggregate {
           count
@@ -32489,6 +32531,7 @@ export const InitClientDocument = gql`
       }
     }
   }
+  ${ClientPartsFragmentDoc}
 `
 
 /**
@@ -32526,13 +32569,7 @@ export type InitClientQueryResult = Apollo.QueryResult<InitClientQuery, InitClie
 export const StreamClientDocument = gql`
   subscription StreamClient($username: String!, $id: uuid!) {
     client(where: { kooptian: { username: { _eq: $username } }, id: { _eq: $id } }) {
-      email
-      first_name
-      id
-      last_name
-      phone_number
-      prefs
-      management_rate
+      ...ClientParts
       realties_aggregate {
         aggregate {
           count
@@ -32549,6 +32586,7 @@ export const StreamClientDocument = gql`
       }
     }
   }
+  ${ClientPartsFragmentDoc}
 `
 
 /**
@@ -33230,14 +33268,7 @@ export const InitInvoicesStubsActivityDocument = gql`
         kooptian {
           prefs
         }
-        email
-        first_name
-        last_name
-        mailing_address
-        phone_number
-        management_rate
-        id
-        revision
+        ...ClientRevisionParts
       }
       invoice_activities {
         id
@@ -33261,6 +33292,7 @@ export const InitInvoicesStubsActivityDocument = gql`
       }
     }
   }
+  ${ClientRevisionPartsFragmentDoc}
 `
 
 /**
@@ -33860,14 +33892,7 @@ export const InitInvoicesDocument = gql`
         kooptian {
           prefs
         }
-        email
-        first_name
-        last_name
-        mailing_address
-        phone_number
-        management_rate
-        id
-        revision
+        ...ClientRevisionParts
       }
       invoice_valuation_version {
         id
@@ -33889,6 +33914,7 @@ export const InitInvoicesDocument = gql`
       }
     }
   }
+  ${ClientRevisionPartsFragmentDoc}
   ${InvoiceEmailPartsFragmentDoc}
 `
 
@@ -33959,14 +33985,7 @@ export const StreamInvoicesDocument = gql`
         kooptian {
           prefs
         }
-        email
-        first_name
-        last_name
-        mailing_address
-        phone_number
-        management_rate
-        id
-        revision
+        ...ClientRevisionParts
       }
       invoice_valuation_version {
         id
@@ -33988,6 +34007,7 @@ export const StreamInvoicesDocument = gql`
       }
     }
   }
+  ${ClientRevisionPartsFragmentDoc}
   ${InvoiceEmailPartsFragmentDoc}
 `
 
@@ -34048,14 +34068,7 @@ export const GetInvoiceDocument = gql`
         kooptian {
           prefs
         }
-        email
-        first_name
-        last_name
-        mailing_address
-        phone_number
-        management_rate
-        id
-        revision
+        ...ClientRevisionParts
       }
       invoice_activities {
         id
@@ -34148,6 +34161,7 @@ export const GetInvoiceDocument = gql`
       }
     }
   }
+  ${ClientRevisionPartsFragmentDoc}
   ${InvoiceEmailPartsFragmentDoc}
 `
 
@@ -34209,14 +34223,7 @@ export const StreamInvoiceDocument = gql`
         kooptian {
           prefs
         }
-        email
-        first_name
-        last_name
-        mailing_address
-        phone_number
-        management_rate
-        id
-        revision
+        ...ClientRevisionParts
       }
       invoice_activities {
         id
@@ -34309,6 +34316,7 @@ export const StreamInvoiceDocument = gql`
       }
     }
   }
+  ${ClientRevisionPartsFragmentDoc}
   ${InvoiceEmailPartsFragmentDoc}
 `
 
@@ -34388,14 +34396,7 @@ export const CreateInvoiceDocument = gql`
           kooptian {
             prefs
           }
-          email
-          first_name
-          last_name
-          mailing_address
-          phone_number
-          management_rate
-          id
-          revision
+          ...ClientRevisionParts
         }
         invoice_activities {
           id
@@ -34489,6 +34490,7 @@ export const CreateInvoiceDocument = gql`
       }
     }
   }
+  ${ClientRevisionPartsFragmentDoc}
   ${InvoiceEmailPartsFragmentDoc}
 `
 export type CreateInvoiceMutationFn = Apollo.MutationFunction<
@@ -35785,13 +35787,7 @@ export const InitRealtiesDocument = gql`
     realty(where: { _and: [{ kooptian: { username: { _eq: $username } } }, $where] }) {
       ...RealtyParts
       client_version {
-        id
-        revision
-        email
-        first_name
-        last_name
-        phone_number
-        management_rate
+        ...ClientRevisionParts
       }
       bookings(
         where: {
@@ -35821,6 +35817,7 @@ export const InitRealtiesDocument = gql`
     }
   }
   ${RealtyPartsFragmentDoc}
+  ${ClientRevisionPartsFragmentDoc}
 `
 
 /**
@@ -35869,13 +35866,7 @@ export const StreamRealtiesDocument = gql`
     realty(where: { _and: [{ kooptian: { username: { _eq: $username } } }, $where] }) {
       ...RealtyParts
       client_version {
-        id
-        revision
-        email
-        first_name
-        last_name
-        phone_number
-        management_rate
+        ...ClientRevisionParts
       }
       bookings(
         where: {
@@ -35905,6 +35896,7 @@ export const StreamRealtiesDocument = gql`
     }
   }
   ${RealtyPartsFragmentDoc}
+  ${ClientRevisionPartsFragmentDoc}
 `
 
 /**
@@ -36045,13 +36037,7 @@ export const InitRealtiesOfClientDocument = gql`
     ) {
       ...RealtyParts
       client_version {
-        id
-        revision
-        email
-        first_name
-        last_name
-        phone_number
-        management_rate
+        ...ClientRevisionParts
       }
       bookings(
         where: {
@@ -36089,6 +36075,7 @@ export const InitRealtiesOfClientDocument = gql`
     }
   }
   ${RealtyPartsFragmentDoc}
+  ${ClientRevisionPartsFragmentDoc}
 `
 
 /**
@@ -36150,13 +36137,7 @@ export const StreamRealtiesOfClientDocument = gql`
     ) {
       ...RealtyParts
       client_version {
-        id
-        revision
-        email
-        first_name
-        last_name
-        phone_number
-        management_rate
+        ...ClientRevisionParts
       }
       bookings(
         where: {
@@ -36194,6 +36175,7 @@ export const StreamRealtiesOfClientDocument = gql`
     }
   }
   ${RealtyPartsFragmentDoc}
+  ${ClientRevisionPartsFragmentDoc}
 `
 
 /**
@@ -36460,14 +36442,7 @@ export const InitInvoicesHeavyDocument = gql`
         kooptian {
           prefs
         }
-        email
-        first_name
-        last_name
-        mailing_address
-        phone_number
-        management_rate
-        id
-        revision
+        ...ClientRevisionParts
       }
       invoice_activities {
         id
@@ -36566,6 +36541,7 @@ export const InitInvoicesHeavyDocument = gql`
       }
     }
   }
+  ${ClientRevisionPartsFragmentDoc}
 `
 
 /**
@@ -36647,14 +36623,7 @@ export const StreamInvoicesHeavyDocument = gql`
         kooptian {
           prefs
         }
-        email
-        first_name
-        last_name
-        mailing_address
-        phone_number
-        management_rate
-        id
-        revision
+        ...ClientRevisionParts
       }
       invoice_activities {
         id
@@ -36753,6 +36722,7 @@ export const StreamInvoicesHeavyDocument = gql`
       }
     }
   }
+  ${ClientRevisionPartsFragmentDoc}
 `
 
 /**

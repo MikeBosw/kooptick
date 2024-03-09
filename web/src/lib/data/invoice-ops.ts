@@ -43,6 +43,7 @@ import Booking from "../../entity/booking"
 import BookingComposite from "../../entity/booking-composite"
 import moment, { Moment } from "moment"
 import { hasExisted } from "../../entity/invoice"
+import { CLIENT_FIELDS_FRAGMENT } from "./client-ops"
 
 Arrays.extend()
 
@@ -134,6 +135,7 @@ const STREAM_INVOICE_COUNT = gql`
 
 const INIT_INVOICES = gql`
   ${FRAGMENT_INVOICE_EMAIL}
+  ${CLIENT_FIELDS_FRAGMENT}
   query InitInvoices($username: String!, $where: invoice_bool_exp = {}) {
     invoice(
       where: { _and: [{ client_version: { kooptian: { username: { _eq: $username } } } }, $where] }
@@ -159,14 +161,7 @@ const INIT_INVOICES = gql`
         kooptian {
           prefs
         }
-        email
-        first_name
-        last_name
-        mailing_address
-        phone_number
-        management_rate
-        id
-        revision
+        ...ClientRevisionParts
       }
       invoice_valuation_version {
         id
@@ -192,6 +187,7 @@ const INIT_INVOICES = gql`
 
 const STREAM_INVOICES = gql`
   ${FRAGMENT_INVOICE_EMAIL}
+  ${CLIENT_FIELDS_FRAGMENT}
   subscription StreamInvoices($username: String!, $where: invoice_bool_exp = {}) {
     invoice(
       where: { _and: [{ client_version: { kooptian: { username: { _eq: $username } } } }, $where] }
@@ -217,14 +213,7 @@ const STREAM_INVOICES = gql`
         kooptian {
           prefs
         }
-        email
-        first_name
-        last_name
-        mailing_address
-        phone_number
-        management_rate
-        id
-        revision
+        ...ClientRevisionParts
       }
       invoice_valuation_version {
         id
@@ -250,6 +239,7 @@ const STREAM_INVOICES = gql`
 
 const QUERY_ONE = gql`
   ${FRAGMENT_INVOICE_EMAIL}
+  ${CLIENT_FIELDS_FRAGMENT}
   query GetInvoice($username: String!, $id: uuid!) {
     invoice(
       where: { client_version: { kooptian: { username: { _eq: $username } } }, id: { _eq: $id } }
@@ -275,14 +265,7 @@ const QUERY_ONE = gql`
         kooptian {
           prefs
         }
-        email
-        first_name
-        last_name
-        mailing_address
-        phone_number
-        management_rate
-        id
-        revision
+        ...ClientRevisionParts
       }
       invoice_activities {
         id
@@ -379,6 +362,7 @@ const QUERY_ONE = gql`
 
 const SUBSCRIBE_ONE = gql`
   ${FRAGMENT_INVOICE_EMAIL}
+  ${CLIENT_FIELDS_FRAGMENT}
   subscription StreamInvoice($username: String!, $id: uuid!) {
     invoice(
       where: { client_version: { kooptian: { username: { _eq: $username } } }, id: { _eq: $id } }
@@ -404,14 +388,7 @@ const SUBSCRIBE_ONE = gql`
         kooptian {
           prefs
         }
-        email
-        first_name
-        last_name
-        mailing_address
-        phone_number
-        management_rate
-        id
-        revision
+        ...ClientRevisionParts
       }
       invoice_activities {
         id
@@ -508,6 +485,7 @@ const SUBSCRIBE_ONE = gql`
 
 const CREATE_ONE = gql`
   ${FRAGMENT_INVOICE_EMAIL}
+  ${CLIENT_FIELDS_FRAGMENT}
   mutation CreateInvoice(
     $clientId: uuid!
     $name: String!
@@ -552,14 +530,7 @@ const CREATE_ONE = gql`
           kooptian {
             prefs
           }
-          email
-          first_name
-          last_name
-          mailing_address
-          phone_number
-          management_rate
-          id
-          revision
+          ...ClientRevisionParts
         }
         invoice_activities {
           id

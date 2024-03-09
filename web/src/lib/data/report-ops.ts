@@ -17,6 +17,7 @@ import { useAlerts } from "../alerts/alerts-context"
 import { useStream } from "./data-ops"
 import Kooptian from "../../entity/kooptian"
 import { doesExist } from "../../entity/invoice"
+import { CLIENT_FIELDS_FRAGMENT } from "./client-ops"
 
 const GET_INVOICES_IN_RANGE = gql`
   query GetInvoicesInRange($username: String!, $start: timestamptz!, $end: timestamptz!) {
@@ -93,6 +94,7 @@ export const useInvoicesInRangeInclusive = (): {
   }
 }
 const INIT_INVOICES_HEAVY = gql`
+  ${CLIENT_FIELDS_FRAGMENT}
   query InitInvoicesHeavy(
     $username: String!
     $includeDeleted: Boolean!
@@ -129,14 +131,7 @@ const INIT_INVOICES_HEAVY = gql`
         kooptian {
           prefs
         }
-        email
-        first_name
-        last_name
-        mailing_address
-        phone_number
-        management_rate
-        id
-        revision
+        ...ClientRevisionParts
       }
       invoice_activities {
         id
@@ -237,6 +232,7 @@ const INIT_INVOICES_HEAVY = gql`
   }
 `
 const STREAM_INVOICES_HEAVY = gql`
+  ${CLIENT_FIELDS_FRAGMENT}
   subscription StreamInvoicesHeavy(
     $username: String!
     $includeDeleted: Boolean!
@@ -273,14 +269,7 @@ const STREAM_INVOICES_HEAVY = gql`
         kooptian {
           prefs
         }
-        email
-        first_name
-        last_name
-        mailing_address
-        phone_number
-        management_rate
-        id
-        revision
+        ...ClientRevisionParts
       }
       invoice_activities {
         id

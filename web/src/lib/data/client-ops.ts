@@ -9,6 +9,30 @@ import BookingValuation from "../../entity/booking-valuation"
 import { bookingValuationFromKtg } from "./transform/booking-valuation-transform"
 import { be } from "../nulls"
 
+export const CLIENT_FIELDS_FRAGMENT = gql`
+  fragment ClientParts on client {
+    email
+    first_name
+    id
+    last_name
+    phone_number
+    prefs
+    management_rate
+    disabled_by_vendor
+  }
+  fragment ClientRevisionParts on client_revision {
+    email
+    first_name
+    id
+    revision
+    last_name
+    phone_number
+    prefs
+    management_rate
+    disabled_by_vendor
+  }
+`
+
 export type KooptianClients = {
   readonly kooptian: Kooptian
   readonly clients: ReadonlyArray<Client>
@@ -16,15 +40,10 @@ export type KooptianClients = {
 }
 
 const INIT_CLIENTS = gql`
+  ${CLIENT_FIELDS_FRAGMENT}
   query InitClients($username: String!) {
     client(where: { kooptian: { username: { _eq: $username } } }) {
-      email
-      first_name
-      id
-      last_name
-      phone_number
-      prefs
-      management_rate
+      ...ClientParts
       realties_aggregate {
         aggregate {
           count
@@ -44,15 +63,10 @@ const INIT_CLIENTS = gql`
 `
 
 const STREAM_CLIENTS = gql`
+  ${CLIENT_FIELDS_FRAGMENT}
   subscription StreamClients($username: String!) {
     client(where: { kooptian: { username: { _eq: $username } } }) {
-      email
-      first_name
-      id
-      last_name
-      phone_number
-      prefs
-      management_rate
+      ...ClientParts
       realties_aggregate {
         aggregate {
           count
@@ -72,15 +86,10 @@ const STREAM_CLIENTS = gql`
 `
 
 const INIT_CLIENT = gql`
+  ${CLIENT_FIELDS_FRAGMENT}
   query InitClient($username: String!, $id: uuid!) {
     client(where: { kooptian: { username: { _eq: $username } }, id: { _eq: $id } }) {
-      email
-      first_name
-      id
-      last_name
-      phone_number
-      prefs
-      management_rate
+      ...ClientParts
       realties_aggregate {
         aggregate {
           count
@@ -100,15 +109,10 @@ const INIT_CLIENT = gql`
 `
 
 const STREAM_CLIENT = gql`
+  ${CLIENT_FIELDS_FRAGMENT}
   subscription StreamClient($username: String!, $id: uuid!) {
     client(where: { kooptian: { username: { _eq: $username } }, id: { _eq: $id } }) {
-      email
-      first_name
-      id
-      last_name
-      phone_number
-      prefs
-      management_rate
+      ...ClientParts
       realties_aggregate {
         aggregate {
           count

@@ -16,6 +16,7 @@ import InvoiceStubActivities, {
 } from "../../entity/invoice-stub-activities"
 import { be } from "../nulls"
 import { clientFromKtg } from "./transform/client-transform"
+import { CLIENT_FIELDS_FRAGMENT } from "./client-ops"
 
 const INSERT_ACTIVITIES = gql`
   mutation InsertActivities($activities: [activity_insert_input!] = {}) {
@@ -124,6 +125,7 @@ export const useUpsertInvoiceActivities = (
 }
 
 const QUERY_INVOICE_STUBS_ACTIVITY = gql`
+  ${CLIENT_FIELDS_FRAGMENT}
   query InitInvoicesStubsActivity($username: String!, $where: invoice_bool_exp = {}) {
     invoice(
       where: { _and: [{ client_version: { kooptian: { username: { _eq: $username } } } }, $where] }
@@ -149,14 +151,7 @@ const QUERY_INVOICE_STUBS_ACTIVITY = gql`
         kooptian {
           prefs
         }
-        email
-        first_name
-        last_name
-        mailing_address
-        phone_number
-        management_rate
-        id
-        revision
+        ...ClientRevisionParts
       }
       invoice_activities {
         id
