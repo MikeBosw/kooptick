@@ -604,7 +604,7 @@
     - role: kooptian
       permission:
         columns:
-          - archived
+          - disabled_by_vendor
           - default_booking_valuation_id
           - email
           - first_name
@@ -686,7 +686,7 @@
     - role: kooptian
       permission:
         columns:
-          - archived
+          - disabled_by_vendor
           - default_booking_valuation_id
           - default_booking_valuation_revision
           - email

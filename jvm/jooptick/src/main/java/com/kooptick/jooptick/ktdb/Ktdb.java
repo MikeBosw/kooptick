@@ -1648,7 +1648,7 @@ c.mailing_address,
 c.phone_number,
 c.hostfully_id,
 c.management_rate,
-c.archived
+c.disabled_by_vendor
 FROM hostfully_client
 INNER JOIN client c on hostfully_client.hostfully_id = c.hostfully_id
 INNER JOIN kooptian k on c.kooptian_id = k.id
@@ -1672,7 +1672,8 @@ WHERE c.hostfully_id = :owner_id AND kooptian_id = :kooptian_id
                                                       Optional.ofNullable(
                                                           row.getColumn(
                                                               "management_rate", BigDecimal.class)),
-                                                      row.getColumn("archived", Boolean.class)))
+                                                      row.getColumn(
+                                                          "disabled_by_vendor", Boolean.class)))
                                           .stream()
                                           .findFirst();
                                   if (existing.isPresent() && existing.get().equals(client)) {
@@ -1715,7 +1716,7 @@ last_name = :last_name,
 email = :email,
 mailing_address = :mailing_address,
 phone_number = :phone_number,
-archived = false
+disabled_by_vendor = false
 ;\
 """)
                                       .bind("kooptian_id", kooptian.id())
@@ -1734,7 +1735,11 @@ archived = false
                     // learn of it via the absence of the client.
                     ImmutableSet<UUID> allClients =
                         z
-                            .createQuery("SELECT id, hostfully_id FROM client WHERE NOT archived")
+                            .createQuery(
+                                """
+SELECT id, hostfully_id FROM client WHERE kooptian_id = :kooptian_id AND NOT disabled_by_vendor
+""")
+                            .bind("kooptian_id", kooptian.id())
                             .map(r -> r.getColumn("id", UUID.class))
                             .stream()
                             .collect(toImmutableSet());
@@ -1746,7 +1751,7 @@ archived = false
                     final var toArchive = Sets.difference(allClients, extantClients);
                     z.createUpdate(
                             """
-UPDATE client SET archived = true WHERE id = ANY(CAST(:ids AS UUID[]))
+UPDATE client SET disabled_by_vendor = true WHERE id = ANY(CAST(:ids AS UUID[]))
 """)
                         .bindByType("ids", toArchive.toArray(), GenericTypes.arrayType(UUID.class))
                         .execute();
@@ -1981,7 +1986,7 @@ WHERE realty.kooptian_id = :kooptian_id
       return h.createQuery(
               """
 SELECT id, kooptian_id, first_name, last_name, email, mailing_address, phone_number,
-       management_rate, archived
+       management_rate, disabled_by_vendor
 FROM client INNER JOIN hostfully_client hc on client.hostfully_id = hc.hostfully_id
 WHERE kooptian_id = :kooptian_id AND id = :client_id
 """)
@@ -1997,7 +2002,7 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
                       r.getString("mailing_address"),
                       r.getString("phone_number"),
                       Optional.ofNullable(r.getBigDecimal("management_rate")),
-                      r.getBoolean("archived")))
+                      r.getBoolean("disabled_by_vendor")))
           .findOne();
     }
 
@@ -2367,7 +2372,7 @@ AND r.id = :realty_id
                       h.createQuery(
                               """
 SELECT id, hc.hostfully_id, first_name, last_name, email, mailing_address, phone_number,
-       management_rate, blob::text, archived
+       management_rate, blob::text, disabled_by_vendor
 FROM client INNER JOIN hostfully_client hc on client.hostfully_id = hc.hostfully_id
 WHERE client.kooptian_id = :kooptian_id
 """)
@@ -2383,7 +2388,7 @@ WHERE client.kooptian_id = :kooptian_id
                                           r.getString("mailing_address"),
                                           r.getString("phone_number"),
                                           Optional.ofNullable(r.getBigDecimal("management_rate")),
-                                          r.getBoolean("archived")),
+                                          r.getBoolean("disabled_by_vendor")),
                                       new HostfullyOwner(
                                           new HostfullyOwnerId(r.getString("hostfully_id")),
                                           Optional.ofNullable(r.getBigDecimal("management_rate")),

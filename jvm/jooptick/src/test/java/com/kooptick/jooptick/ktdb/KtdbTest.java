@@ -178,7 +178,7 @@ class KtdbTest {
     ImmutableList<InvoiceEmailKooptianHistory> result = ktdbAll.getEmailsUnterminated();
 
     assertThat(result).hasSize(1);
-    assertThat(result.get(0).history().acks()).isEmpty();
+    assertThat(result.getFirst().history().acks()).isEmpty();
   }
 
   private void setUpInvoiceEmail() {
@@ -314,18 +314,27 @@ id, invoice_id, batch_id, pdf_spec, terminated
         ImmutableMap.of(
             new HostfullyOwner(TestEntities.Hostfully.OWNER.blob().withProperty("irrelevant", 5)),
             TestEntities.CLIENT));
+    k2db.upsertClients(
+        ImmutableMap.of(new HostfullyOwner(Hostfully.OWNER_ALT.blob()), TestEntities.CLIENT_ALT));
     assertThat(k1db.getClientsHostfully())
         .containsExactlyEntriesIn(
             ImmutableMap.of(TestEntities.Hostfully.OWNER, TestEntities.CLIENT));
+    assertThat(k2db.getClientsHostfully())
+        .containsExactlyEntriesIn(
+            ImmutableMap.of(
+                new HostfullyOwner(Hostfully.OWNER_ALT.blob()), TestEntities.CLIENT_ALT));
 
     k1db.upsertClients(ImmutableMap.of());
 
-    ImmutableMap<HostfullyOwner, Client> result = k1db.getClientsHostfully();
-    assertThat(result)
+    assertThat(k1db.getClientsHostfully())
         .containsExactlyEntriesIn(
             ImmutableMap.of(
                 TestEntities.Hostfully.OWNER,
-                ClientBuilder.from(TestEntities.CLIENT).withArchived(true)));
+                ClientBuilder.from(TestEntities.CLIENT).withDisabledByVendor(true)));
+    assertThat(k2db.getClientsHostfully())
+        .containsExactlyEntriesIn(
+            ImmutableMap.of(
+                new HostfullyOwner(Hostfully.OWNER_ALT.blob()), TestEntities.CLIENT_ALT));
   }
 
   @Test
@@ -1195,14 +1204,15 @@ SELECT j.blob::text FROM booking b INNER JOIN raw_json j ON b.named_fees_blob_id
         .containsExactlyElementsIn(ImmutableList.of(TestEntities.REFRESH_REQUEST_2));
     assertThat(refresh.map(ImpAttempt::request)).hasValue(TestEntities.REFRESH_REQUEST_2);
     assertThat(attempts.stream().collect(toImmutableMap(r1 -> r1, ImpAttempt::isFirstTimeImp)))
-        .containsExactlyEntriesIn(attempts.stream().collect(toImmutableMap(r -> r, r -> true)));
+        .containsExactlyEntriesIn(
+            attempts.stream().collect(toImmutableMap(r -> r, ignored -> true)));
     assertThat(
             attempts.stream().collect(toImmutableMap(r1 -> r1, r -> r.state().whenAckedByIgnite())))
         .containsExactlyEntriesIn(
-            attempts.stream().collect(toImmutableMap(r -> r, r -> Optional.empty())));
+            attempts.stream().collect(toImmutableMap(r -> r, ignored -> Optional.empty())));
     assertThat(attempts.stream().collect(toImmutableMap(r1 -> r1, r -> r.state().whenEnded())))
         .containsExactlyEntriesIn(
-            attempts.stream().collect(toImmutableMap(r -> r, r -> Optional.empty())));
+            attempts.stream().collect(toImmutableMap(r -> r, ignored -> Optional.empty())));
   }
 
   @Test
