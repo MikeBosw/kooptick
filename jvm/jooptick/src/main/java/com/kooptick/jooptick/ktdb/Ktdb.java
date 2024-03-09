@@ -1763,49 +1763,46 @@ UPDATE client SET disabled_by_vendor = true WHERE id = ANY(CAST(:ids AS UUID[]))
       useLock(
           () ->
               jdbi.useHandle(
-                  h ->
-                      h.useTransaction(
-                          t -> {
-                            ImmutableMap<HostfullyPropertyId, RealtyHostfully>
-                                existingRealtyByPropertyId =
-                                    getRealtiesHostfully(t).stream()
-                                        .collect(
-                                            toImmutableMap(RealtyHostfully::hostfullyId, r -> r));
-                            {
-                              PreparedBatch propertyUpdateBatch =
-                                  t.prepareBatch(
-                                      """
-                                      INSERT INTO hostfully_realty (hostfully_id, blob)
-                                      VALUES (:hostfully_id, :blob::jsonb)
-                                      ON CONFLICT (hostfully_id) DO UPDATE SET blob = :blob::jsonb
-                                      """);
-                              realtyByProperty.keySet().stream()
-                                  .filter(
-                                      property -> {
-                                        RealtyHostfully existing =
-                                            existingRealtyByPropertyId.get(property.id());
-                                        if (existing == null) {
-                                          return true;
-                                        }
-                                        return wasRealtyChanged(
-                                                existing, realtyByProperty.get(property))
-                                            && !existing
-                                                .blob()
-                                                .equals(property.blob().orElseThrow());
-                                      })
-                                  .forEach(
-                                      property ->
-                                          propertyUpdateBatch
-                                              .bind("hostfully_id", property.id().value())
-                                              .bind(
-                                                  "blob", property.blob().orElseThrow().toString())
-                                              .add());
-                              propertyUpdateBatch.execute();
-                            }
-                            {
-                              PreparedBatch realtyInsertBatch =
-                                  t.prepareBatch(
-                                      """
+                  h -> {
+                    h.useTransaction(
+                        t -> {
+                          ImmutableMap<HostfullyPropertyId, RealtyHostfully>
+                              existingRealtyByPropertyId =
+                                  getRealtiesHostfully(t).stream()
+                                      .collect(
+                                          toImmutableMap(RealtyHostfully::hostfullyId, r -> r));
+                          {
+                            PreparedBatch propertyUpdateBatch =
+                                t.prepareBatch(
+                                    """
+                                    INSERT INTO hostfully_realty (hostfully_id, blob)
+                                    VALUES (:hostfully_id, :blob::jsonb)
+                                    ON CONFLICT (hostfully_id) DO UPDATE SET blob = :blob::jsonb
+                                    """);
+                            realtyByProperty.keySet().stream()
+                                .filter(
+                                    property -> {
+                                      RealtyHostfully existing =
+                                          existingRealtyByPropertyId.get(property.id());
+                                      if (existing == null) {
+                                        return true;
+                                      }
+                                      return wasRealtyChanged(
+                                              existing, realtyByProperty.get(property))
+                                          && !existing.blob().equals(property.blob().orElseThrow());
+                                    })
+                                .forEach(
+                                    property ->
+                                        propertyUpdateBatch
+                                            .bind("hostfully_id", property.id().value())
+                                            .bind("blob", property.blob().orElseThrow().toString())
+                                            .add());
+                            propertyUpdateBatch.execute();
+                          }
+                          {
+                            PreparedBatch realtyInsertBatch =
+                                t.prepareBatch(
+                                    """
 -- there is a stored procedure that inserts the missing hostfully_revision column for us.
 -- noinspection SqlInsertValues
 INSERT INTO realty (
@@ -1832,101 +1829,126 @@ hostfully_id
 :hostfully_id
 )
 """);
-                              realtyByProperty.entrySet().stream()
-                                  .filter(
-                                      e -> !existingRealtyByPropertyId.containsKey(e.getKey().id()))
-                                  .forEach(
-                                      e -> {
-                                        HostfullyProperty property = e.getKey();
-                                        Realty realty = e.getValue();
-                                        realtyInsertBatch
-                                            .bind("id", realty.id())
-                                            .bind("kooptian_id", kooptian.id())
-                                            .bind("name", realty.name())
-                                            .bind("address", gson.toJson(realty.address()))
-                                            .bind("client_id", realty.client().map(Client::id))
-                                            .bind("time_zone_id", realty.timeZoneId())
-                                            .bind("cleaning_fee_cents", realty.cleaningFeeCents())
-                                            .bind("archived", !property.isActive())
-                                            .bind("disabled_by_vendor", !property.isActive())
-                                            .bind("hostfully_id", property.id().value())
-                                            .add();
-                                      });
-                              realtyInsertBatch.execute();
-                            }
-                            {
-                              ImmutableList<Map.Entry<HostfullyProperty, Realty>> realtiesChanged =
-                                  realtyByProperty.entrySet().stream()
-                                      .filter(
-                                          e ->
-                                              existingRealtyByPropertyId.containsKey(
-                                                  e.getKey().id()))
-                                      .filter(
-                                          e -> {
-                                            HostfullyProperty property = e.getKey();
-                                            Realty realty = e.getValue();
-                                            return wasRealtyChanged(
-                                                existingRealtyByPropertyId.get(property.id()),
-                                                realty);
-                                          })
-                                      .collect(toImmutableList());
-
-                              {
-                                PreparedBatch realtyUpdateBatch =
-                                    t.prepareBatch(
-                                        """
-                                        UPDATE realty
-                                        SET client_id = :client_id,
-                                        name = :name,
-                                        time_zone_id = :time_zone_id,
-                                        cleaning_fee_cents = :cleaning_fee_cents,
-                                        disabled_by_vendor = :disabled_by_vendor
-                                        WHERE id = :realty_id
-                                        """);
-                                realtiesChanged.forEach(
+                            realtyByProperty.entrySet().stream()
+                                .filter(
+                                    e -> !existingRealtyByPropertyId.containsKey(e.getKey().id()))
+                                .forEach(
                                     e -> {
                                       HostfullyProperty property = e.getKey();
                                       Realty realty = e.getValue();
-                                      logger.atInfo().log(
-                                          "realty %s had vendor changes and was updated for %s",
-                                          realty.id(), kooptian);
-                                      realtyUpdateBatch
-                                          .bind(
-                                              "client_id",
-                                              realty.client().map(Client::id).orElse(null))
+                                      realtyInsertBatch
+                                          .bind("id", realty.id())
+                                          .bind("kooptian_id", kooptian.id())
                                           .bind("name", realty.name())
-                                          .bind("realty_id", realty.id())
+                                          .bind("address", gson.toJson(realty.address()))
+                                          .bind("client_id", realty.client().map(Client::id))
                                           .bind("time_zone_id", realty.timeZoneId())
                                           .bind("cleaning_fee_cents", realty.cleaningFeeCents())
+                                          .bind("archived", !property.isActive())
                                           .bind("disabled_by_vendor", !property.isActive())
+                                          .bind("hostfully_id", property.id().value())
                                           .add();
                                     });
-                                realtyUpdateBatch.execute();
-                              }
-                              /*
-                               Make sure all this realty's bookings use the latest realty_revision.
-                               Otherwise, we could get some weird outcomes, e.g., if the client (the
-                               owner of the property) has changed, such as invoices with bookings
-                               on them for the wrong client. Usage is wasted here, but we can prune
-                               unused intermediate changes retroactively if it gets to be too much.
-                              */
-                              {
-                                // this seeming no-op works because the booking's realty_revision
-                                // gets bumped up whenever there's an update or insert.
-                                PreparedBatch bookingUpdateBatch =
-                                    t.prepareBatch(
-                                        """
+                            realtyInsertBatch.execute();
+                          }
+                          {
+                            ImmutableList<Map.Entry<HostfullyProperty, Realty>> realtiesChanged =
+                                realtyByProperty.entrySet().stream()
+                                    .filter(
+                                        e ->
+                                            existingRealtyByPropertyId.containsKey(e.getKey().id()))
+                                    .filter(
+                                        e -> {
+                                          HostfullyProperty property = e.getKey();
+                                          Realty realty = e.getValue();
+                                          return wasRealtyChanged(
+                                              existingRealtyByPropertyId.get(property.id()),
+                                              realty);
+                                        })
+                                    .collect(toImmutableList());
+
+                            {
+                              PreparedBatch realtyUpdateBatch =
+                                  t.prepareBatch(
+                                      """
+                                      UPDATE realty
+                                      SET client_id = :client_id,
+                                      name = :name,
+                                      time_zone_id = :time_zone_id,
+                                      cleaning_fee_cents = :cleaning_fee_cents,
+                                      disabled_by_vendor = :disabled_by_vendor
+                                      WHERE id = :realty_id
+                                      """);
+                              realtiesChanged.forEach(
+                                  e -> {
+                                    HostfullyProperty property = e.getKey();
+                                    Realty realty = e.getValue();
+                                    logger.atInfo().log(
+                                        "realty %s had vendor changes and was updated for %s",
+                                        realty.id(), kooptian);
+                                    realtyUpdateBatch
+                                        .bind(
+                                            "client_id",
+                                            realty.client().map(Client::id).orElse(null))
+                                        .bind("name", realty.name())
+                                        .bind("realty_id", realty.id())
+                                        .bind("time_zone_id", realty.timeZoneId())
+                                        .bind("cleaning_fee_cents", realty.cleaningFeeCents())
+                                        .bind("disabled_by_vendor", !property.isActive())
+                                        .add();
+                                  });
+                              realtyUpdateBatch.execute();
+                            }
+                            /*
+                             Make sure all this realty's bookings use the latest realty_revision.
+                             Otherwise, we could get some weird outcomes, e.g., if the client (the
+                             owner of the property) has changed, such as invoices with bookings
+                             on them for the wrong client. Usage is wasted here, but we can prune
+                             unused intermediate changes retroactively if it gets to be too much.
+                            */
+                            {
+                              // this seeming no-op works because the booking's realty_revision
+                              // gets bumped up whenever there's an update or insert.
+                              PreparedBatch bookingUpdateBatch =
+                                  t.prepareBatch(
+                                      """
 UPDATE booking SET realty_id = realty_id WHERE realty_id = :realty_id;
 """);
-                                realtiesChanged.forEach(
-                                    e ->
-                                        bookingUpdateBatch
-                                            .bind("realty_id", e.getValue().id())
-                                            .add());
-                                bookingUpdateBatch.execute();
-                              }
+                              realtiesChanged.forEach(
+                                  e ->
+                                      bookingUpdateBatch
+                                          .bind("realty_id", e.getValue().id())
+                                          .add());
+                              bookingUpdateBatch.execute();
                             }
-                          })));
+                          }
+                        });
+                    // same as for clients, the absence of a realty in Hostfully's response
+                    // indicates that the realty was in some way deactivated on the vendor side.
+
+                    ImmutableSet<UUID> hithertoActiveRealties =
+                        h
+                            .createQuery(
+                                """
+SELECT id FROM realty WHERE kooptian_id = :kooptian_id AND NOT disabled_by_vendor AND NOT archived
+""")
+                            .bind("kooptian_id", kooptian.id())
+                            .mapTo(UUID.class)
+                            .stream()
+                            .collect(toImmutableSet());
+                    ImmutableSet<UUID> extantRealties =
+                        realtyByProperty.values().stream()
+                            .map(Realty::id)
+                            .filter(hithertoActiveRealties::contains)
+                            .collect(toImmutableSet());
+                    final var toFlag = Sets.difference(hithertoActiveRealties, extantRealties);
+                    h.createUpdate(
+                            """
+UPDATE realty SET disabled_by_vendor = true WHERE id = ANY(CAST(:ids AS UUID[]))
+""")
+                        .bindByType("ids", toFlag.toArray(), GenericTypes.arrayType(UUID.class))
+                        .execute();
+                  }));
     }
 
     private ImmutableList<RealtyHostfully> getRealtiesHostfully(Handle ht) {

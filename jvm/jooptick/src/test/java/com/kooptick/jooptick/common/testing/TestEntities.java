@@ -101,6 +101,19 @@ public final class TestEntities {
           Optional.of(125),
           false);
 
+  public static final Realty REALTY_DISABLED =
+      new Realty(
+          TestIds.REALTY_UUID_A,
+          "somewhere",
+          new StreetAddress(
+              "some street address, some city",
+              "some street address",
+              JsonParser.parseString("{}").getAsJsonObject()),
+          Optional.of(CLIENT),
+          Optional.of(TIME_ZONE),
+          Optional.of(125),
+          true);
+
   public static final Realty REALTY_B =
       new Realty(
           TestIds.REALTY_UUID_B,
@@ -126,6 +139,20 @@ public final class TestEntities {
           Optional.of(TIME_ZONE),
           Optional.of(125),
           false);
+
+  public static final Realty REALTY_B_WITH_ALT_OWNER =
+      new Realty(
+          TestIds.REALTY_UUID_B,
+          "somewhere",
+          new StreetAddress(
+              "some street address, some city",
+              "some street address",
+              JsonParser.parseString("{}").getAsJsonObject()),
+          Optional.of(CLIENT_ALT),
+          Optional.of(TIME_ZONE),
+          Optional.of(125),
+          false);
+
   public static final Booking BOOKING =
       new Booking(
           TestIds.BOOKING_UUID_A,

@@ -952,6 +952,46 @@ SELECT j.blob::text FROM booking b INNER JOIN raw_json j ON b.named_fees_blob_id
   }
 
   @Test
+  void upsertRealties_realtyNotInHostfully_realtyMarkedDisabledByVendor() {
+    assertThat(k1db.getRealtiesHostfully()).isEmpty();
+    k1db.upsertClients(ImmutableMap.of(TestEntities.Hostfully.OWNER, TestEntities.CLIENT));
+    k2db.upsertClients(ImmutableMap.of(TestEntities.Hostfully.OWNER_ALT, TestEntities.CLIENT_ALT));
+    var original =
+        new FromDb.RealtyHostfully(
+            TestEntities.REALTY,
+            TestEntities.Hostfully.PROPERTY_A.id(),
+            TestEntities.Hostfully.PROPERTY_A.blob().orElseThrow());
+    k1db.upsertRealties(ImmutableMap.of(TestEntities.Hostfully.PROPERTY_A, TestEntities.REALTY));
+    k2db.upsertRealties(
+        ImmutableMap.of(TestEntities.Hostfully.PROPERTY_B, TestEntities.REALTY_B_WITH_ALT_OWNER));
+    assertThat(k1db.getRealtyHostfully(TestEntities.Hostfully.PROPERTY_A.id())).hasValue(original);
+    var originalAlt =
+        new FromDb.RealtyHostfully(
+            TestEntities.REALTY_B_WITH_ALT_OWNER,
+            TestEntities.Hostfully.PROPERTY_B.id(),
+            TestEntities.Hostfully.PROPERTY_B.blob().orElseThrow());
+    assertThat(k2db.getRealtyHostfully(TestEntities.Hostfully.PROPERTY_B.id()))
+        .hasValue(originalAlt);
+
+    k1db.upsertRealties(ImmutableMap.of());
+    Optional<FromDb.RealtyHostfully> result =
+        k1db.getRealtyHostfully(TestEntities.Hostfully.PROPERTY_A.id());
+    int resultKooptickRealtyRevisions = countKooptickRealtyRevisions();
+    int resultHostfullyRealtyRevisions = countHostfullyRealtyRevisions();
+
+    assertThat(result)
+        .hasValue(
+            new FromDb.RealtyHostfully(
+                TestEntities.REALTY_DISABLED,
+                TestEntities.Hostfully.PROPERTY_A.id(),
+                TestEntities.Hostfully.PROPERTY_A.blob().orElseThrow()));
+    assertThat(resultKooptickRealtyRevisions).isEqualTo(3);
+    assertThat(resultHostfullyRealtyRevisions).isEqualTo(2);
+    assertThat(k2db.getRealtyHostfully(TestEntities.Hostfully.PROPERTY_B.id()))
+        .hasValue(originalAlt);
+  }
+
+  @Test
   void upsertRealties_changedRealtyName_realtyUpdated() {
     assertThat(k1db.getRealtiesHostfully()).isEmpty();
     k1db.upsertClients(ImmutableMap.of(TestEntities.Hostfully.OWNER, TestEntities.CLIENT));
