@@ -1,5 +1,5 @@
 import Client from "../../../../entity/client"
-import React, { Dispatch, SetStateAction, useEffect, useState } from "react"
+import React, { Dispatch, SetStateAction, useCallback, useEffect, useState } from "react"
 import { Card, CardContent, CardHeader } from "@mui/material"
 import makeStyles from "@mui/styles/makeStyles"
 import {
@@ -113,13 +113,14 @@ const SelectClientView: React.FunctionComponent<{
   disableClick: boolean
 }> = ({ disableClick, setClient }) => {
   const classes = useStyles()
+  const useStream = useCallback(() => useClientStream("exclude_disabled"), [])
   return (
     <Card className={classes.createInvoiceCard}>
       <CardHeader title={"New Invoice"} subheader={"Who is the client?"} />
       <CardContent className={classes.selectParamsView}>
         <Gh>
           <EntityView<Client, KooptianClients>
-            useStream={useClientStream}
+            useStream={useStream}
             getEntities={getClients}
             fields={["firstName", "lastName", "email"]}
             meta={ClientRenderMeta.create()}
@@ -151,7 +152,7 @@ const CreateInvoicePage: React.FunctionComponent = () => {
   const [loading, setLoading] = useState(false)
   const valuations = useInvoiceValuationStream()
   const prefs = useKooptianPrefs()
-  const clients = useClientStream()
+  const clients = useClientStream("exclude_disabled")
   const { data: defaultBookingValuation } = useDefaultBookingValuationStream()
   useLoadingEffect("create-invoice-page", {
     invoicesLoading: invoices.loading,

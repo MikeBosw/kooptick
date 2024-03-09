@@ -2,6 +2,7 @@ import { gql } from "@apollo/client"
 import { KtgResult } from "../ktg/ktg"
 import {
   InitRealtiesOfClientQuery,
+  InitRealtiesOfClientQueryVariables,
   InitRealtiesOnlyQuery,
   InitRealtiesQuery,
   InitRealtyClientCheckQuery,
@@ -142,11 +143,13 @@ const STREAM_REALTY_CLIENT_CHECK = gql`
 const INIT_REALTIES_OF_CLIENT = gql`
   ${REALTY_FIELDS_FRAGMENT}
   ${CLIENT_FIELDS_FRAGMENT}
-  query InitRealtiesOfClient($username: String!, $clientId: uuid!) {
+  query InitRealtiesOfClient($username: String!, $clientId: uuid!, $where: realty_bool_exp = {}) {
     realty(
       where: {
-        kooptian: { username: { _eq: $username } }
-        client_version: { id: { _eq: $clientId } }
+        _and: [
+          { kooptian: { username: { _eq: $username } }, client_version: { id: { _eq: $clientId } } }
+          $where
+        ]
       }
     ) {
       ...RealtyParts
@@ -193,11 +196,17 @@ const INIT_REALTIES_OF_CLIENT = gql`
 const STREAM_REALTIES_OF_CLIENT = gql`
   ${REALTY_FIELDS_FRAGMENT}
   ${CLIENT_FIELDS_FRAGMENT}
-  subscription StreamRealtiesOfClient($username: String!, $clientId: uuid!) {
+  subscription StreamRealtiesOfClient(
+    $username: String!
+    $clientId: uuid!
+    $where: realty_bool_exp = {}
+  ) {
     realty(
       where: {
-        kooptian: { username: { _eq: $username } }
-        client_version: { id: { _eq: $clientId } }
+        _and: [
+          { kooptian: { username: { _eq: $username } }, client_version: { id: { _eq: $clientId } } }
+          $where
+        ]
       }
     ) {
       ...RealtyParts
@@ -333,12 +342,25 @@ export const useRealtyStreamOfClient = (
     if (!client) {
       return { loading: true }
     }
-    return useStream<InitRealtiesOfClientQuery, KooptianRealties, { clientId: string }>(
+    return useStream<
+      InitRealtiesOfClientQuery,
+      KooptianRealties,
+      InitRealtiesOfClientQueryVariables
+    >(
       `realties_of_client_${client.id}`,
       INIT_REALTIES_OF_CLIENT,
       STREAM_REALTIES_OF_CLIENT,
       { reify: mapToRealties },
-      { clientId: client.id }
+      {
+        clientId: client.id,
+        where:
+          iUnderstandThisIs === "NOT_FOR_INVOICING"
+            ? {}
+            : {
+              disabled_by_vendor: { _eq: false },
+              archived: { _eq: false },
+            },
+      }
     )
   }
 }
@@ -407,7 +429,9 @@ export const useRealtyLiteQuery = (
 export const useRealtyCount = (
   where: RealtyBoolExp = {
     disabled_by_vendor: { _eq: false },
+    archived: { _eq: false },
     client_id: { _is_null: false },
+    client_version: { disabled_by_vendor: { _eq: false } },
   }
 ): KtgResult<number> => {
   return useStream<InitRealtyCountQuery, number, { where: RealtyBoolExp }>(

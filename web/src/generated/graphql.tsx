@@ -30607,6 +30607,7 @@ export type StreamRealtyClientCheckSubscription = {
 export type InitRealtiesOfClientQueryVariables = Exact<{
   username: Scalars["String"]
   clientId: Scalars["uuid"]
+  where?: InputMaybe<RealtyBoolExp>
 }>
 
 export type InitRealtiesOfClientQuery = {
@@ -30664,6 +30665,7 @@ export type InitRealtiesOfClientQuery = {
 export type StreamRealtiesOfClientSubscriptionVariables = Exact<{
   username: Scalars["String"]
   clientId: Scalars["uuid"]
+  where?: InputMaybe<RealtyBoolExp>
 }>
 
 export type StreamRealtiesOfClientSubscription = {
@@ -36028,11 +36030,13 @@ export type StreamRealtyClientCheckSubscriptionHookResult = ReturnType<
 export type StreamRealtyClientCheckSubscriptionResult =
   Apollo.SubscriptionResult<StreamRealtyClientCheckSubscription>
 export const InitRealtiesOfClientDocument = gql`
-  query InitRealtiesOfClient($username: String!, $clientId: uuid!) {
+  query InitRealtiesOfClient($username: String!, $clientId: uuid!, $where: realty_bool_exp = {}) {
     realty(
       where: {
-        kooptian: { username: { _eq: $username } }
-        client_version: { id: { _eq: $clientId } }
+        _and: [
+          { kooptian: { username: { _eq: $username } }, client_version: { id: { _eq: $clientId } } }
+          $where
+        ]
       }
     ) {
       ...RealtyParts
@@ -36092,6 +36096,7 @@ export const InitRealtiesOfClientDocument = gql`
  *   variables: {
  *      username: // value for 'username'
  *      clientId: // value for 'clientId'
+ *      where: // value for 'where'
  *   },
  * });
  */
@@ -36128,11 +36133,17 @@ export type InitRealtiesOfClientQueryResult = Apollo.QueryResult<
   InitRealtiesOfClientQueryVariables
 >
 export const StreamRealtiesOfClientDocument = gql`
-  subscription StreamRealtiesOfClient($username: String!, $clientId: uuid!) {
+  subscription StreamRealtiesOfClient(
+    $username: String!
+    $clientId: uuid!
+    $where: realty_bool_exp = {}
+  ) {
     realty(
       where: {
-        kooptian: { username: { _eq: $username } }
-        client_version: { id: { _eq: $clientId } }
+        _and: [
+          { kooptian: { username: { _eq: $username } }, client_version: { id: { _eq: $clientId } } }
+          $where
+        ]
       }
     ) {
       ...RealtyParts
@@ -36192,6 +36203,7 @@ export const StreamRealtiesOfClientDocument = gql`
  *   variables: {
  *      username: // value for 'username'
  *      clientId: // value for 'clientId'
+ *      where: // value for 'where'
  *   },
  * });
  */

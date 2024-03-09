@@ -1,4 +1,4 @@
-import React from "react"
+import React, { useCallback } from "react"
 import Layout from "../../layout"
 import { Grid } from "@mui/material"
 import EntityView from "../../entity-view/entity-view"
@@ -11,6 +11,7 @@ import { useLoadingRouterWithLoadingKey } from "../../../lib/route/loading-route
 
 const ClientsPage: React.FunctionComponent = () => {
   const { goToRoute } = useLoadingRouterWithLoadingKey("from-clients-page-to-reports-page")
+  const useStream = useCallback(() => useClientStream("include_disabled"), [])
   return (
     <Layout restricted={true}>
       <Grid
@@ -23,7 +24,7 @@ const ClientsPage: React.FunctionComponent = () => {
       >
         <Grid item>
           <EntityView<Client, KooptianClients>
-            useStream={useClientStream}
+            useStream={useStream}
             getEntities={getClients}
             groupActions={
               <ContainedTextButton onClick={() => goToRoute("/reports/create", "on-click")}>

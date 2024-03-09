@@ -431,6 +431,8 @@ const filterBookings = (
   bookingsInRangeAllClients.forEach((bookings, client) => {
     if (clientsChosen.length > 0 && !clientIdsChosen.has(client.id)) {
       copy.delete(client)
+    } else if (client.disabledByVendor) {
+      copy.delete(client)
     } else {
       copy.set(
         client,

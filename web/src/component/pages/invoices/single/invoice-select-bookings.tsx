@@ -52,6 +52,9 @@ const InvoiceSelectBookings: React.FunctionComponent<{
   const realtyStream = getRealtyStream(invoice.client)
   const defaultRealtyBookings = realtyStream.data?.realties.first()
   const realtySelection = realtyBookings || defaultRealtyBookings
+  realtyStream?.data?.realties?.forEach((r) =>
+    console.log("realty:", r.realty.name, { archived: r.realty.archived })
+  )
   const [statusFilter, setStatusFilter] = useState<"cancel" | "normal">("normal")
   useEffect(() => {
     if (!shouldSave || !realtySelection || !prefs) {

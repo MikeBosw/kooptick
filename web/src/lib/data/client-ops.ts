@@ -148,12 +148,29 @@ const mapToClients = (data: InitClientsQuery, kooptian: Kooptian) => {
   }
 }
 
-export const useClientStream = (): KtgResult<KooptianClients> => {
+export const useClientStream = (
+  disabled: "include_disabled" | "exclude_disabled"
+): KtgResult<KooptianClients> => {
   return useStream<InitClientsQuery, KooptianClients>(
     "clients",
     INIT_CLIENTS,
     STREAM_CLIENTS,
-    { reify: mapToClients },
+    {
+      reify: (data: InitClientsQuery, who: Kooptian) => {
+        const { clients, kooptian, bookingValuationByClientId } = mapToClients(data, who)
+        const disabledClients = clients.filter((c) => c.disabledByVendor)
+        if (disabled === "exclude_disabled") {
+          const filtered = new Map(Array.from(bookingValuationByClientId.entries()))
+          disabledClients.forEach((c) => filtered.delete(c.id))
+          return {
+            clients: clients.filter((c) => !c.disabledByVendor),
+            kooptian,
+            bookingValuationByClientId: filtered,
+          }
+        }
+        return { clients, kooptian, bookingValuationByClientId }
+      },
+    },
     undefined
   )
 }

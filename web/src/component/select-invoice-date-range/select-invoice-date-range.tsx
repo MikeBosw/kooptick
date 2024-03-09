@@ -79,7 +79,7 @@ const SelectBookingKindView: React.FunctionComponent<{
 const SelectClientView: React.FunctionComponent<{
   setClients: (value: ReadonlyArray<Client>) => void
 }> = ({ setClients }) => {
-  const { data } = useClientStream()
+  const { data } = useClientStream("exclude_disabled")
   const [selection, setSelection] = useState<ReadonlyMap<string, Client>>(new Map<string, Client>())
   const [fadingIn, setFadingIn] = useState<ReadonlyMap<string, Client>>(new Map<string, Client>())
   const [fadingOut, setFadingOut] = useState<ReadonlyMap<string, Client>>(new Map<string, Client>())
