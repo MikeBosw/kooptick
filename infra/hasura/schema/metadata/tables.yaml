@@ -604,16 +604,17 @@
     - role: kooptian
       permission:
         columns:
+          - archived
+          - default_booking_valuation_id
+          - email
+          - first_name
           - id
           - kooptian_id
-          - first_name
           - last_name
-          - email
           - mailing_address
+          - management_rate
           - phone_number
           - prefs
-          - management_rate
-          - default_booking_valuation_id
         filter:
           kooptian:
             username:
@@ -685,20 +686,21 @@
     - role: kooptian
       permission:
         columns:
-          - revision
-          - revision_ts
+          - archived
+          - default_booking_valuation_id
+          - default_booking_valuation_revision
+          - email
+          - first_name
+          - hostfully_id
           - id
           - kooptian_id
-          - first_name
           - last_name
-          - email
           - mailing_address
+          - management_rate
           - phone_number
           - prefs
-          - management_rate
-          - default_booking_valuation_id
-          - hostfully_id
-          - default_booking_valuation_revision
+          - revision
+          - revision_ts
         filter:
           kooptian:
             username:
@@ -1161,6 +1163,7 @@
           - invoice_series_id
           - invoice_valuation_id
           - invoice_valuation_revision
+          - kooptian_id
           - name
           - realty_id
           - when_begins_to_exist
@@ -1182,6 +1185,7 @@
           - invoice_series_id
           - invoice_valuation_id
           - invoice_valuation_revision
+          - kooptian_id
           - name
           - realty_id
           - reportable

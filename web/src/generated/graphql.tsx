@@ -4201,6 +4201,7 @@ export type Client = {
   readonly activities: ReadonlyArray<Activity>
   /** An aggregate relationship */
   readonly activities_aggregate: ActivityAggregate
+  readonly archived: Scalars["Boolean"]
   /** An object relationship */
   readonly booking_valuation_version?: Maybe<BookingValuationRevision>
   /** An array relationship */
@@ -4341,7 +4342,23 @@ export type ClientAggregate = {
 }
 
 export type ClientAggregateBoolExp = {
+  readonly bool_and?: InputMaybe<ClientAggregateBoolExpBoolAnd>
+  readonly bool_or?: InputMaybe<ClientAggregateBoolExpBoolOr>
   readonly count?: InputMaybe<ClientAggregateBoolExpCount>
+}
+
+export type ClientAggregateBoolExpBoolAnd = {
+  readonly arguments: ClientSelectColumnClientAggregateBoolExpBoolAndArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<ClientBoolExp>
+  readonly predicate: BooleanComparisonExp
+}
+
+export type ClientAggregateBoolExpBoolOr = {
+  readonly arguments: ClientSelectColumnClientAggregateBoolExpBoolOrArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<ClientBoolExp>
+  readonly predicate: BooleanComparisonExp
 }
 
 export type ClientAggregateBoolExpCount = {
@@ -4420,6 +4437,7 @@ export type ClientBoolExp = {
   readonly _or?: InputMaybe<ReadonlyArray<ClientBoolExp>>
   readonly activities?: InputMaybe<ActivityBoolExp>
   readonly activities_aggregate?: InputMaybe<ActivityAggregateBoolExp>
+  readonly archived?: InputMaybe<BooleanComparisonExp>
   readonly booking_valuation_version?: InputMaybe<BookingValuationRevisionBoolExp>
   readonly client_revisions?: InputMaybe<ClientRevisionBoolExp>
   readonly client_revisions_aggregate?: InputMaybe<ClientRevisionAggregateBoolExp>
@@ -4475,6 +4493,7 @@ export type ClientIncInput = {
 /** input type for inserting data into table "client" */
 export type ClientInsertInput = {
   readonly activities?: InputMaybe<ActivityArrRelInsertInput>
+  readonly archived?: InputMaybe<Scalars["Boolean"]>
   readonly booking_valuation_version?: InputMaybe<BookingValuationRevisionObjRelInsertInput>
   readonly client_revisions?: InputMaybe<ClientRevisionArrRelInsertInput>
   readonly default_booking_valuation_id?: InputMaybe<Scalars["uuid"]>
@@ -4589,6 +4608,7 @@ export type ClientOnConflict = {
 /** Ordering options when selecting data from "client". */
 export type ClientOrderBy = {
   readonly activities_aggregate?: InputMaybe<ActivityAggregateOrderBy>
+  readonly archived?: InputMaybe<OrderBy>
   readonly booking_valuation_version?: InputMaybe<BookingValuationRevisionOrderBy>
   readonly client_revisions_aggregate?: InputMaybe<ClientRevisionAggregateOrderBy>
   readonly default_booking_valuation_id?: InputMaybe<OrderBy>
@@ -4623,6 +4643,7 @@ export type ClientPrependInput = {
 /** columns and relationships of "client_revision" */
 export type ClientRevision = {
   readonly __typename?: "client_revision"
+  readonly archived: Scalars["Boolean"]
   /** An object relationship */
   readonly booking_valuation_version?: Maybe<BookingValuationRevision>
   /** An object relationship */
@@ -4704,7 +4725,23 @@ export type ClientRevisionAggregate = {
 }
 
 export type ClientRevisionAggregateBoolExp = {
+  readonly bool_and?: InputMaybe<ClientRevisionAggregateBoolExpBoolAnd>
+  readonly bool_or?: InputMaybe<ClientRevisionAggregateBoolExpBoolOr>
   readonly count?: InputMaybe<ClientRevisionAggregateBoolExpCount>
+}
+
+export type ClientRevisionAggregateBoolExpBoolAnd = {
+  readonly arguments: ClientRevisionSelectColumnClientRevisionAggregateBoolExpBoolAndArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<ClientRevisionBoolExp>
+  readonly predicate: BooleanComparisonExp
+}
+
+export type ClientRevisionAggregateBoolExpBoolOr = {
+  readonly arguments: ClientRevisionSelectColumnClientRevisionAggregateBoolExpBoolOrArgumentsColumns
+  readonly distinct?: InputMaybe<Scalars["Boolean"]>
+  readonly filter?: InputMaybe<ClientRevisionBoolExp>
+  readonly predicate: BooleanComparisonExp
 }
 
 export type ClientRevisionAggregateBoolExpCount = {
@@ -4783,6 +4820,7 @@ export type ClientRevisionBoolExp = {
   readonly _and?: InputMaybe<ReadonlyArray<ClientRevisionBoolExp>>
   readonly _not?: InputMaybe<ClientRevisionBoolExp>
   readonly _or?: InputMaybe<ReadonlyArray<ClientRevisionBoolExp>>
+  readonly archived?: InputMaybe<BooleanComparisonExp>
   readonly booking_valuation_version?: InputMaybe<BookingValuationRevisionBoolExp>
   readonly client?: InputMaybe<ClientBoolExp>
   readonly default_booking_valuation_id?: InputMaybe<UuidComparisonExp>
@@ -4837,6 +4875,7 @@ export type ClientRevisionIncInput = {
 
 /** input type for inserting data into table "client_revision" */
 export type ClientRevisionInsertInput = {
+  readonly archived?: InputMaybe<Scalars["Boolean"]>
   readonly booking_valuation_version?: InputMaybe<BookingValuationRevisionObjRelInsertInput>
   readonly client?: InputMaybe<ClientObjRelInsertInput>
   readonly default_booking_valuation_id?: InputMaybe<Scalars["uuid"]>
@@ -4954,6 +4993,7 @@ export type ClientRevisionOnConflict = {
 
 /** Ordering options when selecting data from "client_revision". */
 export type ClientRevisionOrderBy = {
+  readonly archived?: InputMaybe<OrderBy>
   readonly booking_valuation_version?: InputMaybe<BookingValuationRevisionOrderBy>
   readonly client?: InputMaybe<ClientOrderBy>
   readonly default_booking_valuation_id?: InputMaybe<OrderBy>
@@ -4990,6 +5030,8 @@ export type ClientRevisionPrependInput = {
 /** select columns of table "client_revision" */
 export enum ClientRevisionSelectColumn {
   /** column name */
+  Archived = "archived",
+  /** column name */
   DefaultBookingValuationId = "default_booking_valuation_id",
   /** column name */
   DefaultBookingValuationRevision = "default_booking_valuation_revision",
@@ -5019,8 +5061,21 @@ export enum ClientRevisionSelectColumn {
   RevisionTs = "revision_ts",
 }
 
+/** select "client_revision_aggregate_bool_exp_bool_and_arguments_columns" columns of table "client_revision" */
+export enum ClientRevisionSelectColumnClientRevisionAggregateBoolExpBoolAndArgumentsColumns {
+  /** column name */
+  Archived = "archived",
+}
+
+/** select "client_revision_aggregate_bool_exp_bool_or_arguments_columns" columns of table "client_revision" */
+export enum ClientRevisionSelectColumnClientRevisionAggregateBoolExpBoolOrArgumentsColumns {
+  /** column name */
+  Archived = "archived",
+}
+
 /** input type for updating data in table "client_revision" */
 export type ClientRevisionSetInput = {
+  readonly archived?: InputMaybe<Scalars["Boolean"]>
   readonly default_booking_valuation_id?: InputMaybe<Scalars["uuid"]>
   readonly default_booking_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly email?: InputMaybe<Scalars["String"]>
@@ -5092,6 +5147,7 @@ export type ClientRevisionStreamCursorInput = {
 
 /** Initial value of the column from where the streaming should start */
 export type ClientRevisionStreamCursorValueInput = {
+  readonly archived?: InputMaybe<Scalars["Boolean"]>
   readonly default_booking_valuation_id?: InputMaybe<Scalars["uuid"]>
   readonly default_booking_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly email?: InputMaybe<Scalars["String"]>
@@ -5125,6 +5181,8 @@ export type ClientRevisionSumOrderBy = {
 
 /** update columns of table "client_revision" */
 export enum ClientRevisionUpdateColumn {
+  /** column name */
+  Archived = "archived",
   /** column name */
   DefaultBookingValuationId = "default_booking_valuation_id",
   /** column name */
@@ -5222,6 +5280,8 @@ export type ClientRevisionVarianceOrderBy = {
 /** select columns of table "client" */
 export enum ClientSelectColumn {
   /** column name */
+  Archived = "archived",
+  /** column name */
   DefaultBookingValuationId = "default_booking_valuation_id",
   /** column name */
   DefaultBookingValuationRevision = "default_booking_valuation_revision",
@@ -5247,8 +5307,21 @@ export enum ClientSelectColumn {
   Prefs = "prefs",
 }
 
+/** select "client_aggregate_bool_exp_bool_and_arguments_columns" columns of table "client" */
+export enum ClientSelectColumnClientAggregateBoolExpBoolAndArgumentsColumns {
+  /** column name */
+  Archived = "archived",
+}
+
+/** select "client_aggregate_bool_exp_bool_or_arguments_columns" columns of table "client" */
+export enum ClientSelectColumnClientAggregateBoolExpBoolOrArgumentsColumns {
+  /** column name */
+  Archived = "archived",
+}
+
 /** input type for updating data in table "client" */
 export type ClientSetInput = {
+  readonly archived?: InputMaybe<Scalars["Boolean"]>
   readonly default_booking_valuation_id?: InputMaybe<Scalars["uuid"]>
   readonly default_booking_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly email?: InputMaybe<Scalars["String"]>
@@ -5313,6 +5386,7 @@ export type ClientStreamCursorInput = {
 
 /** Initial value of the column from where the streaming should start */
 export type ClientStreamCursorValueInput = {
+  readonly archived?: InputMaybe<Scalars["Boolean"]>
   readonly default_booking_valuation_id?: InputMaybe<Scalars["uuid"]>
   readonly default_booking_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly email?: InputMaybe<Scalars["String"]>
@@ -5343,6 +5417,8 @@ export type ClientSumOrderBy = {
 
 /** update columns of table "client" */
 export enum ClientUpdateColumn {
+  /** column name */
+  Archived = "archived",
   /** column name */
   DefaultBookingValuationId = "default_booking_valuation_id",
   /** column name */
