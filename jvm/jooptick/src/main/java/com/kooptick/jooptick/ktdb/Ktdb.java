@@ -1631,67 +1631,68 @@ SELECT id, created_ts FROM import_request WHERE vendor = 'hostfully' AND vendor_
       useLock(
           () ->
               jdbi.useHandle(
-                  z ->
-                      clientByOwner.forEach(
-                          (owner, client) ->
-                              z.useTransaction(
-                                  ht -> {
-                                    Optional<Client> existing =
-                                        ht
-                                            .createQuery(
-                                                """
+                  z -> {
+                    clientByOwner.forEach(
+                        (owner, client) ->
+                            z.useTransaction(
+                                ht -> {
+                                  Optional<Client> existing =
+                                      ht
+                                          .createQuery(
+                                              """
 SELECT c.id,
-  c.first_name,
-  c.last_name,
-  c.email,
-  c.mailing_address,
-  c.phone_number,
-  c.hostfully_id,
-  c.management_rate
- FROM hostfully_client
+c.first_name,
+c.last_name,
+c.email,
+c.mailing_address,
+c.phone_number,
+c.hostfully_id,
+c.management_rate,
+c.archived
+FROM hostfully_client
 INNER JOIN client c on hostfully_client.hostfully_id = c.hostfully_id
 INNER JOIN kooptian k on c.kooptian_id = k.id
 WHERE c.hostfully_id = :owner_id AND kooptian_id = :kooptian_id
 """)
-                                            .bind("owner_id", owner.id().value())
-                                            .bind("kooptian_id", kooptian.id())
-                                            .bind("first_name", client.firstName())
-                                            .bind("last_name", client.lastName())
-                                            .bind("email", client.email())
-                                            .map(
-                                                row ->
-                                                    new Client(
-                                                        row.getColumn("id", UUID.class),
-                                                        row.getColumn("first_name", String.class),
-                                                        row.getColumn("last_name", String.class),
-                                                        row.getColumn("email", String.class),
-                                                        row.getColumn(
-                                                            "mailing_address", String.class),
-                                                        row.getColumn("phone_number", String.class),
-                                                        Optional.ofNullable(
-                                                            row.getColumn(
-                                                                "management_rate",
-                                                                BigDecimal.class))))
-                                            .stream()
-                                            .findFirst();
-                                    if (existing.isPresent() && existing.get().equals(client)) {
-                                      logger.atInfo().log(
-                                          "skipping client upsert because no change: %s equals %s",
-                                          client, existing.get());
-                                      return;
-                                    }
-                                    ht.createUpdate(
-                                            """
+                                          .bind("owner_id", owner.id().value())
+                                          .bind("kooptian_id", kooptian.id())
+                                          .bind("first_name", client.firstName())
+                                          .bind("last_name", client.lastName())
+                                          .bind("email", client.email())
+                                          .map(
+                                              row ->
+                                                  new Client(
+                                                      row.getColumn("id", UUID.class),
+                                                      row.getColumn("first_name", String.class),
+                                                      row.getColumn("last_name", String.class),
+                                                      row.getColumn("email", String.class),
+                                                      row.getColumn(
+                                                          "mailing_address", String.class),
+                                                      row.getColumn("phone_number", String.class),
+                                                      Optional.ofNullable(
+                                                          row.getColumn(
+                                                              "management_rate", BigDecimal.class)),
+                                                      row.getColumn("archived", Boolean.class)))
+                                          .stream()
+                                          .findFirst();
+                                  if (existing.isPresent() && existing.get().equals(client)) {
+                                    logger.atInfo().log(
+                                        "skipping client upsert because no change: %s equals %s",
+                                        client, existing.get());
+                                    return;
+                                  }
+                                  ht.createUpdate(
+                                          """
 INSERT INTO hostfully_client (hostfully_id, blob)
 VALUES (:hostfully_id, :blob::jsonb)
 ON CONFLICT (hostfully_id) DO UPDATE SET blob = :blob::jsonb;\
 """)
-                                        .bind("hostfully_id", owner.id().value())
-                                        .bind("blob", owner.blob().toString())
-                                        .execute();
-                                    UUID clientId = existing.orElse(client).id();
-                                    ht.createUpdate(
-                                            """
+                                      .bind("hostfully_id", owner.id().value())
+                                      .bind("blob", owner.blob().toString())
+                                      .execute();
+                                  UUID clientId = existing.orElse(client).id();
+                                  ht.createUpdate(
+                                          """
 INSERT INTO client (
 id, kooptian_id, first_name, last_name, email, mailing_address, phone_number, hostfully_id,
 management_rate
@@ -1708,25 +1709,48 @@ management_rate
 )
 ON CONFLICT (id)
 DO UPDATE SET
-  management_rate = :management_rate,
-  first_name = :first_name,
-  last_name = :last_name,
-  email = :email,
-  mailing_address = :mailing_address,
-  phone_number = :phone_number
+management_rate = :management_rate,
+first_name = :first_name,
+last_name = :last_name,
+email = :email,
+mailing_address = :mailing_address,
+phone_number = :phone_number,
+archived = false
 ;\
 """)
-                                        .bind("kooptian_id", kooptian.id())
-                                        .bind("id", clientId)
-                                        .bind("last_name", client.lastName())
-                                        .bind("first_name", client.firstName())
-                                        .bind("email", client.email())
-                                        .bind("mailing_address", client.mailingAddress())
-                                        .bind("phone_number", client.phoneNumber())
-                                        .bind("hostfully_id", owner.id().value())
-                                        .bind("management_rate", owner.managementRate())
-                                        .execute();
-                                  }))));
+                                      .bind("kooptian_id", kooptian.id())
+                                      .bind("id", clientId)
+                                      .bind("last_name", client.lastName())
+                                      .bind("first_name", client.firstName())
+                                      .bind("email", client.email())
+                                      .bind("mailing_address", client.mailingAddress())
+                                      .bind("phone_number", client.phoneNumber())
+                                      .bind("hostfully_id", owner.id().value())
+                                      .bind("management_rate", owner.managementRate())
+                                      .execute();
+                                }));
+                    // the absence of a client in Hostfully's response indicates its deactivation.
+                    // not sure if they're doing a real delete or just disabling but regardless we
+                    // learn of it via the absence of the client.
+                    ImmutableSet<UUID> allClients =
+                        z
+                            .createQuery("SELECT id, hostfully_id FROM client WHERE NOT archived")
+                            .map(r -> r.getColumn("id", UUID.class))
+                            .stream()
+                            .collect(toImmutableSet());
+                    ImmutableSet<UUID> extantClients =
+                        clientByOwner.values().stream()
+                            .map(Client::id)
+                            .filter(allClients::contains)
+                            .collect(toImmutableSet());
+                    final var toArchive = Sets.difference(allClients, extantClients);
+                    z.createUpdate(
+                            """
+UPDATE client SET archived = true WHERE id = ANY(CAST(:ids AS UUID[]))
+""")
+                        .bindByType("ids", toArchive.toArray(), GenericTypes.arrayType(UUID.class))
+                        .execute();
+                  }));
     }
 
     public void upsertRealties(ImmutableMap<HostfullyProperty, Realty> realtyByProperty) {
@@ -1956,7 +1980,8 @@ WHERE realty.kooptian_id = :kooptian_id
     private Optional<Client> getClient(Handle h, UUID clientId) {
       return h.createQuery(
               """
-SELECT id, kooptian_id, first_name, last_name, email, mailing_address, phone_number, management_rate
+SELECT id, kooptian_id, first_name, last_name, email, mailing_address, phone_number,
+       management_rate, archived
 FROM client INNER JOIN hostfully_client hc on client.hostfully_id = hc.hostfully_id
 WHERE kooptian_id = :kooptian_id AND id = :client_id
 """)
@@ -1971,7 +1996,8 @@ WHERE kooptian_id = :kooptian_id AND id = :client_id
                       r.getString("email"),
                       r.getString("mailing_address"),
                       r.getString("phone_number"),
-                      Optional.ofNullable(r.getBigDecimal("management_rate"))))
+                      Optional.ofNullable(r.getBigDecimal("management_rate")),
+                      r.getBoolean("archived")))
           .findOne();
     }
 
@@ -2340,7 +2366,8 @@ AND r.id = :realty_id
                   h ->
                       h.createQuery(
                               """
-SELECT id, hc.hostfully_id, first_name, last_name, email, mailing_address, phone_number, management_rate, blob::text
+SELECT id, hc.hostfully_id, first_name, last_name, email, mailing_address, phone_number,
+       management_rate, blob::text, archived
 FROM client INNER JOIN hostfully_client hc on client.hostfully_id = hc.hostfully_id
 WHERE client.kooptian_id = :kooptian_id
 """)
@@ -2355,7 +2382,8 @@ WHERE client.kooptian_id = :kooptian_id
                                           r.getString("email"),
                                           r.getString("mailing_address"),
                                           r.getString("phone_number"),
-                                          Optional.ofNullable(r.getBigDecimal("management_rate"))),
+                                          Optional.ofNullable(r.getBigDecimal("management_rate")),
+                                          r.getBoolean("archived")),
                                       new HostfullyOwner(
                                           new HostfullyOwnerId(r.getString("hostfully_id")),
                                           Optional.ofNullable(r.getBigDecimal("management_rate")),

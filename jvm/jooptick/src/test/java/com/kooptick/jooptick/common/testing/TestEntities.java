@@ -75,7 +75,8 @@ public final class TestEntities {
           "client.clientson@kooptick.com",
           "",
           "",
-          Optional.of(new BigDecimal("0.2")));
+          Optional.of(new BigDecimal("0.2")),
+          false);
   public static final Client CLIENT_ALT =
       new Client(
           TestIds.CLIENT_UUID_B,
@@ -84,7 +85,8 @@ public final class TestEntities {
           "client.clientson@kooptick.com",
           "",
           "",
-          Optional.of(new BigDecimal("0.15")));
+          Optional.of(new BigDecimal("0.15")),
+          false);
   public static final ZoneId TIME_ZONE = ZoneId.of("America/Chicago");
   public static final Realty REALTY =
       new Realty(

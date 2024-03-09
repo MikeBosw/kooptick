@@ -15,7 +15,8 @@ public record Client(
     String email,
     String mailingAddress,
     String phoneNumber,
-    Optional<BigDecimal> commissionRate) {
+    Optional<BigDecimal> commissionRate,
+    boolean archived) {
 
   public Client {
     commissionRate = commissionRate.map(BigDecimal::stripTrailingZeros);
@@ -23,6 +24,7 @@ public record Client(
 
   public Client cloneWithId(UUID id) {
     checkArgument(!id.equals(this.id), "clone must have new id");
-    return new Client(id, firstName, lastName, email, mailingAddress, phoneNumber, commissionRate);
+    return new Client(
+        id, firstName, lastName, email, mailingAddress, phoneNumber, commissionRate, archived);
   }
 }

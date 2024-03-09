@@ -307,6 +307,28 @@ id, invoice_id, batch_id, pdf_spec, terminated
   }
 
   @Test
+  void upsertClients_clientNotInHostfully_clientMarkedArchived() {
+    assertThat(k1db.getBookingHostfully(TestEntities.Hostfully.LEAD.id())).isEmpty();
+    k1db.upsertClients(ImmutableMap.of(TestEntities.Hostfully.OWNER, TestEntities.CLIENT));
+    k1db.upsertClients(
+        ImmutableMap.of(
+            new HostfullyOwner(TestEntities.Hostfully.OWNER.blob().withProperty("irrelevant", 5)),
+            TestEntities.CLIENT));
+    assertThat(k1db.getClientsHostfully())
+        .containsExactlyEntriesIn(
+            ImmutableMap.of(TestEntities.Hostfully.OWNER, TestEntities.CLIENT));
+
+    k1db.upsertClients(ImmutableMap.of());
+
+    ImmutableMap<HostfullyOwner, Client> result = k1db.getClientsHostfully();
+    assertThat(result)
+        .containsExactlyEntriesIn(
+            ImmutableMap.of(
+                TestEntities.Hostfully.OWNER,
+                ClientBuilder.from(TestEntities.CLIENT).withArchived(true)));
+  }
+
+  @Test
   void upsertClients_hostfullyBlobSignificantlyAltered_clientUpdated() {
     assertThat(k1db.getBookingHostfully(TestEntities.Hostfully.LEAD.id())).isEmpty();
     k1db.upsertClients(ImmutableMap.of(TestEntities.Hostfully.OWNER, TestEntities.CLIENT));

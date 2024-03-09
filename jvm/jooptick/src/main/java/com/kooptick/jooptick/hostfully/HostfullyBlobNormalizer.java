@@ -286,7 +286,8 @@ final class HostfullyBlobNormalizer {
         Json.from(owner.blob()).getString("email").orElse("").trim(),
         NO_MAILING_ADDRESS,
         Json.from(owner.blob()).getString("phoneNumber").orElse("").trim(),
-        owner.managementRate());
+        owner.managementRate(),
+        false);
   }
 
   private Booking toNewBooking(ZoneId zoneId, HostfullyLeadAndOrder leadAndOrder) {
