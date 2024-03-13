@@ -19,6 +19,7 @@ import Announce from "../../../announce/announce"
 import { isCancellation } from "../../../../entity/booking"
 import { EntityField } from "../../../../entity/entity"
 import { centsToDollarString } from "../../../../lib/money/money"
+import { renderStatus } from "../../../entity-render/booking-render"
 
 const useStyles = makeStyles((theme: Theme) => ({
   noHeight: {},
@@ -70,9 +71,7 @@ const InvoiceViewBookings: React.FunctionComponent<{
       if (!isCancellation(booking)) {
         return (
           <Gh right>
-            <div style={{ marginRight: "10px" }}>
-              {s.replaceAll("_", " ").toLowerCase().split(" ")[0]}
-            </div>
+            <div style={{ marginRight: "10px" }}>{renderStatus(booking, booking.status)}</div>
           </Gh>
         )
       }
@@ -82,7 +81,7 @@ const InvoiceViewBookings: React.FunctionComponent<{
             onClick={() => setShowCancelWarning(true)}
             className={classes.cancelWarningIcon}
           />
-          <div style={{ marginRight: "10px" }}>cancel</div>
+          <div style={{ marginRight: "10px" }}>{renderStatus(booking, booking.status)}</div>
         </Gh>
       )
     })

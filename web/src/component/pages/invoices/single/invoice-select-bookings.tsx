@@ -24,7 +24,6 @@ import Gv from "../../../grid/gv"
 import { useKooptianPrefs } from "../../../../lib/data/kooptian-ops"
 import { toBooking, toBookingComposite } from "../../../../entity/booking-composite"
 import BookingCompositeRenderMeta from "../../../entity-render/booking-composite-render"
-import { toSentenceCase } from "../../../../lib/text/text"
 import Gh from "../../../grid/gh"
 import InvoiceComposite from "../../../../entity/invoice-composite"
 import { createComputationContext } from "../../../../lib/invoice/booking-computation"
@@ -189,13 +188,7 @@ const InvoiceSelectBookings: React.FunctionComponent<{
                 filterOn={"start"}
                 initStartDate={invoice.intendedStartOfBookings}
                 initEndDate={invoice.intendedEndOfBookings}
-                meta={BookingRenderMeta.builder()
-                  .withRender("status", (s, booking) =>
-                    isCancellation(booking)
-                      ? "Canceled"
-                      : toSentenceCase(s.toLocaleLowerCase().replaceAll("_", " "))
-                  )
-                  .build()}
+                meta={BookingRenderMeta.builder().build()}
                 fields={["range", "guest", "status"]}
                 entities={bookings}
                 onSave={onSaveClick}
