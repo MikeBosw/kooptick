@@ -11,6 +11,7 @@ const getFees = (b: BookingFromKtg): ReadonlyMap<string, number> => {
   const feesByName: Map<string, Array<number>> = new Map<string, Array<number>>()
   const namedFees = (b.named_fees_blob?.blob || []) as readonly { name: string; cents: number }[]
   namedFees.forEach(({ name, cents }) => {
+    // TODO: don't do Math.abs! rebates exist and are negative values!
     feesByName.set(name, [...(feesByName.get(name) || []), Math.abs(cents)])
   })
   REQUIRED_FEES.forEach((name) => {
