@@ -267,7 +267,7 @@ const QUERY_ONE = gql`
         }
         ...ClientRevisionParts
       }
-      invoice_activities {
+      invoice_activities(order_by: { happened_ts: desc }) {
         id
         realty_version {
           address
@@ -287,7 +287,7 @@ const QUERY_ONE = gql`
         deleted_from_invoice
         happened_ts
       }
-      invoice_bookings {
+      invoice_bookings(order_by: { booking_version: { start_ts: desc } }) {
         deleted_from_invoice
         booking_version {
           id
@@ -390,7 +390,7 @@ const SUBSCRIBE_ONE = gql`
         }
         ...ClientRevisionParts
       }
-      invoice_activities {
+      invoice_activities(order_by: { happened_ts: desc }) {
         id
         realty_version {
           address
@@ -410,7 +410,7 @@ const SUBSCRIBE_ONE = gql`
         deleted_from_invoice
         happened_ts
       }
-      invoice_bookings {
+      invoice_bookings(order_by: { booking_version: { start_ts: desc } }) {
         deleted_from_invoice
         booking_version {
           id
@@ -532,7 +532,7 @@ const CREATE_ONE = gql`
           }
           ...ClientRevisionParts
         }
-        invoice_activities {
+        invoice_activities(order_by: { happened_ts: desc }) {
           id
           realty_version {
             address
@@ -552,7 +552,7 @@ const CREATE_ONE = gql`
           deleted_from_invoice
           happened_ts
         }
-        invoice_bookings {
+        invoice_bookings(order_by: { booking_version: { start_ts: desc } }) {
           deleted_from_invoice
           booking_version {
             id

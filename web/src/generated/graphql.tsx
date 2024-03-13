@@ -34072,7 +34072,7 @@ export const GetInvoiceDocument = gql`
         }
         ...ClientRevisionParts
       }
-      invoice_activities {
+      invoice_activities(order_by: { happened_ts: desc }) {
         id
         realty_version {
           address
@@ -34092,7 +34092,7 @@ export const GetInvoiceDocument = gql`
         deleted_from_invoice
         happened_ts
       }
-      invoice_bookings {
+      invoice_bookings(order_by: { booking_version: { start_ts: desc } }) {
         deleted_from_invoice
         booking_version {
           id
@@ -34227,7 +34227,7 @@ export const StreamInvoiceDocument = gql`
         }
         ...ClientRevisionParts
       }
-      invoice_activities {
+      invoice_activities(order_by: { happened_ts: desc }) {
         id
         realty_version {
           address
@@ -34247,7 +34247,7 @@ export const StreamInvoiceDocument = gql`
         deleted_from_invoice
         happened_ts
       }
-      invoice_bookings {
+      invoice_bookings(order_by: { booking_version: { start_ts: desc } }) {
         deleted_from_invoice
         booking_version {
           id
@@ -34400,7 +34400,7 @@ export const CreateInvoiceDocument = gql`
           }
           ...ClientRevisionParts
         }
-        invoice_activities {
+        invoice_activities(order_by: { happened_ts: desc }) {
           id
           realty_version {
             address
@@ -34420,7 +34420,7 @@ export const CreateInvoiceDocument = gql`
           deleted_from_invoice
           happened_ts
         }
-        invoice_bookings {
+        invoice_bookings(order_by: { booking_version: { start_ts: desc } }) {
           deleted_from_invoice
           booking_version {
             id
@@ -36456,7 +36456,7 @@ export const InitInvoicesHeavyDocument = gql`
         }
         ...ClientRevisionParts
       }
-      invoice_activities {
+      invoice_activities(order_by: { happened_ts: desc }) {
         id
         realty_version {
           address
@@ -36476,7 +36476,7 @@ export const InitInvoicesHeavyDocument = gql`
         deleted_from_invoice
         happened_ts
       }
-      invoice_bookings {
+      invoice_bookings(order_by: { booking_version: { start_ts: desc } }) {
         deleted_from_invoice
         booking_version {
           id
@@ -36637,7 +36637,7 @@ export const StreamInvoicesHeavyDocument = gql`
         }
         ...ClientRevisionParts
       }
-      invoice_activities {
+      invoice_activities(order_by: { happened_ts: desc }) {
         id
         realty_version {
           address
@@ -36657,7 +36657,7 @@ export const StreamInvoicesHeavyDocument = gql`
         deleted_from_invoice
         happened_ts
       }
-      invoice_bookings {
+      invoice_bookings(order_by: { booking_version: { start_ts: desc } }) {
         deleted_from_invoice
         booking_version {
           id

@@ -3,7 +3,7 @@ import BookingComposite from "../../entity/booking-composite"
 import { be } from "../nulls"
 import {
   CLEANING_FEE,
-  computeNetFeeCents,
+  computeExpensesCents,
   computePayoutCents,
   MANAGEMENT_FEE,
 } from "../invoice/booking-computation"
@@ -78,6 +78,15 @@ type Financials = {
   incomeCents: number
   cleaningFeeCents: number
   managementFeeCents: number
+  bookings: {
+    readonly bookingId: string
+    readonly payoutCents: number
+    readonly totalTaxAndFeeCents: number
+    readonly incomeCents: number
+    readonly cleaningFeeCents: number
+    readonly managementFeeCents: number
+  }[]
+  activities: { readonly activityId: string; readonly maintenanceFeeCents: number }[]
 }
 
 export const toReport = async (
@@ -93,7 +102,8 @@ export const toReport = async (
   console.log("report gen: line items extracted at", new Date().getTime())
   const financialsByProperty = new Map<string, Financials>()
   const bookingIds = new Set(bookings.map((b) => b.id))
-  const activityIds = new Set(activities.map((a) => a.invoiceActivityId))
+  const invoiceActivityIds = new Set(activities.map((a) => a.invoiceActivityId))
+  console.log("invoiceActivityIds:", invoiceActivityIds)
 
   await forEachInMap(
     lineItemsByRealtyId,
@@ -107,6 +117,8 @@ export const toReport = async (
           incomeCents: 0,
           managementFeeCents: 0,
           cleaningFeeCents: 0,
+          bookings: [],
+          activities: [],
         })
       }
       const finances = be(financialsByProperty.get(realtyId))
@@ -120,16 +132,24 @@ export const toReport = async (
         async (booking) => {
           const { context, valuation } = booking
           const payout = computePayoutCents(booking, valuation, context)
-          const expenses = computeNetFeeCents(booking, valuation, context)
           const income = booking.valuation.computeIncomeCents(booking, context)
           const cleaning = booking.valuation.computeFeeCents(CLEANING_FEE, booking, context) || 0
           const management =
             booking.valuation.computeFeeCents(MANAGEMENT_FEE, booking, context) || 0
+          const expenses = computeExpensesCents(booking, valuation, context) + management
           finances.payoutCents += payout
           finances.totalTaxAndFeeCents += expenses
           finances.incomeCents += income
           finances.cleaningFeeCents += cleaning
           finances.managementFeeCents += management
+          finances.bookings.push({
+            bookingId: booking.id,
+            payoutCents: payout,
+            totalTaxAndFeeCents: expenses,
+            incomeCents: income,
+            cleaningFeeCents: cleaning,
+            managementFeeCents: management,
+          })
         }
       )
       await forEachInArray(
@@ -142,6 +162,10 @@ export const toReport = async (
         async (activity) => {
           finances.maintenanceCents += activity.costCents
           finances.incomeCents -= activity.costCents
+          finances.activities.push({
+            activityId: activity.invoiceActivityId,
+            maintenanceFeeCents: activity.costCents,
+          })
         }
       )
       updateProgress(({ generation, ...rest }) => ({
@@ -166,6 +190,8 @@ export const toReport = async (
       incomeCents: a.incomeCents + b.incomeCents,
       cleaningFeeCents: a.cleaningFeeCents + b.cleaningFeeCents,
       payoutCents: a.payoutCents + b.payoutCents,
+      bookings: a.bookings.concat(b.bookings),
+      activities: a.activities.concat(b.activities),
     }),
     {
       managementFeeCents: 0,
@@ -174,6 +200,8 @@ export const toReport = async (
       incomeCents: 0,
       cleaningFeeCents: 0,
       payoutCents: 0,
+      bookings: [],
+      activities: [],
     }
   )
   console.log(`calculated total financials in ${moment().diff(beforeTotal)}ms`)
@@ -199,7 +227,7 @@ export const toReport = async (
           totalBookingIncomeIgnored += b.valuation.computeIncomeCents(b, b.context)
         })
       invoice.activities
-        .filter((a) => !activityIds.has(a.invoiceActivityId))
+        .filter((a) => !invoiceActivityIds.has(a.invoiceActivityId))
         .forEach((a) => {
           totalInvoiceAmountComputedAnotherWay += a.costCents
           totalActivityFeesIgnored += a.costCents

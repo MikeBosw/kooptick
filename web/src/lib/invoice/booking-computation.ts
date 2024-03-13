@@ -369,6 +369,13 @@ export const computePayoutCents = (
   ctx: BookingValuationContext
 ): number => valuation.computeFeeCents(PAYOUT, booking, ctx) || 0
 
+/** All fees that were charged to the client (the host), excluding management fee. */
+export const computeExpensesCents = (
+  booking: HasBookingFields,
+  valuation: BookingValuation,
+  ctx: BookingValuationContext
+): number => valuation.computeFeeCents(EXPENSES, booking, ctx) || 0
+
 /** All fees that were charged to the client (the host), including management fees. */
 export const computeNetFeeCents = (
   booking: HasBookingFields,

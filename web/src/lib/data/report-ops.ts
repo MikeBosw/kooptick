@@ -133,7 +133,7 @@ const INIT_INVOICES_HEAVY = gql`
         }
         ...ClientRevisionParts
       }
-      invoice_activities {
+      invoice_activities(order_by: { happened_ts: desc }) {
         id
         realty_version {
           address
@@ -153,7 +153,7 @@ const INIT_INVOICES_HEAVY = gql`
         deleted_from_invoice
         happened_ts
       }
-      invoice_bookings {
+      invoice_bookings(order_by: { booking_version: { start_ts: desc } }) {
         deleted_from_invoice
         booking_version {
           id
@@ -271,7 +271,7 @@ const STREAM_INVOICES_HEAVY = gql`
         }
         ...ClientRevisionParts
       }
-      invoice_activities {
+      invoice_activities(order_by: { happened_ts: desc }) {
         id
         realty_version {
           address
@@ -291,7 +291,7 @@ const STREAM_INVOICES_HEAVY = gql`
         deleted_from_invoice
         happened_ts
       }
-      invoice_bookings {
+      invoice_bookings(order_by: { booking_version: { start_ts: desc } }) {
         deleted_from_invoice
         booking_version {
           id
