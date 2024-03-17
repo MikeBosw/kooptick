@@ -359,7 +359,7 @@ const DownloadIt: React.FunctionComponent<{
   invoices: readonly InvoiceComposite[]
   tally: ReportInvoiceTally
   back: () => void
-  bucketingState: ReactState<"owner" | "realty">
+  bucketingState: ReactState<"owner" | "realty" | "quickbooks">
 }> = ({
   dates: { from: startDate, to: endDate },
   invoices,
@@ -414,7 +414,7 @@ const DownloadIt: React.FunctionComponent<{
           endDate,
           invoices,
           mode,
-          bucketing,
+          bucketing === "quickbooks" ? "owner" : bucketing,
           isCancelledFn,
           (update) => {
             if (isPageUnmounting) {
@@ -517,6 +517,16 @@ const DownloadIt: React.FunctionComponent<{
             }
             label="One row per property"
           />
+          <FormControlLabel
+            control={
+              <Radio
+                title={"QuickBooks Import"}
+                onClick={() => setBucketing("quickbooks")}
+                checked={bucketing === "quickbooks"}
+              />
+            }
+            label="QuickBooks rows"
+          />
         </RadioGroup>
       </Gh>
       <div />
@@ -614,7 +624,7 @@ export const ReportConfirmView: React.FunctionComponent<{
   clients: readonly Client[]
   back: () => void
 }> = ({ invoicesInRange, dates, clients, back }) => {
-  const [bucketing, setBucketing] = useState<"owner" | "realty">("owner")
+  const [bucketing, setBucketing] = useState<"owner" | "realty" | "quickbooks">("owner")
   const { alerter } = useAlerts()
   const { invoiceIds } = extractInvoiceIds(invoicesInRange, clients)
   const { data, error } = useInvoicesHeavy("excludeDeleted", {
@@ -643,7 +653,11 @@ export const ReportConfirmView: React.FunctionComponent<{
     loadingBookingsAndActivity: !data && !error,
   })
 
-  const tally = tallyInvoices(data?.invoices ?? [], excludedInvoiceIds, bucketing)
+  const tally = tallyInvoices(
+    data?.invoices ?? [],
+    excludedInvoiceIds,
+    bucketing === "quickbooks" ? "owner" : bucketing
+  )
   const { activityCount, bookingCount, invoiceCount } = tally
   const reportSummaryText = () => {
     if (!data) {
