@@ -25,23 +25,24 @@ export type ReportInvoiceTally = {
   invoiceCount: number
   bookingCount: number
   activityCount: number
-  realtyCount: number
+  bucketCount: number
 }
 
 export const tallyInvoices = (
   invoicesUnfiltered: readonly InvoiceComposite[],
-  exclude: ReadonlySet<string>
+  exclude: ReadonlySet<string>,
+  bucketing: "owner" | "realty"
 ): ReportInvoiceTally => {
   const invoices = invoicesUnfiltered.filter((i) => !exclude.has(i.id))
   const invoiceCount = new Set(invoices.map((i) => i.id)).size
-  const realties = new Set<string>()
+  const buckets = new Set<string>()
   const bookingCount = invoices.map((i) => i.bookings.length).reduce((a, b) => a + b, 0)
   const activityCount = invoices.map((i) => i.activities.length).reduce((a, b) => a + b, 0)
   invoices.forEach((i) => {
-    i.bookings.forEach((b) => realties.add(b.realty.id))
-    i.activities.forEach((a) => realties.add(a.realty.id))
+    i.bookings.forEach((b) => buckets.add(bucketing === "realty" ? b.realty.id : i.client.id))
+    i.activities.forEach((a) => buckets.add(bucketing === "realty" ? a.realty.id : i.client.id))
   })
-  return { invoiceCount, bookingCount, activityCount, realtyCount: realties.size }
+  return { invoiceCount, bookingCount, activityCount, bucketCount: buckets.size }
 }
 
 export const extractClientIds = (invoices: InvoicesInRange): { clientIds: ReadonlySet<string> } => {

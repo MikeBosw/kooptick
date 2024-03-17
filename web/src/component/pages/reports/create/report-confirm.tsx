@@ -35,7 +35,7 @@ import { useInvoicesHeavy } from "../../../../lib/data/report-ops"
 import { useAlerts } from "../../../../lib/alerts/alerts-context"
 import { areArraysEqual } from "@mui/base"
 import ContainedIconButton from "../../../contained-icon-button"
-import { ifPlural } from "../../../../lib/text/text"
+import { ifPlural, pl } from "../../../../lib/text/text"
 import { ReactState } from "../../../../lib/reacting/reacting"
 import {
   CheckCircleSharp,
@@ -359,12 +359,20 @@ const DownloadIt: React.FunctionComponent<{
   invoices: readonly InvoiceComposite[]
   tally: ReportInvoiceTally
   back: () => void
-}> = ({ dates: { from: startDate, to: endDate }, invoices, back, tally: { realtyCount } }) => {
+  bucketingState: ReactState<"owner" | "realty">
+}> = ({
+  dates: { from: startDate, to: endDate },
+  invoices,
+  back,
+  tally: { bucketCount },
+  bucketingState,
+}) => {
   const { alerter } = useAlerts()
   const progressRef = useRef<ReportProgress>()
   const shouldCancelRef = useRef<boolean>(false)
   const [progress, setProgress] = useState<ReportProgress>()
   const [mode, setMode] = useState<"csv" | "tsv">("csv")
+  const { value: bucketing, setValue: setBucketing } = bucketingState
   const [cancelInProgress, setCancelInProgress] = useState(false)
   useEffect(() => {
     isPageUnmounting = false
@@ -401,12 +409,20 @@ const DownloadIt: React.FunctionComponent<{
         if (isPageUnmounting) {
           return
         }
-        await downloadCsvOrTsv(startDate, endDate, invoices, mode, isCancelledFn, (update) => {
-          if (isPageUnmounting) {
-            return
+        await downloadCsvOrTsv(
+          startDate,
+          endDate,
+          invoices,
+          mode,
+          bucketing,
+          isCancelledFn,
+          (update) => {
+            if (isPageUnmounting) {
+              return
+            }
+            progressRef.current = update(progressRef.current || NO_REPORT_PROGRESS)
           }
-          progressRef.current = update(progressRef.current || NO_REPORT_PROGRESS)
-        })
+        )
         const progress = progressRef.current
         if (progress?.done) {
           if (progress.verification.totalOff > 1) {
@@ -458,9 +474,9 @@ const DownloadIt: React.FunctionComponent<{
       )
     }
   }
-  const currentPhase = !progress?.generation.realtiesComputed
+  const currentPhase = !progress?.generation.bucketsComputed
     ? 0
-    : progress.generation.realtiesComputed < realtyCount
+    : progress.generation.bucketsComputed < bucketCount
       ? 1
       : progress.verification.invoiceNetsDone < invoices.length
         ? 2
@@ -469,8 +485,40 @@ const DownloadIt: React.FunctionComponent<{
           : 4
 
   const underway = !!progress && !progress.done
+  const bucketWord =
+    bucketing === "owner"
+      ? pl("owner", bucketCount)
+      : ifPlural(bucketCount, "properties", "property")
   return (
     <Gv>
+      <div />
+      <Gh>
+        <Typography variant={"h6"}>Grouping Options</Typography>
+      </Gh>
+      <Gh>
+        <RadioGroup>
+          <FormControlLabel
+            control={
+              <Radio
+                title={"Owner"}
+                onClick={() => setBucketing("owner")}
+                checked={bucketing === "owner"}
+              />
+            }
+            label="One row per owner"
+          />
+          <FormControlLabel
+            control={
+              <Radio
+                title={"Property"}
+                onClick={() => setBucketing("realty")}
+                checked={bucketing === "realty"}
+              />
+            }
+            label="One row per property"
+          />
+        </RadioGroup>
+      </Gh>
       <div />
       <Gh>
         <Typography variant={"h6"}>Formatting Options</Typography>
@@ -501,11 +549,9 @@ const DownloadIt: React.FunctionComponent<{
               <ReportPhaseListItem
                 phase={1}
                 currentPhase={currentPhase}
-                maxProgress={realtyCount}
-                currentProgress={progress.generation.realtiesComputed}
-                text={`Computed totals for ${
-                  progress.generation.realtiesComputed
-                }/${realtyCount} ${ifPlural(realtyCount, "properties", "property")}`}
+                maxProgress={bucketCount}
+                currentProgress={progress.generation.bucketsComputed}
+                text={`Computed totals for ${progress.generation.bucketsComputed}/${bucketCount} ${bucketWord}`}
               />
               <ReportPhaseListItem
                 phase={2}
@@ -568,6 +614,7 @@ export const ReportConfirmView: React.FunctionComponent<{
   clients: readonly Client[]
   back: () => void
 }> = ({ invoicesInRange, dates, clients, back }) => {
+  const [bucketing, setBucketing] = useState<"owner" | "realty">("owner")
   const { alerter } = useAlerts()
   const { invoiceIds } = extractInvoiceIds(invoicesInRange, clients)
   const { data, error } = useInvoicesHeavy("excludeDeleted", {
@@ -596,7 +643,7 @@ export const ReportConfirmView: React.FunctionComponent<{
     loadingBookingsAndActivity: !data && !error,
   })
 
-  const tally = tallyInvoices(data?.invoices ?? [], excludedInvoiceIds)
+  const tally = tallyInvoices(data?.invoices ?? [], excludedInvoiceIds, bucketing)
   const { activityCount, bookingCount, invoiceCount } = tally
   const reportSummaryText = () => {
     if (!data) {
@@ -644,6 +691,7 @@ export const ReportConfirmView: React.FunctionComponent<{
           dates={dates}
           invoices={data?.invoices.filter((i) => !excludedInvoiceIds.has(i.id)) || []}
           tally={tally}
+          bucketingState={{ value: bucketing, setValue: setBucketing }}
         />
       </Gh>
     </Gv>
