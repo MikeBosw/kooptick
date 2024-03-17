@@ -27,6 +27,12 @@ export type ChunkedLoopOptions<V> = {
   readonly shouldLog: boolean
 }
 
+// Maps a relatively expensive function across a potentially large list in such a way as to avoid
+//  blocking the render loop. A pause is inserted, as necessary, between processing of one item and
+//  processing of the next. This pause allows the browser's UI thread to remain responsive. Useful
+//  for doing work that would otherwise risk freezing the page. The expensive function should avoid
+//  taking more than chunkMillisGiveOrTake to run, since pauses can only be inserted *between*
+//  function executions. Lazy cancellation is supported.
 export const chunkedLoop = <V>(
   overallEffect: string,
   perItemEffect: (item: V) => string,
