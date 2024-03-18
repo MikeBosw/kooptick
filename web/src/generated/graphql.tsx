@@ -9211,7 +9211,11 @@ export type Invoice = {
   /** An aggregate relationship */
   readonly invoice_emails_aggregate: InvoiceEmailAggregate
   /** An object relationship */
+  readonly invoice_kooptian: Kooptian
+  /** An object relationship */
   readonly invoice_no_revision?: Maybe<InvoiceNoRevision>
+  /** Unique per {Kooptian, invoice}. */
+  readonly invoice_number: Scalars["Int"]
   /** An array relationship */
   readonly invoice_revisions: ReadonlyArray<InvoiceRevision>
   /** An aggregate relationship */
@@ -10613,6 +10617,8 @@ export type InvoiceAvgFields = {
   readonly __typename?: "invoice_avg_fields"
   readonly client_revision?: Maybe<Scalars["Float"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Float"]>
+  /** Unique per {Kooptian, invoice}. */
+  readonly invoice_number?: Maybe<Scalars["Float"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Float"]>
 }
 
@@ -10620,6 +10626,8 @@ export type InvoiceAvgFields = {
 export type InvoiceAvgOrderBy = {
   readonly client_revision?: InputMaybe<OrderBy>
   readonly default_booking_valuation_revision?: InputMaybe<OrderBy>
+  /** Unique per {Kooptian, invoice}. */
+  readonly invoice_number?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
 }
 
@@ -11951,7 +11959,9 @@ export type InvoiceBoolExp = {
   readonly invoice_bookings_aggregate?: InputMaybe<InvoiceBookingAggregateBoolExp>
   readonly invoice_emails?: InputMaybe<InvoiceEmailBoolExp>
   readonly invoice_emails_aggregate?: InputMaybe<InvoiceEmailAggregateBoolExp>
+  readonly invoice_kooptian?: InputMaybe<KooptianBoolExp>
   readonly invoice_no_revision?: InputMaybe<InvoiceNoRevisionBoolExp>
+  readonly invoice_number?: InputMaybe<IntComparisonExp>
   readonly invoice_revisions?: InputMaybe<InvoiceRevisionBoolExp>
   readonly invoice_revisions_aggregate?: InputMaybe<InvoiceRevisionAggregateBoolExp>
   readonly invoice_series_id?: InputMaybe<UuidComparisonExp>
@@ -11973,6 +11983,8 @@ export enum InvoiceConstraint {
   InvoiceClientIdNameDeletedKey = "invoice_client_id_name_deleted_key",
   /** unique or primary key constraint on columns "id", "invoice_series_id" */
   InvoiceIdInvoiceSeriesIdKey = "invoice_id_invoice_series_id_key",
+  /** unique or primary key constraint on columns "kooptian_id", "invoice_number" */
+  InvoiceKooptianIdInvoiceNumberKey = "invoice_kooptian_id_invoice_number_key",
   /** unique or primary key constraint on columns "id" */
   InvoicePkey = "invoice_pkey",
 }
@@ -12930,6 +12942,8 @@ export type InvoiceEmailVarianceOrderBy = {
 export type InvoiceIncInput = {
   readonly client_revision?: InputMaybe<Scalars["Int"]>
   readonly default_booking_valuation_revision?: InputMaybe<Scalars["Int"]>
+  /** Unique per {Kooptian, invoice}. */
+  readonly invoice_number?: InputMaybe<Scalars["Int"]>
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
 }
 
@@ -12954,7 +12968,10 @@ export type InvoiceInsertInput = {
   readonly invoice_activities?: InputMaybe<InvoiceActivityArrRelInsertInput>
   readonly invoice_bookings?: InputMaybe<InvoiceBookingArrRelInsertInput>
   readonly invoice_emails?: InputMaybe<InvoiceEmailArrRelInsertInput>
+  readonly invoice_kooptian?: InputMaybe<KooptianObjRelInsertInput>
   readonly invoice_no_revision?: InputMaybe<InvoiceNoRevisionObjRelInsertInput>
+  /** Unique per {Kooptian, invoice}. */
+  readonly invoice_number?: InputMaybe<Scalars["Int"]>
   readonly invoice_revisions?: InputMaybe<InvoiceRevisionArrRelInsertInput>
   /** Tracks the existence of a relationship between multiple invoices created in advance for the same recipient. Used for chunked bookings, i.e., bookings that are split across multiple invoices. */
   readonly invoice_series_id?: InputMaybe<Scalars["uuid"]>
@@ -12988,6 +13005,8 @@ export type InvoiceMaxFields = {
   readonly intended_end_of_bookings?: Maybe<Scalars["timestamptz"]>
   /** The date range for which the Kooptian intends to be charging the client. "Intended" because we won't require that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st. */
   readonly intended_start_of_bookings?: Maybe<Scalars["timestamptz"]>
+  /** Unique per {Kooptian, invoice}. */
+  readonly invoice_number?: Maybe<Scalars["Int"]>
   /** Tracks the existence of a relationship between multiple invoices created in advance for the same recipient. Used for chunked bookings, i.e., bookings that are split across multiple invoices. */
   readonly invoice_series_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
@@ -13015,6 +13034,8 @@ export type InvoiceMaxOrderBy = {
   readonly intended_end_of_bookings?: InputMaybe<OrderBy>
   /** The date range for which the Kooptian intends to be charging the client. "Intended" because we won't require that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st. */
   readonly intended_start_of_bookings?: InputMaybe<OrderBy>
+  /** Unique per {Kooptian, invoice}. */
+  readonly invoice_number?: InputMaybe<OrderBy>
   /** Tracks the existence of a relationship between multiple invoices created in advance for the same recipient. Used for chunked bookings, i.e., bookings that are split across multiple invoices. */
   readonly invoice_series_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_id?: InputMaybe<OrderBy>
@@ -13043,6 +13064,8 @@ export type InvoiceMinFields = {
   readonly intended_end_of_bookings?: Maybe<Scalars["timestamptz"]>
   /** The date range for which the Kooptian intends to be charging the client. "Intended" because we won't require that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st. */
   readonly intended_start_of_bookings?: Maybe<Scalars["timestamptz"]>
+  /** Unique per {Kooptian, invoice}. */
+  readonly invoice_number?: Maybe<Scalars["Int"]>
   /** Tracks the existence of a relationship between multiple invoices created in advance for the same recipient. Used for chunked bookings, i.e., bookings that are split across multiple invoices. */
   readonly invoice_series_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
@@ -13070,6 +13093,8 @@ export type InvoiceMinOrderBy = {
   readonly intended_end_of_bookings?: InputMaybe<OrderBy>
   /** The date range for which the Kooptian intends to be charging the client. "Intended" because we won't require that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st. */
   readonly intended_start_of_bookings?: InputMaybe<OrderBy>
+  /** Unique per {Kooptian, invoice}. */
+  readonly invoice_number?: InputMaybe<OrderBy>
   /** Tracks the existence of a relationship between multiple invoices created in advance for the same recipient. Used for chunked bookings, i.e., bookings that are split across multiple invoices. */
   readonly invoice_series_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_id?: InputMaybe<OrderBy>
@@ -13282,7 +13307,9 @@ export type InvoiceOrderBy = {
   readonly invoice_activities_aggregate?: InputMaybe<InvoiceActivityAggregateOrderBy>
   readonly invoice_bookings_aggregate?: InputMaybe<InvoiceBookingAggregateOrderBy>
   readonly invoice_emails_aggregate?: InputMaybe<InvoiceEmailAggregateOrderBy>
+  readonly invoice_kooptian?: InputMaybe<KooptianOrderBy>
   readonly invoice_no_revision?: InputMaybe<InvoiceNoRevisionOrderBy>
+  readonly invoice_number?: InputMaybe<OrderBy>
   readonly invoice_revisions_aggregate?: InputMaybe<InvoiceRevisionAggregateOrderBy>
   readonly invoice_series_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_id?: InputMaybe<OrderBy>
@@ -13331,6 +13358,7 @@ export type InvoiceRevision = {
   readonly invoice_emails: ReadonlyArray<InvoiceEmail>
   /** An aggregate relationship */
   readonly invoice_emails_aggregate: InvoiceEmailAggregate
+  readonly invoice_number: Scalars["Int"]
   readonly invoice_series_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_id: Scalars["uuid"]
   readonly invoice_valuation_revision: Scalars["Int"]
@@ -13481,6 +13509,7 @@ export type InvoiceRevisionAvgFields = {
   readonly __typename?: "invoice_revision_avg_fields"
   readonly client_revision?: Maybe<Scalars["Float"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Float"]>
+  readonly invoice_number?: Maybe<Scalars["Float"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
 }
@@ -13489,6 +13518,7 @@ export type InvoiceRevisionAvgFields = {
 export type InvoiceRevisionAvgOrderBy = {
   readonly client_revision?: InputMaybe<OrderBy>
   readonly default_booking_valuation_revision?: InputMaybe<OrderBy>
+  readonly invoice_number?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
   readonly revision?: InputMaybe<OrderBy>
 }
@@ -13516,6 +13546,7 @@ export type InvoiceRevisionBoolExp = {
   readonly invoice_bookings_aggregate?: InputMaybe<InvoiceBookingAggregateBoolExp>
   readonly invoice_emails?: InputMaybe<InvoiceEmailBoolExp>
   readonly invoice_emails_aggregate?: InputMaybe<InvoiceEmailAggregateBoolExp>
+  readonly invoice_number?: InputMaybe<IntComparisonExp>
   readonly invoice_series_id?: InputMaybe<UuidComparisonExp>
   readonly invoice_valuation_id?: InputMaybe<UuidComparisonExp>
   readonly invoice_valuation_revision?: InputMaybe<IntComparisonExp>
@@ -13539,6 +13570,7 @@ export enum InvoiceRevisionConstraint {
 export type InvoiceRevisionIncInput = {
   readonly client_revision?: InputMaybe<Scalars["Int"]>
   readonly default_booking_valuation_revision?: InputMaybe<Scalars["Int"]>
+  readonly invoice_number?: InputMaybe<Scalars["Int"]>
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
   readonly revision?: InputMaybe<Scalars["Int"]>
 }
@@ -13560,6 +13592,7 @@ export type InvoiceRevisionInsertInput = {
   readonly invoice_activities?: InputMaybe<InvoiceActivityArrRelInsertInput>
   readonly invoice_bookings?: InputMaybe<InvoiceBookingArrRelInsertInput>
   readonly invoice_emails?: InputMaybe<InvoiceEmailArrRelInsertInput>
+  readonly invoice_number?: InputMaybe<Scalars["Int"]>
   readonly invoice_series_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
@@ -13584,6 +13617,7 @@ export type InvoiceRevisionMaxFields = {
   readonly id?: Maybe<Scalars["uuid"]>
   readonly intended_end_of_bookings?: Maybe<Scalars["timestamptz"]>
   readonly intended_start_of_bookings?: Maybe<Scalars["timestamptz"]>
+  readonly invoice_number?: Maybe<Scalars["Int"]>
   readonly invoice_series_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
@@ -13606,6 +13640,7 @@ export type InvoiceRevisionMaxOrderBy = {
   readonly id?: InputMaybe<OrderBy>
   readonly intended_end_of_bookings?: InputMaybe<OrderBy>
   readonly intended_start_of_bookings?: InputMaybe<OrderBy>
+  readonly invoice_number?: InputMaybe<OrderBy>
   readonly invoice_series_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
@@ -13629,6 +13664,7 @@ export type InvoiceRevisionMinFields = {
   readonly id?: Maybe<Scalars["uuid"]>
   readonly intended_end_of_bookings?: Maybe<Scalars["timestamptz"]>
   readonly intended_start_of_bookings?: Maybe<Scalars["timestamptz"]>
+  readonly invoice_number?: Maybe<Scalars["Int"]>
   readonly invoice_series_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_id?: Maybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
@@ -13651,6 +13687,7 @@ export type InvoiceRevisionMinOrderBy = {
   readonly id?: InputMaybe<OrderBy>
   readonly intended_end_of_bookings?: InputMaybe<OrderBy>
   readonly intended_start_of_bookings?: InputMaybe<OrderBy>
+  readonly invoice_number?: InputMaybe<OrderBy>
   readonly invoice_series_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
@@ -13703,6 +13740,7 @@ export type InvoiceRevisionOrderBy = {
   readonly invoice_activities_aggregate?: InputMaybe<InvoiceActivityAggregateOrderBy>
   readonly invoice_bookings_aggregate?: InputMaybe<InvoiceBookingAggregateOrderBy>
   readonly invoice_emails_aggregate?: InputMaybe<InvoiceEmailAggregateOrderBy>
+  readonly invoice_number?: InputMaybe<OrderBy>
   readonly invoice_series_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_id?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
@@ -13744,6 +13782,8 @@ export enum InvoiceRevisionSelectColumn {
   IntendedEndOfBookings = "intended_end_of_bookings",
   /** column name */
   IntendedStartOfBookings = "intended_start_of_bookings",
+  /** column name */
+  InvoiceNumber = "invoice_number",
   /** column name */
   InvoiceSeriesId = "invoice_series_id",
   /** column name */
@@ -13800,6 +13840,7 @@ export type InvoiceRevisionSetInput = {
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly intended_end_of_bookings?: InputMaybe<Scalars["timestamptz"]>
   readonly intended_start_of_bookings?: InputMaybe<Scalars["timestamptz"]>
+  readonly invoice_number?: InputMaybe<Scalars["Int"]>
   readonly invoice_series_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
@@ -13818,6 +13859,7 @@ export type InvoiceRevisionStddevFields = {
   readonly __typename?: "invoice_revision_stddev_fields"
   readonly client_revision?: Maybe<Scalars["Float"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Float"]>
+  readonly invoice_number?: Maybe<Scalars["Float"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
 }
@@ -13826,6 +13868,7 @@ export type InvoiceRevisionStddevFields = {
 export type InvoiceRevisionStddevOrderBy = {
   readonly client_revision?: InputMaybe<OrderBy>
   readonly default_booking_valuation_revision?: InputMaybe<OrderBy>
+  readonly invoice_number?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
   readonly revision?: InputMaybe<OrderBy>
 }
@@ -13835,6 +13878,7 @@ export type InvoiceRevisionStddevPopFields = {
   readonly __typename?: "invoice_revision_stddev_pop_fields"
   readonly client_revision?: Maybe<Scalars["Float"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Float"]>
+  readonly invoice_number?: Maybe<Scalars["Float"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
 }
@@ -13843,6 +13887,7 @@ export type InvoiceRevisionStddevPopFields = {
 export type InvoiceRevisionStddevPopOrderBy = {
   readonly client_revision?: InputMaybe<OrderBy>
   readonly default_booking_valuation_revision?: InputMaybe<OrderBy>
+  readonly invoice_number?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
   readonly revision?: InputMaybe<OrderBy>
 }
@@ -13852,6 +13897,7 @@ export type InvoiceRevisionStddevSampFields = {
   readonly __typename?: "invoice_revision_stddev_samp_fields"
   readonly client_revision?: Maybe<Scalars["Float"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Float"]>
+  readonly invoice_number?: Maybe<Scalars["Float"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
 }
@@ -13860,6 +13906,7 @@ export type InvoiceRevisionStddevSampFields = {
 export type InvoiceRevisionStddevSampOrderBy = {
   readonly client_revision?: InputMaybe<OrderBy>
   readonly default_booking_valuation_revision?: InputMaybe<OrderBy>
+  readonly invoice_number?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
   readonly revision?: InputMaybe<OrderBy>
 }
@@ -13884,6 +13931,7 @@ export type InvoiceRevisionStreamCursorValueInput = {
   readonly id?: InputMaybe<Scalars["uuid"]>
   readonly intended_end_of_bookings?: InputMaybe<Scalars["timestamptz"]>
   readonly intended_start_of_bookings?: InputMaybe<Scalars["timestamptz"]>
+  readonly invoice_number?: InputMaybe<Scalars["Int"]>
   readonly invoice_series_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_revision?: InputMaybe<Scalars["Int"]>
@@ -13902,6 +13950,7 @@ export type InvoiceRevisionSumFields = {
   readonly __typename?: "invoice_revision_sum_fields"
   readonly client_revision?: Maybe<Scalars["Int"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
+  readonly invoice_number?: Maybe<Scalars["Int"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
   readonly revision?: Maybe<Scalars["Int"]>
 }
@@ -13910,6 +13959,7 @@ export type InvoiceRevisionSumFields = {
 export type InvoiceRevisionSumOrderBy = {
   readonly client_revision?: InputMaybe<OrderBy>
   readonly default_booking_valuation_revision?: InputMaybe<OrderBy>
+  readonly invoice_number?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
   readonly revision?: InputMaybe<OrderBy>
 }
@@ -13936,6 +13986,8 @@ export enum InvoiceRevisionUpdateColumn {
   IntendedEndOfBookings = "intended_end_of_bookings",
   /** column name */
   IntendedStartOfBookings = "intended_start_of_bookings",
+  /** column name */
+  InvoiceNumber = "invoice_number",
   /** column name */
   InvoiceSeriesId = "invoice_series_id",
   /** column name */
@@ -13974,6 +14026,7 @@ export type InvoiceRevisionVarPopFields = {
   readonly __typename?: "invoice_revision_var_pop_fields"
   readonly client_revision?: Maybe<Scalars["Float"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Float"]>
+  readonly invoice_number?: Maybe<Scalars["Float"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
 }
@@ -13982,6 +14035,7 @@ export type InvoiceRevisionVarPopFields = {
 export type InvoiceRevisionVarPopOrderBy = {
   readonly client_revision?: InputMaybe<OrderBy>
   readonly default_booking_valuation_revision?: InputMaybe<OrderBy>
+  readonly invoice_number?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
   readonly revision?: InputMaybe<OrderBy>
 }
@@ -13991,6 +14045,7 @@ export type InvoiceRevisionVarSampFields = {
   readonly __typename?: "invoice_revision_var_samp_fields"
   readonly client_revision?: Maybe<Scalars["Float"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Float"]>
+  readonly invoice_number?: Maybe<Scalars["Float"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
 }
@@ -13999,6 +14054,7 @@ export type InvoiceRevisionVarSampFields = {
 export type InvoiceRevisionVarSampOrderBy = {
   readonly client_revision?: InputMaybe<OrderBy>
   readonly default_booking_valuation_revision?: InputMaybe<OrderBy>
+  readonly invoice_number?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
   readonly revision?: InputMaybe<OrderBy>
 }
@@ -14008,6 +14064,7 @@ export type InvoiceRevisionVarianceFields = {
   readonly __typename?: "invoice_revision_variance_fields"
   readonly client_revision?: Maybe<Scalars["Float"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Float"]>
+  readonly invoice_number?: Maybe<Scalars["Float"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Float"]>
   readonly revision?: Maybe<Scalars["Float"]>
 }
@@ -14016,6 +14073,7 @@ export type InvoiceRevisionVarianceFields = {
 export type InvoiceRevisionVarianceOrderBy = {
   readonly client_revision?: InputMaybe<OrderBy>
   readonly default_booking_valuation_revision?: InputMaybe<OrderBy>
+  readonly invoice_number?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
   readonly revision?: InputMaybe<OrderBy>
 }
@@ -14042,6 +14100,8 @@ export enum InvoiceSelectColumn {
   IntendedEndOfBookings = "intended_end_of_bookings",
   /** column name */
   IntendedStartOfBookings = "intended_start_of_bookings",
+  /** column name */
+  InvoiceNumber = "invoice_number",
   /** column name */
   InvoiceSeriesId = "invoice_series_id",
   /** column name */
@@ -14254,6 +14314,8 @@ export type InvoiceSetInput = {
   readonly intended_end_of_bookings?: InputMaybe<Scalars["timestamptz"]>
   /** The date range for which the Kooptian intends to be charging the client. "Intended" because we won't require that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st. */
   readonly intended_start_of_bookings?: InputMaybe<Scalars["timestamptz"]>
+  /** Unique per {Kooptian, invoice}. */
+  readonly invoice_number?: InputMaybe<Scalars["Int"]>
   /** Tracks the existence of a relationship between multiple invoices created in advance for the same recipient. Used for chunked bookings, i.e., bookings that are split across multiple invoices. */
   readonly invoice_series_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_id?: InputMaybe<Scalars["uuid"]>
@@ -14275,6 +14337,8 @@ export type InvoiceStddevFields = {
   readonly __typename?: "invoice_stddev_fields"
   readonly client_revision?: Maybe<Scalars["Float"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Float"]>
+  /** Unique per {Kooptian, invoice}. */
+  readonly invoice_number?: Maybe<Scalars["Float"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Float"]>
 }
 
@@ -14282,6 +14346,8 @@ export type InvoiceStddevFields = {
 export type InvoiceStddevOrderBy = {
   readonly client_revision?: InputMaybe<OrderBy>
   readonly default_booking_valuation_revision?: InputMaybe<OrderBy>
+  /** Unique per {Kooptian, invoice}. */
+  readonly invoice_number?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
 }
 
@@ -14290,6 +14356,8 @@ export type InvoiceStddevPopFields = {
   readonly __typename?: "invoice_stddev_pop_fields"
   readonly client_revision?: Maybe<Scalars["Float"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Float"]>
+  /** Unique per {Kooptian, invoice}. */
+  readonly invoice_number?: Maybe<Scalars["Float"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Float"]>
 }
 
@@ -14297,6 +14365,8 @@ export type InvoiceStddevPopFields = {
 export type InvoiceStddevPopOrderBy = {
   readonly client_revision?: InputMaybe<OrderBy>
   readonly default_booking_valuation_revision?: InputMaybe<OrderBy>
+  /** Unique per {Kooptian, invoice}. */
+  readonly invoice_number?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
 }
 
@@ -14305,6 +14375,8 @@ export type InvoiceStddevSampFields = {
   readonly __typename?: "invoice_stddev_samp_fields"
   readonly client_revision?: Maybe<Scalars["Float"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Float"]>
+  /** Unique per {Kooptian, invoice}. */
+  readonly invoice_number?: Maybe<Scalars["Float"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Float"]>
 }
 
@@ -14312,6 +14384,8 @@ export type InvoiceStddevSampFields = {
 export type InvoiceStddevSampOrderBy = {
   readonly client_revision?: InputMaybe<OrderBy>
   readonly default_booking_valuation_revision?: InputMaybe<OrderBy>
+  /** Unique per {Kooptian, invoice}. */
+  readonly invoice_number?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
 }
 
@@ -14338,6 +14412,8 @@ export type InvoiceStreamCursorValueInput = {
   readonly intended_end_of_bookings?: InputMaybe<Scalars["timestamptz"]>
   /** The date range for which the Kooptian intends to be charging the client. "Intended" because we won't require that an invoice intended to include the bookings from e.g. Nov 1 through Nov 31 excludes bookings from e.g. Oct 31st. */
   readonly intended_start_of_bookings?: InputMaybe<Scalars["timestamptz"]>
+  /** Unique per {Kooptian, invoice}. */
+  readonly invoice_number?: InputMaybe<Scalars["Int"]>
   /** Tracks the existence of a relationship between multiple invoices created in advance for the same recipient. Used for chunked bookings, i.e., bookings that are split across multiple invoices. */
   readonly invoice_series_id?: InputMaybe<Scalars["uuid"]>
   readonly invoice_valuation_id?: InputMaybe<Scalars["uuid"]>
@@ -14359,6 +14435,8 @@ export type InvoiceSumFields = {
   readonly __typename?: "invoice_sum_fields"
   readonly client_revision?: Maybe<Scalars["Int"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Int"]>
+  /** Unique per {Kooptian, invoice}. */
+  readonly invoice_number?: Maybe<Scalars["Int"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Int"]>
 }
 
@@ -14366,6 +14444,8 @@ export type InvoiceSumFields = {
 export type InvoiceSumOrderBy = {
   readonly client_revision?: InputMaybe<OrderBy>
   readonly default_booking_valuation_revision?: InputMaybe<OrderBy>
+  /** Unique per {Kooptian, invoice}. */
+  readonly invoice_number?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
 }
 
@@ -14391,6 +14471,8 @@ export enum InvoiceUpdateColumn {
   IntendedEndOfBookings = "intended_end_of_bookings",
   /** column name */
   IntendedStartOfBookings = "intended_start_of_bookings",
+  /** column name */
+  InvoiceNumber = "invoice_number",
   /** column name */
   InvoiceSeriesId = "invoice_series_id",
   /** column name */
@@ -15164,6 +15246,8 @@ export type InvoiceVarPopFields = {
   readonly __typename?: "invoice_var_pop_fields"
   readonly client_revision?: Maybe<Scalars["Float"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Float"]>
+  /** Unique per {Kooptian, invoice}. */
+  readonly invoice_number?: Maybe<Scalars["Float"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Float"]>
 }
 
@@ -15171,6 +15255,8 @@ export type InvoiceVarPopFields = {
 export type InvoiceVarPopOrderBy = {
   readonly client_revision?: InputMaybe<OrderBy>
   readonly default_booking_valuation_revision?: InputMaybe<OrderBy>
+  /** Unique per {Kooptian, invoice}. */
+  readonly invoice_number?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
 }
 
@@ -15179,6 +15265,8 @@ export type InvoiceVarSampFields = {
   readonly __typename?: "invoice_var_samp_fields"
   readonly client_revision?: Maybe<Scalars["Float"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Float"]>
+  /** Unique per {Kooptian, invoice}. */
+  readonly invoice_number?: Maybe<Scalars["Float"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Float"]>
 }
 
@@ -15186,6 +15274,8 @@ export type InvoiceVarSampFields = {
 export type InvoiceVarSampOrderBy = {
   readonly client_revision?: InputMaybe<OrderBy>
   readonly default_booking_valuation_revision?: InputMaybe<OrderBy>
+  /** Unique per {Kooptian, invoice}. */
+  readonly invoice_number?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
 }
 
@@ -15194,6 +15284,8 @@ export type InvoiceVarianceFields = {
   readonly __typename?: "invoice_variance_fields"
   readonly client_revision?: Maybe<Scalars["Float"]>
   readonly default_booking_valuation_revision?: Maybe<Scalars["Float"]>
+  /** Unique per {Kooptian, invoice}. */
+  readonly invoice_number?: Maybe<Scalars["Float"]>
   readonly invoice_valuation_revision?: Maybe<Scalars["Float"]>
 }
 
@@ -15201,6 +15293,8 @@ export type InvoiceVarianceFields = {
 export type InvoiceVarianceOrderBy = {
   readonly client_revision?: InputMaybe<OrderBy>
   readonly default_booking_valuation_revision?: InputMaybe<OrderBy>
+  /** Unique per {Kooptian, invoice}. */
+  readonly invoice_number?: InputMaybe<OrderBy>
   readonly invoice_valuation_revision?: InputMaybe<OrderBy>
 }
 
@@ -29425,6 +29519,57 @@ export type InvoiceEmailPartsFragment = {
   readonly when_failure_noticed?: any | null
 }
 
+export type InvoicePartsFragment = {
+  readonly __typename?: "invoice"
+  readonly name: string
+  readonly archived: boolean
+  readonly reportable: boolean
+  readonly deleted: boolean
+  readonly when_begins_to_exist?: any | null
+  readonly id: any
+  readonly date: any
+  readonly intended_start_of_bookings?: any | null
+  readonly intended_end_of_bookings?: any | null
+  readonly realty_id?: any | null
+  readonly invoice_number: number
+}
+
+export type InitMaxInvoiceNumberQueryVariables = Exact<{
+  username: Scalars["String"]
+}>
+
+export type InitMaxInvoiceNumberQuery = {
+  readonly __typename?: "query_root"
+  readonly invoice_aggregate: {
+    readonly __typename?: "invoice_aggregate"
+    readonly aggregate?: {
+      readonly __typename?: "invoice_aggregate_fields"
+      readonly max?: {
+        readonly __typename?: "invoice_max_fields"
+        readonly invoice_number?: number | null
+      } | null
+    } | null
+  }
+}
+
+export type StreamMaxInvoiceNumberSubscriptionVariables = Exact<{
+  username: Scalars["String"]
+}>
+
+export type StreamMaxInvoiceNumberSubscription = {
+  readonly __typename?: "subscription_root"
+  readonly invoice_aggregate: {
+    readonly __typename?: "invoice_aggregate"
+    readonly aggregate?: {
+      readonly __typename?: "invoice_aggregate_fields"
+      readonly max?: {
+        readonly __typename?: "invoice_max_fields"
+        readonly invoice_number?: number | null
+      } | null
+    } | null
+  }
+}
+
 export type InitInvoiceBatchesQueryVariables = Exact<{
   username: Scalars["String"]
 }>
@@ -29504,6 +29649,7 @@ export type InitInvoicesQuery = {
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
     readonly realty_id?: any | null
+    readonly invoice_number: number
     readonly invoice_revisions_aggregate: {
       readonly __typename?: "invoice_revision_aggregate"
       readonly aggregate?: {
@@ -29579,6 +29725,7 @@ export type StreamInvoicesSubscription = {
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
     readonly realty_id?: any | null
+    readonly invoice_number: number
     readonly invoice_revisions_aggregate: {
       readonly __typename?: "invoice_revision_aggregate"
       readonly aggregate?: {
@@ -29654,6 +29801,7 @@ export type GetInvoiceQuery = {
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
     readonly realty_id?: any | null
+    readonly invoice_number: number
     readonly invoice_revisions_aggregate: {
       readonly __typename?: "invoice_revision_aggregate"
       readonly aggregate?: {
@@ -29807,6 +29955,7 @@ export type StreamInvoiceSubscription = {
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
     readonly realty_id?: any | null
+    readonly invoice_number: number
     readonly invoice_revisions_aggregate: {
       readonly __typename?: "invoice_revision_aggregate"
       readonly aggregate?: {
@@ -29944,6 +30093,7 @@ export type StreamInvoiceSubscription = {
 export type CreateInvoiceMutationVariables = Exact<{
   clientId: Scalars["uuid"]
   name: Scalars["String"]
+  invoice_number: Scalars["Int"]
   invoice_valuation_id: Scalars["uuid"]
   default_booking_valuation_id: Scalars["uuid"]
   bookings: ReadonlyArray<InvoiceBookingInsertInput> | InvoiceBookingInsertInput
@@ -29968,6 +30118,7 @@ export type CreateInvoiceMutation = {
       readonly intended_start_of_bookings?: any | null
       readonly intended_end_of_bookings?: any | null
       readonly realty_id?: any | null
+      readonly invoice_number: number
       readonly invoice_revisions_aggregate: {
         readonly __typename?: "invoice_revision_aggregate"
         readonly aggregate?: {
@@ -30805,6 +30956,8 @@ export type InitInvoicesHeavyQuery = {
     readonly date: any
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
+    readonly realty_id?: any | null
+    readonly invoice_number: number
     readonly invoice_revisions_aggregate: {
       readonly __typename?: "invoice_revision_aggregate"
       readonly aggregate?: {
@@ -30955,6 +31108,8 @@ export type StreamInvoicesHeavySubscription = {
     readonly date: any
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
+    readonly realty_id?: any | null
+    readonly invoice_number: number
     readonly invoice_revisions_aggregate: {
       readonly __typename?: "invoice_revision_aggregate"
       readonly aggregate?: {
@@ -31175,6 +31330,21 @@ export const InvoiceEmailPartsFragmentDoc = gql`
     invoice_revision
     when_failure_alerted
     when_failure_noticed
+  }
+`
+export const InvoicePartsFragmentDoc = gql`
+  fragment InvoiceParts on invoice {
+    name
+    archived
+    reportable
+    deleted
+    when_begins_to_exist
+    id
+    date
+    intended_start_of_bookings
+    intended_end_of_bookings
+    realty_id
+    invoice_number
   }
 `
 export const RealtyPartsFragmentDoc = gql`
@@ -33643,6 +33813,111 @@ export type UpdateInvoiceEmailFailureNoticedTsMutationOptions = Apollo.BaseMutat
   UpdateInvoiceEmailFailureNoticedTsMutation,
   UpdateInvoiceEmailFailureNoticedTsMutationVariables
 >
+export const InitMaxInvoiceNumberDocument = gql`
+  query InitMaxInvoiceNumber($username: String!) {
+    invoice_aggregate(where: { invoice_kooptian: { username: { _eq: $username } } }) {
+      aggregate {
+        max {
+          invoice_number
+        }
+      }
+    }
+  }
+`
+
+/**
+ * __useInitMaxInvoiceNumberQuery__
+ *
+ * To run a query within a React component, call `useInitMaxInvoiceNumberQuery` and pass it any options that fit your needs.
+ * When your component renders, `useInitMaxInvoiceNumberQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useInitMaxInvoiceNumberQuery({
+ *   variables: {
+ *      username: // value for 'username'
+ *   },
+ * });
+ */
+export function useInitMaxInvoiceNumberQuery(
+  baseOptions: Apollo.QueryHookOptions<
+    InitMaxInvoiceNumberQuery,
+    InitMaxInvoiceNumberQueryVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useQuery<InitMaxInvoiceNumberQuery, InitMaxInvoiceNumberQueryVariables>(
+    InitMaxInvoiceNumberDocument,
+    options
+  )
+}
+export function useInitMaxInvoiceNumberLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    InitMaxInvoiceNumberQuery,
+    InitMaxInvoiceNumberQueryVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useLazyQuery<InitMaxInvoiceNumberQuery, InitMaxInvoiceNumberQueryVariables>(
+    InitMaxInvoiceNumberDocument,
+    options
+  )
+}
+export type InitMaxInvoiceNumberQueryHookResult = ReturnType<typeof useInitMaxInvoiceNumberQuery>
+export type InitMaxInvoiceNumberLazyQueryHookResult = ReturnType<
+  typeof useInitMaxInvoiceNumberLazyQuery
+>
+export type InitMaxInvoiceNumberQueryResult = Apollo.QueryResult<
+  InitMaxInvoiceNumberQuery,
+  InitMaxInvoiceNumberQueryVariables
+>
+export const StreamMaxInvoiceNumberDocument = gql`
+  subscription StreamMaxInvoiceNumber($username: String!) {
+    invoice_aggregate(where: { invoice_kooptian: { username: { _eq: $username } } }) {
+      aggregate {
+        max {
+          invoice_number
+        }
+      }
+    }
+  }
+`
+
+/**
+ * __useStreamMaxInvoiceNumberSubscription__
+ *
+ * To run a query within a React component, call `useStreamMaxInvoiceNumberSubscription` and pass it any options that fit your needs.
+ * When your component renders, `useStreamMaxInvoiceNumberSubscription` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the subscription, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useStreamMaxInvoiceNumberSubscription({
+ *   variables: {
+ *      username: // value for 'username'
+ *   },
+ * });
+ */
+export function useStreamMaxInvoiceNumberSubscription(
+  baseOptions: Apollo.SubscriptionHookOptions<
+    StreamMaxInvoiceNumberSubscription,
+    StreamMaxInvoiceNumberSubscriptionVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useSubscription<
+    StreamMaxInvoiceNumberSubscription,
+    StreamMaxInvoiceNumberSubscriptionVariables
+  >(StreamMaxInvoiceNumberDocument, options)
+}
+export type StreamMaxInvoiceNumberSubscriptionHookResult = ReturnType<
+  typeof useStreamMaxInvoiceNumberSubscription
+>
+export type StreamMaxInvoiceNumberSubscriptionResult =
+  Apollo.SubscriptionResult<StreamMaxInvoiceNumberSubscription>
 export const InitInvoiceBatchesDocument = gql`
   query InitInvoiceBatches($username: String!) {
     invoice(
@@ -33873,16 +34148,7 @@ export const InitInvoicesDocument = gql`
     invoice(
       where: { _and: [{ client_version: { kooptian: { username: { _eq: $username } } } }, $where] }
     ) {
-      name
-      archived
-      reportable
-      deleted
-      when_begins_to_exist
-      id
-      date
-      intended_start_of_bookings
-      intended_end_of_bookings
-      realty_id
+      ...InvoiceParts
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -33916,6 +34182,7 @@ export const InitInvoicesDocument = gql`
       }
     }
   }
+  ${InvoicePartsFragmentDoc}
   ${ClientRevisionPartsFragmentDoc}
   ${InvoiceEmailPartsFragmentDoc}
 `
@@ -33966,16 +34233,7 @@ export const StreamInvoicesDocument = gql`
     invoice(
       where: { _and: [{ client_version: { kooptian: { username: { _eq: $username } } } }, $where] }
     ) {
-      name
-      archived
-      reportable
-      deleted
-      when_begins_to_exist
-      id
-      date
-      intended_start_of_bookings
-      intended_end_of_bookings
-      realty_id
+      ...InvoiceParts
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -34009,6 +34267,7 @@ export const StreamInvoicesDocument = gql`
       }
     }
   }
+  ${InvoicePartsFragmentDoc}
   ${ClientRevisionPartsFragmentDoc}
   ${InvoiceEmailPartsFragmentDoc}
 `
@@ -34049,16 +34308,7 @@ export const GetInvoiceDocument = gql`
     invoice(
       where: { client_version: { kooptian: { username: { _eq: $username } } }, id: { _eq: $id } }
     ) {
-      name
-      archived
-      reportable
-      deleted
-      when_begins_to_exist
-      id
-      date
-      intended_start_of_bookings
-      intended_end_of_bookings
-      realty_id
+      ...InvoiceParts
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -34163,6 +34413,7 @@ export const GetInvoiceDocument = gql`
       }
     }
   }
+  ${InvoicePartsFragmentDoc}
   ${ClientRevisionPartsFragmentDoc}
   ${InvoiceEmailPartsFragmentDoc}
 `
@@ -34204,16 +34455,7 @@ export const StreamInvoiceDocument = gql`
     invoice(
       where: { client_version: { kooptian: { username: { _eq: $username } } }, id: { _eq: $id } }
     ) {
-      name
-      archived
-      reportable
-      deleted
-      when_begins_to_exist
-      id
-      date
-      intended_start_of_bookings
-      intended_end_of_bookings
-      realty_id
+      ...InvoiceParts
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -34318,6 +34560,7 @@ export const StreamInvoiceDocument = gql`
       }
     }
   }
+  ${InvoicePartsFragmentDoc}
   ${ClientRevisionPartsFragmentDoc}
   ${InvoiceEmailPartsFragmentDoc}
 `
@@ -34357,6 +34600,7 @@ export const CreateInvoiceDocument = gql`
   mutation CreateInvoice(
     $clientId: uuid!
     $name: String!
+    $invoice_number: Int!
     $invoice_valuation_id: uuid!
     $default_booking_valuation_id: uuid!
     $bookings: [invoice_booking_insert_input!]!
@@ -34368,6 +34612,7 @@ export const CreateInvoiceDocument = gql`
       objects: {
         client_id: $clientId
         name: $name
+        invoice_number: $invoice_number
         invoice_valuation_id: $invoice_valuation_id
         default_booking_valuation_id: $default_booking_valuation_id
         invoice_bookings: { data: $bookings }
@@ -34377,16 +34622,7 @@ export const CreateInvoiceDocument = gql`
       }
     ) {
       returning {
-        name
-        archived
-        reportable
-        deleted
-        when_begins_to_exist
-        id
-        date
-        intended_start_of_bookings
-        intended_end_of_bookings
-        realty_id
+        ...InvoiceParts
         invoice_revisions_aggregate {
           aggregate {
             max {
@@ -34492,6 +34728,7 @@ export const CreateInvoiceDocument = gql`
       }
     }
   }
+  ${InvoicePartsFragmentDoc}
   ${ClientRevisionPartsFragmentDoc}
   ${InvoiceEmailPartsFragmentDoc}
 `
@@ -34515,6 +34752,7 @@ export type CreateInvoiceMutationFn = Apollo.MutationFunction<
  *   variables: {
  *      clientId: // value for 'clientId'
  *      name: // value for 'name'
+ *      invoice_number: // value for 'invoice_number'
  *      invoice_valuation_id: // value for 'invoice_valuation_id'
  *      default_booking_valuation_id: // value for 'default_booking_valuation_id'
  *      bookings: // value for 'bookings'
@@ -36434,15 +36672,7 @@ export const InitInvoicesHeavyDocument = gql`
         ]
       }
     ) {
-      name
-      archived
-      reportable
-      deleted
-      when_begins_to_exist
-      id
-      date
-      intended_start_of_bookings
-      intended_end_of_bookings
+      ...InvoiceParts
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -36553,6 +36783,7 @@ export const InitInvoicesHeavyDocument = gql`
       }
     }
   }
+  ${InvoicePartsFragmentDoc}
   ${ClientRevisionPartsFragmentDoc}
 `
 
@@ -36615,15 +36846,7 @@ export const StreamInvoicesHeavyDocument = gql`
         ]
       }
     ) {
-      name
-      archived
-      reportable
-      deleted
-      when_begins_to_exist
-      id
-      date
-      intended_start_of_bookings
-      intended_end_of_bookings
+      ...InvoiceParts
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -36734,6 +36957,7 @@ export const StreamInvoicesHeavyDocument = gql`
       }
     }
   }
+  ${InvoicePartsFragmentDoc}
   ${ClientRevisionPartsFragmentDoc}
 `
 

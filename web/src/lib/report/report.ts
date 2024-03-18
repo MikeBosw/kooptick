@@ -23,26 +23,32 @@ const EMPTY_LINE_ITEMS: ReadonlyArray<(BookingComposite | ActivityComposite) & {
   []
 
 export type ReportRow = {
-  bucket: string
-  payouts: string
-  managementFees: string
-  cleaningFees: string
-  miscTaxesAndFees: string
-  maintenanceCents: string
-  totalTaxesAndFees: string
-  income: string
+  readonly bucket: string
+  readonly payouts: string
+  readonly managementFees: string
+  readonly cleaningFees: string
+  readonly miscTaxesAndFees: string
+  readonly maintenanceCents: string
+  readonly totalTaxesAndFees: string
+  readonly income: string
 }
 
-export type ReportHeaders = ReadonlyArray<{ column: keyof ReportRow; label: string }>
+export type ReportHeaders = ReadonlyArray<{
+  readonly column: keyof ReportRow
+  readonly label: string
+}>
 
 export type Report = {
   readonly headers: ReportHeaders
   readonly rows: ReadonlyArray<ReportRow>
 }
 
+type BookingDetailed = BookingComposite & { client: Client }
+type ActivityDetailed = ActivityComposite & { client: Client }
+
 type LineItemsByBucketId = ReadonlyMap<
   string,
-  { bookings: readonly BookingComposite[]; activities: readonly ActivityComposite[] }
+  { bookings: readonly BookingDetailed[]; activities: readonly ActivityDetailed[] }
 >
 
 type Bucket = {
@@ -50,17 +56,41 @@ type Bucket = {
   readonly name: string
 }
 
+type Financials = {
+  payoutCents: number
+  totalTaxAndFeeCents: number
+  maintenanceCents: number
+  incomeCents: number
+  cleaningFeeCents: number
+  managementFeeCents: number
+  bookings: {
+    readonly bookingId: string
+    readonly payoutCents: number
+    readonly totalTaxAndFeeCents: number
+    readonly incomeCents: number
+    readonly cleaningFeeCents: number
+    readonly managementFeeCents: number
+  }[]
+  activities: { readonly activityId: string; readonly maintenanceFeeCents: number }[]
+}
+
+type FinancialsAndBuckets = {
+  readonly financialsByBucket: ReadonlyMap<string, Financials>
+  readonly totalFinancials: Readonly<Financials>
+  readonly bucketById: ReadonlyMap<string, Bucket>
+}
+
 export const toBucketedLineItems = (
-  bookings: ReadonlyArray<BookingComposite & { client: Client }>,
-  activities: ReadonlyArray<ActivityComposite & { client: Client }>,
+  bookings: ReadonlyArray<BookingDetailed>,
+  activities: ReadonlyArray<ActivityDetailed>,
   bucketBy: "realty" | "owner"
 ): { lineItemsByBucketId: LineItemsByBucketId; bucketById: Map<string, Bucket> } => {
   const bucketById = new Map<string, Bucket>()
   const lineItemsByBucketId = new Map<
     string,
     {
-      bookings: (BookingComposite & { client: Client })[]
-      activities: (ActivityComposite & { client: Client })[]
+      bookings: BookingDetailed[]
+      activities: ActivityDetailed[]
     }
   >()
 
@@ -82,34 +112,75 @@ export const toBucketedLineItems = (
   return { lineItemsByBucketId, bucketById }
 }
 
-type Financials = {
-  payoutCents: number
-  totalTaxAndFeeCents: number
-  maintenanceCents: number
-  incomeCents: number
-  cleaningFeeCents: number
-  managementFeeCents: number
-  bookings: {
-    readonly bookingId: string
-    readonly payoutCents: number
-    readonly totalTaxAndFeeCents: number
-    readonly incomeCents: number
-    readonly cleaningFeeCents: number
-    readonly managementFeeCents: number
-  }[]
-  activities: { readonly activityId: string; readonly maintenanceFeeCents: number }[]
+const reportFromFinancials = (
+  financialsByBucket: ReadonlyMap<string, Financials>,
+  totalFinancials: Readonly<Financials>,
+  bucketById: ReadonlyMap<string, Bucket>,
+  bucketBy: "realty" | "owner"
+): Report => {
+  const beforeRows = moment()
+  const rows: ReadonlyArray<ReportRow> = Array.from(financialsByBucket.entries())
+    .map(([bucketId, financials]) => {
+      const bucket = be(bucketById.get(bucketId))
+      return {
+        bucket: bucket.name,
+        payouts: centsToDollarStringUnadorned(financials.payoutCents),
+        miscTaxesAndFees: centsToDollarStringUnadorned(
+          financials.totalTaxAndFeeCents -
+            financials.managementFeeCents -
+            financials.cleaningFeeCents
+        ),
+        maintenanceCents: centsToDollarStringUnadorned(financials.maintenanceCents),
+        totalTaxesAndFees: centsToDollarStringUnadorned(
+          financials.totalTaxAndFeeCents + financials.maintenanceCents
+        ),
+        income: centsToDollarStringUnadorned(financials.incomeCents),
+        managementFees: centsToDollarStringUnadorned(financials.managementFeeCents),
+        cleaningFees: centsToDollarStringUnadorned(financials.cleaningFeeCents),
+      } as ReportRow
+    })
+    .concat([
+      {
+        bucket: "Total",
+        payouts: centsToDollarStringUnadorned(totalFinancials.payoutCents),
+        miscTaxesAndFees: centsToDollarStringUnadorned(
+          totalFinancials.totalTaxAndFeeCents -
+            totalFinancials.managementFeeCents -
+            totalFinancials.cleaningFeeCents
+        ),
+        totalTaxesAndFees: centsToDollarStringUnadorned(
+          totalFinancials.totalTaxAndFeeCents + totalFinancials.maintenanceCents
+        ),
+        income: centsToDollarStringUnadorned(totalFinancials.incomeCents),
+        managementFees: centsToDollarStringUnadorned(totalFinancials.managementFeeCents),
+        cleaningFees: centsToDollarStringUnadorned(totalFinancials.cleaningFeeCents),
+        maintenanceCents: centsToDollarStringUnadorned(totalFinancials.maintenanceCents),
+      } as ReportRow,
+    ])
+  console.log(`constructed rows in ${moment().diff(beforeRows)}ms`)
+  return {
+    rows,
+    headers: [
+      { column: "bucket", label: bucketBy === "realty" ? "Property" : "Owner" },
+      { column: "payouts", label: "Payouts" },
+      { column: "managementFees", label: "Management Earnings" },
+      { column: "cleaningFees", label: "Cleaning" },
+      { column: "miscTaxesAndFees", label: "Taxes & Platform" },
+      { column: "maintenanceCents", label: "Maintenance" },
+      { column: "totalTaxesAndFees", label: "Expenses (All)" },
+      { column: "income", label: "Owner Income" },
+    ],
+  }
 }
 
-export const toReport = async (
+const toFinancialsAndBuckets = async (
   invoices: ReadonlyArray<InvoiceComposite>,
-  bookings: ReadonlyArray<BookingComposite & { client: Client }>,
-  activities: ReadonlyArray<ActivityComposite & { client: Client }>,
+  bookings: ReadonlyArray<BookingDetailed>,
+  activities: ReadonlyArray<ActivityDetailed>,
   isCancelledFn: () => boolean,
   updateProgress: (update: (progress: ReportProgress) => ReportProgress) => void,
   bucketBy: "realty" | "owner"
-): Promise<Report | "cancelled"> => {
-  const began = new Date().getTime()
-  console.log("report gen: begin at", began)
+): Promise<FinancialsAndBuckets | "cancelled"> => {
   const { lineItemsByBucketId, bucketById } = toBucketedLineItems(bookings, activities, bucketBy)
   console.log("report gen: line items extracted at", new Date().getTime())
   const financialsByBucket = new Map<string, Financials>()
@@ -199,7 +270,7 @@ export const toReport = async (
     return "cancelled"
   }
   const beforeTotal = moment()
-  const totalFinancials = Array.from(financialsByBucket.values()).reduce(
+  const totalFinancials: Readonly<Financials> = Array.from(financialsByBucket.values()).reduce(
     (a: Financials, b: Financials) => ({
       managementFeeCents: a.managementFeeCents + b.managementFeeCents,
       maintenanceCents: a.maintenanceCents + b.maintenanceCents,
@@ -294,61 +365,10 @@ export const toReport = async (
   )
   const totalOff = totalInvoiceAmountComputedAnotherWay - totalFinancials.incomeCents
   const fractionOff = totalOff / (totalFinancials.incomeCents || 1)
-  const beforeRows = moment()
-  const rows: ReadonlyArray<ReportRow> = Array.from(financialsByBucket.entries())
-    .map(([bucketId, financials]) => {
-      const bucket = be(bucketById.get(bucketId))
-      return {
-        bucket: bucket.name,
-        payouts: centsToDollarStringUnadorned(financials.payoutCents),
-        miscTaxesAndFees: centsToDollarStringUnadorned(
-          financials.totalTaxAndFeeCents -
-            financials.managementFeeCents -
-            financials.cleaningFeeCents
-        ),
-        maintenanceCents: centsToDollarStringUnadorned(financials.maintenanceCents),
-        totalTaxesAndFees: centsToDollarStringUnadorned(
-          financials.totalTaxAndFeeCents + financials.maintenanceCents
-        ),
-        income: centsToDollarStringUnadorned(financials.incomeCents),
-        managementFees: centsToDollarStringUnadorned(financials.managementFeeCents),
-        cleaningFees: centsToDollarStringUnadorned(financials.cleaningFeeCents),
-      } as ReportRow
-    })
-    .concat([
-      {
-        bucket: "Total",
-        payouts: centsToDollarStringUnadorned(totalFinancials.payoutCents),
-        miscTaxesAndFees: centsToDollarStringUnadorned(
-          totalFinancials.totalTaxAndFeeCents -
-            totalFinancials.managementFeeCents -
-            totalFinancials.cleaningFeeCents
-        ),
-        totalTaxesAndFees: centsToDollarStringUnadorned(
-          totalFinancials.totalTaxAndFeeCents + totalFinancials.maintenanceCents
-        ),
-        income: centsToDollarStringUnadorned(totalFinancials.incomeCents),
-        managementFees: centsToDollarStringUnadorned(totalFinancials.managementFeeCents),
-        cleaningFees: centsToDollarStringUnadorned(totalFinancials.cleaningFeeCents),
-        maintenanceCents: centsToDollarStringUnadorned(totalFinancials.maintenanceCents),
-      } as ReportRow,
-    ])
-  console.log(`constructed rows in ${moment().diff(beforeRows)}ms`)
-  const report: Report = {
-    rows,
-    headers: [
-      { column: "bucket", label: bucketBy === "realty" ? "Property" : "Owner" },
-      { column: "payouts", label: "Payouts" },
-      { column: "managementFees", label: "Management Earnings" },
-      { column: "cleaningFees", label: "Cleaning" },
-      { column: "miscTaxesAndFees", label: "Taxes & Platform" },
-      { column: "maintenanceCents", label: "Maintenance" },
-      { column: "totalTaxesAndFees", label: "Expenses (All)" },
-      { column: "income", label: "Owner Income" },
-    ],
-  }
-  const end = new Date().getTime()
-  console.log("report gen: finished", moment(end).diff(moment(began)), "ms later at", end)
+  updateProgress(({ verification, ...rest }) => ({
+    ...rest,
+    verification: { ...verification, totalOff, fractionOff },
+  }))
   console.log({
     totalFinancials,
     totalIncomeCents: totalFinancials.incomeCents,
@@ -360,10 +380,37 @@ export const toReport = async (
     totalOff,
     fractionOff,
   })
-  updateProgress(({ verification, ...rest }) => ({
+  return { financialsByBucket, totalFinancials, bucketById }
+}
+
+const reportFromEntities = async (
+  invoices: ReadonlyArray<InvoiceComposite>,
+  bookings: ReadonlyArray<BookingDetailed>,
+  activities: ReadonlyArray<ActivityDetailed>,
+  isCancelledFn: () => boolean,
+  updateProgress: (update: (progress: ReportProgress) => ReportProgress) => void,
+  bucketBy: "realty" | "owner"
+): Promise<Report | "cancelled"> => {
+  const began = new Date().getTime()
+  console.log("report gen: begin at", began)
+  const financialsAndBuckets = await toFinancialsAndBuckets(
+    invoices,
+    bookings,
+    activities,
+    isCancelledFn,
+    updateProgress,
+    bucketBy
+  )
+  if (financialsAndBuckets === "cancelled") {
+    return "cancelled"
+  }
+  const { financialsByBucket, totalFinancials, bucketById } = financialsAndBuckets
+  const report = reportFromFinancials(financialsByBucket, totalFinancials, bucketById, bucketBy)
+  const end = new Date().getTime()
+  console.log("report gen: finished", moment(end).diff(moment(began)), "ms later at", end)
+  updateProgress(({ ...rest }) => ({
     ...rest,
     done: true,
-    verification: { ...verification, totalOff, fractionOff },
   }))
   return report
 }
@@ -372,7 +419,7 @@ export const getBookingsBetween = (
   i: InvoiceComposite,
   startDate: Moment,
   endDate: Moment
-): readonly (BookingComposite & { client: Client })[] =>
+): readonly BookingDetailed[] =>
   i.bookings
     .filter((b) => moment(b.startTs).isBetween(startDate, endDate))
     .map((b) => ({ ...b, client: i.client }))
@@ -381,7 +428,7 @@ export const getActivitiesBetween = (
   i: InvoiceComposite,
   startDate: Moment,
   endDate: Moment
-): readonly (ActivityComposite & { client: Client })[] =>
+): readonly ActivityDetailed[] =>
   i.activities
     .filter((a) => moment(a.happenedTs).isBetween(startDate, endDate))
     .map((a) => ({ ...a, client: i.client }))
@@ -427,7 +474,7 @@ export const downloadCsvOrTsv = async (
   const activitiesSelected = invoices
     .map((i) => (startDate && endDate && getActivitiesBetween(i, startDate, endDate)) || [])
     .reduce((a, b) => a.concat(b), [])
-  const report = await toReport(
+  const report = await reportFromEntities(
     invoices,
     bookingsSelected,
     activitiesSelected,

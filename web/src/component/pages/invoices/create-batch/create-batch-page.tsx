@@ -33,7 +33,11 @@ import {
 } from "../../../../lib/data/kooptian-ops"
 import { useRouter } from "next/router"
 import { useLoadingRouterWithLoadingKey } from "../../../../lib/route/loading-router"
-import { useCreateInvoiceBatch, useInvoices } from "../../../../lib/data/invoice-ops"
+import {
+  useCreateInvoiceBatch,
+  useInvoices,
+  useMaxInvoiceNumber,
+} from "../../../../lib/data/invoice-ops"
 import InvoiceComposite, { InvoiceCompositeMeta } from "../../../../entity/invoice-composite"
 import { InvoiceValuation } from "../../../../entity/invoice-valuation"
 import { useInvoiceValuationStream } from "../../../../lib/data/invoice-valuation-ops"
@@ -76,7 +80,7 @@ const styles = (theme: Theme) => ({
 const useStyles = makeStyles(styles)
 
 function toInvoice(
-  name: string,
+  invoiceNumber: number,
   client: Client,
   bookings: readonly BookingComposite[],
   invoiceValuation: InvoiceValuation,
@@ -91,7 +95,7 @@ function toInvoice(
     archived: false,
     reportable: true,
     date: moment(intendedBookingRange.timeZone).unix() * 1000,
-    name,
+    name: `Invoice ${invoiceNumber}`,
     client,
     bookings,
     emails: [],
@@ -103,6 +107,7 @@ function toInvoice(
     realtyId,
     kind: "invoiceComposite",
     meta,
+    invoiceNumber,
   }
 }
 
@@ -120,7 +125,7 @@ const BatchReviewView: React.FunctionComponent<{
   const { data: prefs, loading: loadingPrefs } = useKooptianPrefs()
   const { data: defaultBookingValuation } = useDefaultBookingValuationStream()
   const { data: valuationsData, loading: loadingInvoiceValuations } = useInvoiceValuationStream()
-  const { data: invoiceData, loading: loadingAllInvoices } = useInvoices("includeDeleted")
+  const { data: maxInvoiceNumber, loading: loadingAllInvoices } = useMaxInvoiceNumber()
   useLoadingEffect("awaiting-data-for-batch-review", {
     loadingPrefs,
     loadingInvoiceValuations,
@@ -146,7 +151,7 @@ const BatchReviewView: React.FunctionComponent<{
   const updatePrefs = useUpdateKooptianPrefs()
 
   if (
-    invoiceData === undefined ||
+    maxInvoiceNumber === undefined ||
     defaultBookingValuation === undefined ||
     valuationsData === undefined ||
     prefs === undefined ||
@@ -155,8 +160,6 @@ const BatchReviewView: React.FunctionComponent<{
     return <span />
   }
   const { valuations: invoiceValuations } = valuationsData
-  const nextInvoiceNum = invoiceData.invoices.length
-  const pastInvoiceNames = new Set(invoiceData.invoices.map((i) => i.name))
   const setCreationMode = (mode: "client" | "realty") => {
     if (invoicePer === mode) {
       return
@@ -198,7 +201,6 @@ const BatchReviewView: React.FunctionComponent<{
   })
   const meta = InvoiceCompositeMeta.create()
   const defaultInvoiceValuation = be(invoiceValuations.filter((v) => v.isDefault).first())
-  let invoiceNum = nextInvoiceNum
   const bookingsSelectedByClientId = new Map<string, BookingComposite[]>()
   bookingsSelected.forEach((booking) => {
     const client = clientByBookingId.get(booking.id)
@@ -241,12 +243,9 @@ const BatchReviewView: React.FunctionComponent<{
         const client = be(clientByBookingId.get(be(bookings.first()).id))
         return [client, bookings, realtyId]
       })
-  const invoices = bookingsSelectedByEntity.map(([client, bookings, realtyId]) => {
-    do {
-      invoiceNum += 1
-    } while (pastInvoiceNames.has(`Invoice ${invoiceNum}`))
+  const invoices = bookingsSelectedByEntity.map(([client, bookings, realtyId], index) => {
     return toInvoice(
-      `Invoice ${invoiceNum}`,
+      maxInvoiceNumber + index + 1,
       client,
       bookings,
       defaultInvoiceValuation,

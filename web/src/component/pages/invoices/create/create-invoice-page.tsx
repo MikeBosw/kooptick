@@ -2,11 +2,7 @@ import Client from "../../../../entity/client"
 import React, { Dispatch, SetStateAction, useCallback, useEffect, useState } from "react"
 import { Card, CardContent, CardHeader } from "@mui/material"
 import makeStyles from "@mui/styles/makeStyles"
-import {
-  KooptianInvoiceStubs,
-  useCreateInvoice,
-  useInvoices,
-} from "../../../../lib/data/invoice-ops"
+import { useCreateInvoice, useMaxInvoiceNumber } from "../../../../lib/data/invoice-ops"
 import { useRouter } from "next/router"
 import { useAlerts } from "../../../../lib/alerts/alerts-context"
 import { getEditRoute, Routes, useRouteHash } from "../../../../lib/route/route"
@@ -21,7 +17,6 @@ import { useLoadingEffect, useLoadingOverlayEffect } from "../../../../lib/loadi
 import { useInvoiceValuationStream } from "../../../../lib/data/invoice-valuation-ops"
 import { useKooptianPrefs } from "../../../../lib/data/kooptian-ops"
 import { be } from "../../../../lib/nulls"
-import { KtgResultWithData } from "../../../../lib/ktg/ktg"
 import { Moment } from "moment"
 import { SelectInvoiceDateRange } from "../../../select-invoice-date-range/select-invoice-date-range"
 import { useFreshBookingsInRange } from "../../../../lib/data/booking-ops"
@@ -41,15 +36,6 @@ const useStyles = makeStyles(() => ({
     height: "57vh",
   },
 }))
-
-const getNextInvoiceName = (invoices: KtgResultWithData<KooptianInvoiceStubs>) => {
-  const pastInvoiceNames = new Set(invoices.data.invoices.map((i) => i.name))
-  let invoiceNum = pastInvoiceNames.size
-  do {
-    invoiceNum += 1
-  } while (pastInvoiceNames.has(`Invoice ${invoiceNum}`))
-  return `Invoice ${invoiceNum}`
-}
 
 const SelectDatesView: React.FunctionComponent<{
   client: Client | undefined
@@ -95,7 +81,12 @@ const SelectDatesView: React.FunctionComponent<{
       bookingsInRange={bookingsInRange || new Map()}
       loading={loading}
       onConfirm={() =>
-        createInvoice(Array.from(bookingsInRange.values()).reduce((a, b) => a.concat(b), []))
+        createInvoice(
+          Array.from(bookingsInRange.values()).reduce(
+            (a: readonly BookingComposite[], b: readonly BookingComposite[]) => a.concat(b),
+            []
+          )
+        )
       }
       title={"New Invoice"}
       subtitle={`for ${client.name}`}
@@ -143,7 +134,7 @@ const CreateInvoicePage: React.FunctionComponent = () => {
   } = useRouter()
   const clientIdFromHash = useRouteHash()
   const [didSetClientFromHash, setDidSetClientFromHash] = useState(false)
-  const invoices = useInvoices("includeDeleted")
+  const maxInvoiceNumber = useMaxInvoiceNumber()
   const createInvoice = useCreateInvoice()
   const [client, setClient] = useState<Client>()
   const router = useRouter()
@@ -155,7 +146,7 @@ const CreateInvoicePage: React.FunctionComponent = () => {
   const clients = useClientStream("exclude_disabled")
   const { data: defaultBookingValuation } = useDefaultBookingValuationStream()
   useLoadingEffect("create-invoice-page", {
-    invoicesLoading: invoices.loading,
+    maxInvoiceNumberLoading: maxInvoiceNumber.loading,
     valuationsLoading: valuations.loading,
     prefsLoading: prefs.loading,
     otherStuffLoading: loading,
@@ -186,7 +177,7 @@ const CreateInvoicePage: React.FunctionComponent = () => {
       loading ||
       !valuations.data ||
       !prefs.data ||
-      !invoices.data ||
+      !maxInvoiceNumber.data ||
       !client ||
       !defaultBookingValuation ||
       !startDate ||
@@ -196,7 +187,7 @@ const CreateInvoicePage: React.FunctionComponent = () => {
         loading,
         valuations,
         prefs,
-        invoices,
+        maxInvoiceNumber,
         client,
         defaultBookingValuation,
         startDate,
@@ -205,14 +196,14 @@ const CreateInvoicePage: React.FunctionComponent = () => {
       return
     }
     const direction = prefs.data.invoices.directions.disbursement ? "disbursement" : "chargeback"
-    const name = getNextInvoiceName(invoices)
+    const invoiceNumber = maxInvoiceNumber.data + 1
     const invoiceValuation = be(
       valuations.data.valuations.find((v) => v.formula.direction === direction)
     )
     const go = async () => {
       setLoading(true)
       const invoice = await createInvoice(
-        name,
+        invoiceNumber,
         client,
         invoiceValuation,
         defaultBookingValuation,

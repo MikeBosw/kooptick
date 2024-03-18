@@ -1,0 +1,5 @@
+-- Could not auto-generate a down migration.
+-- Please write an appropriate down migration for the SQL below:
+-- CREATE SEQUENCE irregular_invoice_number_seq START WITH -1 INCREMENT BY -1;
+--
+-- UPDATE invoice SET invoice_number = nextval('irregular_invoice_number_seq') WHERE invoice_number IS NULL AND name NOT LIKE 'Invoice %';

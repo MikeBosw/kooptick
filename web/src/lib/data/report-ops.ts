@@ -12,7 +12,7 @@ import { Alerter, AlertError } from "../alerts/alerts"
 import { invoicesFromKtg } from "./transform/invoice-transform"
 import { be } from "../nulls"
 import { KtgResult } from "../ktg/ktg"
-import { KooptianInvoices } from "./invoice-ops"
+import { FRAGMENT_INVOICE, KooptianInvoices } from "./invoice-ops"
 import { useAlerts } from "../alerts/alerts-context"
 import { useStream } from "./data-ops"
 import Kooptian from "../../entity/kooptian"
@@ -95,6 +95,7 @@ export const useInvoicesInRangeInclusive = (): {
 }
 const INIT_INVOICES_HEAVY = gql`
   ${CLIENT_FIELDS_FRAGMENT}
+  ${FRAGMENT_INVOICE}
   query InitInvoicesHeavy(
     $username: String!
     $includeDeleted: Boolean!
@@ -111,15 +112,7 @@ const INIT_INVOICES_HEAVY = gql`
         ]
       }
     ) {
-      name
-      archived
-      reportable
-      deleted
-      when_begins_to_exist
-      id
-      date
-      intended_start_of_bookings
-      intended_end_of_bookings
+      ...InvoiceParts
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -233,6 +226,7 @@ const INIT_INVOICES_HEAVY = gql`
 `
 const STREAM_INVOICES_HEAVY = gql`
   ${CLIENT_FIELDS_FRAGMENT}
+  ${FRAGMENT_INVOICE}
   subscription StreamInvoicesHeavy(
     $username: String!
     $includeDeleted: Boolean!
@@ -249,15 +243,7 @@ const STREAM_INVOICES_HEAVY = gql`
         ]
       }
     ) {
-      name
-      archived
-      reportable
-      deleted
-      when_begins_to_exist
-      id
-      date
-      intended_start_of_bookings
-      intended_end_of_bookings
+      ...InvoiceParts
       invoice_revisions_aggregate {
         aggregate {
           max {

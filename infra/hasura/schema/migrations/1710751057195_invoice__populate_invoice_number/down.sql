@@ -1,0 +1,16 @@
+-- Could not auto-generate a down migration.
+-- Please write an appropriate down migration for the SQL below:
+-- UPDATE invoice
+-- SET invoice_number = CAST(
+--     CASE
+--       WHEN name ~ '^Invoice\s+\d+$' THEN
+--         SUBSTRING(name FROM '\d+')
+--       WHEN name ~ '^Invoice\s+\d+\s+' THEN
+--         SUBSTRING(name FROM '\d+')
+--       ELSE
+--         NULL
+--       END AS integer)
+-- WHERE name LIKE 'Invoice %'
+-- AND NOT DELETED
+-- AND invoice_number IS NULL
+-- ;
