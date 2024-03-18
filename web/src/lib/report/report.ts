@@ -43,9 +43,12 @@ export type Report = {
   readonly rows: ReadonlyArray<ReportRow>
 }
 
+type BookingDetailed = BookingComposite & { client: Client }
+type ActivityDetailed = ActivityComposite & { client: Client }
+
 type LineItemsByBucketId = ReadonlyMap<
   string,
-  { bookings: readonly BookingComposite[]; activities: readonly ActivityComposite[] }
+  { bookings: readonly BookingDetailed[]; activities: readonly ActivityDetailed[] }
 >
 
 type Bucket = {
@@ -53,17 +56,41 @@ type Bucket = {
   readonly name: string
 }
 
+type Financials = {
+  payoutCents: number
+  totalTaxAndFeeCents: number
+  maintenanceCents: number
+  incomeCents: number
+  cleaningFeeCents: number
+  managementFeeCents: number
+  bookings: {
+    readonly bookingId: string
+    readonly payoutCents: number
+    readonly totalTaxAndFeeCents: number
+    readonly incomeCents: number
+    readonly cleaningFeeCents: number
+    readonly managementFeeCents: number
+  }[]
+  activities: { readonly activityId: string; readonly maintenanceFeeCents: number }[]
+}
+
+type FinancialsAndBuckets = {
+  readonly financialsByBucket: ReadonlyMap<string, Financials>
+  readonly totalFinancials: Readonly<Financials>
+  readonly bucketById: ReadonlyMap<string, Bucket>
+}
+
 export const toBucketedLineItems = (
-  bookings: ReadonlyArray<BookingComposite & { client: Client }>,
-  activities: ReadonlyArray<ActivityComposite & { client: Client }>,
+  bookings: ReadonlyArray<BookingDetailed>,
+  activities: ReadonlyArray<ActivityDetailed>,
   bucketBy: "realty" | "owner"
 ): { lineItemsByBucketId: LineItemsByBucketId; bucketById: Map<string, Bucket> } => {
   const bucketById = new Map<string, Bucket>()
   const lineItemsByBucketId = new Map<
     string,
     {
-      bookings: (BookingComposite & { client: Client })[]
-      activities: (ActivityComposite & { client: Client })[]
+      bookings: BookingDetailed[]
+      activities: ActivityDetailed[]
     }
   >()
 
@@ -83,24 +110,6 @@ export const toBucketedLineItems = (
       }
     })
   return { lineItemsByBucketId, bucketById }
-}
-
-type Financials = {
-  payoutCents: number
-  totalTaxAndFeeCents: number
-  maintenanceCents: number
-  incomeCents: number
-  cleaningFeeCents: number
-  managementFeeCents: number
-  bookings: {
-    readonly bookingId: string
-    readonly payoutCents: number
-    readonly totalTaxAndFeeCents: number
-    readonly incomeCents: number
-    readonly cleaningFeeCents: number
-    readonly managementFeeCents: number
-  }[]
-  activities: { readonly activityId: string; readonly maintenanceFeeCents: number }[]
 }
 
 const reportFromFinancials = (
@@ -165,24 +174,10 @@ const reportFromFinancials = (
   return report
 }
 
-type FinancialsAndBuckets = {
-  readonly financialsByBucket: ReadonlyMap<string, Financials>
-  readonly totalFinancials: Readonly<Financials>
-  readonly bucketById: ReadonlyMap<string, Bucket>
-}
-
 const toFinancialsAndBuckets = async (
   invoices: ReadonlyArray<InvoiceComposite>,
-  bookings: ReadonlyArray<
-    BookingComposite & {
-      client: Client
-    }
-  >,
-  activities: ReadonlyArray<
-    ActivityComposite & {
-      client: Client
-    }
-  >,
+  bookings: ReadonlyArray<BookingDetailed>,
+  activities: ReadonlyArray<ActivityDetailed>,
   isCancelledFn: () => boolean,
   updateProgress: (update: (progress: ReportProgress) => ReportProgress) => void,
   bucketBy: "realty" | "owner"
@@ -391,8 +386,8 @@ const toFinancialsAndBuckets = async (
 
 const reportFromEntities = async (
   invoices: ReadonlyArray<InvoiceComposite>,
-  bookings: ReadonlyArray<BookingComposite & { client: Client }>,
-  activities: ReadonlyArray<ActivityComposite & { client: Client }>,
+  bookings: ReadonlyArray<BookingDetailed>,
+  activities: ReadonlyArray<ActivityDetailed>,
   isCancelledFn: () => boolean,
   updateProgress: (update: (progress: ReportProgress) => ReportProgress) => void,
   bucketBy: "realty" | "owner"
@@ -425,7 +420,7 @@ export const getBookingsBetween = (
   i: InvoiceComposite,
   startDate: Moment,
   endDate: Moment
-): readonly (BookingComposite & { client: Client })[] =>
+): readonly BookingDetailed[] =>
   i.bookings
     .filter((b) => moment(b.startTs).isBetween(startDate, endDate))
     .map((b) => ({ ...b, client: i.client }))
@@ -434,7 +429,7 @@ export const getActivitiesBetween = (
   i: InvoiceComposite,
   startDate: Moment,
   endDate: Moment
-): readonly (ActivityComposite & { client: Client })[] =>
+): readonly ActivityDetailed[] =>
   i.activities
     .filter((a) => moment(a.happenedTs).isBetween(startDate, endDate))
     .map((a) => ({ ...a, client: i.client }))
