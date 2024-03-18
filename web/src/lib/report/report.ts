@@ -17,6 +17,7 @@ import moment, { Moment } from "moment"
 import download from "../download/download"
 import { chunkedLoop, forEachInArray, forEachInMap } from "../async/async"
 import Client from "../../entity/client"
+import bookings from "../../pages/bookings"
 
 // this value exists solely for typing
 const EMPTY_LINE_ITEMS: ReadonlyArray<(BookingComposite | ActivityComposite) & { client: Client }> =
@@ -38,7 +39,7 @@ export type ReportHeaders = ReadonlyArray<{
   readonly label: string
 }>
 
-export type Report = {
+type ReportSimple = {
   readonly headers: ReportHeaders
   readonly rows: ReadonlyArray<ReportRow>
 }
@@ -116,8 +117,8 @@ const reportFromFinancials = (
   financialsByBucket: ReadonlyMap<string, Financials>,
   totalFinancials: Readonly<Financials>,
   bucketById: ReadonlyMap<string, Bucket>,
-  bucketBy: "realty" | "owner" | "none"
-): Report => {
+  bucketBy: "realty" | "owner"
+): ReportSimple => {
   const beforeRows = moment()
   const rows: ReadonlyArray<ReportRow> = Array.from(financialsByBucket.entries())
     .map(([bucketId, financials]) => {
@@ -158,8 +159,7 @@ const reportFromFinancials = (
       } as ReportRow,
     ])
   console.log(`constructed rows in ${moment().diff(beforeRows)}ms`)
-  const bucketLabel =
-    bucketBy === "realty" ? "Property" : bucketBy === "owner" ? "Owner" : "Invoice Item"
+  const bucketLabel = bucketBy === "realty" ? "Property" : "Owner"
   return {
     rows,
     headers: [
@@ -191,7 +191,7 @@ const toFinancialsAndBuckets = async (
   console.log("invoiceActivityIds:", invoiceActivityIds)
 
   const wordS = bucketBy == "none" ? "invoice item" : bucketBy
-  const wordPl = bucketBy === "realty" ? "realties" : `${bucketBy}s`
+  const wordPl = bucketBy === "realty" ? "realties" : `${wordS}s`
   await forEachInMap(
     lineItemsByBucketId,
     chunkedLoop(`compute ${wordPl}`, ([k]) => `compute ${bucketBy} ${k}`, isCancelledFn, true),
@@ -388,8 +388,8 @@ const reportFromEntities = async (
   activities: ReadonlyArray<ActivityDetailed>,
   isCancelledFn: () => boolean,
   updateProgress: (update: (progress: ReportProgress) => ReportProgress) => void,
-  bucketBy: "realty" | "owner" | "none"
-): Promise<Report | "cancelled"> => {
+  bucketBy: "realty" | "owner"
+): Promise<ReportSimple | "cancelled"> => {
   const began = new Date().getTime()
   console.log("report gen: begin at", began)
   const financialsAndBuckets = await toFinancialsAndBuckets(
@@ -458,20 +458,21 @@ export const NO_REPORT_PROGRESS: ReportProgress = {
   done: false,
 }
 
-export type ReportOptions =
-  | {
-      readonly bucketing: "owner" | "realty"
-      readonly mode: "csv" | "tsv"
-      readonly kind: "simple"
-    }
-  | {
-      readonly bucketing: "none"
-      readonly mode: "excel"
-      readonly kind: "quickbooks"
-    }
+type ReportOptionsSimple = {
+  readonly bucketing: "owner" | "realty"
+  readonly mode: "csv" | "tsv"
+  readonly kind: "simple"
+}
+type ReportOptionsQuickbooks = {
+  readonly bucketing: "none"
+  readonly mode: "excel"
+  readonly kind: "quickbooks"
+}
+export type ReportOptions = ReportOptionsSimple | ReportOptionsQuickbooks
 
-const blobFromReport = (options: ReportOptions, report: Report) => {
-  const mode = options.kind === "quickbooks" ? "csv" : options.mode
+type ReportBlob = { mode: "csv" | "tsv"; output: string }
+
+const blobFromReport = (mode: ReportOptionsSimple["mode"], report: ReportSimple): ReportBlob => {
   const columnSeparator = mode === "tsv" ? "\t" : "\",\""
   const columnPrefix = mode === "csv" ? "\"" : ""
   const columnSuffix = mode === "csv" ? "\"" : ""
@@ -493,6 +494,48 @@ const blobFromReport = (options: ReportOptions, report: Report) => {
   return { mode, output }
 }
 
+const createSimpleReportBlob = async (
+  inputs: ReportInputs,
+  options: ReportOptionsSimple
+): Promise<ReportBlob | "cancelled"> => {
+  const { bookingsSelected, activitiesSelected, invoices, isCancelled, updateProgress } = inputs
+  const report = await reportFromEntities(
+    invoices,
+    bookingsSelected,
+    activitiesSelected,
+    isCancelled,
+    updateProgress,
+    options.bucketing
+  )
+  if (report === "cancelled") {
+    return "cancelled"
+  }
+  return blobFromReport(options.mode, report)
+}
+
+const createQuickbooksReportBlob = async (
+  inputs: ReportInputs
+): Promise<ReportBlob | "cancelled"> => {
+  const { bookingsSelected, activitiesSelected, invoices, isCancelled, updateProgress } = inputs
+  const financials = await toFinancialsAndBuckets(
+    invoices,
+    bookingsSelected,
+    activitiesSelected,
+    isCancelled,
+    updateProgress,
+    "none"
+  )
+  return "cancelled"
+}
+
+type ReportInputs = {
+  bookingsSelected: readonly BookingDetailed[]
+  activitiesSelected: readonly ActivityDetailed[]
+  invoices: readonly InvoiceComposite[]
+  isCancelled: () => boolean
+  updateProgress: (update: (progress: ReportProgress) => ReportProgress) => void
+}
+
 export const downloadReport = async (
   startDate: Moment,
   endDate: Moment,
@@ -507,18 +550,20 @@ export const downloadReport = async (
   const activitiesSelected = invoices
     .map((i) => (startDate && endDate && getActivitiesBetween(i, startDate, endDate)) || [])
     .reduce((a, b) => a.concat(b), [])
-  const report = await reportFromEntities(
+  const inputs: ReportInputs = {
     invoices,
     bookingsSelected,
     activitiesSelected,
     isCancelled,
     updateProgress,
-    options.bucketing
-  )
-  if (report === "cancelled") {
+  }
+  const blob = await (options.kind === "simple"
+    ? createSimpleReportBlob(inputs, options)
+    : createQuickbooksReportBlob(inputs))
+  if (blob === "cancelled") {
     return
   }
-  const { mode, output } = blobFromReport(options, report)
+  const { mode, output } = blob
   download(
     new Blob([output]),
     `report-${startDate.format("YYYY-MM-DD")}-through-${endDate.format("YYYY-MM-DD")}.${mode}`
