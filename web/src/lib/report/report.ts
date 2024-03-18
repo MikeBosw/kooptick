@@ -23,17 +23,20 @@ const EMPTY_LINE_ITEMS: ReadonlyArray<(BookingComposite | ActivityComposite) & {
   []
 
 export type ReportRow = {
-  bucket: string
-  payouts: string
-  managementFees: string
-  cleaningFees: string
-  miscTaxesAndFees: string
-  maintenanceCents: string
-  totalTaxesAndFees: string
-  income: string
+  readonly bucket: string
+  readonly payouts: string
+  readonly managementFees: string
+  readonly cleaningFees: string
+  readonly miscTaxesAndFees: string
+  readonly maintenanceCents: string
+  readonly totalTaxesAndFees: string
+  readonly income: string
 }
 
-export type ReportHeaders = ReadonlyArray<{ column: keyof ReportRow; label: string }>
+export type ReportHeaders = ReadonlyArray<{
+  readonly column: keyof ReportRow
+  readonly label: string
+}>
 
 export type Report = {
   readonly headers: ReportHeaders
@@ -100,12 +103,12 @@ type Financials = {
   activities: { readonly activityId: string; readonly maintenanceFeeCents: number }[]
 }
 
-function financialsToReport(
-  financialsByBucket: Map<string, Financials>,
+const reportFromFinancials = (
+  financialsByBucket: ReadonlyMap<string, Financials>,
   totalFinancials: Readonly<Financials>,
-  bucketById: Map<string, Bucket>,
+  bucketById: ReadonlyMap<string, Bucket>,
   bucketBy: "realty" | "owner"
-) {
+): Report => {
   const beforeRows = moment()
   const rows: ReadonlyArray<ReportRow> = Array.from(financialsByBucket.entries())
     .map(([bucketId, financials]) => {
@@ -162,16 +165,28 @@ function financialsToReport(
   return report
 }
 
-export const toReport = async (
+type FinancialsAndBuckets = {
+  readonly financialsByBucket: ReadonlyMap<string, Financials>
+  readonly totalFinancials: Readonly<Financials>
+  readonly bucketById: ReadonlyMap<string, Bucket>
+}
+
+const toFinancialsAndBuckets = async (
   invoices: ReadonlyArray<InvoiceComposite>,
-  bookings: ReadonlyArray<BookingComposite & { client: Client }>,
-  activities: ReadonlyArray<ActivityComposite & { client: Client }>,
+  bookings: ReadonlyArray<
+    BookingComposite & {
+      client: Client
+    }
+  >,
+  activities: ReadonlyArray<
+    ActivityComposite & {
+      client: Client
+    }
+  >,
   isCancelledFn: () => boolean,
   updateProgress: (update: (progress: ReportProgress) => ReportProgress) => void,
   bucketBy: "realty" | "owner"
-): Promise<Report | "cancelled"> => {
-  const began = new Date().getTime()
-  console.log("report gen: begin at", began)
+): Promise<FinancialsAndBuckets | "cancelled"> => {
   const { lineItemsByBucketId, bucketById } = toBucketedLineItems(bookings, activities, bucketBy)
   console.log("report gen: line items extracted at", new Date().getTime())
   const financialsByBucket = new Map<string, Financials>()
@@ -371,7 +386,32 @@ export const toReport = async (
     totalOff,
     fractionOff,
   })
-  const report = financialsToReport(financialsByBucket, totalFinancials, bucketById, bucketBy)
+  return { financialsByBucket, totalFinancials, bucketById }
+}
+
+const reportFromEntities = async (
+  invoices: ReadonlyArray<InvoiceComposite>,
+  bookings: ReadonlyArray<BookingComposite & { client: Client }>,
+  activities: ReadonlyArray<ActivityComposite & { client: Client }>,
+  isCancelledFn: () => boolean,
+  updateProgress: (update: (progress: ReportProgress) => ReportProgress) => void,
+  bucketBy: "realty" | "owner"
+): Promise<Report | "cancelled"> => {
+  const began = new Date().getTime()
+  console.log("report gen: begin at", began)
+  const financialsAndBuckets = await toFinancialsAndBuckets(
+    invoices,
+    bookings,
+    activities,
+    isCancelledFn,
+    updateProgress,
+    bucketBy
+  )
+  if (financialsAndBuckets === "cancelled") {
+    return "cancelled"
+  }
+  const { financialsByBucket, totalFinancials, bucketById } = financialsAndBuckets
+  const report = reportFromFinancials(financialsByBucket, totalFinancials, bucketById, bucketBy)
   const end = new Date().getTime()
   console.log("report gen: finished", moment(end).diff(moment(began)), "ms later at", end)
   updateProgress(({ ...rest }) => ({
@@ -440,7 +480,7 @@ export const downloadCsvOrTsv = async (
   const activitiesSelected = invoices
     .map((i) => (startDate && endDate && getActivitiesBetween(i, startDate, endDate)) || [])
     .reduce((a, b) => a.concat(b), [])
-  const report = await toReport(
+  const report = await reportFromEntities(
     invoices,
     bookingsSelected,
     activitiesSelected,
