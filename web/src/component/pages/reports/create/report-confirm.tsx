@@ -56,7 +56,7 @@ import CancelIcon from "@mui/icons-material/Cancel"
 import { sleep } from "../../../../lib/async/async"
 import { centsToDollarString } from "../../../../lib/money/money"
 import { useLoadingOverlayEffect } from "../../../../lib/loading/loading-context"
-import { AUTH0_BYPASS } from "../../../../lib/auth/auth-dev"
+import { AUTH0_BYPASS, IMPERSONATION_MODE } from "../../../../lib/auth/auth-dev"
 
 const styles = (theme: Theme) => ({
   featureRowInnards: {
@@ -517,16 +517,18 @@ const DownloadIt: React.FunctionComponent<{
             }
             label="One row per property"
           />
-          <FormControlLabel
-            control={
-              <Radio
-                title={"QuickBooks Import"}
-                onClick={() => setBucketing("quickbooks")}
-                checked={bucketing === "quickbooks"}
-              />
-            }
-            label="QuickBooks rows"
-          />
+          {!!AUTH0_BYPASS && !IMPERSONATION_MODE && (
+            <FormControlLabel
+              control={
+                <Radio
+                  title={"QuickBooks Import"}
+                  onClick={() => setBucketing("quickbooks")}
+                  checked={bucketing === "quickbooks"}
+                />
+              }
+              label="QuickBooks rows"
+            />
+          )}
         </RadioGroup>
       </Gh>
       <div />
