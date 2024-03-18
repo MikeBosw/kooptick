@@ -17,6 +17,7 @@ import InvoiceStubActivities, {
 import { be } from "../nulls"
 import { clientFromKtg } from "./transform/client-transform"
 import { CLIENT_FIELDS_FRAGMENT } from "./client-ops"
+import { FRAGMENT_INVOICE } from "./invoice-ops"
 
 const INSERT_ACTIVITIES = gql`
   mutation InsertActivities($activities: [activity_insert_input!] = {}) {
@@ -126,20 +127,12 @@ export const useUpsertInvoiceActivities = (
 
 const QUERY_INVOICE_STUBS_ACTIVITY = gql`
   ${CLIENT_FIELDS_FRAGMENT}
+  ${FRAGMENT_INVOICE}
   query InitInvoicesStubsActivity($username: String!, $where: invoice_bool_exp = {}) {
     invoice(
       where: { _and: [{ client_version: { kooptian: { username: { _eq: $username } } } }, $where] }
     ) {
-      name
-      archived
-      reportable
-      deleted
-      when_begins_to_exist
-      id
-      date
-      intended_start_of_bookings
-      intended_end_of_bookings
-      realty_id
+      ...InvoiceParts
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -198,6 +191,7 @@ function mapToInvoiceStubsActivities(
     intendedEndOfBookings: moment(invoice.intended_end_of_bookings),
     whenBeginsToExist: invoice.when_begins_to_exist,
     ...invoice,
+    invoiceNumber: invoice.invoice_number,
   }))
 }
 

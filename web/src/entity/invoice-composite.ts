@@ -41,5 +41,6 @@ export const InvoiceCompositeMeta = entityMetaFactory<InvoiceComposite>(() => ({
     whenBeginsToExist: { name: "Will Exist as of", contentType: "timestamp" },
     reportable: { name: "Reportable" },
     realtyId: { name: "Property", contentType: "complex" },
+    invoiceNumber: { name: "Invoice Number", contentType: "numeric" },
   },
 }))

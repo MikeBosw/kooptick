@@ -29375,6 +29375,7 @@ export type InitInvoicesStubsActivityQuery = {
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
     readonly realty_id?: any | null
+    readonly invoice_number: number
     readonly invoice_revisions_aggregate: {
       readonly __typename?: "invoice_revision_aggregate"
       readonly aggregate?: {
@@ -33419,16 +33420,7 @@ export const InitInvoicesStubsActivityDocument = gql`
     invoice(
       where: { _and: [{ client_version: { kooptian: { username: { _eq: $username } } } }, $where] }
     ) {
-      name
-      archived
-      reportable
-      deleted
-      when_begins_to_exist
-      id
-      date
-      intended_start_of_bookings
-      intended_end_of_bookings
-      realty_id
+      ...InvoiceParts
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -33464,6 +33456,7 @@ export const InitInvoicesStubsActivityDocument = gql`
       }
     }
   }
+  ${InvoicePartsFragmentDoc}
   ${ClientRevisionPartsFragmentDoc}
 `
 

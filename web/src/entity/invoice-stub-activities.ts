@@ -32,5 +32,6 @@ export const InvoiceStubActivitiesMeta = entityMetaFactory<InvoiceStubActivities
     reportable: { name: "Reportable" },
     whenBeginsToExist: { name: "Will Exist as of", contentType: "timestamp" },
     realtyId: { name: "Property", contentType: "complex" },
+    invoiceNumber: { name: "Invoice Number", contentType: "numeric" },
   },
 }))
