@@ -5,10 +5,8 @@ import download from "../download/download"
 import { JOOPTICK_URL } from "../jt/jt"
 import {
   computePayoutCents,
-  REGULATORY_AND_PLATFORM_FEES,
-  TAXES,
-  TAXES_FOR_PDF,
-  WITHHOLDING_TOGGLE,
+  taxesFeeForPdfAndQuickBooks,
+  withTaxesFeeForPdfAndQuickBooks,
 } from "../invoice/booking-computation"
 import Arrays from "../arrays"
 import BookingComposite from "../../entity/booking-composite"
@@ -17,7 +15,7 @@ import { Env } from "../env/env"
 import { centsToDollarString } from "../money/money"
 import { computeInvoiceAmountCentsNoCache } from "../invoice/invoice-computation"
 import { Alerter } from "../alerts/alerts"
-import { BookingNamedFee, createBookingFee } from "../../entity/booking-valuation"
+import { BookingNamedFee } from "../../entity/booking-valuation"
 
 const DEBUG_PDF = Env.getStoredBoolean("DEBUG_PDF")
 
@@ -57,20 +55,8 @@ export const toInvoicePdf = (
   if (TAXES_FOR_PDF_FEE === undefined) {
     // for the life of me I don't know why, maybe this is necessary to avoid a circular dependency.
     // but when we initialized TAXES_FOR_PDF_FEE in the global scope, Netlify build failed, even
-    // though local production-mode build succeeded.
-    TAXES_FOR_PDF_FEE = createBookingFee({
-      kind: "fee-kooptian",
-      displayName: "Taxes",
-      id: TAXES_FOR_PDF,
-      expression: `(${TAXES} + ${REGULATORY_AND_PLATFORM_FEES}) - (${WITHHOLDING_TOGGLE} * (${TAXES} + ${REGULATORY_AND_PLATFORM_FEES}))`,
-      description: "Regulatory and platform fees paid by the guest, if any.",
-      overridable: true,
-      omitFromIncomeExplanation: true,
-      omitFromClientExplanation: true,
-      indelible: true,
-      valueFormat: "dollar",
-      mustShowInPdfIfNonZero: true,
-    })
+    // though local *production-mode* build succeeded.
+    TAXES_FOR_PDF_FEE = taxesFeeForPdfAndQuickBooks()
   }
   const clientGets = (n: number): number => {
     return (invoice && invoice.valuation.formula.direction === "disbursement" ? -1 : 1) * n
@@ -125,10 +111,7 @@ export const toInvoicePdf = (
       }
       const booking = activityOrBooking
       const { valuation: valuationAsGiven, context } = booking
-      const valuation =
-        (valuationAsGiven.netIncome.codeVersion || 0) >= 4
-          ? valuationAsGiven.withNewFee(TAXES_FOR_PDF_FEE)
-          : valuationAsGiven
+      const valuation = withTaxesFeeForPdfAndQuickBooks(valuationAsGiven, TAXES_FOR_PDF_FEE)
       const start = new Date(booking.startTs)
       const end = new Date(booking.endTs)
       const checkInDate = `${start.getMonth() + 1}/${start.getDate()}`
