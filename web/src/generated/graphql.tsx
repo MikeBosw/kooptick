@@ -9211,6 +9211,8 @@ export type Invoice = {
   /** An aggregate relationship */
   readonly invoice_emails_aggregate: InvoiceEmailAggregate
   /** An object relationship */
+  readonly invoice_kooptian: Kooptian
+  /** An object relationship */
   readonly invoice_no_revision?: Maybe<InvoiceNoRevision>
   /** Unique per {Kooptian, invoice}. */
   readonly invoice_number: Scalars["Int"]
@@ -11957,6 +11959,7 @@ export type InvoiceBoolExp = {
   readonly invoice_bookings_aggregate?: InputMaybe<InvoiceBookingAggregateBoolExp>
   readonly invoice_emails?: InputMaybe<InvoiceEmailBoolExp>
   readonly invoice_emails_aggregate?: InputMaybe<InvoiceEmailAggregateBoolExp>
+  readonly invoice_kooptian?: InputMaybe<KooptianBoolExp>
   readonly invoice_no_revision?: InputMaybe<InvoiceNoRevisionBoolExp>
   readonly invoice_number?: InputMaybe<IntComparisonExp>
   readonly invoice_revisions?: InputMaybe<InvoiceRevisionBoolExp>
@@ -12965,6 +12968,7 @@ export type InvoiceInsertInput = {
   readonly invoice_activities?: InputMaybe<InvoiceActivityArrRelInsertInput>
   readonly invoice_bookings?: InputMaybe<InvoiceBookingArrRelInsertInput>
   readonly invoice_emails?: InputMaybe<InvoiceEmailArrRelInsertInput>
+  readonly invoice_kooptian?: InputMaybe<KooptianObjRelInsertInput>
   readonly invoice_no_revision?: InputMaybe<InvoiceNoRevisionObjRelInsertInput>
   /** Unique per {Kooptian, invoice}. */
   readonly invoice_number?: InputMaybe<Scalars["Int"]>
@@ -13303,6 +13307,7 @@ export type InvoiceOrderBy = {
   readonly invoice_activities_aggregate?: InputMaybe<InvoiceActivityAggregateOrderBy>
   readonly invoice_bookings_aggregate?: InputMaybe<InvoiceBookingAggregateOrderBy>
   readonly invoice_emails_aggregate?: InputMaybe<InvoiceEmailAggregateOrderBy>
+  readonly invoice_kooptian?: InputMaybe<KooptianOrderBy>
   readonly invoice_no_revision?: InputMaybe<InvoiceNoRevisionOrderBy>
   readonly invoice_number?: InputMaybe<OrderBy>
   readonly invoice_revisions_aggregate?: InputMaybe<InvoiceRevisionAggregateOrderBy>
@@ -29529,7 +29534,9 @@ export type InvoicePartsFragment = {
   readonly invoice_number: number
 }
 
-export type InitMaxInvoiceNumberQueryVariables = Exact<{ [key: string]: never }>
+export type InitMaxInvoiceNumberQueryVariables = Exact<{
+  username: Scalars["String"]
+}>
 
 export type InitMaxInvoiceNumberQuery = {
   readonly __typename?: "query_root"
@@ -29545,7 +29552,9 @@ export type InitMaxInvoiceNumberQuery = {
   }
 }
 
-export type StreamMaxInvoiceNumberSubscriptionVariables = Exact<{ [key: string]: never }>
+export type StreamMaxInvoiceNumberSubscriptionVariables = Exact<{
+  username: Scalars["String"]
+}>
 
 export type StreamMaxInvoiceNumberSubscription = {
   readonly __typename?: "subscription_root"
@@ -33805,8 +33814,8 @@ export type UpdateInvoiceEmailFailureNoticedTsMutationOptions = Apollo.BaseMutat
   UpdateInvoiceEmailFailureNoticedTsMutationVariables
 >
 export const InitMaxInvoiceNumberDocument = gql`
-  query InitMaxInvoiceNumber {
-    invoice_aggregate {
+  query InitMaxInvoiceNumber($username: String!) {
+    invoice_aggregate(where: { invoice_kooptian: { username: { _eq: $username } } }) {
       aggregate {
         max {
           invoice_number
@@ -33828,11 +33837,12 @@ export const InitMaxInvoiceNumberDocument = gql`
  * @example
  * const { data, loading, error } = useInitMaxInvoiceNumberQuery({
  *   variables: {
+ *      username: // value for 'username'
  *   },
  * });
  */
 export function useInitMaxInvoiceNumberQuery(
-  baseOptions?: Apollo.QueryHookOptions<
+  baseOptions: Apollo.QueryHookOptions<
     InitMaxInvoiceNumberQuery,
     InitMaxInvoiceNumberQueryVariables
   >
@@ -33864,8 +33874,8 @@ export type InitMaxInvoiceNumberQueryResult = Apollo.QueryResult<
   InitMaxInvoiceNumberQueryVariables
 >
 export const StreamMaxInvoiceNumberDocument = gql`
-  subscription StreamMaxInvoiceNumber {
-    invoice_aggregate {
+  subscription StreamMaxInvoiceNumber($username: String!) {
+    invoice_aggregate(where: { invoice_kooptian: { username: { _eq: $username } } }) {
       aggregate {
         max {
           invoice_number
@@ -33887,11 +33897,12 @@ export const StreamMaxInvoiceNumberDocument = gql`
  * @example
  * const { data, loading, error } = useStreamMaxInvoiceNumberSubscription({
  *   variables: {
+ *      username: // value for 'username'
  *   },
  * });
  */
 export function useStreamMaxInvoiceNumberSubscription(
-  baseOptions?: Apollo.SubscriptionHookOptions<
+  baseOptions: Apollo.SubscriptionHookOptions<
     StreamMaxInvoiceNumberSubscription,
     StreamMaxInvoiceNumberSubscriptionVariables
   >
@@ -34601,6 +34612,7 @@ export const CreateInvoiceDocument = gql`
       objects: {
         client_id: $clientId
         name: $name
+        invoice_number: $invoice_number
         invoice_valuation_id: $invoice_valuation_id
         default_booking_valuation_id: $default_booking_valuation_id
         invoice_bookings: { data: $bookings }

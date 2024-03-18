@@ -1090,6 +1090,9 @@
           remote_table:
             name: booking_valuation_revision
             schema: public
+    - name: invoice_kooptian
+      using:
+        foreign_key_constraint_on: kooptian_id
     - name: invoice_no_revision
       using:
         manual_configuration:
@@ -1160,6 +1163,7 @@
           - id
           - intended_end_of_bookings
           - intended_start_of_bookings
+          - invoice_number
           - invoice_series_id
           - invoice_valuation_id
           - invoice_valuation_revision
