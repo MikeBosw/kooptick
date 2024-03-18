@@ -412,7 +412,7 @@ const DownloadIt: React.FunctionComponent<{
         }
         const options: ReportOptions =
           bucketing === "quickbooks"
-            ? { kind: "quickbooks", mode: "excel", bucketing: "row" }
+            ? { kind: "quickbooks", mode: "excel", bucketing: "none" }
             : {
               kind: "simple",
               bucketing,

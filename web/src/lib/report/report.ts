@@ -83,7 +83,7 @@ type FinancialsAndBuckets = {
 export const toBucketedLineItems = (
   bookings: ReadonlyArray<BookingDetailed>,
   activities: ReadonlyArray<ActivityDetailed>,
-  bucketBy: "realty" | "owner"
+  bucketBy: "realty" | "owner" | "none"
 ): { lineItemsByBucketId: LineItemsByBucketId; bucketById: Map<string, Bucket> } => {
   const bucketById = new Map<string, Bucket>()
   const lineItemsByBucketId = new Map<
@@ -97,7 +97,7 @@ export const toBucketedLineItems = (
   EMPTY_LINE_ITEMS.concat(bookings)
     .concat(activities)
     .forEach((aOrB) => {
-      const bucket = bucketBy === "realty" ? aOrB.realty : aOrB.client
+      const bucket = bucketBy === "realty" ? aOrB.realty : bucketBy === "owner" ? aOrB.client : aOrB
       bucketById.set(bucket.id, bucket)
       if (!lineItemsByBucketId.has(bucket.id)) {
         lineItemsByBucketId.set(bucket.id, { bookings: [], activities: [] })
@@ -116,7 +116,7 @@ const reportFromFinancials = (
   financialsByBucket: ReadonlyMap<string, Financials>,
   totalFinancials: Readonly<Financials>,
   bucketById: ReadonlyMap<string, Bucket>,
-  bucketBy: "realty" | "owner"
+  bucketBy: "realty" | "owner" | "none"
 ): Report => {
   const beforeRows = moment()
   const rows: ReadonlyArray<ReportRow> = Array.from(financialsByBucket.entries())
@@ -158,10 +158,12 @@ const reportFromFinancials = (
       } as ReportRow,
     ])
   console.log(`constructed rows in ${moment().diff(beforeRows)}ms`)
+  const bucketLabel =
+    bucketBy === "realty" ? "Property" : bucketBy === "owner" ? "Owner" : "Invoice Item"
   return {
     rows,
     headers: [
-      { column: "bucket", label: bucketBy === "realty" ? "Property" : "Owner" },
+      { column: "bucket", label: bucketLabel },
       { column: "payouts", label: "Payouts" },
       { column: "managementFees", label: "Management Earnings" },
       { column: "cleaningFees", label: "Cleaning" },
@@ -179,7 +181,7 @@ const toFinancialsAndBuckets = async (
   activities: ReadonlyArray<ActivityDetailed>,
   isCancelledFn: () => boolean,
   updateProgress: (update: (progress: ReportProgress) => ReportProgress) => void,
-  bucketBy: "realty" | "owner"
+  bucketBy: "realty" | "owner" | "none"
 ): Promise<FinancialsAndBuckets | "cancelled"> => {
   const { lineItemsByBucketId, bucketById } = toBucketedLineItems(bookings, activities, bucketBy)
   console.log("report gen: line items extracted at", new Date().getTime())
@@ -188,14 +190,11 @@ const toFinancialsAndBuckets = async (
   const invoiceActivityIds = new Set(activities.map((a) => a.invoiceActivityId))
   console.log("invoiceActivityIds:", invoiceActivityIds)
 
+  const wordS = bucketBy == "none" ? "invoice item" : bucketBy
+  const wordPl = bucketBy === "realty" ? "realties" : `${bucketBy}s`
   await forEachInMap(
     lineItemsByBucketId,
-    chunkedLoop(
-      `compute ${bucketBy === "realty" ? "realties" : "owners"}`,
-      ([k]) => `compute ${bucketBy} ${k}`,
-      isCancelledFn,
-      true
-    ),
+    chunkedLoop(`compute ${wordPl}`, ([k]) => `compute ${bucketBy} ${k}`, isCancelledFn, true),
     async ({ activities, bookings }, bucketId) => {
       if (!financialsByBucket.has(bucketId)) {
         financialsByBucket.set(bucketId, {
@@ -213,8 +212,8 @@ const toFinancialsAndBuckets = async (
       await forEachInArray(
         bookings,
         chunkedLoop(
-          `compute bookings for one ${bucketBy}`,
-          (b) => `compute booking ${b.id} for ${bucketBy} ${bucketId}`,
+          `compute bookings${bucketBy === "none" ? "" : `for one ${wordS}`}`,
+          (b) => `compute booking ${b.id} for ${wordS} ${bucketId}`,
           isCancelledFn
         ),
         async (booking) => {
@@ -243,7 +242,7 @@ const toFinancialsAndBuckets = async (
       await forEachInArray(
         activities,
         chunkedLoop(
-          `compute activities for one ${bucketBy}`,
+          `compute activities${bucketBy === "none" ? "" : `for one ${wordS}`}`,
           (a) => `compute activity ${a.invoiceActivityId} for ${bucketBy} ${bucketId}`,
           isCancelledFn
         ),
@@ -389,7 +388,7 @@ const reportFromEntities = async (
   activities: ReadonlyArray<ActivityDetailed>,
   isCancelledFn: () => boolean,
   updateProgress: (update: (progress: ReportProgress) => ReportProgress) => void,
-  bucketBy: "realty" | "owner"
+  bucketBy: "realty" | "owner" | "none"
 ): Promise<Report | "cancelled"> => {
   const began = new Date().getTime()
   console.log("report gen: begin at", began)
@@ -466,22 +465,13 @@ export type ReportOptions =
       readonly kind: "simple"
     }
   | {
-      readonly bucketing: "row"
+      readonly bucketing: "none"
       readonly mode: "excel"
       readonly kind: "quickbooks"
     }
 
-const blobFromReport = (
-  options:
-    | {
-        readonly bucketing: "owner" | "realty"
-        readonly mode: "csv" | "tsv"
-        readonly kind: "simple"
-      }
-    | { readonly bucketing: "row"; readonly mode: "excel"; readonly kind: "quickbooks" },
-  report: Report
-) => {
-  const mode = options.kind === "quickbooks" ? "tsv" : options.mode
+const blobFromReport = (options: ReportOptions, report: Report) => {
+  const mode = options.kind === "quickbooks" ? "csv" : options.mode
   const columnSeparator = mode === "tsv" ? "\t" : "\",\""
   const columnPrefix = mode === "csv" ? "\"" : ""
   const columnSuffix = mode === "csv" ? "\"" : ""
@@ -517,14 +507,13 @@ export const downloadReport = async (
   const activitiesSelected = invoices
     .map((i) => (startDate && endDate && getActivitiesBetween(i, startDate, endDate)) || [])
     .reduce((a, b) => a.concat(b), [])
-
   const report = await reportFromEntities(
     invoices,
     bookingsSelected,
     activitiesSelected,
     isCancelled,
     updateProgress,
-    options.bucketing === "row" ? "owner" : options.bucketing
+    options.bucketing
   )
   if (report === "cancelled") {
     return
