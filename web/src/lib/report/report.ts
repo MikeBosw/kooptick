@@ -6,6 +6,7 @@ import {
   computeExpensesCents,
   computePayoutCents,
   MANAGEMENT_FEE,
+  withTaxesFeeForPdfAndQuickBooks,
 } from "../invoice/booking-computation"
 import { centsToDollarStringUnadorned } from "../money/money"
 import InvoiceComposite from "../../entity/invoice-composite"
@@ -19,6 +20,7 @@ import { chunkedLoop, forEachInArray, forEachInMap } from "../async/async"
 import Client from "../../entity/client"
 import * as XLSX from "xlsx"
 import { QUICKBOOKS } from "./quickbooks"
+import { getTaxesFeeForPdfOrQuickBooks } from "../pdf_n_report/fee_extras"
 
 // this value exists solely for typing
 const EMPTY_LINE_ITEMS: ReadonlyArray<(BookingComposite | ActivityComposite) & { client: Client }> =
@@ -29,6 +31,7 @@ export type ReportRow = {
   readonly payouts: string
   readonly managementFees: string
   readonly cleaningFees: string
+  readonly salesTaxes: string
   readonly miscTaxesAndFees: string
   readonly maintenanceCents: string
   readonly totalTaxesAndFees: string
@@ -60,6 +63,7 @@ type Bucket = {
 
 type Financials = {
   payoutCents: number
+  salesTaxCents: number
   totalTaxAndFeeCents: number
   maintenanceCents: number
   incomeCents: number
@@ -68,6 +72,7 @@ type Financials = {
   bookings: {
     readonly bookingId: string
     readonly payoutCents: number
+    readonly salesTax: number
     readonly totalTaxAndFeeCents: number
     readonly incomeCents: number
     readonly cleaningFeeCents: number
@@ -127,6 +132,7 @@ const reportFromFinancials = (
       return {
         bucket: bucket.name,
         payouts: centsToDollarStringUnadorned(financials.payoutCents),
+        salesTaxes: centsToDollarStringUnadorned(financials.salesTaxCents),
         miscTaxesAndFees: centsToDollarStringUnadorned(
           financials.totalTaxAndFeeCents -
             financials.managementFeeCents -
@@ -145,6 +151,7 @@ const reportFromFinancials = (
       {
         bucket: "Total",
         payouts: centsToDollarStringUnadorned(totalFinancials.payoutCents),
+        salesTaxes: centsToDollarStringUnadorned(totalFinancials.salesTaxCents),
         miscTaxesAndFees: centsToDollarStringUnadorned(
           totalFinancials.totalTaxAndFeeCents -
             totalFinancials.managementFeeCents -
@@ -184,6 +191,7 @@ const toFinancialsAndBuckets = async (
   updateProgress: (update: (progress: ReportProgress) => ReportProgress) => void,
   bucketBy: "realty" | "owner" | "none"
 ): Promise<FinancialsAndBuckets | "cancelled"> => {
+  const taxesFee = getTaxesFeeForPdfOrQuickBooks()
   const { lineItemsByBucketId, bucketById } = toBucketedLineItems(bookings, activities, bucketBy)
   console.log("report gen: line items extracted at", new Date().getTime())
   const financialsByBucket = new Map<string, Financials>()
@@ -200,8 +208,9 @@ const toFinancialsAndBuckets = async (
       if (!financialsByBucket.has(bucketId)) {
         financialsByBucket.set(bucketId, {
           payoutCents: 0,
-          maintenanceCents: 0,
+          salesTaxCents: 0,
           totalTaxAndFeeCents: 0,
+          maintenanceCents: 0,
           incomeCents: 0,
           managementFeeCents: 0,
           cleaningFeeCents: 0,
@@ -218,14 +227,16 @@ const toFinancialsAndBuckets = async (
           isCancelledFn
         ),
         async (booking) => {
-          const { context, valuation } = booking
+          const { context, valuation: valuationAsGiven } = booking
+          const valuation = withTaxesFeeForPdfAndQuickBooks(valuationAsGiven, taxesFee)
           const payout = computePayoutCents(booking, valuation, context)
-          const income = booking.valuation.computeIncomeCents(booking, context)
-          const cleaning = booking.valuation.computeFeeCents(CLEANING_FEE, booking, context) || 0
-          const management =
-            booking.valuation.computeFeeCents(MANAGEMENT_FEE, booking, context) || 0
+          const income = valuation.computeIncomeCents(booking, context)
+          const cleaning = valuation.computeFeeCents(CLEANING_FEE, booking, context) || 0
+          const management = valuation.computeFeeCents(MANAGEMENT_FEE, booking, context) || 0
           const expenses = computeExpensesCents(booking, valuation, context) + management
+          const taxes = valuation.computeFeeCents(taxesFee.getId(), booking, context) || 0
           finances.payoutCents += payout
+          finances.salesTaxCents += taxes
           finances.totalTaxAndFeeCents += expenses
           finances.incomeCents += income
           finances.cleaningFeeCents += cleaning
@@ -233,6 +244,7 @@ const toFinancialsAndBuckets = async (
           finances.bookings.push({
             bookingId: booking.id,
             payoutCents: payout,
+            salesTax: taxes,
             totalTaxAndFeeCents: expenses,
             incomeCents: income,
             cleaningFeeCents: cleaning,
@@ -274,6 +286,7 @@ const toFinancialsAndBuckets = async (
     (a: Financials, b: Financials) => ({
       managementFeeCents: a.managementFeeCents + b.managementFeeCents,
       maintenanceCents: a.maintenanceCents + b.maintenanceCents,
+      salesTaxCents: a.salesTaxCents + b.salesTaxCents,
       totalTaxAndFeeCents: a.totalTaxAndFeeCents + b.totalTaxAndFeeCents,
       incomeCents: a.incomeCents + b.incomeCents,
       cleaningFeeCents: a.cleaningFeeCents + b.cleaningFeeCents,
@@ -284,6 +297,7 @@ const toFinancialsAndBuckets = async (
     {
       managementFeeCents: 0,
       totalTaxAndFeeCents: 0,
+      salesTaxCents: 0,
       maintenanceCents: 0,
       incomeCents: 0,
       cleaningFeeCents: 0,
@@ -481,9 +495,12 @@ const blobFromReport = (
   mode: ReportOptionsSimple["mode"],
   report: ReportSimple
 ): ReportBlobSimple => {
-  const columnSeparator = mode === "tsv" ? "\t" : "\",\""
-  const columnPrefix = mode === "csv" ? "\"" : ""
-  const columnSuffix = mode === "csv" ? "\"" : ""
+  // eslint-disable-next-line quotes
+  const columnSeparator = mode === "tsv" ? "\t" : '","'
+  // eslint-disable-next-line quotes
+  const columnPrefix = mode === "csv" ? '"' : ""
+  // eslint-disable-next-line quotes
+  const columnSuffix = mode === "csv" ? '"' : ""
   const header =
     columnPrefix +
     report.headers
@@ -531,17 +548,18 @@ const createQuickbooksReportBlob = async (
     activitiesSelected,
     isCancelled,
     updateProgress,
-    "none"
+    "owner"
   )
   if (financials === "cancelled") {
     return "cancelled"
   }
   const workBook = XLSX.utils.book_new()
-  const billsSheet = XLSX.utils.aoa_to_sheet([QUICKBOOKS.bills.columns])
-  const invoiceSheet = XLSX.utils.aoa_to_sheet([QUICKBOOKS.invoices.columns])
+  const billsSheet = XLSX.utils.aoa_to_sheet([QUICKBOOKS.bills.columnNames])
+  const invoiceSheet = XLSX.utils.aoa_to_sheet([QUICKBOOKS.invoices.columnNames])
+  // TODO: finish the implementation
+
   XLSX.utils.book_append_sheet(workBook, billsSheet, QUICKBOOKS.bills.name)
   XLSX.utils.book_append_sheet(workBook, invoiceSheet, QUICKBOOKS.invoices.name)
-  // TODO: finish the implementation
   return { mode: "xlsx", output: workBook }
 }
 
