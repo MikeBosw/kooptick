@@ -90,7 +90,7 @@ export const MANAGEMENT_FEE = "management_fee"
 export const REGULATORY_AND_PLATFORM_FEES = "regulatory_and_platform_fees"
 export const INSURANCE_FEE = "insurance_fee" // seems to be specific to Booking.com for now
 /** Used to display taxes + regulatory_and_platform_fees in one bucket in the invoice PDFs. Also for QuickBooks. */
-export const TAXES_FOR_PDF_AND_REPORTS = "taxes_for_pdf"
+const TAXES_FOR_PDF_AND_REPORTS = "taxes_for_pdf"
 
 // We don't include this in the booking valuation formula by default because it's not used by the UX
 // and I see some performance issues that may be related to computation of fees.
