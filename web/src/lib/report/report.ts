@@ -17,7 +17,8 @@ import moment, { Moment } from "moment"
 import download from "../download/download"
 import { chunkedLoop, forEachInArray, forEachInMap } from "../async/async"
 import Client from "../../entity/client"
-import bookings from "../../pages/bookings"
+import * as XLSX from "xlsx"
+import { QUICKBOOKS } from "./quickbooks"
 
 // this value exists solely for typing
 const EMPTY_LINE_ITEMS: ReadonlyArray<(BookingComposite | ActivityComposite) & { client: Client }> =
@@ -463,16 +464,23 @@ type ReportOptionsSimple = {
   readonly mode: "csv" | "tsv"
   readonly kind: "simple"
 }
+
 type ReportOptionsQuickbooks = {
   readonly bucketing: "none"
   readonly mode: "excel"
   readonly kind: "quickbooks"
 }
+
 export type ReportOptions = ReportOptionsSimple | ReportOptionsQuickbooks
 
-type ReportBlob = { mode: "csv" | "tsv"; output: string }
+type ReportBlobExcel = { mode: "xlsx"; output: XLSX.WorkBook }
 
-const blobFromReport = (mode: ReportOptionsSimple["mode"], report: ReportSimple): ReportBlob => {
+type ReportBlobSimple = { mode: "csv" | "tsv"; output: string }
+
+const blobFromReport = (
+  mode: ReportOptionsSimple["mode"],
+  report: ReportSimple
+): ReportBlobSimple => {
   const columnSeparator = mode === "tsv" ? "\t" : "\",\""
   const columnPrefix = mode === "csv" ? "\"" : ""
   const columnSuffix = mode === "csv" ? "\"" : ""
@@ -497,7 +505,7 @@ const blobFromReport = (mode: ReportOptionsSimple["mode"], report: ReportSimple)
 const createSimpleReportBlob = async (
   inputs: ReportInputs,
   options: ReportOptionsSimple
-): Promise<ReportBlob | "cancelled"> => {
+): Promise<ReportBlobSimple | "cancelled"> => {
   const { bookingsSelected, activitiesSelected, invoices, isCancelled, updateProgress } = inputs
   const report = await reportFromEntities(
     invoices,
@@ -515,7 +523,7 @@ const createSimpleReportBlob = async (
 
 const createQuickbooksReportBlob = async (
   inputs: ReportInputs
-): Promise<ReportBlob | "cancelled"> => {
+): Promise<ReportBlobExcel | "cancelled"> => {
   const { bookingsSelected, activitiesSelected, invoices, isCancelled, updateProgress } = inputs
   const financials = await toFinancialsAndBuckets(
     invoices,
@@ -525,7 +533,16 @@ const createQuickbooksReportBlob = async (
     updateProgress,
     "none"
   )
-  return "cancelled"
+  if (financials === "cancelled") {
+    return "cancelled"
+  }
+  const workBook = XLSX.utils.book_new()
+  const billsSheet = XLSX.utils.aoa_to_sheet([QUICKBOOKS.bills.columns])
+  const invoiceSheet = XLSX.utils.aoa_to_sheet([QUICKBOOKS.invoices.columns])
+  XLSX.utils.book_append_sheet(workBook, billsSheet, QUICKBOOKS.bills.name)
+  XLSX.utils.book_append_sheet(workBook, invoiceSheet, QUICKBOOKS.invoices.name)
+  // TODO: finish the implementation
+  return { mode: "xlsx", output: workBook }
 }
 
 type ReportInputs = {
@@ -564,8 +581,12 @@ export const downloadReport = async (
     return
   }
   const { mode, output } = blob
-  download(
-    new Blob([output]),
-    `report-${startDate.format("YYYY-MM-DD")}-through-${endDate.format("YYYY-MM-DD")}.${mode}`
-  )
+  const name = `report-${startDate.format("YYYY-MM-DD")}-through-${endDate.format(
+    "YYYY-MM-DD"
+  )}.${mode}`
+  if (mode === "xlsx") {
+    XLSX.writeFile(output, name)
+  } else {
+    download(new Blob([output]), name)
+  }
 }
