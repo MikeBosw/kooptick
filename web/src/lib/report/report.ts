@@ -100,6 +100,68 @@ type Financials = {
   activities: { readonly activityId: string; readonly maintenanceFeeCents: number }[]
 }
 
+function financialsToReport(
+  financialsByBucket: Map<string, Financials>,
+  totalFinancials: Readonly<Financials>,
+  bucketById: Map<string, Bucket>,
+  bucketBy: "realty" | "owner"
+) {
+  const beforeRows = moment()
+  const rows: ReadonlyArray<ReportRow> = Array.from(financialsByBucket.entries())
+    .map(([bucketId, financials]) => {
+      const bucket = be(bucketById.get(bucketId))
+      return {
+        bucket: bucket.name,
+        payouts: centsToDollarStringUnadorned(financials.payoutCents),
+        miscTaxesAndFees: centsToDollarStringUnadorned(
+          financials.totalTaxAndFeeCents -
+            financials.managementFeeCents -
+            financials.cleaningFeeCents
+        ),
+        maintenanceCents: centsToDollarStringUnadorned(financials.maintenanceCents),
+        totalTaxesAndFees: centsToDollarStringUnadorned(
+          financials.totalTaxAndFeeCents + financials.maintenanceCents
+        ),
+        income: centsToDollarStringUnadorned(financials.incomeCents),
+        managementFees: centsToDollarStringUnadorned(financials.managementFeeCents),
+        cleaningFees: centsToDollarStringUnadorned(financials.cleaningFeeCents),
+      } as ReportRow
+    })
+    .concat([
+      {
+        bucket: "Total",
+        payouts: centsToDollarStringUnadorned(totalFinancials.payoutCents),
+        miscTaxesAndFees: centsToDollarStringUnadorned(
+          totalFinancials.totalTaxAndFeeCents -
+            totalFinancials.managementFeeCents -
+            totalFinancials.cleaningFeeCents
+        ),
+        totalTaxesAndFees: centsToDollarStringUnadorned(
+          totalFinancials.totalTaxAndFeeCents + totalFinancials.maintenanceCents
+        ),
+        income: centsToDollarStringUnadorned(totalFinancials.incomeCents),
+        managementFees: centsToDollarStringUnadorned(totalFinancials.managementFeeCents),
+        cleaningFees: centsToDollarStringUnadorned(totalFinancials.cleaningFeeCents),
+        maintenanceCents: centsToDollarStringUnadorned(totalFinancials.maintenanceCents),
+      } as ReportRow,
+    ])
+  console.log(`constructed rows in ${moment().diff(beforeRows)}ms`)
+  const report: Report = {
+    rows,
+    headers: [
+      { column: "bucket", label: bucketBy === "realty" ? "Property" : "Owner" },
+      { column: "payouts", label: "Payouts" },
+      { column: "managementFees", label: "Management Earnings" },
+      { column: "cleaningFees", label: "Cleaning" },
+      { column: "miscTaxesAndFees", label: "Taxes & Platform" },
+      { column: "maintenanceCents", label: "Maintenance" },
+      { column: "totalTaxesAndFees", label: "Expenses (All)" },
+      { column: "income", label: "Owner Income" },
+    ],
+  }
+  return report
+}
+
 export const toReport = async (
   invoices: ReadonlyArray<InvoiceComposite>,
   bookings: ReadonlyArray<BookingComposite & { client: Client }>,
@@ -199,7 +261,7 @@ export const toReport = async (
     return "cancelled"
   }
   const beforeTotal = moment()
-  const totalFinancials = Array.from(financialsByBucket.values()).reduce(
+  const totalFinancials: Readonly<Financials> = Array.from(financialsByBucket.values()).reduce(
     (a: Financials, b: Financials) => ({
       managementFeeCents: a.managementFeeCents + b.managementFeeCents,
       maintenanceCents: a.maintenanceCents + b.maintenanceCents,
@@ -294,61 +356,10 @@ export const toReport = async (
   )
   const totalOff = totalInvoiceAmountComputedAnotherWay - totalFinancials.incomeCents
   const fractionOff = totalOff / (totalFinancials.incomeCents || 1)
-  const beforeRows = moment()
-  const rows: ReadonlyArray<ReportRow> = Array.from(financialsByBucket.entries())
-    .map(([bucketId, financials]) => {
-      const bucket = be(bucketById.get(bucketId))
-      return {
-        bucket: bucket.name,
-        payouts: centsToDollarStringUnadorned(financials.payoutCents),
-        miscTaxesAndFees: centsToDollarStringUnadorned(
-          financials.totalTaxAndFeeCents -
-            financials.managementFeeCents -
-            financials.cleaningFeeCents
-        ),
-        maintenanceCents: centsToDollarStringUnadorned(financials.maintenanceCents),
-        totalTaxesAndFees: centsToDollarStringUnadorned(
-          financials.totalTaxAndFeeCents + financials.maintenanceCents
-        ),
-        income: centsToDollarStringUnadorned(financials.incomeCents),
-        managementFees: centsToDollarStringUnadorned(financials.managementFeeCents),
-        cleaningFees: centsToDollarStringUnadorned(financials.cleaningFeeCents),
-      } as ReportRow
-    })
-    .concat([
-      {
-        bucket: "Total",
-        payouts: centsToDollarStringUnadorned(totalFinancials.payoutCents),
-        miscTaxesAndFees: centsToDollarStringUnadorned(
-          totalFinancials.totalTaxAndFeeCents -
-            totalFinancials.managementFeeCents -
-            totalFinancials.cleaningFeeCents
-        ),
-        totalTaxesAndFees: centsToDollarStringUnadorned(
-          totalFinancials.totalTaxAndFeeCents + totalFinancials.maintenanceCents
-        ),
-        income: centsToDollarStringUnadorned(totalFinancials.incomeCents),
-        managementFees: centsToDollarStringUnadorned(totalFinancials.managementFeeCents),
-        cleaningFees: centsToDollarStringUnadorned(totalFinancials.cleaningFeeCents),
-        maintenanceCents: centsToDollarStringUnadorned(totalFinancials.maintenanceCents),
-      } as ReportRow,
-    ])
-  console.log(`constructed rows in ${moment().diff(beforeRows)}ms`)
-  const report: Report = {
-    rows,
-    headers: [
-      { column: "bucket", label: bucketBy === "realty" ? "Property" : "Owner" },
-      { column: "payouts", label: "Payouts" },
-      { column: "managementFees", label: "Management Earnings" },
-      { column: "cleaningFees", label: "Cleaning" },
-      { column: "miscTaxesAndFees", label: "Taxes & Platform" },
-      { column: "maintenanceCents", label: "Maintenance" },
-      { column: "totalTaxesAndFees", label: "Expenses (All)" },
-      { column: "income", label: "Owner Income" },
-    ],
-  }
-  const end = new Date().getTime()
-  console.log("report gen: finished", moment(end).diff(moment(began)), "ms later at", end)
+  updateProgress(({ verification, ...rest }) => ({
+    ...rest,
+    verification: { ...verification, totalOff, fractionOff },
+  }))
   console.log({
     totalFinancials,
     totalIncomeCents: totalFinancials.incomeCents,
@@ -360,10 +371,12 @@ export const toReport = async (
     totalOff,
     fractionOff,
   })
-  updateProgress(({ verification, ...rest }) => ({
+  const report = financialsToReport(financialsByBucket, totalFinancials, bucketById, bucketBy)
+  const end = new Date().getTime()
+  console.log("report gen: finished", moment(end).diff(moment(began)), "ms later at", end)
+  updateProgress(({ ...rest }) => ({
     ...rest,
     done: true,
-    verification: { ...verification, totalOff, fractionOff },
   }))
   return report
 }
