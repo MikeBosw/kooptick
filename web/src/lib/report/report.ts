@@ -19,8 +19,9 @@ import download from "../download/download"
 import { chunkedLoop, forEachInArray, forEachInMap } from "../async/async"
 import Client from "../../entity/client"
 import * as XLSX from "xlsx"
-import { QUICKBOOKS } from "./quickbooks"
+import { QUICKBOOKS, toBillRows, toInvoiceRows } from "./quickbooks"
 import { getTaxesFeeForPdfOrQuickBooks } from "../pdf_n_report/fee_extras"
+import { Bucket, Financials, FinancialsAndBuckets } from "./financials"
 
 // this value exists solely for typing
 const EMPTY_LINE_ITEMS: ReadonlyArray<(BookingComposite | ActivityComposite) & { client: Client }> =
@@ -55,37 +56,6 @@ type LineItemsByBucketId = ReadonlyMap<
   string,
   { bookings: readonly BookingDetailed[]; activities: readonly ActivityDetailed[] }
 >
-
-type Bucket = {
-  readonly id: string
-  readonly name: string
-}
-
-type Financials = {
-  payoutCents: number
-  salesTaxCents: number
-  totalTaxAndFeeCents: number
-  maintenanceCents: number
-  incomeCents: number
-  cleaningFeeCents: number
-  managementFeeCents: number
-  bookings: {
-    readonly bookingId: string
-    readonly payoutCents: number
-    readonly salesTax: number
-    readonly totalTaxAndFeeCents: number
-    readonly incomeCents: number
-    readonly cleaningFeeCents: number
-    readonly managementFeeCents: number
-  }[]
-  activities: { readonly activityId: string; readonly maintenanceFeeCents: number }[]
-}
-
-type FinancialsAndBuckets = {
-  readonly financialsByBucket: ReadonlyMap<string, Financials>
-  readonly totalFinancials: Readonly<Financials>
-  readonly bucketById: ReadonlyMap<string, Bucket>
-}
 
 export const toBucketedLineItems = (
   bookings: ReadonlyArray<BookingDetailed>,
@@ -554,10 +524,21 @@ const createQuickbooksReportBlob = async (
     return "cancelled"
   }
   const workBook = XLSX.utils.book_new()
-  const billsSheet = XLSX.utils.aoa_to_sheet([QUICKBOOKS.bills.columnNames])
-  const invoiceSheet = XLSX.utils.aoa_to_sheet([QUICKBOOKS.invoices.columnNames])
-  // TODO: finish the implementation
-
+  const billRows = toBillRows(financials)
+  const invoiceRows = toInvoiceRows(financials)
+  const billSheetData = [
+    QUICKBOOKS.bills.columnNames,
+    ...billRows.map((bill) => Array.from(QUICKBOOKS.bills.columnNames.map((c) => bill[c]))),
+  ]
+  const invoiceSheetData = [
+    QUICKBOOKS.invoices.columnNames,
+    ...invoiceRows.map((invoice) =>
+      Array.from(QUICKBOOKS.invoices.columnNames.map((c) => invoice[c]))
+    ),
+  ]
+  console.log({ billSheetData, invoiceSheetData })
+  const billsSheet = XLSX.utils.aoa_to_sheet(billSheetData)
+  const invoiceSheet = XLSX.utils.aoa_to_sheet(invoiceSheetData)
   XLSX.utils.book_append_sheet(workBook, billsSheet, QUICKBOOKS.bills.name)
   XLSX.utils.book_append_sheet(workBook, invoiceSheet, QUICKBOOKS.invoices.name)
   return { mode: "xlsx", output: workBook }

@@ -1,3 +1,5 @@
+import { FinancialsAndBuckets } from "./financials"
+
 type BILLS_COLUMN =
   | "Bill No"
   | "Vendor"
@@ -220,4 +222,18 @@ export const QUICKBOOKS: { bills: BILLS_SHEET; invoices: INVOICES_SHEET } = {
       "Email Status",
     ],
   },
+}
+
+type BillRow = { [k in BILLS_COLUMN]: string | number | Date }
+
+type InvoiceRow = { [k in INVOICE_COLUMN]: string | number | Date }
+
+export const toBillRows = (financials: FinancialsAndBuckets): BillRow[] => {
+  // TODO: finish the implementation
+  return []
+}
+
+export const toInvoiceRows = (financials: FinancialsAndBuckets): InvoiceRow[] => {
+  // TODO: finish the implementation
+  return []
 }
