@@ -81,8 +81,8 @@ export const FRAGMENT_INVOICE = gql`
 `
 
 const INIT_MAX_INVOICE_NUMBER = gql`
-  query InitMaxInvoiceNumber {
-    invoice_aggregate {
+  query InitMaxInvoiceNumber($username: String!) {
+    invoice_aggregate(where: { invoice_kooptian: { username: { _eq: $username } } }) {
       aggregate {
         max {
           invoice_number
@@ -93,8 +93,8 @@ const INIT_MAX_INVOICE_NUMBER = gql`
 `
 
 const STREAM_MAX_INVOICE_NUMBER = gql`
-  subscription StreamMaxInvoiceNumber {
-    invoice_aggregate {
+  subscription StreamMaxInvoiceNumber($username: String!) {
+    invoice_aggregate(where: { invoice_kooptian: { username: { _eq: $username } } }) {
       aggregate {
         max {
           invoice_number
@@ -512,6 +512,7 @@ const CREATE_ONE = gql`
       objects: {
         client_id: $clientId
         name: $name
+        invoice_number: $invoice_number
         invoice_valuation_id: $invoice_valuation_id
         default_booking_valuation_id: $default_booking_valuation_id
         invoice_bookings: { data: $bookings }
