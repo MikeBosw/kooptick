@@ -41,7 +41,7 @@ import moment from "moment"
 import { useAlerts } from "../../../../lib/alerts/alerts-context"
 import Confirm from "../../../confirm/confirm"
 import { useAuth } from "../../../../lib/auth/auth-context"
-import { IMPERSONATION_MODE } from "../../../../lib/auth/auth-dev"
+import { IMPERSONATION_DEBUG_MODE } from "../../../../lib/auth/auth-dev"
 import { Env } from "../../../../lib/env/env"
 import { doesExist } from "../../../../entity/invoice"
 
@@ -132,7 +132,7 @@ const NoobieHelper: React.FunctionComponent<{ invoice?: InvoiceComposite }> = ({
     const { invoiceEditor: oldInvoiceEditor, ...oldViews } = views || {
       invoiceEditor: { hasEverEditedLogo: false, hasEverEditedManagementFee: false },
     }
-    if (IMPERSONATION_MODE && !Env.dev) {
+    if (IMPERSONATION_DEBUG_MODE && !Env.dev) {
       console.log("not updating hasEverSeenWelcomePopUp because in admin mode in prod")
       return
     }
@@ -511,7 +511,7 @@ const InvoicePage: React.FunctionComponent = () => {
       return
     }
     setDidUpdateViewTs(id)
-    if (IMPERSONATION_MODE && kooptian) {
+    if (IMPERSONATION_DEBUG_MODE && kooptian) {
       // do not increase this counter when viewing as admin
       return
     }
@@ -523,7 +523,7 @@ const InvoicePage: React.FunctionComponent = () => {
     if (!kooptian || !invoice) {
       return
     }
-    if (!IMPERSONATION_MODE) {
+    if (!IMPERSONATION_DEBUG_MODE) {
       alerter.mentionToAdmin(`viewing invoice "${invoice.name}"`, "")
     }
   }, [kooptian, invoice])

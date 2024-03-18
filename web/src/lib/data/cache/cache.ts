@@ -1,4 +1,4 @@
-import { IMPERSONATION_MODE } from "../../auth/auth-dev"
+import { IMPERSONATION_DEBUG_MODE } from "../../auth/auth-dev"
 
 export type KeyOf<T> = (input: T) => { id: string; revision?: number | null } | null
 
@@ -30,7 +30,7 @@ export const memoized = <T, V>(fn: Work<T, V>, cacheName: string, keyOf: KeyOf<T
         cache.set(keyStr, value)
       }
     }
-    if (IMPERSONATION_MODE && typeof window !== "undefined") {
+    if (IMPERSONATION_DEBUG_MODE && typeof window !== "undefined") {
       const global = window as {
         cacheStats?: Record<
           string,
