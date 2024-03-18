@@ -471,31 +471,16 @@ export type ReportOptions =
       readonly kind: "quickbooks"
     }
 
-export const downloadReport = async (
-  startDate: Moment,
-  endDate: Moment,
-  invoices: readonly InvoiceComposite[],
-  options: ReportOptions,
-  isCancelled: () => boolean,
-  updateProgress: (update: (progress: ReportProgress) => ReportProgress) => void
-): Promise<void> => {
-  const bookingsSelected = invoices
-    .map((i) => (startDate && endDate && getBookingsBetween(i, startDate, endDate)) || [])
-    .reduce((a, b) => a.concat(b), [])
-  const activitiesSelected = invoices
-    .map((i) => (startDate && endDate && getActivitiesBetween(i, startDate, endDate)) || [])
-    .reduce((a, b) => a.concat(b), [])
-  const report = await reportFromEntities(
-    invoices,
-    bookingsSelected,
-    activitiesSelected,
-    isCancelled,
-    updateProgress,
-    options.bucketing === "row" ? "owner" : options.bucketing
-  )
-  if (report === "cancelled") {
-    return
-  }
+const blobFromReport = (
+  options:
+    | {
+        readonly bucketing: "owner" | "realty"
+        readonly mode: "csv" | "tsv"
+        readonly kind: "simple"
+      }
+    | { readonly bucketing: "row"; readonly mode: "excel"; readonly kind: "quickbooks" },
+  report: Report
+) => {
   const mode = options.kind === "quickbooks" ? "tsv" : options.mode
   const columnSeparator = mode === "tsv" ? "\t" : "\",\""
   const columnPrefix = mode === "csv" ? "\"" : ""
@@ -515,7 +500,36 @@ export const downloadReport = async (
       columnSuffix
   )
   const output = [header, rows.join("\n")].join("\n") + "\n"
-  console.log("downloading:", output)
+  return { mode, output }
+}
+
+export const downloadReport = async (
+  startDate: Moment,
+  endDate: Moment,
+  invoices: readonly InvoiceComposite[],
+  options: ReportOptions,
+  isCancelled: () => boolean,
+  updateProgress: (update: (progress: ReportProgress) => ReportProgress) => void
+): Promise<void> => {
+  const bookingsSelected = invoices
+    .map((i) => (startDate && endDate && getBookingsBetween(i, startDate, endDate)) || [])
+    .reduce((a, b) => a.concat(b), [])
+  const activitiesSelected = invoices
+    .map((i) => (startDate && endDate && getActivitiesBetween(i, startDate, endDate)) || [])
+    .reduce((a, b) => a.concat(b), [])
+
+  const report = await reportFromEntities(
+    invoices,
+    bookingsSelected,
+    activitiesSelected,
+    isCancelled,
+    updateProgress,
+    options.bucketing === "row" ? "owner" : options.bucketing
+  )
+  if (report === "cancelled") {
+    return
+  }
+  const { mode, output } = blobFromReport(options, report)
   download(
     new Blob([output]),
     `report-${startDate.format("YYYY-MM-DD")}-through-${endDate.format("YYYY-MM-DD")}.${mode}`
