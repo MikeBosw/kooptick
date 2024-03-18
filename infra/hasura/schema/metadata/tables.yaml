@@ -1182,6 +1182,7 @@
           - id
           - intended_end_of_bookings
           - intended_start_of_bookings
+          - invoice_number
           - invoice_series_id
           - invoice_valuation_id
           - invoice_valuation_revision
@@ -1828,6 +1829,7 @@
           - id
           - intended_end_of_bookings
           - intended_start_of_bookings
+          - invoice_number
           - invoice_series_id
           - invoice_valuation_id
           - invoice_valuation_revision
