@@ -16,6 +16,8 @@ import {
   InitInvoiceCountQuery,
   InitInvoiceCountQueryVariables,
   InitInvoicesQuery,
+  InitMaxInvoiceNumberQuery,
+  InitMaxInvoiceNumberQueryVariables,
   InvoiceBoolExp,
   UpdateInvoiceFieldsMutation,
   UpdateInvoiceFieldsMutationVariables,
@@ -59,6 +61,46 @@ const FRAGMENT_INVOICE_EMAIL = gql`
     invoice_revision
     when_failure_alerted
     when_failure_noticed
+  }
+`
+
+export const FRAGMENT_INVOICE = gql`
+  fragment InvoiceParts on invoice {
+    name
+    archived
+    reportable
+    deleted
+    when_begins_to_exist
+    id
+    date
+    intended_start_of_bookings
+    intended_end_of_bookings
+    realty_id
+    invoice_number
+  }
+`
+
+const INIT_MAX_INVOICE_NUMBER = gql`
+  query InitMaxInvoiceNumber {
+    invoice_aggregate {
+      aggregate {
+        max {
+          invoice_number
+        }
+      }
+    }
+  }
+`
+
+const STREAM_MAX_INVOICE_NUMBER = gql`
+  subscription StreamMaxInvoiceNumber {
+    invoice_aggregate {
+      aggregate {
+        max {
+          invoice_number
+        }
+      }
+    }
   }
 `
 
@@ -135,21 +177,13 @@ const STREAM_INVOICE_COUNT = gql`
 
 const INIT_INVOICES = gql`
   ${FRAGMENT_INVOICE_EMAIL}
+  ${FRAGMENT_INVOICE}
   ${CLIENT_FIELDS_FRAGMENT}
   query InitInvoices($username: String!, $where: invoice_bool_exp = {}) {
     invoice(
       where: { _and: [{ client_version: { kooptian: { username: { _eq: $username } } } }, $where] }
     ) {
-      name
-      archived
-      reportable
-      deleted
-      when_begins_to_exist
-      id
-      date
-      intended_start_of_bookings
-      intended_end_of_bookings
-      realty_id
+      ...InvoiceParts
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -187,21 +221,13 @@ const INIT_INVOICES = gql`
 
 const STREAM_INVOICES = gql`
   ${FRAGMENT_INVOICE_EMAIL}
+  ${FRAGMENT_INVOICE}
   ${CLIENT_FIELDS_FRAGMENT}
   subscription StreamInvoices($username: String!, $where: invoice_bool_exp = {}) {
     invoice(
       where: { _and: [{ client_version: { kooptian: { username: { _eq: $username } } } }, $where] }
     ) {
-      name
-      archived
-      reportable
-      deleted
-      when_begins_to_exist
-      id
-      date
-      intended_start_of_bookings
-      intended_end_of_bookings
-      realty_id
+      ...InvoiceParts
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -239,21 +265,13 @@ const STREAM_INVOICES = gql`
 
 const QUERY_ONE = gql`
   ${FRAGMENT_INVOICE_EMAIL}
+  ${FRAGMENT_INVOICE}
   ${CLIENT_FIELDS_FRAGMENT}
   query GetInvoice($username: String!, $id: uuid!) {
     invoice(
       where: { client_version: { kooptian: { username: { _eq: $username } } }, id: { _eq: $id } }
     ) {
-      name
-      archived
-      reportable
-      deleted
-      when_begins_to_exist
-      id
-      date
-      intended_start_of_bookings
-      intended_end_of_bookings
-      realty_id
+      ...InvoiceParts
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -362,21 +380,13 @@ const QUERY_ONE = gql`
 
 const SUBSCRIBE_ONE = gql`
   ${FRAGMENT_INVOICE_EMAIL}
+  ${FRAGMENT_INVOICE}
   ${CLIENT_FIELDS_FRAGMENT}
   subscription StreamInvoice($username: String!, $id: uuid!) {
     invoice(
       where: { client_version: { kooptian: { username: { _eq: $username } } }, id: { _eq: $id } }
     ) {
-      name
-      archived
-      reportable
-      deleted
-      when_begins_to_exist
-      id
-      date
-      intended_start_of_bookings
-      intended_end_of_bookings
-      realty_id
+      ...InvoiceParts
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -485,10 +495,12 @@ const SUBSCRIBE_ONE = gql`
 
 const CREATE_ONE = gql`
   ${FRAGMENT_INVOICE_EMAIL}
+  ${FRAGMENT_INVOICE}
   ${CLIENT_FIELDS_FRAGMENT}
   mutation CreateInvoice(
     $clientId: uuid!
     $name: String!
+    $invoice_number: Int!
     $invoice_valuation_id: uuid!
     $default_booking_valuation_id: uuid!
     $bookings: [invoice_booking_insert_input!]!
@@ -509,16 +521,7 @@ const CREATE_ONE = gql`
       }
     ) {
       returning {
-        name
-        archived
-        reportable
-        deleted
-        when_begins_to_exist
-        id
-        date
-        intended_start_of_bookings
-        intended_end_of_bookings
-        realty_id
+        ...InvoiceParts
         invoice_revisions_aggregate {
           aggregate {
             max {
@@ -1104,6 +1107,7 @@ export const useCreateInvoiceBatch = (): ((
           id: invoice.id,
           client_id: invoice.client.id,
           name: invoice.name,
+          invoice_number: invoice.invoiceNumber,
           realty_id: invoice.realtyId,
           invoice_valuation_id: valuation.id,
           default_booking_valuation_id: defaultBookingValuation.id,
@@ -1155,7 +1159,7 @@ export const useCreateInvoiceBatch = (): ((
 }
 
 export const useCreateInvoice = (): ((
-  name: string,
+  invoiceNumber: number,
   client: Client,
   valuation: InvoiceValuation,
   defaultBookingValuation: BookingValuation,
@@ -1165,7 +1169,7 @@ export const useCreateInvoice = (): ((
   const { ktg } = useAuth()
   const { alerter } = useAlerts()
   return async (
-    name,
+    invoiceNumber,
     client,
     valuation,
     defaultBookingValuation,
@@ -1178,15 +1182,16 @@ export const useCreateInvoice = (): ((
       )
     }
     const variables: CreateInvoiceMutationVariables = {
-      name,
+      name: `Invoice ${invoiceNumber}`,
       clientId: client.id,
       invoice_valuation_id: valuation.id,
       default_booking_valuation_id: defaultBookingValuation.id,
       bookings: bookings.map((b) => ({ booking_id: b.id })),
       intended_start_of_bookings: intendedBookingRange.start.toISOString(),
       intended_end_of_bookings: intendedBookingRange.end.toISOString(),
+      invoice_number: invoiceNumber,
     }
-    console.log(`creating invoice ${name} for client ${client.name}, variables`, variables)
+    console.log(`creating invoice ${invoiceNumber} for client ${client.name}, variables`, variables)
     const { data, errors } = await ktg.mutate<
       CreateInvoiceMutation,
       CreateInvoiceMutationVariables
@@ -1235,6 +1240,18 @@ const mapToInvoiceStubs = (info: InitInvoicesQuery, alerter: Alerter) => {
     }
     return invoiceStubsFromKtg(be(info).invoice)
   }
+}
+
+export const useMaxInvoiceNumber = (): KtgResult<number> => {
+  return useStream<InitMaxInvoiceNumberQuery, number, InitMaxInvoiceNumberQueryVariables>(
+    "get-max-invoice-number",
+    INIT_MAX_INVOICE_NUMBER,
+    STREAM_MAX_INVOICE_NUMBER,
+    {
+      reify: (info: InitMaxInvoiceNumberQuery) =>
+        info.invoice_aggregate.aggregate?.max?.invoice_number || 0,
+    }
+  )
 }
 
 export const useInvoice = (invoiceId: string): KtgResult<InvoiceComposite> => {

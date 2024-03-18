@@ -29514,6 +29514,53 @@ export type InvoiceEmailPartsFragment = {
   readonly when_failure_noticed?: any | null
 }
 
+export type InvoicePartsFragment = {
+  readonly __typename?: "invoice"
+  readonly name: string
+  readonly archived: boolean
+  readonly reportable: boolean
+  readonly deleted: boolean
+  readonly when_begins_to_exist?: any | null
+  readonly id: any
+  readonly date: any
+  readonly intended_start_of_bookings?: any | null
+  readonly intended_end_of_bookings?: any | null
+  readonly realty_id?: any | null
+  readonly invoice_number: number
+}
+
+export type InitMaxInvoiceNumberQueryVariables = Exact<{ [key: string]: never }>
+
+export type InitMaxInvoiceNumberQuery = {
+  readonly __typename?: "query_root"
+  readonly invoice_aggregate: {
+    readonly __typename?: "invoice_aggregate"
+    readonly aggregate?: {
+      readonly __typename?: "invoice_aggregate_fields"
+      readonly max?: {
+        readonly __typename?: "invoice_max_fields"
+        readonly invoice_number?: number | null
+      } | null
+    } | null
+  }
+}
+
+export type StreamMaxInvoiceNumberSubscriptionVariables = Exact<{ [key: string]: never }>
+
+export type StreamMaxInvoiceNumberSubscription = {
+  readonly __typename?: "subscription_root"
+  readonly invoice_aggregate: {
+    readonly __typename?: "invoice_aggregate"
+    readonly aggregate?: {
+      readonly __typename?: "invoice_aggregate_fields"
+      readonly max?: {
+        readonly __typename?: "invoice_max_fields"
+        readonly invoice_number?: number | null
+      } | null
+    } | null
+  }
+}
+
 export type InitInvoiceBatchesQueryVariables = Exact<{
   username: Scalars["String"]
 }>
@@ -29593,6 +29640,7 @@ export type InitInvoicesQuery = {
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
     readonly realty_id?: any | null
+    readonly invoice_number: number
     readonly invoice_revisions_aggregate: {
       readonly __typename?: "invoice_revision_aggregate"
       readonly aggregate?: {
@@ -29668,6 +29716,7 @@ export type StreamInvoicesSubscription = {
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
     readonly realty_id?: any | null
+    readonly invoice_number: number
     readonly invoice_revisions_aggregate: {
       readonly __typename?: "invoice_revision_aggregate"
       readonly aggregate?: {
@@ -29743,6 +29792,7 @@ export type GetInvoiceQuery = {
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
     readonly realty_id?: any | null
+    readonly invoice_number: number
     readonly invoice_revisions_aggregate: {
       readonly __typename?: "invoice_revision_aggregate"
       readonly aggregate?: {
@@ -29896,6 +29946,7 @@ export type StreamInvoiceSubscription = {
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
     readonly realty_id?: any | null
+    readonly invoice_number: number
     readonly invoice_revisions_aggregate: {
       readonly __typename?: "invoice_revision_aggregate"
       readonly aggregate?: {
@@ -30033,6 +30084,7 @@ export type StreamInvoiceSubscription = {
 export type CreateInvoiceMutationVariables = Exact<{
   clientId: Scalars["uuid"]
   name: Scalars["String"]
+  invoice_number: Scalars["Int"]
   invoice_valuation_id: Scalars["uuid"]
   default_booking_valuation_id: Scalars["uuid"]
   bookings: ReadonlyArray<InvoiceBookingInsertInput> | InvoiceBookingInsertInput
@@ -30057,6 +30109,7 @@ export type CreateInvoiceMutation = {
       readonly intended_start_of_bookings?: any | null
       readonly intended_end_of_bookings?: any | null
       readonly realty_id?: any | null
+      readonly invoice_number: number
       readonly invoice_revisions_aggregate: {
         readonly __typename?: "invoice_revision_aggregate"
         readonly aggregate?: {
@@ -30894,6 +30947,8 @@ export type InitInvoicesHeavyQuery = {
     readonly date: any
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
+    readonly realty_id?: any | null
+    readonly invoice_number: number
     readonly invoice_revisions_aggregate: {
       readonly __typename?: "invoice_revision_aggregate"
       readonly aggregate?: {
@@ -31044,6 +31099,8 @@ export type StreamInvoicesHeavySubscription = {
     readonly date: any
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
+    readonly realty_id?: any | null
+    readonly invoice_number: number
     readonly invoice_revisions_aggregate: {
       readonly __typename?: "invoice_revision_aggregate"
       readonly aggregate?: {
@@ -31264,6 +31321,21 @@ export const InvoiceEmailPartsFragmentDoc = gql`
     invoice_revision
     when_failure_alerted
     when_failure_noticed
+  }
+`
+export const InvoicePartsFragmentDoc = gql`
+  fragment InvoiceParts on invoice {
+    name
+    archived
+    reportable
+    deleted
+    when_begins_to_exist
+    id
+    date
+    intended_start_of_bookings
+    intended_end_of_bookings
+    realty_id
+    invoice_number
   }
 `
 export const RealtyPartsFragmentDoc = gql`
@@ -33732,6 +33804,109 @@ export type UpdateInvoiceEmailFailureNoticedTsMutationOptions = Apollo.BaseMutat
   UpdateInvoiceEmailFailureNoticedTsMutation,
   UpdateInvoiceEmailFailureNoticedTsMutationVariables
 >
+export const InitMaxInvoiceNumberDocument = gql`
+  query InitMaxInvoiceNumber {
+    invoice_aggregate {
+      aggregate {
+        max {
+          invoice_number
+        }
+      }
+    }
+  }
+`
+
+/**
+ * __useInitMaxInvoiceNumberQuery__
+ *
+ * To run a query within a React component, call `useInitMaxInvoiceNumberQuery` and pass it any options that fit your needs.
+ * When your component renders, `useInitMaxInvoiceNumberQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useInitMaxInvoiceNumberQuery({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useInitMaxInvoiceNumberQuery(
+  baseOptions?: Apollo.QueryHookOptions<
+    InitMaxInvoiceNumberQuery,
+    InitMaxInvoiceNumberQueryVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useQuery<InitMaxInvoiceNumberQuery, InitMaxInvoiceNumberQueryVariables>(
+    InitMaxInvoiceNumberDocument,
+    options
+  )
+}
+export function useInitMaxInvoiceNumberLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    InitMaxInvoiceNumberQuery,
+    InitMaxInvoiceNumberQueryVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useLazyQuery<InitMaxInvoiceNumberQuery, InitMaxInvoiceNumberQueryVariables>(
+    InitMaxInvoiceNumberDocument,
+    options
+  )
+}
+export type InitMaxInvoiceNumberQueryHookResult = ReturnType<typeof useInitMaxInvoiceNumberQuery>
+export type InitMaxInvoiceNumberLazyQueryHookResult = ReturnType<
+  typeof useInitMaxInvoiceNumberLazyQuery
+>
+export type InitMaxInvoiceNumberQueryResult = Apollo.QueryResult<
+  InitMaxInvoiceNumberQuery,
+  InitMaxInvoiceNumberQueryVariables
+>
+export const StreamMaxInvoiceNumberDocument = gql`
+  subscription StreamMaxInvoiceNumber {
+    invoice_aggregate {
+      aggregate {
+        max {
+          invoice_number
+        }
+      }
+    }
+  }
+`
+
+/**
+ * __useStreamMaxInvoiceNumberSubscription__
+ *
+ * To run a query within a React component, call `useStreamMaxInvoiceNumberSubscription` and pass it any options that fit your needs.
+ * When your component renders, `useStreamMaxInvoiceNumberSubscription` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the subscription, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useStreamMaxInvoiceNumberSubscription({
+ *   variables: {
+ *   },
+ * });
+ */
+export function useStreamMaxInvoiceNumberSubscription(
+  baseOptions?: Apollo.SubscriptionHookOptions<
+    StreamMaxInvoiceNumberSubscription,
+    StreamMaxInvoiceNumberSubscriptionVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useSubscription<
+    StreamMaxInvoiceNumberSubscription,
+    StreamMaxInvoiceNumberSubscriptionVariables
+  >(StreamMaxInvoiceNumberDocument, options)
+}
+export type StreamMaxInvoiceNumberSubscriptionHookResult = ReturnType<
+  typeof useStreamMaxInvoiceNumberSubscription
+>
+export type StreamMaxInvoiceNumberSubscriptionResult =
+  Apollo.SubscriptionResult<StreamMaxInvoiceNumberSubscription>
 export const InitInvoiceBatchesDocument = gql`
   query InitInvoiceBatches($username: String!) {
     invoice(
@@ -33962,16 +34137,7 @@ export const InitInvoicesDocument = gql`
     invoice(
       where: { _and: [{ client_version: { kooptian: { username: { _eq: $username } } } }, $where] }
     ) {
-      name
-      archived
-      reportable
-      deleted
-      when_begins_to_exist
-      id
-      date
-      intended_start_of_bookings
-      intended_end_of_bookings
-      realty_id
+      ...InvoiceParts
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -34005,6 +34171,7 @@ export const InitInvoicesDocument = gql`
       }
     }
   }
+  ${InvoicePartsFragmentDoc}
   ${ClientRevisionPartsFragmentDoc}
   ${InvoiceEmailPartsFragmentDoc}
 `
@@ -34055,16 +34222,7 @@ export const StreamInvoicesDocument = gql`
     invoice(
       where: { _and: [{ client_version: { kooptian: { username: { _eq: $username } } } }, $where] }
     ) {
-      name
-      archived
-      reportable
-      deleted
-      when_begins_to_exist
-      id
-      date
-      intended_start_of_bookings
-      intended_end_of_bookings
-      realty_id
+      ...InvoiceParts
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -34098,6 +34256,7 @@ export const StreamInvoicesDocument = gql`
       }
     }
   }
+  ${InvoicePartsFragmentDoc}
   ${ClientRevisionPartsFragmentDoc}
   ${InvoiceEmailPartsFragmentDoc}
 `
@@ -34138,16 +34297,7 @@ export const GetInvoiceDocument = gql`
     invoice(
       where: { client_version: { kooptian: { username: { _eq: $username } } }, id: { _eq: $id } }
     ) {
-      name
-      archived
-      reportable
-      deleted
-      when_begins_to_exist
-      id
-      date
-      intended_start_of_bookings
-      intended_end_of_bookings
-      realty_id
+      ...InvoiceParts
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -34252,6 +34402,7 @@ export const GetInvoiceDocument = gql`
       }
     }
   }
+  ${InvoicePartsFragmentDoc}
   ${ClientRevisionPartsFragmentDoc}
   ${InvoiceEmailPartsFragmentDoc}
 `
@@ -34293,16 +34444,7 @@ export const StreamInvoiceDocument = gql`
     invoice(
       where: { client_version: { kooptian: { username: { _eq: $username } } }, id: { _eq: $id } }
     ) {
-      name
-      archived
-      reportable
-      deleted
-      when_begins_to_exist
-      id
-      date
-      intended_start_of_bookings
-      intended_end_of_bookings
-      realty_id
+      ...InvoiceParts
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -34407,6 +34549,7 @@ export const StreamInvoiceDocument = gql`
       }
     }
   }
+  ${InvoicePartsFragmentDoc}
   ${ClientRevisionPartsFragmentDoc}
   ${InvoiceEmailPartsFragmentDoc}
 `
@@ -34446,6 +34589,7 @@ export const CreateInvoiceDocument = gql`
   mutation CreateInvoice(
     $clientId: uuid!
     $name: String!
+    $invoice_number: Int!
     $invoice_valuation_id: uuid!
     $default_booking_valuation_id: uuid!
     $bookings: [invoice_booking_insert_input!]!
@@ -34466,16 +34610,7 @@ export const CreateInvoiceDocument = gql`
       }
     ) {
       returning {
-        name
-        archived
-        reportable
-        deleted
-        when_begins_to_exist
-        id
-        date
-        intended_start_of_bookings
-        intended_end_of_bookings
-        realty_id
+        ...InvoiceParts
         invoice_revisions_aggregate {
           aggregate {
             max {
@@ -34581,6 +34716,7 @@ export const CreateInvoiceDocument = gql`
       }
     }
   }
+  ${InvoicePartsFragmentDoc}
   ${ClientRevisionPartsFragmentDoc}
   ${InvoiceEmailPartsFragmentDoc}
 `
@@ -34604,6 +34740,7 @@ export type CreateInvoiceMutationFn = Apollo.MutationFunction<
  *   variables: {
  *      clientId: // value for 'clientId'
  *      name: // value for 'name'
+ *      invoice_number: // value for 'invoice_number'
  *      invoice_valuation_id: // value for 'invoice_valuation_id'
  *      default_booking_valuation_id: // value for 'default_booking_valuation_id'
  *      bookings: // value for 'bookings'
@@ -36523,15 +36660,7 @@ export const InitInvoicesHeavyDocument = gql`
         ]
       }
     ) {
-      name
-      archived
-      reportable
-      deleted
-      when_begins_to_exist
-      id
-      date
-      intended_start_of_bookings
-      intended_end_of_bookings
+      ...InvoiceParts
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -36642,6 +36771,7 @@ export const InitInvoicesHeavyDocument = gql`
       }
     }
   }
+  ${InvoicePartsFragmentDoc}
   ${ClientRevisionPartsFragmentDoc}
 `
 
@@ -36704,15 +36834,7 @@ export const StreamInvoicesHeavyDocument = gql`
         ]
       }
     ) {
-      name
-      archived
-      reportable
-      deleted
-      when_begins_to_exist
-      id
-      date
-      intended_start_of_bookings
-      intended_end_of_bookings
+      ...InvoiceParts
       invoice_revisions_aggregate {
         aggregate {
           max {
@@ -36823,6 +36945,7 @@ export const StreamInvoicesHeavyDocument = gql`
       }
     }
   }
+  ${InvoicePartsFragmentDoc}
   ${ClientRevisionPartsFragmentDoc}
 `
 

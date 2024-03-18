@@ -12,6 +12,7 @@ export default interface Invoice {
   readonly intendedStartOfBookings: Moment | null
   readonly intendedEndOfBookings: Moment | null
   readonly realtyId: string | undefined
+  readonly invoiceNumber: number
 }
 
 /**
