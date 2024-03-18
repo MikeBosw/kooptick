@@ -44,10 +44,11 @@ import {
   RadioButtonUncheckedSharp,
 } from "@mui/icons-material"
 import {
-  downloadCsvOrTsv,
+  downloadReport,
   getActivitiesBetween,
   getBookingsBetween,
   NO_REPORT_PROGRESS,
+  ReportOptions,
   ReportProgress,
 } from "../../../../lib/report/report"
 import ContainedTextButton from "../../../contained-text-button"
@@ -409,20 +410,20 @@ const DownloadIt: React.FunctionComponent<{
         if (isPageUnmounting) {
           return
         }
-        await downloadCsvOrTsv(
-          startDate,
-          endDate,
-          invoices,
-          mode,
-          bucketing === "quickbooks" ? "owner" : bucketing,
-          isCancelledFn,
-          (update) => {
-            if (isPageUnmounting) {
-              return
+        const options: ReportOptions =
+          bucketing === "quickbooks"
+            ? { kind: "quickbooks", mode: "excel", bucketing: "row" }
+            : {
+              kind: "simple",
+              bucketing,
+              mode,
             }
-            progressRef.current = update(progressRef.current || NO_REPORT_PROGRESS)
+        await downloadReport(startDate, endDate, invoices, options, isCancelledFn, (update) => {
+          if (isPageUnmounting) {
+            return
           }
-        )
+          progressRef.current = update(progressRef.current || NO_REPORT_PROGRESS)
+        })
         const progress = progressRef.current
         if (progress?.done) {
           if (progress.verification.totalOff > 1) {

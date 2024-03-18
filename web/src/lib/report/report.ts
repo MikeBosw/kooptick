@@ -459,12 +459,23 @@ export const NO_REPORT_PROGRESS: ReportProgress = {
   done: false,
 }
 
-export const downloadCsvOrTsv = async (
+export type ReportOptions =
+  | {
+      readonly bucketing: "owner" | "realty"
+      readonly mode: "csv" | "tsv"
+      readonly kind: "simple"
+    }
+  | {
+      readonly bucketing: "row"
+      readonly mode: "excel"
+      readonly kind: "quickbooks"
+    }
+
+export const downloadReport = async (
   startDate: Moment,
   endDate: Moment,
   invoices: readonly InvoiceComposite[],
-  mode: "csv" | "tsv",
-  bucketing: "owner" | "realty",
+  options: ReportOptions,
   isCancelled: () => boolean,
   updateProgress: (update: (progress: ReportProgress) => ReportProgress) => void
 ): Promise<void> => {
@@ -480,11 +491,12 @@ export const downloadCsvOrTsv = async (
     activitiesSelected,
     isCancelled,
     updateProgress,
-    bucketing
+    options.bucketing === "row" ? "owner" : options.bucketing
   )
   if (report === "cancelled") {
     return
   }
+  const mode = options.kind === "quickbooks" ? "tsv" : options.mode
   const columnSeparator = mode === "tsv" ? "\t" : "\",\""
   const columnPrefix = mode === "csv" ? "\"" : ""
   const columnSuffix = mode === "csv" ? "\"" : ""
