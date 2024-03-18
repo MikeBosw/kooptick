@@ -158,7 +158,7 @@ const reportFromFinancials = (
       } as ReportRow,
     ])
   console.log(`constructed rows in ${moment().diff(beforeRows)}ms`)
-  const report: Report = {
+  return {
     rows,
     headers: [
       { column: "bucket", label: bucketBy === "realty" ? "Property" : "Owner" },
@@ -171,7 +171,6 @@ const reportFromFinancials = (
       { column: "income", label: "Owner Income" },
     ],
   }
-  return report
 }
 
 const toFinancialsAndBuckets = async (
