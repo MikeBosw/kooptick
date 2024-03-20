@@ -5,6 +5,7 @@ import {
   CLEANING_FEE,
   computeExpensesCents,
   computePayoutCents,
+  getPlatform,
   MANAGEMENT_FEE,
   withTaxesFeeForPdfAndQuickBooks,
 } from "../invoice/booking-computation"
@@ -22,10 +23,10 @@ import * as XLSX from "xlsx"
 import { QUICKBOOKS, toBillRows, toInvoiceRows } from "./quickbooks"
 import { getTaxesFeeForPdfOrQuickBooks } from "../pdf_n_report/fee_extras"
 import { Bucket, Financials, FinancialsAndBuckets } from "./financials"
+import Realty from "../../entity/realty"
 
 // this value exists solely for typing
-const EMPTY_LINE_ITEMS: ReadonlyArray<(BookingComposite | ActivityComposite) & { client: Client }> =
-  []
+const EMPTY_LINE_ITEMS: ReadonlyArray<BookingDetailed | ActivityDetailed> = []
 
 export type ReportRow = {
   readonly bucket: string
@@ -49,8 +50,8 @@ type ReportSimple = {
   readonly rows: ReadonlyArray<ReportRow>
 }
 
-type BookingDetailed = BookingComposite & { client: Client }
-type ActivityDetailed = ActivityComposite & { client: Client }
+type BookingDetailed = BookingComposite & { client: Client; invoice: InvoiceComposite }
+type ActivityDetailed = ActivityComposite & { client: Client; invoice: InvoiceComposite }
 
 type LineItemsByBucketId = ReadonlyMap<
   string,
@@ -60,7 +61,7 @@ type LineItemsByBucketId = ReadonlyMap<
 export const toBucketedLineItems = (
   bookings: ReadonlyArray<BookingDetailed>,
   activities: ReadonlyArray<ActivityDetailed>,
-  bucketBy: "realty" | "owner" | "none"
+  bucketBy: "realty" | "owner" | "invoice"
 ): { lineItemsByBucketId: LineItemsByBucketId; bucketById: Map<string, Bucket> } => {
   const bucketById = new Map<string, Bucket>()
   const lineItemsByBucketId = new Map<
@@ -74,7 +75,12 @@ export const toBucketedLineItems = (
   EMPTY_LINE_ITEMS.concat(bookings)
     .concat(activities)
     .forEach((aOrB) => {
-      const bucket = bucketBy === "realty" ? aOrB.realty : bucketBy === "owner" ? aOrB.client : aOrB
+      const bucket =
+        bucketBy === "realty"
+          ? { ...aOrB.realty, nameOrNumber: aOrB.realty.name }
+          : bucketBy === "owner"
+            ? { ...aOrB.client, nameOrNumber: aOrB.client.name }
+            : { ...aOrB.invoice, nameOrNumber: aOrB.invoice.invoiceNumber }
       bucketById.set(bucket.id, bucket)
       if (!lineItemsByBucketId.has(bucket.id)) {
         lineItemsByBucketId.set(bucket.id, { bookings: [], activities: [] })
@@ -93,14 +99,14 @@ const reportFromFinancials = (
   financialsByBucket: ReadonlyMap<string, Financials>,
   totalFinancials: Readonly<Financials>,
   bucketById: ReadonlyMap<string, Bucket>,
-  bucketBy: "realty" | "owner"
+  bucketBy: "realty" | "owner" | "invoice"
 ): ReportSimple => {
   const beforeRows = moment()
   const rows: ReadonlyArray<ReportRow> = Array.from(financialsByBucket.entries())
     .map(([bucketId, financials]) => {
       const bucket = be(bucketById.get(bucketId))
       return {
-        bucket: bucket.name,
+        bucket: bucket.nameOrNumber,
         payouts: centsToDollarStringUnadorned(financials.payoutCents),
         salesTaxes: centsToDollarStringUnadorned(financials.salesTaxCents),
         miscTaxesAndFees: centsToDollarStringUnadorned(
@@ -137,7 +143,8 @@ const reportFromFinancials = (
       } as ReportRow,
     ])
   console.log(`constructed rows in ${moment().diff(beforeRows)}ms`)
-  const bucketLabel = bucketBy === "realty" ? "Property" : "Owner"
+  const bucketLabel =
+    bucketBy === "realty" ? "Property" : bucketBy === "owner" ? "Owner" : "Invoice"
   return {
     rows,
     headers: [
@@ -159,7 +166,7 @@ const toFinancialsAndBuckets = async (
   activities: ReadonlyArray<ActivityDetailed>,
   isCancelledFn: () => boolean,
   updateProgress: (update: (progress: ReportProgress) => ReportProgress) => void,
-  bucketBy: "realty" | "owner" | "none"
+  bucketBy: "realty" | "owner" | "invoice"
 ): Promise<FinancialsAndBuckets | "cancelled"> => {
   const taxesFee = getTaxesFeeForPdfOrQuickBooks()
   const { lineItemsByBucketId, bucketById } = toBucketedLineItems(bookings, activities, bucketBy)
@@ -169,7 +176,7 @@ const toFinancialsAndBuckets = async (
   const invoiceActivityIds = new Set(activities.map((a) => a.invoiceActivityId))
   console.log("invoiceActivityIds:", invoiceActivityIds)
 
-  const wordS = bucketBy == "none" ? "invoice item" : bucketBy
+  const wordS = bucketBy
   const wordPl = bucketBy === "realty" ? "realties" : `${wordS}s`
   await forEachInMap(
     lineItemsByBucketId,
@@ -192,7 +199,7 @@ const toFinancialsAndBuckets = async (
       await forEachInArray(
         bookings,
         chunkedLoop(
-          `compute bookings${bucketBy === "none" ? "" : `for one ${wordS}`}`,
+          `compute bookings for ${wordS}`,
           (b) => `compute booking ${b.id} for ${wordS} ${bucketId}`,
           isCancelledFn
         ),
@@ -212,6 +219,8 @@ const toFinancialsAndBuckets = async (
           finances.cleaningFeeCents += cleaning
           finances.managementFeeCents += management
           finances.bookings.push({
+            platform: getPlatform(booking, valuation.netIncome.codeVersion || 0),
+            checkIn: moment(booking.startTs),
             bookingId: booking.id,
             payoutCents: payout,
             salesTax: taxes,
@@ -225,7 +234,7 @@ const toFinancialsAndBuckets = async (
       await forEachInArray(
         activities,
         chunkedLoop(
-          `compute activities${bucketBy === "none" ? "" : `for one ${wordS}`}`,
+          `compute activities for ${wordS}`,
           (a) => `compute activity ${a.invoiceActivityId} for ${bucketBy} ${bucketId}`,
           isCancelledFn
         ),
@@ -364,7 +373,32 @@ const toFinancialsAndBuckets = async (
     totalOff,
     fractionOff,
   })
-  return { financialsByBucket, totalFinancials, bucketById }
+  switch (bucketBy) {
+  case "realty":
+    return {
+      financialsByBucket,
+      totalFinancials,
+      bucketById: bucketById as unknown as ReadonlyMap<string, Realty & Bucket>,
+      bucketType: "realty",
+    }
+  case "owner":
+    return {
+      financialsByBucket,
+      totalFinancials,
+      bucketById: bucketById as unknown as ReadonlyMap<string, Client & Bucket>,
+      bucketType: "owner",
+    }
+  case "invoice":
+    return {
+      financialsByBucket,
+      totalFinancials,
+      bucketById: bucketById as unknown as ReadonlyMap<string, InvoiceComposite & Bucket>,
+      bucketType: "invoice",
+    }
+  default:
+    // TODO: test that error thrown here is handled well
+    throw new Error("unrecognize bucket type")
+  }
 }
 
 const reportFromEntities = async (
@@ -373,7 +407,7 @@ const reportFromEntities = async (
   activities: ReadonlyArray<ActivityDetailed>,
   isCancelledFn: () => boolean,
   updateProgress: (update: (progress: ReportProgress) => ReportProgress) => void,
-  bucketBy: "realty" | "owner"
+  bucketBy: "realty" | "owner" | "invoice"
 ): Promise<ReportSimple | "cancelled"> => {
   const began = new Date().getTime()
   console.log("report gen: begin at", began)
@@ -400,22 +434,22 @@ const reportFromEntities = async (
 }
 
 export const getBookingsBetween = (
-  i: InvoiceComposite,
+  invoice: InvoiceComposite,
   startDate: Moment,
   endDate: Moment
 ): readonly BookingDetailed[] =>
-  i.bookings
+  invoice.bookings
     .filter((b) => moment(b.startTs).isBetween(startDate, endDate))
-    .map((b) => ({ ...b, client: i.client }))
+    .map((b) => ({ ...b, client: invoice.client, invoice }))
 
 export const getActivitiesBetween = (
-  i: InvoiceComposite,
+  invoice: InvoiceComposite,
   startDate: Moment,
   endDate: Moment
 ): readonly ActivityDetailed[] =>
-  i.activities
+  invoice.activities
     .filter((a) => moment(a.happenedTs).isBetween(startDate, endDate))
-    .map((a) => ({ ...a, client: i.client }))
+    .map((a) => ({ ...a, client: invoice.client, invoice }))
 
 export type ReportProgress = {
   generation: {
@@ -518,22 +552,35 @@ const createQuickbooksReportBlob = async (
     activitiesSelected,
     isCancelled,
     updateProgress,
-    "owner"
+    "invoice"
   )
   if (financials === "cancelled") {
     return "cancelled"
+  }
+  if (financials.bucketType !== "invoice") {
+    throw new Error(
+      `programmer error: expected bucket type to be: invoice, got: ${financials.bucketType}`
+    )
   }
   const workBook = XLSX.utils.book_new()
   const billRows = toBillRows(financials)
   const invoiceRows = toInvoiceRows(financials)
   const billSheetData = [
-    QUICKBOOKS.bills.columnNames,
-    ...billRows.map((bill) => Array.from(QUICKBOOKS.bills.columnNames.map((c) => bill[c]))),
+    new Array(QUICKBOOKS.bills.columnNames),
+    ...billRows.map(
+      (bill) =>
+        Array.from(QUICKBOOKS.bills.columnNames.map((c) => bill[c])) as (string | number | Date)[]
+    ),
   ]
   const invoiceSheetData = [
-    QUICKBOOKS.invoices.columnNames,
-    ...invoiceRows.map((invoice) =>
-      Array.from(QUICKBOOKS.invoices.columnNames.map((c) => invoice[c]))
+    new Array(QUICKBOOKS.invoices.columnNames),
+    ...invoiceRows.map(
+      (invoice) =>
+        Array.from(QUICKBOOKS.invoices.columnNames.map((c) => invoice[c])) as (
+          | string
+          | number
+          | Date
+        )[]
     ),
   ]
   console.log({ billSheetData, invoiceSheetData })
