@@ -209,14 +209,14 @@ export const toBillRows = (financials: FinancialsAndInvoices): BillRow[] => {
         ...template,
         "Expense Account": "Trust Liabilities",
         "Expense Description": "Check-ins",
-        "Expense Line Amount": Math.round(financials.payoutCents * 100) / 10000,
+        "Expense Line Amount": financials.payoutCents / 100,
       }
       const cleaningFees: BillRow = {
         ...empty,
         ...template,
         "Expense Account": "Trust Liabilities",
         "Expense Description": "Cleaning Fees",
-        "Expense Line Amount": Math.round(-financials.cleaningFeeCents * 100) / 10000,
+        "Expense Line Amount": -financials.cleaningFeeCents / 100,
       }
       const middlemanFees: BillRow = {
         ...empty,
@@ -224,29 +224,28 @@ export const toBillRows = (financials: FinancialsAndInvoices): BillRow[] => {
         "Expense Account": "Trust Liabilities",
         "Expense Description": "Platform Fee/Payment Processor",
         "Expense Line Amount":
-          Math.round(-(financials.platformFeeCents + financials.paymentProcessingFeeCents) * 100) /
-          10000,
+          -(financials.platformFeeCents + financials.paymentProcessingFeeCents) / 100,
       }
       const salesTaxes: BillRow = {
         ...empty,
         ...template,
         "Expense Account": "Trust Liabilities",
         "Expense Description": "Sales Taxes",
-        "Expense Line Amount": Math.round(-financials.salesTaxCents * 100) / 10000,
+        "Expense Line Amount": -financials.salesTaxCents / 100,
       }
       const managementFees: BillRow = {
         ...empty,
         ...template,
         "Expense Account": "Trust Liabilities",
         "Expense Description": "Management Fees",
-        "Expense Line Amount": Math.round(-financials.managementFeeCents * 100) / 10000,
+        "Expense Line Amount": -financials.managementFeeCents / 100,
       }
       const activities: BillRow = {
         ...empty,
         ...template,
         "Expense Account": "Client Advances - Billables",
         "Expense Description": "Total of Various Amounts paid on client behalf",
-        "Expense Line Amount": Math.round(-financials.activityCents * 100) / 10000,
+        "Expense Line Amount": -financials.activityCents / 100,
       }
       return [checkIns, cleaningFees, middlemanFees, salesTaxes, managementFees, activities].filter(
         (b) => b["Expense Line Amount"] !== 0
@@ -293,77 +292,77 @@ export const toInvoiceRows = (financials: FinancialsAndInvoices): InvoiceRow[] =
             ...template,
             Memo: `Check-In ${start} to ${end}`,
             "Product/Service": "Stay",
-            "Product/Service Amount": Math.round(booking.payoutCents * 100) / 10000,
+            "Product/Service Amount": booking.payoutCents / 100,
           }
           const cleaningFeeCollected: InvoiceRow = {
             ...empty,
             ...template,
             Memo: "Cleaning Fee",
             "Product/Service": "Cleaning Fees Collected",
-            "Product/Service Amount": Math.round(-booking.cleaningFeeCents * 100) / 10000,
+            "Product/Service Amount": -booking.cleaningFeeCents / 100,
           }
           const cleaningFeeEarned: InvoiceRow = {
             ...empty,
             ...template,
             Memo: "Cleaning Fee",
             "Product/Service": "Cleaning Fees Earned",
-            "Product/Service Amount": Math.round(booking.cleaningFeeCents * 100) / 10000,
+            "Product/Service Amount": booking.cleaningFeeCents / 100,
           }
           const managementFeeCollected: InvoiceRow = {
             ...empty,
             ...template,
             Memo: "Management Fee",
             "Product/Service": "Management Fee Collected",
-            "Product/Service Amount": Math.round(-booking.managementFeeCents * 100) / 10000,
+            "Product/Service Amount": -booking.managementFeeCents / 100,
           }
           const managementFeeEarned: InvoiceRow = {
             ...empty,
             ...template,
             Memo: "Management Fee",
             "Product/Service": "Management Fee Earned",
-            "Product/Service Amount": Math.round(booking.managementFeeCents * 100) / 10000,
+            "Product/Service Amount": booking.managementFeeCents / 100,
           }
           const paymentProcessorCollected: InvoiceRow = {
             ...empty,
             ...template,
             Memo: "Payment Processor",
             "Product/Service": "Payment Processor Collected",
-            "Product/Service Amount": Math.round(-booking.paymentProcessingFeeCents * 100) / 10000,
+            "Product/Service Amount": -booking.paymentProcessingFeeCents / 100,
           }
           const paymentProcessorOwed: InvoiceRow = {
             ...empty,
             ...template,
             Memo: "Payment Processor",
             "Product/Service": "Payment Processor Owed",
-            "Product/Service Amount": Math.round(booking.paymentProcessingFeeCents * 100) / 10000,
+            "Product/Service Amount": booking.paymentProcessingFeeCents / 100,
           }
           const platformFeeCollected: InvoiceRow = {
             ...empty,
             ...template,
             Memo: "Platform Fee",
             "Product/Service": "Platform Fee Collected",
-            "Product/Service Amount": Math.round(-booking.platformFeeCents * 100) / 10000,
+            "Product/Service Amount": -booking.platformFeeCents / 100,
           }
           const platformFeeOwed: InvoiceRow = {
             ...empty,
             ...template,
             Memo: "Platform Fee",
             "Product/Service": "Platform Fee Owed",
-            "Product/Service Amount": Math.round(booking.platformFeeCents * 100) / 10000,
+            "Product/Service Amount": booking.platformFeeCents / 100,
           }
           const salesTaxCollected: InvoiceRow = {
             ...empty,
             ...template,
             Memo: "Sales Taxes",
             "Product/Service": "Sales Tax Collected",
-            "Product/Service Amount": Math.round(booking.salesTaxCents * 100) / 10000,
+            "Product/Service Amount": booking.salesTaxCents / 100,
           }
           const salesTaxPayable: InvoiceRow = {
             ...empty,
             ...template,
             Memo: "Sales Taxes",
             "Product/Service": "Sales Tax Payable",
-            "Product/Service Amount": Math.round(-booking.salesTaxCents * 100) / 10000,
+            "Product/Service Amount": -booking.salesTaxCents / 100,
           }
           return [
             checkIn,
