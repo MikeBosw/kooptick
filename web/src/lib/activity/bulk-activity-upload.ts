@@ -120,6 +120,10 @@ function seemsLikeDate(cell: string): boolean {
   return !!(cell.match(/\d{4}-\d{2}-\d{2}/) || cell.replace(" ", "").match(/\d{2}\/\d{2}/))
 }
 
+function isValidActivityDate(when: moment.Moment) {
+  return when.isValid() && when.unix() > moment().subtract(1, "year").unix()
+}
+
 export const inferColumnMeanings = (
   headers: readonly string[],
   rows: CsvRows,
@@ -161,7 +165,7 @@ export const inferColumnMeanings = (
       }
       if (seemsLikeDate(cell)) {
         const when: Moment = moment(cell)
-        if (when.isValid()) {
+        if (isValidActivityDate(when)) {
           const found = dateHitByCol.get(i) || new Set<number>()
           found.add(when.unix())
           dateHitByCol.set(i, found)
@@ -545,7 +549,7 @@ export const prepareActivityUpload = (
       }
       const when =
         (row[dateHeader.index] &&
-          moment(row[dateHeader.index]).isValid() &&
+          isValidActivityDate(moment(row[dateHeader.index])) &&
           moment(row[dateHeader.index])) ||
         (invoice && invoiceMidDate(invoice))
       // a blank note, invoice, date, or realty id is an error; and a zero amount is maybe also weird
