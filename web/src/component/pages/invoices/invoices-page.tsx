@@ -71,6 +71,7 @@ import { useRouter } from "next/router"
 import { ifPlural } from "../../../lib/text/text"
 import { CsvUploadButton } from "../../activity-bulk-upload/csv-upload-button"
 import moment from "moment/moment"
+import { IMPERSONATION_DEBUG_MODE } from "../../../lib/auth/auth-dev"
 
 Arrays.extend()
 
@@ -91,6 +92,16 @@ const useStyles = makeStyles((theme: Theme) => ({
     background: theme.palette.secondary.light,
   },
 }))
+
+const BulkMailActionButton: React.FunctionComponent<{
+  invoices: readonly InvoiceStub[] | undefined
+}> = ({ invoices }) => {
+  return (
+    <ContainedIconButton disabled={!invoices} wee color={"primary"} key={"email-selection"}>
+      <Send />
+    </ContainedIconButton>
+  )
+}
 
 const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
   invoice: invoiceStub,
@@ -776,7 +787,11 @@ const InvoicesPage: React.FunctionComponent = () => {
             >
               <DeleteForever />
             </ContainedIconButton>,
-          ]}
+          ].concat(
+            IMPERSONATION_DEBUG_MODE
+              ? [<BulkMailActionButton key={"bulkMail"} invoices={selection} />]
+              : []
+          )}
           useStream={() =>
             useInvoices("excludeDeleted", showArchived ? "includeArchived" : "excludeArchived")
           }
