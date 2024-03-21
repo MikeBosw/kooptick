@@ -2,7 +2,7 @@ import React, { useEffect } from "react"
 import Layout from "../../component/layout"
 import { PricingTable } from "../../component/pricing-table"
 import { useAuth } from "../../lib/auth/auth-context"
-import { IMPERSONATION_MODE } from "../../lib/auth/auth-dev"
+import { IMPERSONATION_DEBUG_MODE } from "../../lib/auth/auth-dev"
 import { useAlerts } from "../../lib/alerts/alerts-context"
 import { Onboarded } from "../../lib/onboard/onboarded"
 import ContainedTextButton from "../../component/contained-text-button"
@@ -18,7 +18,7 @@ const PricingPage: React.FunctionComponent = () => {
     if (!kooptian) {
       return
     }
-    if (IMPERSONATION_MODE) {
+    if (IMPERSONATION_DEBUG_MODE) {
       alerter.mentionToAdmin("admin is viewing pricing page", "")
     } else {
       alerter.mentionToAdmin("viewing pricing page", "")

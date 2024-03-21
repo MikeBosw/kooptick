@@ -5,7 +5,7 @@ import { IntegrationVerifyView } from "../../integration/integration-verify-view
 import Gv from "../../grid/gv"
 import BrandingView from "./branding-view"
 import { SubscriptionView } from "./subscription-view"
-import { AUTH0_BYPASS, IMPERSONATION_MODE } from "../../../lib/auth/auth-dev"
+import { AUTH0_BYPASS, IMPERSONATION_DEBUG_MODE } from "../../../lib/auth/auth-dev"
 import DevToolsView from "./dev-tools-view"
 import { Env } from "../../../lib/env/env"
 import { HelpView } from "./help-view"
@@ -15,8 +15,8 @@ const SettingsPage: React.FunctionComponent = () => {
     <Layout restricted={true}>
       <Gv spacious>
         <HelpView />
-        {AUTH0_BYPASS && !Env.demo && !IMPERSONATION_MODE && <DevToolsView />}
-        {AUTH0_BYPASS && !Env.demo && !IMPERSONATION_MODE && <span />}
+        {AUTH0_BYPASS && !Env.demo && !IMPERSONATION_DEBUG_MODE && <DevToolsView />}
+        {AUTH0_BYPASS && !Env.demo && !IMPERSONATION_DEBUG_MODE && <span />}
         <SubscriptionView />
         <span />
         <BrandingView />

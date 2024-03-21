@@ -44,10 +44,11 @@ import {
   RadioButtonUncheckedSharp,
 } from "@mui/icons-material"
 import {
-  downloadCsvOrTsv,
+  downloadReport,
   getActivitiesBetween,
   getBookingsBetween,
   NO_REPORT_PROGRESS,
+  ReportOptions,
   ReportProgress,
 } from "../../../../lib/report/report"
 import ContainedTextButton from "../../../contained-text-button"
@@ -56,7 +57,7 @@ import CancelIcon from "@mui/icons-material/Cancel"
 import { sleep } from "../../../../lib/async/async"
 import { centsToDollarString } from "../../../../lib/money/money"
 import { useLoadingOverlayEffect } from "../../../../lib/loading/loading-context"
-import { AUTH0_BYPASS, IMPERSONATION_MODE } from "../../../../lib/auth/auth-dev"
+import { AUTH0_BYPASS, IMPERSONATION_DEBUG_MODE } from "../../../../lib/auth/auth-dev"
 
 const styles = (theme: Theme) => ({
   featureRowInnards: {
@@ -409,20 +410,20 @@ const DownloadIt: React.FunctionComponent<{
         if (isPageUnmounting) {
           return
         }
-        await downloadCsvOrTsv(
-          startDate,
-          endDate,
-          invoices,
-          mode,
-          bucketing === "quickbooks" ? "owner" : bucketing,
-          isCancelledFn,
-          (update) => {
-            if (isPageUnmounting) {
-              return
+        const options: ReportOptions =
+          bucketing === "quickbooks"
+            ? { kind: "quickbooks", mode: "excel", bucketing: "none" }
+            : {
+              kind: "simple",
+              bucketing,
+              mode,
             }
-            progressRef.current = update(progressRef.current || NO_REPORT_PROGRESS)
+        await downloadReport(startDate, endDate, invoices, options, isCancelledFn, (update) => {
+          if (isPageUnmounting) {
+            return
           }
-        )
+          progressRef.current = update(progressRef.current || NO_REPORT_PROGRESS)
+        })
         const progress = progressRef.current
         if (progress?.done) {
           if (progress.verification.totalOff > 1) {
@@ -517,18 +518,16 @@ const DownloadIt: React.FunctionComponent<{
             }
             label="One row per property"
           />
-          {!!AUTH0_BYPASS && !IMPERSONATION_MODE && (
-            <FormControlLabel
-              control={
-                <Radio
-                  title={"QuickBooks Import"}
-                  onClick={() => setBucketing("quickbooks")}
-                  checked={bucketing === "quickbooks"}
-                />
-              }
-              label="QuickBooks rows"
-            />
-          )}
+          <FormControlLabel
+            control={
+              <Radio
+                title={"QuickBooks Import"}
+                onClick={() => setBucketing("quickbooks")}
+                checked={bucketing === "quickbooks"}
+              />
+            }
+            label="QuickBooks rows"
+          />
         </RadioGroup>
       </Gh>
       <div />
@@ -539,13 +538,23 @@ const DownloadIt: React.FunctionComponent<{
         <RadioGroup>
           <FormControlLabel
             control={
-              <Radio title={"CSV"} onClick={() => setMode("csv")} checked={mode === "csv"} />
+              <Radio
+                title={"CSV"}
+                onClick={() => setMode("csv")}
+                checked={mode === "csv" && bucketing !== "quickbooks"}
+                disabled={bucketing === "quickbooks"}
+              />
             }
             label="CSV format (comma-delimited columns)"
           />
           <FormControlLabel
             control={
-              <Radio title={"TSV"} onClick={() => setMode("tsv")} checked={mode === "tsv"} />
+              <Radio
+                title={"TSV"}
+                onClick={() => setMode("tsv")}
+                checked={mode === "tsv" && bucketing !== "quickbooks"}
+                disabled={bucketing === "quickbooks"}
+              />
             }
             label="TSV format (tab-delimited columns)"
           />

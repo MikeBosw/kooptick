@@ -58,7 +58,9 @@ const AUTH0_BYPASS_FROM_STORAGE = getAuth0BypassFromStorage()
 
 export const AUTH0_BYPASS = AUTH0_BYPASS_FROM_ENV || AUTH0_BYPASS_FROM_STORAGE
 
-export const IMPERSONATION_MODE = !!AUTH0_BYPASS && !getDeepImpersonationMode()
+export const IMPERSONATION_DEBUG_MODE = !!AUTH0_BYPASS && !getDeepImpersonationMode()
+
+export const IMPERSONATION_DEEP_MODE = !!AUTH0_BYPASS && getDeepImpersonationMode()
 
 export const ktgHeaders = <T extends Record<string, unknown>>(
   headers: T

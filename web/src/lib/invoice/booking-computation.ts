@@ -89,8 +89,31 @@ export const MANAGEMENT_FEE = "management_fee"
  * PLATFORM_FEE_OWED are separate. */
 export const REGULATORY_AND_PLATFORM_FEES = "regulatory_and_platform_fees"
 export const INSURANCE_FEE = "insurance_fee" // seems to be specific to Booking.com for now
-/** Used to display taxes + regulatory_and_platform_fees in one bucket in the invoice PDFs. */
-export const TAXES_FOR_PDF = "taxes_for_pdf"
+/** Used to display taxes + regulatory_and_platform_fees in one bucket in the invoice PDFs. Also for QuickBooks. */
+const TAXES_FOR_PDF_AND_REPORTS = "taxes_for_pdf"
+
+// We don't include this in the booking valuation formula by default because it's not used by the UX
+// and I see some performance issues that may be related to computation of fees.
+export const taxesFeeForPdfAndQuickBooks = () =>
+  createBookingFee({
+    kind: "fee-kooptian",
+    displayName: "Taxes",
+    id: TAXES_FOR_PDF_AND_REPORTS,
+    expression: `(${TAXES} + ${REGULATORY_AND_PLATFORM_FEES}) - (${WITHHOLDING_TOGGLE} * (${TAXES} + ${REGULATORY_AND_PLATFORM_FEES}))`,
+    description: "Regulatory and platform fees paid by the guest, if any.",
+    overridable: true,
+    omitFromIncomeExplanation: true,
+    omitFromClientExplanation: true,
+    indelible: true,
+    valueFormat: "dollar",
+    mustShowInPdfIfNonZero: true,
+  })
+
+export const withTaxesFeeForPdfAndQuickBooks = (
+  valuation: BookingValuation,
+  taxesFee: BookingNamedFee
+): BookingValuation =>
+  (valuation.netIncome.codeVersion || 0) >= 4 ? valuation.withNewFee(taxesFee) : valuation
 
 const isNonAirbnb = (booking: HasBookingFields) => {
   return (booking.feeCentsByName.get("taxAmount") || 0) !== 0

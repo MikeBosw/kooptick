@@ -1,6 +1,6 @@
 import Realty, { RealtyLite } from "../../entity/realty"
 import { dollarStringToCents } from "../money/money"
-import { AUTH0_BYPASS, IMPERSONATION_MODE } from "../auth/auth-dev"
+import { AUTH0_BYPASS, IMPERSONATION_DEBUG_MODE } from "../auth/auth-dev"
 import moment, { Moment, unix } from "moment/moment"
 import InvoiceStubActivities from "../../entity/invoice-stub-activities"
 import { Env } from "../env/env"
@@ -264,7 +264,7 @@ export const inferColumnMeanings = (
       }
     }
   }
-  if (IMPERSONATION_MODE) {
+  if (IMPERSONATION_DEBUG_MODE) {
     if (!likelyNoteHeader) {
       console.log("note/desc header not found in:", { headersLower })
     }
