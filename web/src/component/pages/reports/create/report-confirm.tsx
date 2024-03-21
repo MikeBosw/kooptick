@@ -57,7 +57,7 @@ import CancelIcon from "@mui/icons-material/Cancel"
 import { sleep } from "../../../../lib/async/async"
 import { centsToDollarString } from "../../../../lib/money/money"
 import { useLoadingOverlayEffect } from "../../../../lib/loading/loading-context"
-import { AUTH0_BYPASS, IMPERSONATION_DEBUG_MODE } from "../../../../lib/auth/auth-dev"
+import { AUTH0_BYPASS } from "../../../../lib/auth/auth-dev"
 
 const styles = (theme: Theme) => ({
   featureRowInnards: {

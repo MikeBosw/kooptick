@@ -5,7 +5,6 @@ import {
   CLEANING_FEE,
   computeExpensesCents,
   computePayoutCents,
-  getPlatform,
   MANAGEMENT_FEE,
   PLATFORM_FEE_OWED,
   PROCESSING_FEE_OWED,
