@@ -10,7 +10,7 @@ import {
 } from "../../generated/graphql"
 import Kooptian from "../../entity/kooptian"
 import moment, { Moment } from "moment/moment"
-import { useOneQuery } from "./data-ops"
+import { useOneQuery, useStream } from "./data-ops"
 import InvoiceStubActivities, {
   InvoiceStubActivitiesMeta,
 } from "../../entity/invoice-stub-activities"
@@ -170,6 +170,51 @@ const QUERY_INVOICE_STUBS_ACTIVITY = gql`
   }
 `
 
+const STREAM_INVOICE_STUBS_ACTIVITY = gql`
+  ${CLIENT_FIELDS_FRAGMENT}
+  ${FRAGMENT_INVOICE}
+  subscription StreamInvoicesStubsActivity($username: String!, $where: invoice_bool_exp = {}) {
+    invoice(
+      where: { _and: [{ client_version: { kooptian: { username: { _eq: $username } } } }, $where] }
+    ) {
+      ...InvoiceParts
+      invoice_revisions_aggregate {
+        aggregate {
+          max {
+            revision
+          }
+        }
+      }
+      client_version {
+        kooptian {
+          prefs
+        }
+        ...ClientRevisionParts
+      }
+      invoice_activities {
+        id
+        realty_version {
+          address
+          name
+          time_zone_id
+          id
+          revision
+          cleaningFeeCents
+          archived
+        }
+        activity {
+          name
+          cost_cents
+          details
+          id
+        }
+        deleted_from_invoice
+        happened_ts
+      }
+    }
+  }
+`
+
 function mapToInvoiceStubsActivities(
   data: InitInvoicesStubsActivityQuery
 ): readonly InvoiceStubActivities[] {
@@ -196,13 +241,14 @@ function mapToInvoiceStubsActivities(
 }
 
 export const useInvoiceStubsActivities = () => {
-  return useOneQuery<
+  return useStream<
     InitInvoicesStubsActivityQuery,
     readonly InvoiceStubActivities[],
     InitInvoicesStubsActivityQueryVariables
   >(
     "invoice_stubs_activities",
     QUERY_INVOICE_STUBS_ACTIVITY,
+    STREAM_INVOICE_STUBS_ACTIVITY,
     { reify: mapToInvoiceStubsActivities },
     { where: { deleted: { _eq: false }, archived: { _eq: false } } }
   )

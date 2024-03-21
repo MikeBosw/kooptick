@@ -578,6 +578,7 @@ export const prepareActivityUpload = (
       const duplicate = alreadyHas(invoice, activity)
       const activities = activityByInvoice.get(invoice) || []
       activities.push({ ...activity, duplicate })
+      console.log({ invoice: invoice.invoiceNumber, activities })
       activityByInvoice.set(invoice, activities)
     }
   }
