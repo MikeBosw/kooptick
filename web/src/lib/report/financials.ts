@@ -7,18 +7,23 @@ export type Financials = {
   payoutCents: number
   salesTaxCents: number
   totalTaxAndFeeCents: number
-  maintenanceCents: number
+  activityCents: number
   incomeCents: number
   cleaningFeeCents: number
   managementFeeCents: number
+  paymentProcessingFeeCents: number
+  platformFeeCents: number
   bookings: {
     readonly platform: string
     readonly checkIn: Moment
+    readonly checkOut: Moment
     readonly bookingId: string
     readonly payoutCents: number
-    readonly salesTax: number
+    readonly salesTaxCents: number
     readonly totalTaxAndFeeCents: number
     readonly incomeCents: number
+    readonly paymentProcessingFeeCents: number
+    readonly platformFeeCents: number
     readonly cleaningFeeCents: number
     readonly managementFeeCents: number
   }[]

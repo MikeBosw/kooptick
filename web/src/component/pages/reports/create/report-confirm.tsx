@@ -518,18 +518,16 @@ const DownloadIt: React.FunctionComponent<{
             }
             label="One row per property"
           />
-          {IMPERSONATION_DEBUG_MODE && (
-            <FormControlLabel
-              control={
-                <Radio
-                  title={"QuickBooks Import"}
-                  onClick={() => setBucketing("quickbooks")}
-                  checked={bucketing === "quickbooks"}
-                />
-              }
-              label="QuickBooks rows"
-            />
-          )}
+          <FormControlLabel
+            control={
+              <Radio
+                title={"QuickBooks Import"}
+                onClick={() => setBucketing("quickbooks")}
+                checked={bucketing === "quickbooks"}
+              />
+            }
+            label="QuickBooks rows"
+          />
         </RadioGroup>
       </Gh>
       <div />
@@ -540,13 +538,23 @@ const DownloadIt: React.FunctionComponent<{
         <RadioGroup>
           <FormControlLabel
             control={
-              <Radio title={"CSV"} onClick={() => setMode("csv")} checked={mode === "csv"} />
+              <Radio
+                title={"CSV"}
+                onClick={() => setMode("csv")}
+                checked={mode === "csv" && bucketing !== "quickbooks"}
+                disabled={bucketing === "quickbooks"}
+              />
             }
             label="CSV format (comma-delimited columns)"
           />
           <FormControlLabel
             control={
-              <Radio title={"TSV"} onClick={() => setMode("tsv")} checked={mode === "tsv"} />
+              <Radio
+                title={"TSV"}
+                onClick={() => setMode("tsv")}
+                checked={mode === "tsv" && bucketing !== "quickbooks"}
+                disabled={bucketing === "quickbooks"}
+              />
             }
             label="TSV format (tab-delimited columns)"
           />

@@ -7,6 +7,8 @@ import {
   computePayoutCents,
   getPlatform,
   MANAGEMENT_FEE,
+  PLATFORM_FEE_OWED,
+  PROCESSING_FEE_OWED,
   withTaxesFeeForPdfAndQuickBooks,
 } from "../invoice/booking-computation"
 import { centsToDollarStringUnadorned } from "../money/money"
@@ -24,6 +26,7 @@ import { QUICKBOOKS, toBillRows, toInvoiceRows } from "./quickbooks"
 import { getTaxesFeeForPdfOrQuickBooks } from "../pdf_n_report/fee_extras"
 import { Bucket, Financials, FinancialsAndBuckets } from "./financials"
 import Realty from "../../entity/realty"
+import { toSentenceCase } from "../text/text"
 
 // this value exists solely for typing
 const EMPTY_LINE_ITEMS: ReadonlyArray<BookingDetailed | ActivityDetailed> = []
@@ -114,9 +117,9 @@ const reportFromFinancials = (
             financials.managementFeeCents -
             financials.cleaningFeeCents
         ),
-        maintenanceCents: centsToDollarStringUnadorned(financials.maintenanceCents),
+        maintenanceCents: centsToDollarStringUnadorned(financials.activityCents),
         totalTaxesAndFees: centsToDollarStringUnadorned(
-          financials.totalTaxAndFeeCents + financials.maintenanceCents
+          financials.totalTaxAndFeeCents + financials.activityCents
         ),
         income: centsToDollarStringUnadorned(financials.incomeCents),
         managementFees: centsToDollarStringUnadorned(financials.managementFeeCents),
@@ -134,12 +137,12 @@ const reportFromFinancials = (
             totalFinancials.cleaningFeeCents
         ),
         totalTaxesAndFees: centsToDollarStringUnadorned(
-          totalFinancials.totalTaxAndFeeCents + totalFinancials.maintenanceCents
+          totalFinancials.totalTaxAndFeeCents + totalFinancials.activityCents
         ),
         income: centsToDollarStringUnadorned(totalFinancials.incomeCents),
         managementFees: centsToDollarStringUnadorned(totalFinancials.managementFeeCents),
         cleaningFees: centsToDollarStringUnadorned(totalFinancials.cleaningFeeCents),
-        maintenanceCents: centsToDollarStringUnadorned(totalFinancials.maintenanceCents),
+        maintenanceCents: centsToDollarStringUnadorned(totalFinancials.activityCents),
       } as ReportRow,
     ])
   console.log(`constructed rows in ${moment().diff(beforeRows)}ms`)
@@ -187,9 +190,11 @@ const toFinancialsAndBuckets = async (
           payoutCents: 0,
           salesTaxCents: 0,
           totalTaxAndFeeCents: 0,
-          maintenanceCents: 0,
+          activityCents: 0,
           incomeCents: 0,
           managementFeeCents: 0,
+          platformFeeCents: 0,
+          paymentProcessingFeeCents: 0,
           cleaningFeeCents: 0,
           bookings: [],
           activities: [],
@@ -212,18 +217,27 @@ const toFinancialsAndBuckets = async (
           const management = valuation.computeFeeCents(MANAGEMENT_FEE, booking, context) || 0
           const expenses = computeExpensesCents(booking, valuation, context) + management
           const taxes = valuation.computeFeeCents(taxesFee.getId(), booking, context) || 0
+          const platform = valuation.computeFeeCents(PLATFORM_FEE_OWED, booking, context) || 0
+          const processing = valuation.computeFeeCents(PROCESSING_FEE_OWED, booking, context) || 0
           finances.payoutCents += payout
           finances.salesTaxCents += taxes
           finances.totalTaxAndFeeCents += expenses
           finances.incomeCents += income
           finances.cleaningFeeCents += cleaning
           finances.managementFeeCents += management
+          finances.platformFeeCents += platform
+          finances.paymentProcessingFeeCents += processing
           finances.bookings.push({
-            platform: getPlatform(booking, valuation.netIncome.codeVersion || 0),
+            platform: toSentenceCase(
+              booking.context.platform === "vrbo" ? "VRBO" : booking.context.platform
+            ),
             checkIn: moment(booking.startTs),
+            checkOut: moment(booking.endTs),
             bookingId: booking.id,
             payoutCents: payout,
-            salesTax: taxes,
+            salesTaxCents: taxes,
+            platformFeeCents: platform,
+            paymentProcessingFeeCents: processing,
             totalTaxAndFeeCents: expenses,
             incomeCents: income,
             cleaningFeeCents: cleaning,
@@ -239,7 +253,7 @@ const toFinancialsAndBuckets = async (
           isCancelledFn
         ),
         async (activity) => {
-          finances.maintenanceCents += activity.costCents
+          finances.activityCents += activity.costCents
           finances.incomeCents -= activity.costCents
           finances.activities.push({
             activityId: activity.invoiceActivityId,
@@ -264,12 +278,14 @@ const toFinancialsAndBuckets = async (
   const totalFinancials: Readonly<Financials> = Array.from(financialsByBucket.values()).reduce(
     (a: Financials, b: Financials) => ({
       managementFeeCents: a.managementFeeCents + b.managementFeeCents,
-      maintenanceCents: a.maintenanceCents + b.maintenanceCents,
+      activityCents: a.activityCents + b.activityCents,
       salesTaxCents: a.salesTaxCents + b.salesTaxCents,
       totalTaxAndFeeCents: a.totalTaxAndFeeCents + b.totalTaxAndFeeCents,
       incomeCents: a.incomeCents + b.incomeCents,
       cleaningFeeCents: a.cleaningFeeCents + b.cleaningFeeCents,
       payoutCents: a.payoutCents + b.payoutCents,
+      platformFeeCents: a.platformFeeCents + b.platformFeeCents,
+      paymentProcessingFeeCents: a.paymentProcessingFeeCents + b.paymentProcessingFeeCents,
       bookings: a.bookings.concat(b.bookings),
       activities: a.activities.concat(b.activities),
     }),
@@ -277,9 +293,11 @@ const toFinancialsAndBuckets = async (
       managementFeeCents: 0,
       totalTaxAndFeeCents: 0,
       salesTaxCents: 0,
-      maintenanceCents: 0,
+      activityCents: 0,
       incomeCents: 0,
       cleaningFeeCents: 0,
+      platformFeeCents: 0,
+      paymentProcessingFeeCents: 0,
       payoutCents: 0,
       bookings: [],
       activities: [],
@@ -566,14 +584,14 @@ const createQuickbooksReportBlob = async (
   const billRows = toBillRows(financials)
   const invoiceRows = toInvoiceRows(financials)
   const billSheetData = [
-    new Array(QUICKBOOKS.bills.columnNames),
+    [...QUICKBOOKS.bills.columnNames],
     ...billRows.map(
       (bill) =>
         Array.from(QUICKBOOKS.bills.columnNames.map((c) => bill[c])) as (string | number | Date)[]
     ),
   ]
   const invoiceSheetData = [
-    new Array(QUICKBOOKS.invoices.columnNames),
+    [...QUICKBOOKS.invoices.columnNames],
     ...invoiceRows.map(
       (invoice) =>
         Array.from(QUICKBOOKS.invoices.columnNames.map((c) => invoice[c])) as (
@@ -584,10 +602,26 @@ const createQuickbooksReportBlob = async (
     ),
   ]
   console.log({ billSheetData, invoiceSheetData })
-  const billsSheet = XLSX.utils.aoa_to_sheet(billSheetData)
-  const invoiceSheet = XLSX.utils.aoa_to_sheet(invoiceSheetData)
+  const billsSheet = XLSX.utils.aoa_to_sheet(billSheetData, {})
+  const invoicesSheet = XLSX.utils.aoa_to_sheet(invoiceSheetData)
+  const billCols = billsSheet["!cols"] || []
+  for (let i = 0; i < billCols.length; i++) {
+    if (!(QUICKBOOKS.bills.columnNames[i] in QUICKBOOKS.bills.comments)) {
+      billCols[i] = { hidden: true } // doesn't work...
+    }
+  }
+  const invoiceCols = invoicesSheet["!cols"] || []
+  for (let i = 0; i < invoiceCols.length; i++) {
+    if (!(QUICKBOOKS.invoices.columnNames[i] in QUICKBOOKS.invoices.comments)) {
+      invoiceCols[i] = { hidden: true } // doesn't work...
+    }
+  }
   XLSX.utils.book_append_sheet(workBook, billsSheet, QUICKBOOKS.bills.name)
-  XLSX.utils.book_append_sheet(workBook, invoiceSheet, QUICKBOOKS.invoices.name)
+  XLSX.utils.book_append_sheet(workBook, invoicesSheet, QUICKBOOKS.invoices.name)
+  updateProgress(({ ...rest }) => ({
+    ...rest,
+    done: true,
+  }))
   return { mode: "xlsx", output: workBook }
 }
 

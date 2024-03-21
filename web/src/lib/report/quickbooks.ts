@@ -164,14 +164,14 @@ export const QUICKBOOKS: { bills: BILLS_SHEET; invoices: INVOICES_SHEET } = {
 }
 
 type Row<T extends readonly string[]> = {
-  [Key in T[number]]: string | number | Date
+  [Key in T[number]]: string | number | Date | undefined
 }
 
 type BillRow = Row<BillColumns>
 type InvoiceRow = Row<InvoiceColumns>
 
 function createRow<T extends readonly string[]>(columns: readonly [...T]): Row<T> {
-  return Object.fromEntries(columns.map((column) => [column, ""])) as Row<T>
+  return Object.fromEntries(columns.map((column) => [column, undefined])) as Row<T>
 }
 
 export const toBillRows = (financials: FinancialsAndInvoices): BillRow[] => {
@@ -201,52 +201,55 @@ export const toBillRows = (financials: FinancialsAndInvoices): BillRow[] => {
       } = {
         "Bill No": invoice.nameOrNumber,
         Vendor: invoice.client.name,
-        "Bill Date": billingPeriodEnd.clone().endOf("month").toDate(),
-        "Due Date": billingPeriodEnd.clone().endOf("month").add("15", "days").toDate(),
+        "Bill Date": billingPeriodEnd.clone().endOf("month").subtract("1", "day").toDate(),
+        "Due Date": billingPeriodEnd.clone().endOf("month").add("14", "days").toDate(),
       }
       const checkIns: BillRow = {
         ...empty,
         ...template,
         "Expense Account": "Trust Liabilities",
         "Expense Description": "Check-ins",
-        "Expense Line Amount": "TODO",
+        "Expense Line Amount": financials.payoutCents / 100,
       }
       const cleaningFees: BillRow = {
         ...empty,
         ...template,
         "Expense Account": "Trust Liabilities",
         "Expense Description": "Cleaning Fees",
-        "Expense Line Amount": "TODO",
+        "Expense Line Amount": -financials.cleaningFeeCents / 100,
       }
       const middlemanFees: BillRow = {
         ...empty,
         ...template,
         "Expense Account": "Trust Liabilities",
         "Expense Description": "Platform Fee/Payment Processor",
-        "Expense Line Amount": "TODO",
+        "Expense Line Amount":
+          -(financials.platformFeeCents + financials.paymentProcessingFeeCents) / 100,
       }
       const salesTaxes: BillRow = {
         ...empty,
         ...template,
         "Expense Account": "Trust Liabilities",
         "Expense Description": "Sales Taxes",
-        "Expense Line Amount": "TODO",
+        "Expense Line Amount": -financials.salesTaxCents / 100,
       }
       const managementFees: BillRow = {
         ...empty,
         ...template,
         "Expense Account": "Trust Liabilities",
         "Expense Description": "Management Fees",
-        "Expense Line Amount": "TODO",
+        "Expense Line Amount": -financials.managementFeeCents / 100,
       }
       const activities: BillRow = {
         ...empty,
         ...template,
         "Expense Account": "Client Advances - Billables",
         "Expense Description": "Total of Various Amounts paid on client behalf",
-        "Expense Line Amount": "TODO",
+        "Expense Line Amount": -financials.activityCents / 100,
       }
-      return [checkIns, cleaningFees, middlemanFees, salesTaxes, managementFees, activities]
+      return [checkIns, cleaningFees, middlemanFees, salesTaxes, managementFees, activities].filter(
+        (b) => b["Expense Line Amount"] !== 0
+      )
     }
   )
   return result.reduce((acc, val) => acc.concat(val), [])
@@ -259,13 +262,19 @@ export const toInvoiceRows = (financials: FinancialsAndInvoices): InvoiceRow[] =
       (financials) => financials.bookings.length
     )
   )
-  const result: InvoiceRow[][] = Array.from(financials.financialsByBucket.entries()).map(
-    ([invoiceId, financials]) => {
+  const result: InvoiceRow[][] = Array.from(financials.financialsByBucket.entries())
+    .sortStable(
+      (a, b) =>
+        (financialsAndBuckets.bucketById.get(a[0])?.date || 0) -
+        (financialsAndBuckets.bucketById.get(b[0])?.date || 0)
+    )
+    .map(([invoiceId, financials]) => {
       const invoice = financialsAndBuckets.bucketById.get(invoiceId)
       if (!invoice) {
         throw new Error("programmer error: invoiceId not found in financialsAndBuckets.bucketById")
       }
-      const rows: InvoiceRow[] = financials.bookings
+      const rows: InvoiceRow[] = [...financials.bookings]
+        .sortStable((a, b) => a.checkIn.diff(b.checkIn))
         .map((booking, index) => {
           const empty: Omit<InvoiceRow, PopulatedInvoiceColumn> = createRow(INVOICE_COLUMNS)
           const template: Pick<InvoiceRow, "Invoice Date" | "Customer" | "Invoice No"> = {
@@ -276,100 +285,101 @@ export const toInvoiceRows = (financials: FinancialsAndInvoices): InvoiceRow[] =
                 ? booking.bookingId
                 : invoice.invoiceNumber * 10000 + index,
           }
+          const start = booking.checkIn.toDate().toLocaleDateString()
+          const end = booking.checkOut.toDate().toLocaleDateString()
           const checkIn: InvoiceRow = {
             ...empty,
             ...template,
-            Memo: "Check-In",
+            Memo: `Check-In ${start} to ${end}`,
             "Product/Service": "Stay",
-            "Product/Service Amount": "TODO",
+            "Product/Service Amount": booking.payoutCents / 100,
           }
           const cleaningFeeCollected: InvoiceRow = {
             ...empty,
             ...template,
             Memo: "Cleaning Fee",
             "Product/Service": "Cleaning Fees Collected",
-            "Product/Service Amount": "TODO",
+            "Product/Service Amount": -booking.cleaningFeeCents / 100,
           }
           const cleaningFeeEarned: InvoiceRow = {
             ...empty,
             ...template,
             Memo: "Cleaning Fee",
             "Product/Service": "Cleaning Fees Earned",
-            "Product/Service Amount": "TODO",
+            "Product/Service Amount": booking.cleaningFeeCents / 100,
           }
           const managementFeeCollected: InvoiceRow = {
             ...empty,
             ...template,
             Memo: "Management Fee",
             "Product/Service": "Management Fee Collected",
-            "Product/Service Amount": "TODO",
+            "Product/Service Amount": -booking.managementFeeCents / 100,
           }
           const managementFeeEarned: InvoiceRow = {
             ...empty,
             ...template,
             Memo: "Management Fee",
             "Product/Service": "Management Fee Earned",
-            "Product/Service Amount": "TODO",
+            "Product/Service Amount": booking.managementFeeCents / 100,
           }
           const paymentProcessorCollected: InvoiceRow = {
             ...empty,
             ...template,
             Memo: "Payment Processor",
             "Product/Service": "Payment Processor Collected",
-            "Product/Service Amount": "TODO",
+            "Product/Service Amount": -booking.paymentProcessingFeeCents / 100,
           }
           const paymentProcessorOwed: InvoiceRow = {
             ...empty,
             ...template,
             Memo: "Payment Processor",
             "Product/Service": "Payment Processor Owed",
-            "Product/Service Amount": "TODO",
+            "Product/Service Amount": booking.paymentProcessingFeeCents / 100,
           }
           const platformFeeCollected: InvoiceRow = {
             ...empty,
             ...template,
             Memo: "Platform Fee",
             "Product/Service": "Platform Fee Collected",
-            "Product/Service Amount": "TODO",
+            "Product/Service Amount": -booking.platformFeeCents / 100,
           }
           const platformFeeOwed: InvoiceRow = {
             ...empty,
             ...template,
             Memo: "Platform Fee",
             "Product/Service": "Platform Fee Owed",
-            "Product/Service Amount": "TODO",
+            "Product/Service Amount": booking.platformFeeCents / 100,
           }
           const salesTaxCollected: InvoiceRow = {
             ...empty,
             ...template,
             Memo: "Sales Taxes",
             "Product/Service": "Sales Tax Collected",
-            "Product/Service Amount": "TODO",
+            "Product/Service Amount": booking.salesTaxCents / 100,
           }
           const salesTaxPayable: InvoiceRow = {
             ...empty,
             ...template,
             Memo: "Sales Taxes",
             "Product/Service": "Sales Tax Payable",
-            "Product/Service Amount": "TODO",
+            "Product/Service Amount": -booking.salesTaxCents / 100,
           }
           return [
             checkIn,
-            cleaningFeeCollected,
             cleaningFeeEarned,
-            managementFeeCollected,
+            cleaningFeeCollected,
             managementFeeEarned,
-            paymentProcessorCollected,
+            managementFeeCollected,
             paymentProcessorOwed,
-            platformFeeCollected,
+            paymentProcessorCollected,
             platformFeeOwed,
-            salesTaxCollected,
+            platformFeeCollected,
             salesTaxPayable,
-          ]
+            salesTaxCollected,
+          ].filter((b) => b["Product/Service Amount"] !== 0)
         })
         .reduce((acc, val) => acc.concat(val), [])
       return rows
-    }
-  )
+    })
   return result.reduce((acc, val) => acc.concat(val), [])
 }
