@@ -37,5 +37,6 @@ if (global) {
   global.money = {
     toDollarFormat: (n: number, currency: Currency) => formatMoney(currency, n),
     centsToDollarStringUnadorned: centsToMoneyStringUnadorned,
+    getAdornment,
   }
 }

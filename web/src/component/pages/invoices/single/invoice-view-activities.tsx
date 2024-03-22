@@ -182,7 +182,7 @@ export const InvoiceViewActivities: React.FunctionComponent<{
                       onSave={async (valueUnrendered, context) =>
                         onSaveFee(Number.parseInt(valueUnrendered), context)
                       }
-                      textFieldProps={{ numeric: true, adornWithDollar: true }}
+                      textFieldProps={{ numeric: true, adornWithCurrency: true }}
                       weeButtons
                       className={classes.editableCentsField}
                       showErrorsAsPopUp

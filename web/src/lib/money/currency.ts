@@ -39,29 +39,35 @@ const VALUE_PARTS: readonly Intl.NumberFormatPartTypes[] = [
 ]
 
 export const getAdornment: (currency: Currency) => Adornment = (currency) => {
-  const cached = ADORNMENT_BY_CURRENCY.get(currency.code)
+  const key = `${currency.code}/${currency.locale}`
+  const cached = ADORNMENT_BY_CURRENCY.get(key)
   if (cached) {
     return cached
   }
-  const example = moneyFormat(currency).formatToParts(1.23)
+  const example = moneyFormat(currency).formatToParts(6543.21)
   const start: { symbol?: string } = {}
   const end: { symbol?: string } = {}
   let haveReachedValue = false
   for (const numberFormatPart of example) {
-    if (numberFormatPart.type in VALUE_PARTS) {
+    if (VALUE_PARTS.indexOf(numberFormatPart.type) >= 0) {
+      console.log("found number format part of ~numeric type:", { numberFormatPart })
       haveReachedValue = true
       continue
     }
-    if (numberFormatPart.type === "currency") {
-      if (haveReachedValue) {
-        end.symbol = numberFormatPart.value
-      } else {
-        start.symbol = numberFormatPart.value
-      }
+    if (numberFormatPart.type !== "currency") {
+      console.log("found number format part of type non-currency:", { numberFormatPart })
+      continue
+    }
+    console.log("found number format part of type currency:", { numberFormatPart })
+    if (haveReachedValue) {
+      end.symbol = numberFormatPart.value
+    } else {
+      start.symbol = numberFormatPart.value
     }
   }
   const adornment = { start, end }
-  ADORNMENT_BY_CURRENCY.set(currency.code, adornment)
+  console.log("adornment:", { currency, adornment })
+  ADORNMENT_BY_CURRENCY.set(key, adornment)
   return adornment
 }
 

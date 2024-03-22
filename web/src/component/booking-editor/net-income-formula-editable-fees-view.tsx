@@ -401,7 +401,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                         weeText
                         editable
                         numeric
-                        adornWithDollar
+                        adornWithCurrency
                         disabled={isUpdating}
                         value={
                           feeBeingEdited === PAYOUT
@@ -522,7 +522,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                             weeText
                             editable={editable}
                             numeric
-                            adornWithDollar={f.valueFormat === "dollar"}
+                            adornWithCurrency={f.valueFormat === "dollar"}
                             adornWithPercent={f.valueFormat === "percentage"}
                             disabled={isUpdating}
                             value={editedValue}

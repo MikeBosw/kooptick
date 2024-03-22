@@ -620,14 +620,16 @@ const createQuickbooksReportBlob = async (
   const invoicesSheet = XLSX.utils.aoa_to_sheet(invoiceSheetData)
   const billCols = billsSheet["!cols"] || []
   for (let i = 0; i < billCols.length; i++) {
-    if (!(QUICKBOOKS.bills.columnNames[i] in QUICKBOOKS.bills.comments)) {
-      billCols[i] = { hidden: true } // doesn't work...
+    const inThere = !!QUICKBOOKS.bills.comments[QUICKBOOKS.bills.columnNames[i]]
+    if (!inThere) {
+      billCols[i] = { hidden: true }
     }
   }
   const invoiceCols = invoicesSheet["!cols"] || []
   for (let i = 0; i < invoiceCols.length; i++) {
-    if (!(QUICKBOOKS.invoices.columnNames[i] in QUICKBOOKS.invoices.comments)) {
-      invoiceCols[i] = { hidden: true } // doesn't work...
+    const inThere = !!QUICKBOOKS.invoices.comments[QUICKBOOKS.invoices.columnNames[i]]
+    if (!inThere) {
+      invoiceCols[i] = { hidden: true }
     }
   }
   XLSX.utils.book_append_sheet(workBook, billsSheet, QUICKBOOKS.bills.name)

@@ -80,7 +80,7 @@ const parseRows = (headers: string[], lines: string[]): Result<RowsResult> => {
       continue
     }
     const rowMaybe = lineToRow(line)
-    if ("reason" in rowMaybe) {
+    if (rowMaybe.reason !== undefined) {
       return { reason: `Row ${number + 2}: ${rowMaybe.reason}` }
     }
     const { row } = rowMaybe

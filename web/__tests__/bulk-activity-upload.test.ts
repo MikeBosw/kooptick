@@ -65,8 +65,8 @@ describe("lineToRow tests", () => {
 })
 
 describe("inferColumnMeanings tests", () => {
-  const rowOrDie = (result: { row: readonly string[] } | { reason: string }) => {
-    if ("row" in result) {
+  const rowOrDie = (result: { row: readonly string[] } | { row?: undefined; reason: string }) => {
+    if (result.row !== undefined) {
       return result.row
     }
     throw new Error(result.reason)

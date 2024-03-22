@@ -31,10 +31,15 @@ const useStyles = makeStyles((theme: Theme) => ({
     width: theme.spacing(12),
   },
   alignPercent: {},
+  adornment: {
+    "& > p": {
+      fontSize: "0.75rem",
+    },
+  },
 }))
 
 export type Adornable = {
-  adornWithDollar?: boolean
+  adornWithCurrency?: boolean
   adornWithPercent?: boolean
 }
 
@@ -74,7 +79,7 @@ const TextFieldLikeLabel: FunctionComponent<
   weeText,
   isEditingEvenIfBlurred,
   disabled,
-  adornWithDollar,
+  adornWithCurrency,
   adornWithPercent,
   onClick,
   onFocus,
@@ -94,7 +99,7 @@ const TextFieldLikeLabel: FunctionComponent<
   const adornment = currency && getAdornment(currency)
   const numericFieldClass = numeric
     ? weeText
-      ? adornWithDollar || adornWithPercent
+      ? adornWithCurrency || adornWithPercent
         ? classes.numericTextFieldWeeAdorned
         : classes.numericTextFieldWee
       : adornWithPercent
@@ -138,16 +143,20 @@ const TextFieldLikeLabel: FunctionComponent<
       }}
       InputProps={{
         readOnly: !editable,
-        startAdornment: adornWithDollar
+        startAdornment: adornWithCurrency
           ? !!adornment?.start.symbol && (
-            <InputAdornment position={"start"}>{adornment.start.symbol}</InputAdornment>
+            <InputAdornment className={classes.adornment} position={"start"}>
+              {adornment.start.symbol}
+            </InputAdornment>
           )
           : undefined,
         endAdornment: adornWithPercent ? (
           <InputAdornment position="end">%</InputAdornment>
-        ) : adornWithDollar ? (
+        ) : adornWithCurrency ? (
           !!adornment?.end.symbol && (
-            <InputAdornment position={"end"}>{adornment.end.symbol}</InputAdornment>
+            <InputAdornment className={classes.adornment} position={"end"}>
+              {adornment.end.symbol}
+            </InputAdornment>
           )
         ) : undefined,
       }}
