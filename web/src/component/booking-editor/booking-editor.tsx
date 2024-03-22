@@ -12,6 +12,7 @@ import { useUpdateInvoice } from "../../lib/data/invoice-ops"
 import { useDefaultBookingValuationStream } from "../../lib/data/booking-valuation-ops"
 import { timeRangeToDateStr } from "../../lib/time/time"
 import { prettyPlatformName } from "../../entity/booking-valuation"
+import { useDefaultInvoiceCurrency } from "../../lib/data/i18n-ops"
 
 const styles = (theme: Theme) => ({
   formHelperHeader: {
@@ -28,8 +29,13 @@ const BookingEditor: React.FunctionComponent<{
   const classes = useStyles()
   const updateInvoice = useUpdateInvoice()
   const { data: defaultBookingValuation } = useDefaultBookingValuationStream()
+  const { data: currency } = useDefaultInvoiceCurrency()
 
-  if (!defaultBookingValuation || defaultBookingValuation.id === booking.valuation.id) {
+  if (
+    !defaultBookingValuation ||
+    defaultBookingValuation.id === booking.valuation.id ||
+    !currency
+  ) {
     return (
       <Gv squish>
         <Gh>Loading, please wait.</Gh>
@@ -124,7 +130,7 @@ const BookingEditor: React.FunctionComponent<{
           getEntity={() => booking}
           update={async () => undefined}
           fields={["realty", "range", "guest"]}
-          meta={BookingCompositeRenderMeta.builder()
+          meta={BookingCompositeRenderMeta.builder(currency)
             .withRender("range", (value: BookingComposite["range"], entity) => {
               return (
                 <Typography variant={"body2"} key={`${entity.id}-range`}>

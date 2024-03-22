@@ -32,6 +32,9 @@ const getDeepImpersonationMode = (): boolean | undefined => {
   if (!Env.browser) {
     return undefined
   }
+  if (Env.demo) {
+    return true
+  }
   const asString = window.localStorage.getItem("DEEP_IMPERSONATION_MODE")
   if (asString === null) {
     return undefined

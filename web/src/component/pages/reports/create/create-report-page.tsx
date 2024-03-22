@@ -13,10 +13,12 @@ import { DEFAULT_TIME_ZONE } from "../../../../lib/time/time"
 import { useRouter } from "next/router"
 import { InvoicesInRange } from "../../../../lib/data/transform/report-transform"
 import { Env } from "../../../../lib/env/env"
+import { useDefaultInvoiceCurrency } from "../../../../lib/data/i18n-ops"
 
 const CreateReportPage: React.FunctionComponent = () => {
   const router = useRouter()
   const hash = useRouteHash()
+  const { data: currency } = useDefaultInvoiceCurrency()
   const { data: timeZone } = useKooptianTimeZone(DEFAULT_TIME_ZONE)
   const datesFromHash = parseDatesRouteHash(hash, timeZone ?? DEFAULT_TIME_ZONE)
   const [invoicesInRange, setInvoicesInRange] = useState<InvoicesInRange>()
@@ -24,13 +26,15 @@ const CreateReportPage: React.FunctionComponent = () => {
   const [didConfirmClients, setDidConfirmClients] = useState(false)
   const pickDate = !datesFromHash
   const pickClients = !pickDate && (!clientsSelected || !didConfirmClients)
-  const pickFinalDetails = !pickDate && !pickClients && !!invoicesInRange && !!clientsSelected
+  const pickFinalDetails =
+    !pickDate && !pickClients && !!invoicesInRange && !!clientsSelected && !!currency
   Env.browser &&
     console.log("the story so far", {
       datesFromHash,
       invoicesInRange,
       clientsSelected,
       didConfirmClients,
+      currency,
     })
   const title = pickDate
     ? "What should be included?"
@@ -80,6 +84,7 @@ const CreateReportPage: React.FunctionComponent = () => {
                 dates={datesFromHash}
                 clients={clientsSelected}
                 invoicesInRange={invoicesInRange}
+                currency={currency}
                 back={() => {
                   setDidConfirmClients(false)
                 }}

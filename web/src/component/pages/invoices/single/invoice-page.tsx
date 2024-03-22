@@ -44,6 +44,7 @@ import { useAuth } from "../../../../lib/auth/auth-context"
 import { IMPERSONATION_DEBUG_MODE } from "../../../../lib/auth/auth-dev"
 import { Env } from "../../../../lib/env/env"
 import { doesExist } from "../../../../entity/invoice"
+import { useDefaultInvoiceCurrency } from "../../../../lib/data/i18n-ops"
 
 Arrays.extend()
 
@@ -202,6 +203,7 @@ const NoobieHelper: React.FunctionComponent<{ invoice?: InvoiceComposite }> = ({
 
 const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId: id }) => {
   const classes = useStyles()
+  const { data: currency, loading: loadingCurrency } = useDefaultInvoiceCurrency()
   const [showSelectBookings, setShowSelectBookings] = useState(false)
   const [showSelectAdjustments, setShowSelectAdjustments] = useState(false)
   const [isUpdatingActivities, setIsUpdatingActivities] = useState(false)
@@ -212,9 +214,10 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
   const [bookingUpdateInProgress, setBookingUpdateInProgress] = useState(false)
   const updateInvoice = useUpdateInvoice()
   const createBookingValuation = useCreateBookingValuation()
-  const { data: invoice, loading: loadingInvoiceStream, error } = useInvoice(id)
+  const invoiceResult = useInvoice(id)
+  const { data: invoice, loading: loadingInvoiceStream, error } = invoiceResult
   const { data: defaultBookingValuation } = useDefaultBookingValuationStream()
-  useLoadingEffect("invoice-page-single", { loadingInvoiceStream })
+  useLoadingEffect("invoice-page-single", { loadingInvoiceStream, loadingCurrency })
   useLoadingOverlayEffect("invoice-page-single-about-to-edit-booking", { bookingUpdateInProgress })
   useEffect(() => {
     if (!invoice) {
@@ -234,7 +237,7 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
       </Card>
     )
   }
-  if (!defaultBookingValuation) {
+  if (!defaultBookingValuation || !currency) {
     return <span />
   }
   const cloneBookingValuation = async (
@@ -306,7 +309,7 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
               <Gh>
                 <WithEntity
                   meta={InvoiceCompositeRenderMeta.create()}
-                  useStream={() => useInvoice(id)}
+                  useStream={() => invoiceResult}
                   getEntity={(x) => x}
                   component={InvoiceAttributeEditor}
                 />
@@ -315,7 +318,7 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
                 <div />
                 <WithEntity
                   meta={InvoiceCompositeRenderMeta.create()}
-                  useStream={() => useInvoice(id)}
+                  useStream={() => invoiceResult}
                   getEntity={(invoice) => invoice}
                   component={InvoiceSummary}
                 />
@@ -342,11 +345,12 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
               </Gh>
               <WithEntity
                 meta={InvoiceCompositeRenderMeta.create()}
-                useStream={() => useInvoice(id)}
+                useStream={() => invoiceResult}
                 getEntity={(invoice) => invoice}
                 component={InvoiceSelectBookings}
                 componentProps={{
                   show: showSelectBookings,
+                  currency: currency,
                   onSave: () => setShowSelectBookings(false),
                   onCancel: () => setShowSelectBookings(false),
                 }}
@@ -377,7 +381,7 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
                         <Gh>
                           <WithEntity
                             meta={BookingCompositeMeta.create()}
-                            useStream={() => useInvoice(id)}
+                            useStream={() => invoiceResult}
                             getEntity={(data) => {
                               return (
                                 data?.bookings.find((b) => b.id === bookingToEdit) ||
@@ -399,7 +403,7 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
                       </Gh>
                       <WithEntity
                         meta={BookingCompositeMeta.create()}
-                        useStream={() => useInvoice(id)}
+                        useStream={() => invoiceResult}
                         getEntity={(data) => {
                           return (
                             data?.bookings.find((b) => b.id === bookingToEdit) ||
@@ -427,7 +431,7 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
               >
                 <WithEntity
                   meta={InvoiceCompositeRenderMeta.create()}
-                  useStream={() => useInvoice(id)}
+                  useStream={() => invoiceResult}
                   getEntity={(invoice) => invoice}
                   component={InvoiceViewBookings}
                   componentProps={{
@@ -457,7 +461,7 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
               </Gh>
               <WithEntity
                 meta={InvoiceCompositeRenderMeta.create()}
-                useStream={() => useInvoice(id)}
+                useStream={() => invoiceResult}
                 getEntity={(invoice) => invoice}
                 component={InvoiceSelectActivities}
                 componentProps={{
@@ -467,7 +471,7 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
               />
               <WithEntity
                 meta={InvoiceCompositeRenderMeta.create()}
-                useStream={() => useInvoice(id)}
+                useStream={() => invoiceResult}
                 getEntity={(invoice) => invoice}
                 component={InvoiceViewActivities}
                 componentProps={{
@@ -491,12 +495,7 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
   )
 }
 
-const InvoicePage: React.FunctionComponent = () => {
-  const { query, isReady } = useRouter()
-  const { id } = query
-  if (!id) {
-    return <span />
-  }
+const InvoicePageImpl: React.FC<{ id: string; isReady: boolean }> = ({ id, isReady }) => {
   const { data: prefs } = useKooptianPrefs()
   const { kooptian } = useAuth()
   const { alerter } = useAlerts()
@@ -507,7 +506,7 @@ const InvoicePage: React.FunctionComponent = () => {
     // we want to track the number of times they have viewed an invoice for various reasons.
     // for one thing, we shouldn't show them the paywall if they have never viewed an invoice.
     // for another, we should show them helpful information when they're first getting started.
-    if (!prefs || !isReady || typeof id !== "string" || didUpdateViewTs === id || !invoice) {
+    if (!prefs || !isReady || didUpdateViewTs === id || !invoice) {
       return
     }
     setDidUpdateViewTs(id)
@@ -528,9 +527,16 @@ const InvoicePage: React.FunctionComponent = () => {
     }
   }, [kooptian, invoice])
 
-  return (
-    <Layout restricted={true}>{typeof id === "string" && <InvoiceView invoiceId={id} />}</Layout>
-  )
+  return <Layout restricted={true}>{<InvoiceView invoiceId={id} />}</Layout>
+}
+
+const InvoicePage: React.FunctionComponent = () => {
+  const { query, isReady } = useRouter()
+  const { id } = query
+  if (!id) {
+    return <span />
+  }
+  return <InvoicePageImpl id={`${id}`} isReady={isReady} />
 }
 
 export default InvoicePage

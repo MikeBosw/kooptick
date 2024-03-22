@@ -18,9 +18,10 @@ import {
   TableRow,
   Typography,
 } from "@mui/material"
-import { centsToDollarString } from "../../lib/money/money"
+import { centsToMoneyString } from "../../lib/money/money"
 import InvoiceStubActivities from "../../entity/invoice-stub-activities"
 import { RealtyLite } from "../../entity/realty"
+import { Currency } from "../../lib/money/currency"
 
 const Bad: React.FC = ({ children }) => <span style={{ color: "red" }}>{children}</span>
 
@@ -30,7 +31,8 @@ const ActivityRow: React.FC<{
   realty: RealtyLite | undefined
   headers: ActivityCsvHeadersLite
   markAs: (status: "included" | "excluded", which: ActivityFromCsv) => void
-}> = ({ activity, invoice, realty, headers, markAs }) => {
+  currency: Currency
+}> = ({ currency, activity, invoice, realty, headers, markAs }) => {
   const realtyLabel = activity.cells[headers.realtyHeader1.index]
   const fuzzyRealtyMatch =
     (realty &&
@@ -46,7 +48,7 @@ const ActivityRow: React.FC<{
         {activity.duplicate ? <span style={{ color: "darkorange" }}>(duplicate) </span> : ""}
         {activity.note || <Bad>Unspecified</Bad>}
       </TableCell>
-      <TableCell>{centsToDollarString(activity.amount || 0)}</TableCell>
+      <TableCell>{centsToMoneyString(currency, activity.amount || 0)}</TableCell>
       <TableCell>
         {invoice ? (
           `${invoice.name}`
@@ -94,7 +96,8 @@ export const ActivityCsvRowsForm: React.FC<{
   onChange: (draft: ActivitiesFromCsv) => void
   onStatusChange: (status: "included" | "excluded", which: ActivityFromCsv) => void
   draft: ActivitiesFromCsv
-}> = ({ invoices, realties, draft, onStatusChange }) => {
+  currency: Currency
+}> = ({ invoices, realties, draft, onStatusChange, currency }) => {
   const itemsToBeAdded = Array.from(draft.activityByInvoice.values())
     .map((a) => a.filter((v) => !v.duplicate))
     .map((a) => a.length)
@@ -180,6 +183,7 @@ export const ActivityCsvRowsForm: React.FC<{
                 realty={realty}
                 headers={draft.headers}
                 markAs={markAs}
+                currency={currency}
               />
             ))}
           </TableBody>

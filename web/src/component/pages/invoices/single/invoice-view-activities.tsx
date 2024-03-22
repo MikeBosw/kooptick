@@ -11,11 +11,12 @@ import { useUpdateInvoice } from "../../../../lib/data/invoice-ops"
 import Gh from "../../../grid/gh"
 import ActivityCompositeRenderMeta from "../../../entity-render/activity-composite-render"
 import TextFieldWithActions from "../../../text-field-with-actions/text-field-with-actions"
-import { centsToDollarStringUnadorned, dollarStringToCents } from "../../../../lib/money/money"
+import { centsToMoneyStringUnadorned, moneyStringToCents } from "../../../../lib/money/money"
 import { useKooptian } from "../../../../lib/auth/auth-context"
 import { useActivityBases, useCreateActivityBase } from "../../../../lib/data/activity-ops"
 import ActivityBase, { ActivityBaseMeta } from "../../../../entity/activity-base"
 import uuid4 from "../../../../lib/uuid4"
+import { useDefaultInvoiceCurrency } from "../../../../lib/data/i18n-ops"
 
 const useStyles = makeStyles((theme: Theme) => ({
   heightOmitted: {},
@@ -35,6 +36,7 @@ export const InvoiceViewActivities: React.FunctionComponent<{
   setIsUpdating: (b: boolean) => void
 }> = ({ entity: invoice, disabled, setIsUpdating }) => {
   const classes = useStyles()
+  const { data: currency } = useDefaultInvoiceCurrency()
   const updateInvoice = useUpdateInvoice()
   const [isUpdating, setIsUpdatingLocal] = useState(false)
   const kooptian = useKooptian()
@@ -120,7 +122,9 @@ export const InvoiceViewActivities: React.FunctionComponent<{
   const onSaveFee = async (fee: number, activity: ActivityComposite) => {
     return await onSaveField(fee, "costCents", activity)
   }
-
+  if (!currency) {
+    return <span />
+  }
   return (
     <div>
       <Gv>
@@ -170,14 +174,15 @@ export const InvoiceViewActivities: React.FunctionComponent<{
                       defaultValue={value.toString()}
                       render={{
                         allowInput: (s) => !Number.isNaN(s),
-                        renderingToValue: (s) => dollarStringToCents(s).toString(),
-                        valueToRendering: (s) => centsToDollarStringUnadorned(Number.parseFloat(s)),
+                        renderingToValue: (s) => moneyStringToCents(currency, s).toString(),
+                        valueToRendering: (s) =>
+                          centsToMoneyStringUnadorned(currency, Number.parseFloat(s)),
                       }}
                       disabled={isUpdating || loading}
                       onSave={async (valueUnrendered, context) =>
                         onSaveFee(Number.parseInt(valueUnrendered), context)
                       }
-                      textFieldProps={{ numeric: true, adornWithDollar: true }}
+                      textFieldProps={{ numeric: true, adornWithCurrency: true }}
                       weeButtons
                       className={classes.editableCentsField}
                       showErrorsAsPopUp

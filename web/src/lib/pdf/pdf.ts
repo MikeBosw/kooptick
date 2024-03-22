@@ -8,10 +8,11 @@ import Arrays from "../arrays"
 import BookingComposite from "../../entity/booking-composite"
 import ActivityComposite from "../../entity/activity-composite"
 import { Env } from "../env/env"
-import { centsToDollarString } from "../money/money"
+import { centsToMoneyString } from "../money/money"
 import { computeInvoiceAmountCentsNoCache } from "../invoice/invoice-computation"
 import { Alerter } from "../alerts/alerts"
 import { getTaxesFeeForPdfOrQuickBooks } from "../pdf_n_report/fee_extras"
+import { Currency } from "../money/currency"
 
 const DEBUG_PDF = Env.getStoredBoolean("DEBUG_PDF")
 
@@ -34,6 +35,7 @@ export type InvoicePdf = {
   readonly logo: string
   readonly date: string
   readonly items: readonly InvoicePdfLineItem[]
+  readonly currency: string
 }
 
 Arrays.extend()
@@ -42,6 +44,7 @@ export const toInvoicePdf = (
   kooptian: Kooptian,
   invoice: InvoiceComposite,
   alerter: Alerter,
+  currency: Currency,
   logo?: string
 ): InvoicePdf => {
   const taxesForPdfFee = getTaxesFeeForPdfOrQuickBooks()
@@ -198,22 +201,27 @@ export const toInvoicePdf = (
           global.expressions = allFeeExpressions
         }
         fees.push(
-          `Fees (cleaning, management, etc.) of ${centsToDollarString(
+          `Fees (cleaning, management, etc.) of ${centsToMoneyString(
+            currency,
             kooptianGets(Math.round(expectedFeesSumCents))
           )}`
         )
       } else {
-        fees.push(...feesDefault.map((fee) => `${fee.name}: ${centsToDollarString(fee.cents)}`))
+        fees.push(
+          ...feesDefault.map((fee) => `${fee.name}: ${centsToMoneyString(currency, fee.cents)}`)
+        )
         if (Math.round(payoutCents - expectedFeesSumCents) !== Math.round(incomeCents)) {
           fees.push(
             "Rounding: " +
-              centsToDollarString(
+              centsToMoneyString(
+                currency,
                 Math.round(incomeCents) - Math.round(payoutCents - expectedFeesSumCents)
               )
           )
         }
       }
-      const description = `${activityOrBooking.realty.name}, payout of ${centsToDollarString(
+      const description = `${activityOrBooking.realty.name}, payout of ${centsToMoneyString(
+        currency,
         payoutCents
       )}\n${fees.join(", ")}`
       const result: InvoiceLineItem[] = [
@@ -295,6 +303,7 @@ export const toInvoicePdf = (
     })),
     date: new Date().toLocaleDateString(),
     logo: logo || "",
+    currency: currency.code,
   }
   if (DEBUG_PDF && Env.browser) {
     const global = window as unknown as { pdf?: unknown; pdfChecks?: unknown }
@@ -315,9 +324,10 @@ export const downloadPdf = async (
   kooptian: Kooptian,
   invoice: InvoiceComposite,
   alerter: Alerter,
+  currency: Currency,
   logo: string | undefined
 ): Promise<void> => {
-  const body = JSON.stringify(toInvoicePdf(kooptian, invoice, alerter, logo))
+  const body = JSON.stringify(toInvoicePdf(kooptian, invoice, alerter, currency, logo))
   const params = {
     method: "POST",
     body,

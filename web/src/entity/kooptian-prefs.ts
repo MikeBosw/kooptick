@@ -1,3 +1,5 @@
+import { Currency, USD } from "../lib/money/currency"
+
 export type InvoiceEditorViewPrefs = {
   hasEverEditedManagementFee: boolean
   hasEverEditedLogo: boolean
@@ -30,6 +32,10 @@ export type KooptianPrefs = {
   subscription?: {
     takeTheTour: boolean
   }
+  i18n: {
+    // avoid using this directly - prefer useDefaultOwnerCurrency in case we need to change how we store currency prefs
+    currency: Currency
+  }
 }
 
 export const createEmptyKooptianPrefs = (): KooptianPrefs => {
@@ -51,6 +57,9 @@ export const createEmptyKooptianPrefs = (): KooptianPrefs => {
     },
     realties: {
       cleaningFeeCents: 12500,
+    },
+    i18n: {
+      currency: USD,
     },
   }
 }

@@ -8,10 +8,14 @@ import {
   TextEntityFieldView,
 } from "../entity-view/entity-field-view-round-3"
 import { EntityField, EntityRendered } from "../../entity/entity"
-import { centsToDollarStringUnadorned } from "../../lib/money/money"
+import { centsToMoneyStringUnadorned } from "../../lib/money/money"
 import { be } from "../../lib/nulls"
+import { Currency } from "../../lib/money/currency"
 
-export const renderActivity = (activity: ActivityComposite): EntityRendered<ActivityComposite> => {
+export const renderActivity = (
+  activity: ActivityComposite,
+  currency: Currency
+): EntityRendered<ActivityComposite> => {
   const render = <F extends EntityField<ActivityComposite>>(
     field: F,
     render?: (v: ActivityComposite[F]) => string
@@ -19,7 +23,7 @@ export const renderActivity = (activity: ActivityComposite): EntityRendered<Acti
     return render ? render(activity[field]) : `${activity[field]}`
   }
   return {
-    costCents: render("costCents", centsToDollarStringUnadorned),
+    costCents: render("costCents", (cents) => centsToMoneyStringUnadorned(currency, cents)),
     happenedTs: render("happenedTs"),
     details: render("details"),
     name: render("name"),

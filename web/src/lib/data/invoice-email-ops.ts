@@ -19,6 +19,7 @@ import { useStream } from "./data-ops"
 import { BlobStorage } from "./blob-storage-ops"
 import { useAlerts } from "../alerts/alerts-context"
 import { Moment } from "moment"
+import { useDefaultInvoiceCurrency } from "./i18n-ops"
 
 const INIT_EMAIL_REQUEST_COUNT = gql`
   query InitInvoiceEmailRequestCount($username: String!) {
@@ -172,6 +173,7 @@ export const useCreateInvoiceEmail = (): ((
   blobs: BlobStorage
 ) => Promise<void>) => {
   const { kooptian } = useAuth()
+  const { data: currency } = useDefaultInvoiceCurrency()
   if (!kooptian) {
     return () => {
       throw new Error("not signed in")
@@ -182,6 +184,11 @@ export const useCreateInvoiceEmail = (): ((
   const [update] = useMutation<InsertInvoiceEmailMutation, InsertInvoiceEmailMutationVariables>(
     INSERT_INVOICE_EMAIL_REQUEST
   )
+  if (!currency) {
+    return () => {
+      throw new Error("Kooptian's default currency has not yet loaded")
+    }
+  }
   const { alerter } = useAlerts()
   const kooptianId = kooptian.id
   return async (invoice, blobs) => {
@@ -193,7 +200,7 @@ export const useCreateInvoiceEmail = (): ((
       kooptianId,
       id,
       batchId,
-      pdfSpec: toInvoicePdf(kooptian, invoice, alerter, logo),
+      pdfSpec: toInvoicePdf(kooptian, invoice, alerter, currency, logo),
       invoiceId: invoice.id,
       invoiceRevision: invoice.revision,
     }

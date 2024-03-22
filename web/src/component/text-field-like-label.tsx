@@ -4,6 +4,8 @@ import makeStyles from "@mui/styles/makeStyles"
 import CommonCss from "../styles/Common.module.css"
 import { joinTheTruthy } from "../lib/text/text"
 import { useTheme } from "@mui/styles"
+import { getAdornment } from "../lib/money/currency"
+import { useDefaultInvoiceCurrency } from "../lib/data/i18n-ops"
 
 const useStyles = makeStyles((theme: Theme) => ({
   smallText: {
@@ -29,10 +31,15 @@ const useStyles = makeStyles((theme: Theme) => ({
     width: theme.spacing(12),
   },
   alignPercent: {},
+  adornment: {
+    "& > p": {
+      fontSize: "0.75rem",
+    },
+  },
 }))
 
 export type Adornable = {
-  adornWithDollar?: boolean
+  adornWithCurrency?: boolean
   adornWithPercent?: boolean
 }
 
@@ -72,7 +79,7 @@ const TextFieldLikeLabel: FunctionComponent<
   weeText,
   isEditingEvenIfBlurred,
   disabled,
-  adornWithDollar,
+  adornWithCurrency,
   adornWithPercent,
   onClick,
   onFocus,
@@ -88,9 +95,11 @@ const TextFieldLikeLabel: FunctionComponent<
   const theme = useTheme()
   const classes = useStyles()
   const [isFocused, setIsFocused] = useState(false)
+  const { data: currency } = useDefaultInvoiceCurrency()
+  const adornment = currency && getAdornment(currency)
   const numericFieldClass = numeric
     ? weeText
-      ? adornWithDollar || adornWithPercent
+      ? adornWithCurrency || adornWithPercent
         ? classes.numericTextFieldWeeAdorned
         : classes.numericTextFieldWee
       : adornWithPercent
@@ -134,11 +143,21 @@ const TextFieldLikeLabel: FunctionComponent<
       }}
       InputProps={{
         readOnly: !editable,
-        startAdornment: adornWithDollar ? (
-          <InputAdornment position="start">$</InputAdornment>
-        ) : undefined,
+        startAdornment: adornWithCurrency
+          ? !!adornment?.start.symbol && (
+            <InputAdornment className={classes.adornment} position={"start"}>
+              {adornment.start.symbol}
+            </InputAdornment>
+          )
+          : undefined,
         endAdornment: adornWithPercent ? (
           <InputAdornment position="end">%</InputAdornment>
+        ) : adornWithCurrency ? (
+          !!adornment?.end.symbol && (
+            <InputAdornment className={classes.adornment} position={"end"}>
+              {adornment.end.symbol}
+            </InputAdornment>
+          )
         ) : undefined,
       }}
       disabled={disabled}

@@ -10,6 +10,8 @@ import TextFieldAsLabel from "../../../text-field-as-label"
 import ContainedIconButton from "../../../contained-icon-button"
 import React, { FunctionComponent, useState } from "react"
 import Realty from "../../../../entity/realty"
+import { formatCents } from "../../../../lib/money/currency"
+import { useDefaultInvoiceCurrency } from "../../../../lib/data/i18n-ops"
 
 const useStyles = makeStyles((theme: Theme) => ({
   announcementText: {
@@ -25,9 +27,10 @@ const useStyles = makeStyles((theme: Theme) => ({
 const CleaningFeeEditorGotcha: FunctionComponent<{ realty: Realty }> = ({ realty }) => {
   const classes = useStyles()
   const { data: prefs } = useKooptianPrefs()
+  const { data: currency } = useDefaultInvoiceCurrency()
   const [showCleaningFeeExplanation, setShowCleaningFeeExplanation] = useState(false)
 
-  if (!prefs) {
+  if (!prefs || !currency) {
     return <span />
   }
   const cleaningFeeCents = realty.vendorCleaningFeeCents || prefs.realties.cleaningFeeCents
@@ -49,7 +52,9 @@ const CleaningFeeEditorGotcha: FunctionComponent<{ realty: Realty }> = ({ realty
       </Announce>
       <Gh squish left>
         <TextFieldAsLabel
-          value={cleaningFeeCents === undefined ? "Unspecified" : `$${cleaningFeeCents / 100}`}
+          value={
+            cleaningFeeCents === undefined ? "Unspecified" : formatCents(currency, cleaningFeeCents)
+          }
           label={"Cleaning Fee"}
         />
         <ContainedIconButton

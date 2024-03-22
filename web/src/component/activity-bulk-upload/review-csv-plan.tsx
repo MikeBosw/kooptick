@@ -9,6 +9,7 @@ import Confirm from "../confirm/confirm"
 import Gv from "../grid/gv"
 import { ActivityCsvRowsForm } from "./activity-csv-rows-form"
 import InvoiceStubActivities from "../../entity/invoice-stub-activities"
+import { useDefaultInvoiceCurrency } from "../../lib/data/i18n-ops"
 
 function getProblem(
   draft: ActivitiesFromCsv,
@@ -76,7 +77,8 @@ export const ReviewCsvPlan: React.FC<{
     onConfirm(false)
   }, [onConfirm])
   const realtyById = useMemo(() => realties && toRealtyById(realties), [realties])
-  const hidden = !invoices || !realties || !activities || !draft
+  const { data: currency } = useDefaultInvoiceCurrency()
+  const hidden = !invoices || !realties || !activities || !draft || !currency
   if (hidden) {
     // not sure whether it's more performant to do this, or to just rely on open={!hidden}
     return <span />
@@ -100,6 +102,7 @@ export const ReviewCsvPlan: React.FC<{
               draft={draft}
               onChange={setDraft}
               onStatusChange={onStatusChange}
+              currency={currency}
             />
           )}
         </Gv>

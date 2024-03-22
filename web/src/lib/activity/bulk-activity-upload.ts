@@ -1,9 +1,9 @@
 import Realty, { RealtyLite } from "../../entity/realty"
-import { dollarStringToCents } from "../money/money"
 import { AUTH0_BYPASS, IMPERSONATION_DEBUG_MODE } from "../auth/auth-dev"
 import moment, { Moment, unix } from "moment/moment"
 import InvoiceStubActivities from "../../entity/invoice-stub-activities"
 import { Env } from "../env/env"
+import { Currency, moneyStrToCents, moneyStrToFloat } from "../money/currency"
 
 export type Reject = { reason: string }
 
@@ -80,7 +80,7 @@ const parseRows = (headers: string[], lines: string[]): Result<RowsResult> => {
       continue
     }
     const rowMaybe = lineToRow(line)
-    if ("reason" in rowMaybe) {
+    if (rowMaybe.reason !== undefined) {
       return { reason: `Row ${number + 2}: ${rowMaybe.reason}` }
     }
     const { row } = rowMaybe
@@ -105,15 +105,8 @@ type CsvRows = readonly (readonly string[])[]
  * Takes a string as an input and checks if it can be parsed into a non-zero dollar amount. If the string can be parsed
  * into a non-zero dollar amount, returns the parsed float value. Otherwise, returns false.
  */
-export function parseNonZeroDollars(cell: string): false | number {
-  if (!cell.match(/^[$]?-?\d*([.]\d+)$/) && !cell.match(/^-?[$]?\d*([.]\d+)$/)) {
-    return false
-  }
-  const asFloat = Number.parseFloat(cell.replace("$", ""))
-  if (Number.isNaN(asFloat) || asFloat === 0) {
-    return false
-  }
-  return asFloat
+export function parseNonZeroMoney(cell: string, currency: Currency): false | number {
+  return moneyStrToFloat(currency, cell) || false
 }
 
 function seemsLikeDate(cell: string): boolean {
@@ -127,7 +120,8 @@ function isValidActivityDate(when: moment.Moment) {
 export const inferColumnMeanings = (
   headers: readonly string[],
   rows: CsvRows,
-  realties: readonly Realty[]
+  realties: readonly Realty[],
+  currency: Currency
 ): Result<ActivityCsvHeadersProposal> => {
   const headersLower = new Map<string, CsvHeader>()
   const duplicates = new Set<string>()
@@ -148,7 +142,7 @@ export const inferColumnMeanings = (
   const names = new Set<string>()
   const addressHitByCol = new Map<number, number>()
   const nameHitByCol = new Map<number, number>()
-  const dollarHitByCol = new Map<number, number>()
+  const moneyHitByCol = new Map<number, number>()
   const negativeDollarHitByCol = new Map<number, number>()
   const nonDollarHitByCol = new Map<number, number>()
   const dateHitByCol = new Map<number, Set<number>>()
@@ -177,14 +171,14 @@ export const inferColumnMeanings = (
       if (names.has(cell)) {
         increment(nameHitByCol, i)
       }
-      const asDollarsMaybe = parseNonZeroDollars(cell)
-      if (asDollarsMaybe !== false) {
-        const asDollars = asDollarsMaybe
-        increment(dollarHitByCol, i)
-        if (asDollars < 0) {
+      const asMoneyMaybe = parseNonZeroMoney(cell, currency)
+      if (asMoneyMaybe !== false) {
+        const asMoney = asMoneyMaybe
+        increment(moneyHitByCol, i)
+        if (asMoney < 0) {
           increment(negativeDollarHitByCol, i)
         }
-      } else if (dollarHitByCol.has(i) && warnings < 3) {
+      } else if (moneyHitByCol.has(i) && warnings < 3) {
         warnings += 1
         console.warn(
           "mixed-type column, found non-dollar-format value in seemingly dollar column: ",
@@ -197,7 +191,7 @@ export const inferColumnMeanings = (
       }
     }
   }
-  const bestDollarHits = Array.from(dollarHitByCol.entries()).sort(
+  const bestDollarHits = Array.from(moneyHitByCol.entries()).sort(
     (a, b) =>
       b[1] +
       (negativeDollarHitByCol.get(b[0]) || 0) -
@@ -327,23 +321,8 @@ export const lineToRow = (line: string): Result<{ row: string[] }> => {
   return { row }
 }
 
-function parseAmountCents(amount: string): number | undefined {
-  if (amount.trim() === "") {
-    return undefined
-  }
-  if (amount.indexOf("$") >= 0) {
-    const sign = amount.indexOf("-") >= 0 ? -1 : 1
-    return sign * dollarStringToCents(amount.replace("$", "").replace("-", ""))
-  }
-  if (amount.indexOf(".") >= 0) {
-    const sign = amount.indexOf("-") >= 0 ? -1 : 1
-    return sign * dollarStringToCents(amount.replace("-", ""))
-  }
-  const parsed = parseFloat(amount)
-  if (isNaN(parsed)) {
-    return undefined
-  }
-  return Math.round(parsed * 100)
+function parseAmountCents(amount: string, currency: Currency): number | undefined {
+  return moneyStrToCents(currency, amount)
 }
 
 const UNSPECIFIED = "<unspecified>"
@@ -373,7 +352,8 @@ export type ActivitiesFromCsv = {
 
 export const parseActivityUpload = async (
   realties: readonly RealtyLite[],
-  text: string
+  text: string,
+  currency: Currency
 ): Promise<Result<ActivityCsvHeadersProposal>> => {
   const lines = text.split("\n")
   if (lines.length === 0) {
@@ -395,7 +375,7 @@ export const parseActivityUpload = async (
     return parsed
   }
   const rows = parsed.rows
-  const meaningsMaybe = inferColumnMeanings(headers, rows, realties)
+  const meaningsMaybe = inferColumnMeanings(headers, rows, realties, currency)
   if (meaningsMaybe.reason !== undefined) {
     return meaningsMaybe
   }
@@ -491,7 +471,8 @@ function findRealtyFuzzyMatch(
 export const prepareActivityUpload = (
   headers: ActivityCsvHeaders & { rows: CsvRows },
   invoices: readonly InvoiceStubActivities[],
-  realties: readonly RealtyLite[]
+  realties: readonly RealtyLite[],
+  currency: Currency
 ): ActivitiesFromCsv => {
   const invoiceByClientAndRealtyId = new Map<string, InvoiceStubActivities[]>()
   for (const invoice of invoices) {
@@ -531,7 +512,7 @@ export const prepareActivityUpload = (
         (realtyLabel2 && findRealtyFuzzyMatch(realtyLabel2, realtyByAddrWord)) ||
         (realtyLabel2 && findRealtyFuzzyMatch(realtyLabel2, realtyByNameWord))
       const realtyId = realty && realty.id
-      const amount = parseAmountCents(row[amountHeader.index])
+      const amount = parseAmountCents(row[amountHeader.index], currency)
       const note = row[noteHeader.index].trim() || undefined
       let invoice: InvoiceStubActivities | undefined = undefined
       if (realty) {

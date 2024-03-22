@@ -1,44 +1,42 @@
-export const dollarStringToCents: (s: string) => number = (s) => {
-  const sDigitsOnly = s.replace(/[^0-9.-]/g, "")
-  if (sDigitsOnly.indexOf(".") < 0) {
-    return Number(sDigitsOnly) * 100
-  }
-  const beforeDecimalSigned = sDigitsOnly.substring(0, sDigitsOnly.indexOf("."))
-  const afterDecimal = sDigitsOnly.substring(sDigitsOnly.indexOf(".") + 1)
-  if (!beforeDecimalSigned.match(/^-?[0-9]+$/)) {
-    throw new Error("not a valid currency amount: " + s)
-  }
-  if (!afterDecimal.match(/^[0-9]?[0-9]?$/)) {
-    throw new Error("not a valid currency amount: " + s)
-  }
-  const sign = beforeDecimalSigned.startsWith("-") ? -1 : 1
-  const beforeDot = sign === -1 ? beforeDecimalSigned.substring(1) : beforeDecimalSigned
-  return sign * (Number.parseInt(beforeDot) * 100 + Number.parseInt(afterDecimal.padEnd(2, "0")))
+import { Currency, formatMoney, getAdornment } from "./currency"
+import CurrencyJS from "currency.js"
+
+export const moneyStringToCents: (currency: Currency, amount: string) => number = (
+  currency,
+  amount
+) => {
+  const stripped = stripAdornment(currency, amount)
+  return CurrencyJS(stripped).intValue
 }
 
-export const centsToDollarString: (cents: number) => string = (s) => `${toDollarFormat(s / 100)}`
-export const centsToDollarStringUnadorned: (cents: number) => string = (cents) => {
-  const inDollarFormat = toDollarFormat(Math.abs(cents) / 100)
-  const sign = cents <= -0.5 ? "-" : ""
-  return `${sign}${inDollarFormat.substring(1)}`
+export const centsToMoneyString: (currency: Currency, cents: number) => string = (currency, s) =>
+  `${formatMoney(currency, s / 100)}`
+
+const stripAdornment = (currency: Currency, money: string): string => {
+  const adornment = getAdornment(currency)
+  const startTrimmed = adornment.start.symbol ? money.replaceAll(adornment.start.symbol, "") : money
+  const endTrimmed = adornment.end.symbol
+    ? startTrimmed.replaceAll(adornment.end.symbol, "")
+    : startTrimmed
+  return endTrimmed.trim()
 }
 
-export const dollarsToCents: (dollars: number) => number = (d) => Math.round(d * 100)
-
-export const toDollarFormat: (n: number) => string = (n: number) => {
-  const s = String(Math.round(n * 100) / 100.0)
-  const hasDot = s.indexOf(".") >= 0
-  const pre = s.substring(0, hasDot ? s.indexOf(".") : s.length) || ""
-  const post = (hasDot && s.substring(s.indexOf(".") + 1)) || ""
-  const withSign = `${pre.padStart(1, "0")}.${post.padEnd(2, "0")}`
-  if (withSign[0] === "-") {
-    return `-$${withSign.substring(1)}`
-  } else {
-    return `$${withSign}`
-  }
+export const centsToMoneyStringUnadorned: (currency: Currency, cents: number) => string = (
+  currency,
+  cents
+) => {
+  const inMoneyFormat = formatMoney(currency, Math.abs(cents) / 100)
+  return stripAdornment(currency, inMoneyFormat)
 }
 
-const global = typeof window !== "undefined" ? (window as unknown as { foo?: unknown }) : undefined
+export const moneyToCents: (money: number) => number = (d) => Math.round(d * 100)
+
+const global =
+  typeof window !== "undefined" ? (window as unknown as { money?: unknown }) : undefined
 if (global) {
-  global.foo = { toDollarFormat, centsToDollarStringUnadorned }
+  global.money = {
+    toDollarFormat: (n: number, currency: Currency) => formatMoney(currency, n),
+    centsToDollarStringUnadorned: centsToMoneyStringUnadorned,
+    getAdornment,
+  }
 }

@@ -10,7 +10,6 @@ import { KooptianClients, useClientStream } from "../../lib/data/client-ops"
 import makeStyles from "@mui/styles/makeStyles"
 import { be } from "../../lib/nulls"
 import { useLoadingEffect } from "../../lib/loading/loading-context"
-import { useFreshBookingStream } from "../../lib/data/booking-ops"
 
 type HideShow = "hide" | "show"
 
@@ -116,9 +115,9 @@ export const UnownedRealtiesView: React.FunctionComponent = () => {
 
 const RealtiesView: React.FunctionComponent = () => {
   const { data: clients, loading: loadingClients } = useClientStream("include_disabled")
-  const { loading: loadingRealties } = useFreshBookingStream()
-
-  useLoadingEffect("view-all-active-realties", { loadingClients, loadingRealties })
+  const realties = useRealtyStream("NOT_FOR_INVOICES")
+  const loadingRealties = realties.loading
+  useLoadingEffect("view-all-active-realties", { loadingClients, loadingBookings: loadingRealties })
   if (loadingRealties || loadingClients) {
     return <span />
   }
@@ -137,7 +136,7 @@ const RealtiesView: React.FunctionComponent = () => {
 
   return (
     <EntityView<RealtyComposite, KooptianRealties>
-      useStream={useFreshBookingStream}
+      useStream={() => realties}
       getEntities={(d) => getRealties(d)?.filter((r) => !r.archived && !!r.client)}
       fields={["name", "address", "client"]}
       meta={meta}

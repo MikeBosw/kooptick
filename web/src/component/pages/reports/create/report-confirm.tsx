@@ -55,9 +55,10 @@ import ContainedTextButton from "../../../contained-text-button"
 import { useTheme } from "@mui/styles"
 import CancelIcon from "@mui/icons-material/Cancel"
 import { sleep } from "../../../../lib/async/async"
-import { centsToDollarString } from "../../../../lib/money/money"
+import { centsToMoneyStringUnadorned } from "../../../../lib/money/money"
 import { useLoadingOverlayEffect } from "../../../../lib/loading/loading-context"
 import { AUTH0_BYPASS } from "../../../../lib/auth/auth-dev"
+import { Currency, USD } from "../../../../lib/money/currency"
 
 const styles = (theme: Theme) => ({
   featureRowInnards: {
@@ -358,12 +359,14 @@ let isPageUnmounting = false
 const DownloadIt: React.FunctionComponent<{
   dates: { from: Moment; to: Moment }
   invoices: readonly InvoiceComposite[]
+  currency: Currency
   tally: ReportInvoiceTally
   back: () => void
   bucketingState: ReactState<"owner" | "realty" | "quickbooks">
 }> = ({
   dates: { from: startDate, to: endDate },
   invoices,
+  currency,
   back,
   tally: { bucketCount },
   bucketingState,
@@ -418,12 +421,20 @@ const DownloadIt: React.FunctionComponent<{
               bucketing,
               mode,
             }
-        await downloadReport(startDate, endDate, invoices, options, isCancelledFn, (update) => {
-          if (isPageUnmounting) {
-            return
-          }
-          progressRef.current = update(progressRef.current || NO_REPORT_PROGRESS)
-        })
+        await downloadReport(
+          startDate,
+          endDate,
+          invoices,
+          options,
+          isCancelledFn,
+          (update) => {
+            if (isPageUnmounting) {
+              return
+            }
+            progressRef.current = update(progressRef.current || NO_REPORT_PROGRESS)
+          },
+          currency
+        )
         const progress = progressRef.current
         if (progress?.done) {
           if (progress.verification.totalOff > 1) {
@@ -438,7 +449,8 @@ const DownloadIt: React.FunctionComponent<{
               })
             )
             alerter.tellKooptian(
-              `Your report has been downloaded, but there may be a discrepancy of ${centsToDollarString(
+              `Your report has been downloaded, but there may be a discrepancy of ${centsToMoneyStringUnadorned(
+                USD,
                 Math.abs(progress.verification.totalOff)
               )}. Kooptick has been notified of this discrepancy and will investigate it.`,
               "info"
@@ -633,8 +645,9 @@ export const ReportConfirmView: React.FunctionComponent<{
   invoicesInRange: InvoicesInRange
   dates: { from: Moment; to: Moment }
   clients: readonly Client[]
+  currency: Currency
   back: () => void
-}> = ({ invoicesInRange, dates, clients, back }) => {
+}> = ({ invoicesInRange, dates, clients, back, currency }) => {
   const [bucketing, setBucketing] = useState<"owner" | "realty" | "quickbooks">("owner")
   const { alerter } = useAlerts()
   const { invoiceIds } = extractInvoiceIds(invoicesInRange, clients)
@@ -715,6 +728,7 @@ export const ReportConfirmView: React.FunctionComponent<{
           back={back}
           dates={dates}
           invoices={data?.invoices.filter((i) => !excludedInvoiceIds.has(i.id)) || []}
+          currency={currency}
           tally={tally}
           bucketingState={{ value: bucketing, setValue: setBucketing }}
         />

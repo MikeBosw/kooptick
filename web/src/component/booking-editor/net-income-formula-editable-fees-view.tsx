@@ -40,12 +40,13 @@ import { useUpdateBookingValuation } from "../../lib/data/booking-valuation-ops"
 import { useAlerts } from "../../lib/alerts/alerts-context"
 import { FORBIDDEN_FORMULA_CHAR, parseMathError } from "../../lib/math/maths"
 import BookingComposite from "../../entity/booking-composite"
-import { centsToDollarString, centsToDollarStringUnadorned } from "../../lib/money/money"
+import { centsToMoneyString, centsToMoneyStringUnadorned } from "../../lib/money/money"
 import TextFieldLikeLabel from "../text-field-like-label"
 import { SYNTHETIC_MYSTERY_FEE } from "../../entity/booking"
 import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../lib/data/kooptian-ops"
 import ContainedIconButton from "../contained-icon-button"
 import { ClearAll } from "@mui/icons-material"
+import { useDefaultInvoiceCurrency } from "../../lib/data/i18n-ops"
 
 const useStyles = makeStyles((theme: Theme) => ({
   smallText: {
@@ -130,8 +131,9 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
   const { alerter } = useAlerts()
   const updatePrefs = useUpdateKooptianPrefs()
   const { data: prefs } = useKooptianPrefs()
+  const { data: currency } = useDefaultInvoiceCurrency()
 
-  if (!prefs) {
+  if (!prefs || !currency) {
     return <span />
   }
   const valuationHelperTextFn = () => {
@@ -275,7 +277,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
     const fee = valuation.computeFeeCents(feeId, booking, context) || 0
     setValueOfFeeBeingEdited(
       valueFormat === "dollar"
-        ? centsToDollarStringUnadorned(fee)
+        ? centsToMoneyStringUnadorned(currency, fee)
         : rateToPercentageUnadorned(fee / 100)
     )
     setFeeBeingEdited(feeId)
@@ -296,7 +298,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
         style={{ border: "solid 1px rgb(0, 0, 0, 0.09)", background: "rgb(0,0,0,0.06)" }}
         underBorder={false}
       >
-        Client {incomeCents < 0 ? "Gets" : "Owes"}: {centsToDollarString(incomeCents)}
+        Client {incomeCents < 0 ? "Gets" : "Owes"}: {centsToMoneyString(currency, incomeCents)}
       </CardDescription>
       <div />
       <Gh>
@@ -383,7 +385,8 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                     className={`${stylez.noBorderBottom} ${classes.weeText} ${classes.smallTableCell} ${classes.smallTableCellMid}`}
                   >
                     <Gh>
-                      {centsToDollarString(
+                      {centsToMoneyString(
+                        currency,
                         valuation.computeFeeCentsNoOverride(PAYOUT, booking, context) || 0
                       )}
                     </Gh>
@@ -398,12 +401,13 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                         weeText
                         editable
                         numeric
-                        adornWithDollar
+                        adornWithCurrency
                         disabled={isUpdating}
                         value={
                           feeBeingEdited === PAYOUT
                             ? valueOfFeeBeingEdited
-                            : centsToDollarStringUnadorned(
+                            : centsToMoneyStringUnadorned(
+                              currency,
                               valuation.computeFeeCents(PAYOUT, booking, context) || 0
                             )
                         }
@@ -466,7 +470,8 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                     advanced && f.kind === "fee-kooptian"
                       ? f.expression
                       : f.valueFormat === "dollar"
-                        ? centsToDollarString(
+                        ? centsToMoneyString(
+                          currency,
                           valuation.computeFeeCentsNoOverride(f.getId(), booking, context) || 0
                         )
                         : rateToPercentage(
@@ -477,7 +482,8 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                     f.getId() === feeBeingEdited
                       ? valueOfFeeBeingEdited
                       : f.valueFormat === "dollar"
-                        ? centsToDollarStringUnadorned(
+                        ? centsToMoneyStringUnadorned(
+                          currency,
                           valuation.computeFeeCents(f.getId(), booking, context) || 0
                         )
                         : rateToPercentageUnadorned(
@@ -516,7 +522,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                             weeText
                             editable={editable}
                             numeric
-                            adornWithDollar={f.valueFormat === "dollar"}
+                            adornWithCurrency={f.valueFormat === "dollar"}
                             adornWithPercent={f.valueFormat === "percentage"}
                             disabled={isUpdating}
                             value={editedValue}
@@ -592,12 +598,15 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
           <TableBody>
             <TableRow>
               <TableCell>Total</TableCell>
-              <TableCell>{centsToDollarString(booking.guestPaymentCentsImaginary)}</TableCell>
+              <TableCell>
+                {centsToMoneyString(currency, booking.guestPaymentCentsImaginary)}
+              </TableCell>
             </TableRow>
             <TableRow>
               <TableCell>Sub-total</TableCell>
               <TableCell>
-                {centsToDollarString(
+                {centsToMoneyString(
+                  currency,
                   booking.guestPaymentCentsImaginary -
                     (booking.feeCentsByName.get(SYNTHETIC_MYSTERY_FEE) || 0)
                 )}
@@ -610,7 +619,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                 return (
                   <TableRow key={a}>
                     <TableCell>{a}</TableCell>
-                    <TableCell>{centsToDollarString(b)}</TableCell>
+                    <TableCell>{centsToMoneyString(currency, b)}</TableCell>
                   </TableRow>
                 )
               })}

@@ -25,11 +25,8 @@ const CleaningFeeEditor: React.FunctionComponent<{ entity: RealtyComposite }> = 
   return <CleaningFeeEditorGotcha realty={toRealty(realty)} />
 }
 
-const RealtyPage: React.FunctionComponent = () => {
-  const router = useRouter()
-  const { id: idFromRouter } = router.query
-  const id = `${idFromRouter}`
-
+const RealtyPageImpl: React.FC<{ id: string }> = ({ id }) => {
+  const bookings = useFreshBookingStream({ where: { realty_id: { _eq: id } } })
   return (
     <Layout restricted={true}>
       <Gv>
@@ -39,7 +36,7 @@ const RealtyPage: React.FunctionComponent = () => {
             <Gh>
               <WithEntity
                 meta={RealtyCompositeRenderMeta.create()}
-                useStream={() => useFreshBookingStream()}
+                useStream={() => bookings}
                 getEntity={(data) => getRealty(data, id)}
                 component={CleaningFeeEditor}
               />
@@ -47,7 +44,7 @@ const RealtyPage: React.FunctionComponent = () => {
           </CardContent>
         </Card>
         <EntityView<Booking, KooptianRealties, RealtyComposite>
-          useStream={() => useFreshBookingStream()}
+          useStream={() => bookings}
           getParent={(data) => getRealty(data, `${id}`)}
           getEntities={(data) => getBookings(data, `${id}`)?.filter((b) => !isCancellation(b))}
           fields={["startTs", "endTs", "guest"]}
@@ -56,5 +53,15 @@ const RealtyPage: React.FunctionComponent = () => {
       </Gv>
     </Layout>
   )
+}
+
+const RealtyPage: React.FunctionComponent = () => {
+  const router = useRouter()
+  const { id: idFromRouter } = router.query
+  if (!idFromRouter) {
+    return <span />
+  }
+  const id = `${idFromRouter}`
+  return <RealtyPageImpl id={id} />
 }
 export default RealtyPage

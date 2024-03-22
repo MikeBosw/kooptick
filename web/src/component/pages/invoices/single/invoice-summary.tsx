@@ -5,7 +5,7 @@ import {
   computeInvoicePayoutCents,
   computeNamedFees,
 } from "../../../../lib/invoice/invoice-computation"
-import { centsToDollarString } from "../../../../lib/money/money"
+import { centsToMoneyString } from "../../../../lib/money/money"
 import { pluralizeFee } from "../../../../entity/booking-valuation"
 import InvoiceComposite from "../../../../entity/invoice-composite"
 import { Table, TableBody, TableCell, TableRow, Theme } from "@mui/material"
@@ -30,6 +30,7 @@ import { useBlobStorage } from "../../../../lib/data/blob-storage-ops"
 import { AlertError } from "../../../../lib/alerts/alerts"
 import { toSentenceCase } from "../../../../lib/text/text"
 import { useLoadingOverlayEffect } from "../../../../lib/loading/loading-context"
+import { useDefaultInvoiceCurrency } from "../../../../lib/data/i18n-ops"
 
 const useStyles = makeStyles((theme: Theme) => ({
   summaryTable: {
@@ -70,13 +71,14 @@ const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
   const { alerter } = useAlerts()
   const [showEditLogoConfirmation, setShowEditLogoConfirmation] = useState(false)
   const { data: prefs } = useKooptianPrefs()
+  const { data: currency } = useDefaultInvoiceCurrency()
   const { data: blobStorage, loading: loadingBlobStorage } = useBlobStorage()
   const [downloading, setDownloading] = useState(false)
   const [didPdfCheckOn, setDidPdfCheckOn] = useState<{ id: string; revision: number }>()
   const router = useRouter()
   const updatePrefs = useUpdateKooptianPrefs()
   useEffect(() => {
-    if (!invoice || !kooptian || !alerter) {
+    if (!invoice || !kooptian || !alerter || !currency) {
       return
     }
     const invoiceKey = { id: invoice.id, revision: invoice.revision || new Date().getTime() }
@@ -84,23 +86,23 @@ const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
       return
     }
     console.log("generating invoice PDF as summary-vs-pdf discrepancy check for ", { invoiceKey })
-    toInvoicePdf(kooptian, invoice, alerter)
+    toInvoicePdf(kooptian, invoice, alerter, currency)
     setDidPdfCheckOn(invoiceKey)
-  }, [invoice, kooptian, alerter])
+  }, [invoice, kooptian, alerter, currency])
   useLoadingOverlayEffect("downloading PDF via invoice summary download button", { downloading })
 
-  if (!prefs || !kooptian) {
+  if (!prefs || !kooptian || !currency) {
     return <span />
   }
 
   const logo = blobStorage?.download_url
   const clientGets = (n: number) => {
     const sign = invoice && invoice.valuation.formula.direction === "disbursement" ? -1 : 1
-    return `${centsToDollarString(sign * n)}`
+    return `${centsToMoneyString(currency, sign * n)}`
   }
   const kooptianGets = (n: number) => {
     const sign = invoice && invoice.valuation.formula.direction === "disbursement" ? 1 : -1
-    return `${centsToDollarString(sign * n)}`
+    return `${centsToMoneyString(currency, sign * n)}`
   }
   const invoiceAmountCents = computeInvoiceAmountCents(invoice)
 
@@ -185,7 +187,7 @@ const InvoiceSummary: React.FunctionComponent<{ entity: InvoiceComposite }> = ({
                     hidden={!invoiceAmountCents}
                     onClick={() => {
                       setDownloading(true)
-                      downloadPdf(kooptian, invoice, alerter, logo)
+                      downloadPdf(kooptian, invoice, alerter, currency, logo)
                         .catch((e) =>
                           alerter.tellKooptian(
                             e instanceof AlertError

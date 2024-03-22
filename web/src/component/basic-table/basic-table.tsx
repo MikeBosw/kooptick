@@ -18,7 +18,7 @@ import IconButton from "@mui/material/IconButton"
 import Tooltip from "@mui/material/Tooltip"
 import DeleteIcon from "@mui/icons-material/Delete"
 import FilterListIcon from "@mui/icons-material/FilterList"
-import { centsToDollarString } from "../../lib/money/money"
+import { centsToMoneyString } from "../../lib/money/money"
 import { useIsCramped } from "../../lib/screen"
 import { Card, Grid } from "@mui/material"
 import { be } from "../../lib/nulls"
@@ -29,6 +29,7 @@ import Gh from "../grid/gh"
 import { EditOutlined, RemoveCircleOutlined } from "@mui/icons-material"
 import ContainedIconButton from "../contained-icon-button"
 import { joinTheTruthy } from "../../lib/text/text"
+import { Currency } from "../../lib/money/currency"
 
 Arrays.extend()
 
@@ -363,6 +364,7 @@ type BasicTableDefaultProps<T extends Entity<T>, C = T> = BasicTableProps<T, C> 
   selectionState?: [ReadonlyArray<T>, (selection: ReadonlyArray<T>) => void]
   selectionActions?: readonly React.ReactElement[]
   entityMeta: EntityMeta<T>
+  currency: Currency
 }
 
 const ActionButtons: React.FunctionComponent<{
@@ -425,6 +427,7 @@ function BasicTableRow<RowData extends Entity<RowData>, C>({
   predicate,
   row,
   selectableRows,
+  currency,
 }: {
   row: RowData
   className: string
@@ -440,6 +443,7 @@ function BasicTableRow<RowData extends Entity<RowData>, C>({
   dense?: boolean
   createRowState?: (r: RowData) => C
   meta: EntityMeta<RowData>
+  currency: Currency
 }) {
   const classes = useStyles()
   const state = createRowState && createRowState(row)
@@ -452,7 +456,7 @@ function BasicTableRow<RowData extends Entity<RowData>, C>({
       return ""
     }
     if (column.kind === "cents") {
-      return `${centsToDollarString(Number(row[column.field] || 0))}`
+      return `${centsToMoneyString(currency, Number(row[column.field] || 0))}`
     }
     if (column.kind === "timestamp") {
       return `${new Date(Number(row[column.field])).toLocaleDateString()}`
@@ -539,6 +543,7 @@ const BasicTableFiltered = <RowData extends Entity<RowData>, C = RowData>({
   actionsComponent: ActionsComponent,
   filterComponent,
   keepExpandedIfEmpty,
+  currency,
 }: BasicTableDefaultProps<RowData, C>): ReactElement => {
   if (selectableRows && (onEditClick || onDeleteClick)) {
     throw new Error("either rows are selectable, or an edit/delete action is available; not both")
@@ -746,6 +751,7 @@ const BasicTableFiltered = <RowData extends Entity<RowData>, C = RowData>({
                         dense={dense}
                         createRowState={createRowState}
                         meta={meta}
+                        currency={currency}
                       />
                     )
                   })}

@@ -33,6 +33,7 @@ import Realty from "../../../../entity/realty"
 import Arrays from "../../../../lib/arrays"
 import { useAlerts } from "../../../../lib/alerts/alerts-context"
 import moment, { Moment } from "moment"
+import { useDefaultInvoiceCurrency } from "../../../../lib/data/i18n-ops"
 
 Arrays.extend()
 
@@ -83,7 +84,11 @@ const InvoiceSelectActivities: React.FunctionComponent<{
   const [creatingActivity, setCreatingActivity] = useState(false)
   const [realtySelection, setRealtySelection] = useState<Realty>()
   const { alerter } = useAlerts()
+  const { data: currency } = useDefaultInvoiceCurrency()
   useEffect(() => {
+    if (!currency) {
+      return
+    }
     if (show) {
       if (!needsReset) {
         return
@@ -98,13 +103,13 @@ const InvoiceSelectActivities: React.FunctionComponent<{
       )
       setRealtySelection(blank.realty)
       setActivity(blank)
-      setActivityRendered(renderActivity(blank))
+      setActivityRendered(renderActivity(blank, currency))
       nameRef.current?.focus()
       setNeedsReset(false)
     } else {
       setNeedsReset(true)
     }
-  }, [show])
+  }, [show, currency])
   useEffect(() => {
     if (!needsSelect) {
       return

@@ -5,10 +5,12 @@ import React, { MutableRefObject, ReactElement, ReactNode } from "react"
 import makeStyles from "@mui/styles/makeStyles"
 import { DatePicker } from "@mui/x-date-pickers"
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider"
-import { dollarsToCents } from "../../lib/money/money"
+import { moneyToCents } from "../../lib/money/money"
 import styles from "../../styles/Common.module.css"
 import { AdapterMoment } from "@mui/x-date-pickers/AdapterMoment"
 import { Moment } from "moment"
+import { getAdornment } from "../../lib/money/currency"
+import { useDefaultInvoiceCurrency } from "../../lib/data/i18n-ops"
 
 const useStyles = makeStyles((theme: Theme) => ({
   datePicker: {
@@ -202,12 +204,23 @@ export function DollarEntityFieldView<
   disabled?: boolean
 }): ReactElement {
   const classes = useStyles()
+  const { data: currency } = useDefaultInvoiceCurrency()
+  const adornment = currency && getAdornment(currency)
   return (
     <NumericEntityFieldView
       {...props}
-      scaleFromRendering={dollarsToCents}
+      scaleFromRendering={moneyToCents}
       className={classes.textFieldCents}
-      startAdornment={<InputAdornment position={"start"}>$</InputAdornment>}
+      startAdornment={
+        !!adornment?.start.symbol && (
+          <InputAdornment position={"start"}>{adornment.start.symbol}</InputAdornment>
+        )
+      }
+      endAdornment={
+        !!adornment?.end.symbol && (
+          <InputAdornment position={"end"}>{adornment.end.symbol}</InputAdornment>
+        )
+      }
     />
   )
 }
@@ -226,7 +239,7 @@ export function PercentEntityFieldView<
   return (
     <NumericEntityFieldView
       {...props}
-      scaleFromRendering={dollarsToCents /* same scale as percent, works; hacky; oh well */}
+      scaleFromRendering={moneyToCents /* same scale as percent, works; hacky; oh well */}
       endAdornment={<InputAdornment position={"end"}>%</InputAdornment>}
     />
   )

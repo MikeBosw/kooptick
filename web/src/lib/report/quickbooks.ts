@@ -114,13 +114,17 @@ type PopulatedInvoiceColumn = Extract<
 type BILLS_SHEET = {
   name: "Bills"
   columnNames: BillColumns
-  comments: { [k in PopulatedBillColumn]: string }
+  comments: { [k in PopulatedBillColumn]: string } & {
+    [k in Exclude<BillColumn, PopulatedBillColumn>]?: undefined
+  }
 }
 
 type INVOICES_SHEET = {
   name: "Invoices"
   columnNames: InvoiceColumns
-  comments: { [k in PopulatedInvoiceColumn]: string }
+  comments: { [k in PopulatedInvoiceColumn]: string } & {
+    [k in Exclude<InvoiceColumn, PopulatedInvoiceColumn>]?: undefined
+  }
 }
 
 // The 0th version of our QuickBooks integration is simply to fill out a particular Excel template that Mike's
