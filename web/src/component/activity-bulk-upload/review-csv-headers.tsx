@@ -5,7 +5,7 @@ import {
   ActivityCsvHeadersDraft,
   ActivityCsvHeadersProposal,
   MANDATORY_ACTIVITY_HEADERS,
-  parseNonZeroDollars,
+  parseNonZeroMoney,
   prepareActivityUpload,
   toHeadersDraft,
 } from "../../lib/activity/bulk-activity-upload"
@@ -30,7 +30,7 @@ function computeMissingColumns(
           (row) =>
             !row[header.index] ||
             (kind === "dateHeader" && !moment(row[header.index]).isValid()) ||
-            (kind === "amountHeader" && !parseNonZeroDollars(row[header.index]))
+            (kind === "amountHeader" && !parseNonZeroMoney(row[header.index]))
         ).length,
       ]
     })

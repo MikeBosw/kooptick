@@ -10,6 +10,7 @@ import TextFieldAsLabel from "../../../text-field-as-label"
 import ContainedIconButton from "../../../contained-icon-button"
 import React, { FunctionComponent, useState } from "react"
 import Realty from "../../../../entity/realty"
+import { DEFAULT_CURRENCY, formatCents } from "../../../../lib/money/currency"
 
 const useStyles = makeStyles((theme: Theme) => ({
   announcementText: {
@@ -49,7 +50,11 @@ const CleaningFeeEditorGotcha: FunctionComponent<{ realty: Realty }> = ({ realty
       </Announce>
       <Gh squish left>
         <TextFieldAsLabel
-          value={cleaningFeeCents === undefined ? "Unspecified" : `$${cleaningFeeCents / 100}`}
+          value={
+            cleaningFeeCents === undefined
+              ? "Unspecified"
+              : formatCents(DEFAULT_CURRENCY, cleaningFeeCents)
+          }
           label={"Cleaning Fee"}
         />
         <ContainedIconButton

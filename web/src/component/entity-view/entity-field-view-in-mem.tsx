@@ -7,6 +7,7 @@ import { DatePicker } from "@mui/x-date-pickers"
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider"
 import { dollarsToCents } from "../../lib/money/money"
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs"
+import { getAdornment, DEFAULT_CURRENCY } from "../../lib/money/currency"
 
 const useStyles = makeStyles((theme: Theme) => ({
   datePicker: {
@@ -147,6 +148,7 @@ export default function EntityFieldViewInMem<T extends Entity<T>, K extends keyo
   }
 
   const displayValueOrDefault = displayValue === undefined ? initialDisplayValue : displayValue
+  const adornment = getAdornment(DEFAULT_CURRENCY)
   return (
     <TextField
       size={"small"}
@@ -154,7 +156,18 @@ export default function EntityFieldViewInMem<T extends Entity<T>, K extends keyo
       inputProps={{ className: `${classes.textFieldMutable}${textSizeClass}${textCentsClass}` }}
       variant={"outlined"}
       InputProps={{
-        startAdornment: isCents ? <InputAdornment position="start">$</InputAdornment> : "",
+        startAdornment:
+          isCents && adornment.start.symbol ? (
+            <InputAdornment position="start">{adornment.start.symbol}</InputAdornment>
+          ) : (
+            ""
+          ),
+        endAdornment:
+          isCents && adornment.end.symbol ? (
+            <InputAdornment position="end">{adornment.end.symbol}</InputAdornment>
+          ) : (
+            ""
+          ),
       }}
       value={displayValueOrDefault}
       inputRef={inputRef}

@@ -34,6 +34,7 @@ import {
   JUST_THE_RENT,
 } from "../../lib/invoice/booking-computation"
 import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../lib/data/kooptian-ops"
+import { DEFAULT_CURRENCY, getAdornment } from "../../lib/money/currency"
 
 const useStyles = makeStyles((theme: Theme) => ({
   valuationEditorCardContent: {
@@ -170,6 +171,7 @@ const NamedFeesView: React.FunctionComponent<{
   if (!prefs) {
     return <span />
   }
+  const adornment = getAdornment(DEFAULT_CURRENCY)
   const setErrorMsg = (error: string) => {
     setFlashMsg(error)
     setIsFlashMsgError(true)
@@ -425,12 +427,20 @@ const NamedFeesView: React.FunctionComponent<{
                               },
                             }}
                             InputProps={{
-                              startAdornment: isDollarFormat && (
-                                <InputAdornment position="start">$</InputAdornment>
+                              startAdornment: isDollarFormat && !!adornment.start.symbol && (
+                                <InputAdornment position={"start"}>
+                                  {adornment.start.symbol}
+                                </InputAdornment>
                               ),
-                              endAdornment: isPercentFormat && (
-                                <InputAdornment position="end">%</InputAdornment>
-                              ),
+                              endAdornment:
+                                (isPercentFormat && (
+                                  <InputAdornment position="end">%</InputAdornment>
+                                )) ||
+                                (isDollarFormat && !!adornment.end.symbol && (
+                                  <InputAdornment position={"end"}>
+                                    {adornment.end.symbol}
+                                  </InputAdornment>
+                                )),
                             }}
                             inputRef={isEditingThis ? amountTextFieldRef : undefined}
                             onFocus={() => {

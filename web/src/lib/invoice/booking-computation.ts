@@ -232,7 +232,7 @@ export const createComputationContext = (
 }
 
 /**
- * How much $ the platform sent to the Kooptian (or, in the case of chargeback, the Kooptian's
+ * How much money the platform sent to the Kooptian (or, in the case of chargeback, the Kooptian's
  * client). For the sake of not having to add "or, in the case of chargeback" everywhere in this
  * documentation, we assume that it's a non-chargeback invoice --- the Kooptian receives the payout.
  */

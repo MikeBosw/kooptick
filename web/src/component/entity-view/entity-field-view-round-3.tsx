@@ -9,6 +9,7 @@ import { dollarsToCents } from "../../lib/money/money"
 import styles from "../../styles/Common.module.css"
 import { AdapterMoment } from "@mui/x-date-pickers/AdapterMoment"
 import { Moment } from "moment"
+import { DEFAULT_CURRENCY, getAdornment } from "../../lib/money/currency"
 
 const useStyles = makeStyles((theme: Theme) => ({
   datePicker: {
@@ -202,12 +203,22 @@ export function DollarEntityFieldView<
   disabled?: boolean
 }): ReactElement {
   const classes = useStyles()
+  const adornment = getAdornment(DEFAULT_CURRENCY)
   return (
     <NumericEntityFieldView
       {...props}
       scaleFromRendering={dollarsToCents}
       className={classes.textFieldCents}
-      startAdornment={<InputAdornment position={"start"}>$</InputAdornment>}
+      startAdornment={
+        !!adornment.start.symbol && (
+          <InputAdornment position={"start"}>{adornment.start.symbol}</InputAdornment>
+        )
+      }
+      endAdornment={
+        !!adornment.end.symbol && (
+          <InputAdornment position={"end"}>{adornment.end.symbol}</InputAdornment>
+        )
+      }
     />
   )
 }

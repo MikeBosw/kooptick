@@ -1,3 +1,5 @@
+import { DEFAULT_CURRENCY, formatMoney } from "./currency"
+
 export const dollarStringToCents: (s: string) => number = (s) => {
   const sDigitsOnly = s.replace(/[^0-9.-]/g, "")
   if (sDigitsOnly.indexOf(".") < 0) {
@@ -26,19 +28,11 @@ export const centsToDollarStringUnadorned: (cents: number) => string = (cents) =
 export const dollarsToCents: (dollars: number) => number = (d) => Math.round(d * 100)
 
 export const toDollarFormat: (n: number) => string = (n: number) => {
-  const s = String(Math.round(n * 100) / 100.0)
-  const hasDot = s.indexOf(".") >= 0
-  const pre = s.substring(0, hasDot ? s.indexOf(".") : s.length) || ""
-  const post = (hasDot && s.substring(s.indexOf(".") + 1)) || ""
-  const withSign = `${pre.padStart(1, "0")}.${post.padEnd(2, "0")}`
-  if (withSign[0] === "-") {
-    return `-$${withSign.substring(1)}`
-  } else {
-    return `$${withSign}`
-  }
+  return formatMoney(DEFAULT_CURRENCY, n)
 }
 
-const global = typeof window !== "undefined" ? (window as unknown as { foo?: unknown }) : undefined
+const global =
+  typeof window !== "undefined" ? (window as unknown as { money?: unknown }) : undefined
 if (global) {
-  global.foo = { toDollarFormat, centsToDollarStringUnadorned }
+  global.money = { toDollarFormat, centsToDollarStringUnadorned }
 }

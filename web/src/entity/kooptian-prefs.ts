@@ -30,6 +30,14 @@ export type KooptianPrefs = {
   subscription?: {
     takeTheTour: boolean
   }
+  i18n?: {
+    currency: {
+      // BCP 47 language tag
+      locale: string
+      // ISO 4217 currency code
+      code: string
+    }
+  }
 }
 
 export const createEmptyKooptianPrefs = (): KooptianPrefs => {

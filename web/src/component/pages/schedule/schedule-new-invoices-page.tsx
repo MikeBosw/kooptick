@@ -410,7 +410,7 @@ const BookingsChunkifyTweakView: React.FunctionComponent<{
   useLoadingOverlayEffect("preparing chunked booking invoices for adjustment", {
     loading: isActiveView,
   })
-  // compute how much $ has been invoiced already
+  // compute how much money has been invoiced already
   // compute the next invoice date for each booking
   // then have Heidi verify the amounts and dates as well as the recipients
   return (
