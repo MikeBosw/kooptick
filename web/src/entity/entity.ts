@@ -171,20 +171,35 @@ export const comparators = <T extends Entity<T>, K extends keyof T = keyof T>(
 
 export type MapToEntities<T extends Entity<T>, D> = (data: D) => ReadonlyArray<T> | undefined
 
-export interface EntityMetaFactory<T extends Entity<T>> {
+interface EntityMetaFactorySansCtx<T extends Entity<T>> {
   readonly create: () => EntityMeta<T>
   readonly builder: () => EntityMetaBuilder<T>
   readonly missing: () => MissingEntity<T>
 }
+interface EntityMetaFactoryWithCtx<T extends Entity<T>, C> {
+  readonly create: (ctx: C) => EntityMeta<T>
+  readonly builder: (ctx: C) => EntityMetaBuilder<T>
+  readonly missing: (ctx: C) => MissingEntity<T>
+}
 
 export const entityMetaFactory = <T extends Entity<T>>(
   create: () => EntityMeta<T>
-): EntityMetaFactory<T> => {
+): EntityMetaFactorySansCtx<T> => {
   const present = create()
   const empty: MissingEntity<T> = { ...create(), missing: true }
   return {
     create: () => present,
     builder: () => EntityMetaBuilder.of(create()),
     missing: () => empty,
+  }
+}
+
+export const entityMetaFactoryWithCtx = <T extends Entity<T>, C>(
+  create: (input: C) => EntityMeta<T>
+): EntityMetaFactoryWithCtx<T, C> => {
+  return {
+    create: (ctx: C) => create(ctx),
+    builder: (ctx: C) => EntityMetaBuilder.of(create(ctx)),
+    missing: (ctx: C) => ({ ...create(ctx), missing: true }),
   }
 }

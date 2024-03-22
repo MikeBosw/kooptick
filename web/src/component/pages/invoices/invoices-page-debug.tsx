@@ -17,7 +17,7 @@ import InvoiceStub from "../../../entity/invoice-stub"
 import InvoiceComposite from "../../../entity/invoice-composite"
 import ContainedTextButton from "../../contained-text-button"
 import { toInvoicePdf } from "../../../lib/pdf/pdf"
-import { centsToDollarString } from "../../../lib/money/money"
+import { centsToMoneyString } from "../../../lib/money/money"
 import download from "../../../lib/download/download"
 import moment from "moment"
 import Arrays from "../../../lib/arrays"
@@ -28,6 +28,8 @@ import BookingComposite from "../../../entity/booking-composite"
 import Kooptian from "../../../entity/kooptian"
 import { Alerter } from "../../../lib/alerts/alerts"
 import { useAlerts } from "../../../lib/alerts/alerts-context"
+import { USD } from "../../../lib/money/currency"
+import { useDefaultInvoiceCurrency } from "../../../lib/data/i18n-ops"
 
 Arrays.extend()
 
@@ -60,7 +62,7 @@ type Result = {
 }
 
 function computeTotals(kooptian: Kooptian, invoice: InvoiceComposite, alerter: Alerter) {
-  const pdf = toInvoicePdf(kooptian, invoice, alerter)
+  const pdf = toInvoicePdf(kooptian, invoice, alerter, USD)
   const pdfNet = Math.abs(
     pdf.items
       .map((item) => Math.round(item.quantity * item.unitCostCents))
@@ -102,6 +104,8 @@ const InvoicesPageDebug: React.FunctionComponent = () => {
   const [diffCount, setDiffCount] = useState(0)
   const [aborted, setAborted] = useState(false)
   const { alerter } = useAlerts()
+  const { data: currency } = useDefaultInvoiceCurrency()
+
   const invoices =
     invoicesMaybe?.invoices
       .sortStable((a, b) => {
@@ -182,7 +186,10 @@ const InvoicesPageDebug: React.FunctionComponent = () => {
       })
     setBadBookings(Array.from(badBookings).sortStable((a, b) => a.startTs - b.startTs))
     setBadBookingsInvoiceId(invoice.id)
-    console.log("pdf:", { pdf: toInvoicePdf(kooptian, invoice, alerter) })
+    console.log("pdf:", { pdf: toInvoicePdf(kooptian, invoice, alerter, USD) })
+  }
+  if (!currency) {
+    return <span>Loading...</span>
   }
   return (
     <Layout restricted={true}>
@@ -235,7 +242,7 @@ const InvoicesPageDebug: React.FunctionComponent = () => {
                       </TableCell>
                       <TableCell>
                         {result ? (
-                          centsToDollarString(result.pdf.net)
+                          centsToMoneyString(currency, result.pdf.net)
                         ) : aborted ? (
                           "aborted"
                         ) : (
@@ -244,27 +251,31 @@ const InvoicesPageDebug: React.FunctionComponent = () => {
                       </TableCell>
                       <TableCell>
                         {result
-                          ? centsToDollarString(result.pdf.abs)
+                          ? centsToMoneyString(currency, result.pdf.abs)
                           : aborted
                             ? "aborted"
                             : "loading"}
                       </TableCell>
                       <TableCell>
                         {result
-                          ? centsToDollarString(result.ux.net)
+                          ? centsToMoneyString(currency, result.ux.net)
                           : aborted
                             ? "aborted"
                             : "loading"}
                       </TableCell>
                       <TableCell>
                         {result
-                          ? centsToDollarString(result.ux.abs)
+                          ? centsToMoneyString(currency, result.ux.abs)
                           : aborted
                             ? "aborted"
                             : "loading"}
                       </TableCell>
                       <TableCell>
-                        {result ? centsToDollarString(delta) : aborted ? "aborted" : "loading"}
+                        {result
+                          ? centsToMoneyString(currency, delta)
+                          : aborted
+                            ? "aborted"
+                            : "loading"}
                       </TableCell>
                       <TableCell>
                         <Gv>

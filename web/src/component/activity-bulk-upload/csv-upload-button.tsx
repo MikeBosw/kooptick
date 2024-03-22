@@ -20,6 +20,8 @@ import ActivityBase from "../../entity/activity-base"
 import { ReviewCsvProgress } from "./review-csv-progress"
 import { useAuth } from "../../lib/auth/auth-context"
 import InvoiceStubActivities from "../../entity/invoice-stub-activities"
+import { useDefaultInvoiceCurrency } from "../../lib/data/i18n-ops"
+import { Currency } from "../../lib/money/currency"
 
 function getActivityBaseKey(a: Omit<ActivityBase, "meta" | "kind">) {
   return JSON.stringify({ name: a.name, details: a.details, costCents: a.costCents })
@@ -27,7 +29,8 @@ function getActivityBaseKey(a: Omit<ActivityBase, "meta" | "kind">) {
 
 const CsvUploadButtonImpl: React.FC<{
   invoices: ReadonlyArray<InvoiceStubActivities> | undefined
-}> = ({ invoices: invoicesMaybe }) => {
+  currency: Currency
+}> = ({ invoices: invoicesMaybe, currency }) => {
   const { alerter } = useAlerts()
   const erroneous = invoicesMaybe?.find((invoice) => invoice.client.revision === undefined)
   // exception to the invoices rule because we are using the invoices' versioned client identifiers to do the lookup
@@ -144,7 +147,7 @@ const CsvUploadButtonImpl: React.FC<{
         return
       }
       const text = await file.text()
-      const headersMaybe = await parseActivityUpload(realties, text)
+      const headersMaybe = await parseActivityUpload(realties, text, currency)
       if (headersMaybe.reason !== undefined) {
         if (headersMaybe.reason.trim()) {
           alerter.tellKooptian(headersMaybe.reason)
@@ -178,6 +181,7 @@ const CsvUploadButtonImpl: React.FC<{
         invoices={invoicesMaybe}
         realties={realtyBlob.data}
         proposal={proposal}
+        currency={currency}
       />
       <ReviewCsvPlan
         onConfirm={onConfirmCsvPlan}
@@ -209,5 +213,9 @@ const CsvUploadButtonImpl: React.FC<{
 
 export const CsvUploadButton: React.FunctionComponent = () => {
   const { data } = useInvoiceStubsActivities()
-  return <CsvUploadButtonImpl invoices={data} />
+  const { data: currency } = useDefaultInvoiceCurrency()
+  if (!currency) {
+    return <span />
+  }
+  return <CsvUploadButtonImpl invoices={data} currency={currency} />
 }

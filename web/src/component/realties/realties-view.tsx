@@ -10,7 +10,6 @@ import { KooptianClients, useClientStream } from "../../lib/data/client-ops"
 import makeStyles from "@mui/styles/makeStyles"
 import { be } from "../../lib/nulls"
 import { useLoadingEffect } from "../../lib/loading/loading-context"
-import { useFreshBookingStream } from "../../lib/data/booking-ops"
 
 type HideShow = "hide" | "show"
 

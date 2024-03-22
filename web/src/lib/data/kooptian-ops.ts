@@ -107,7 +107,9 @@ export const useKooptianPrefs = (): NamedKtgResult<KooptianPrefs> => {
     STREAM_PREFS,
     {
       reify: (data) => {
-        return data.kooptian.map((k) => k.prefs).first() || createEmptyKooptianPrefs()
+        const empty = createEmptyKooptianPrefs()
+        const prefs = data.kooptian.map((k) => k.prefs).first() || {}
+        return { ...empty, ...prefs }
       },
     },
     undefined

@@ -18,8 +18,9 @@ import { Warning } from "@mui/icons-material"
 import Announce from "../../../announce/announce"
 import { isCancellation } from "../../../../entity/booking"
 import { EntityField } from "../../../../entity/entity"
-import { centsToDollarString } from "../../../../lib/money/money"
+import { centsToMoneyString } from "../../../../lib/money/money"
 import { renderStatus } from "../../../entity-render/booking-render"
+import { useDefaultInvoiceCurrency } from "../../../../lib/data/i18n-ops"
 
 const useStyles = makeStyles((theme: Theme) => ({
   noHeight: {},
@@ -40,7 +41,11 @@ const InvoiceViewBookings: React.FunctionComponent<{
   const [waiting, setWaiting] = useState(false)
   const updateInvoice = useUpdateInvoice()
   const [showCancelWarning, setShowCancelWarning] = useState(false)
+  const { data: currency } = useDefaultInvoiceCurrency()
 
+  if (!currency) {
+    return <Typography>Loading...</Typography>
+  }
   if (!invoice.bookings.length) {
     return <Typography>No bookings selected yet.</Typography>
   }
@@ -63,9 +68,11 @@ const InvoiceViewBookings: React.FunctionComponent<{
       "status",
     ] as readonly EntityField<BookingComposite>[]
   ).concat(new Set(invoice.bookings.map((b) => b.realty.id)).size > 1 ? ["realty"] : [])
-  const meta = BookingCompositeRenderMeta.builder()
+  const meta = BookingCompositeRenderMeta.builder(currency)
     .withHeader("context", () => ({ value: "Owner", display: { align: "right" } }))
-    .withRender("context", (ctx, b) => centsToDollarString(computeIncomeCents(b, b.valuation, ctx)))
+    .withRender("context", (ctx, b) =>
+      centsToMoneyString(currency, computeIncomeCents(b, b.valuation, ctx))
+    )
     .withHeader("status", () => ({ value: "Status", display: { align: "right" } }))
     .withRender("status", (s, booking) => {
       if (!isCancellation(booking)) {

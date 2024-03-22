@@ -10,7 +10,7 @@ import {
 } from "../../generated/graphql"
 import Kooptian from "../../entity/kooptian"
 import moment, { Moment } from "moment/moment"
-import { useOneQuery, useStream } from "./data-ops"
+import { useStream } from "./data-ops"
 import InvoiceStubActivities, {
   InvoiceStubActivitiesMeta,
 } from "../../entity/invoice-stub-activities"

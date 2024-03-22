@@ -5,9 +5,10 @@ import React, { MutableRefObject, ReactElement, useState } from "react"
 import makeStyles from "@mui/styles/makeStyles"
 import { DatePicker } from "@mui/x-date-pickers"
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider"
-import { dollarsToCents } from "../../lib/money/money"
+import { moneyToCents } from "../../lib/money/money"
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs"
-import { getAdornment, getDefaultCurrency } from "../../lib/money/currency"
+import { getAdornment } from "../../lib/money/currency"
+import { useDefaultInvoiceCurrency } from "../../lib/data/i18n-ops"
 
 const useStyles = makeStyles((theme: Theme) => ({
   datePicker: {
@@ -78,6 +79,7 @@ export default function EntityFieldViewInMem<T extends Entity<T>, K extends keyo
   inputRef?: MutableRefObject<unknown>
 }): ReactElement {
   const classes = useStyles()
+  const { data: currency } = useDefaultInvoiceCurrency()
   const meta = entityMeta.fields[field]
   const isCents = meta.contentType === "cents"
   const initialDisplayValue = isCents ? Number(initValue) / 100 : initValue
@@ -148,7 +150,7 @@ export default function EntityFieldViewInMem<T extends Entity<T>, K extends keyo
   }
 
   const displayValueOrDefault = displayValue === undefined ? initialDisplayValue : displayValue
-  const adornment = getAdornment(getDefaultCurrency())
+  const adornment = currency && getAdornment(currency)
   return (
     <TextField
       size={"small"}
@@ -157,13 +159,13 @@ export default function EntityFieldViewInMem<T extends Entity<T>, K extends keyo
       variant={"outlined"}
       InputProps={{
         startAdornment:
-          isCents && adornment.start.symbol ? (
+          isCents && adornment?.start.symbol ? (
             <InputAdornment position="start">{adornment.start.symbol}</InputAdornment>
           ) : (
             ""
           ),
         endAdornment:
-          isCents && adornment.end.symbol ? (
+          isCents && adornment?.end.symbol ? (
             <InputAdornment position="end">{adornment.end.symbol}</InputAdornment>
           ) : (
             ""
@@ -198,7 +200,7 @@ export default function EntityFieldViewInMem<T extends Entity<T>, K extends keyo
           return
         }
         setDisplayValue(value)
-        if (dollarsToCents(Number(value)) !== dollarsToCents(Number(displayValue))) {
+        if (moneyToCents(Number(value)) !== moneyToCents(Number(displayValue))) {
           emitNewValue(Math.round(Number(value) * 100) as unknown as T[K])
         }
       }}

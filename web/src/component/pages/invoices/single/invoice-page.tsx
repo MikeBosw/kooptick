@@ -44,6 +44,7 @@ import { useAuth } from "../../../../lib/auth/auth-context"
 import { IMPERSONATION_DEBUG_MODE } from "../../../../lib/auth/auth-dev"
 import { Env } from "../../../../lib/env/env"
 import { doesExist } from "../../../../entity/invoice"
+import { useDefaultInvoiceCurrency } from "../../../../lib/data/i18n-ops"
 
 Arrays.extend()
 
@@ -202,6 +203,7 @@ const NoobieHelper: React.FunctionComponent<{ invoice?: InvoiceComposite }> = ({
 
 const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId: id }) => {
   const classes = useStyles()
+  const { data: currency, loading: loadingCurrency } = useDefaultInvoiceCurrency()
   const [showSelectBookings, setShowSelectBookings] = useState(false)
   const [showSelectAdjustments, setShowSelectAdjustments] = useState(false)
   const [isUpdatingActivities, setIsUpdatingActivities] = useState(false)
@@ -214,7 +216,7 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
   const createBookingValuation = useCreateBookingValuation()
   const { data: invoice, loading: loadingInvoiceStream, error } = useInvoice(id)
   const { data: defaultBookingValuation } = useDefaultBookingValuationStream()
-  useLoadingEffect("invoice-page-single", { loadingInvoiceStream })
+  useLoadingEffect("invoice-page-single", { loadingInvoiceStream, loadingCurrency })
   useLoadingOverlayEffect("invoice-page-single-about-to-edit-booking", { bookingUpdateInProgress })
   useEffect(() => {
     if (!invoice) {
@@ -234,7 +236,7 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
       </Card>
     )
   }
-  if (!defaultBookingValuation) {
+  if (!defaultBookingValuation || !currency) {
     return <span />
   }
   const cloneBookingValuation = async (
@@ -347,6 +349,7 @@ const InvoiceView: React.FunctionComponent<{ invoiceId: string }> = ({ invoiceId
                 component={InvoiceSelectBookings}
                 componentProps={{
                   show: showSelectBookings,
+                  currency: currency,
                   onSave: () => setShowSelectBookings(false),
                   onCancel: () => setShowSelectBookings(false),
                 }}

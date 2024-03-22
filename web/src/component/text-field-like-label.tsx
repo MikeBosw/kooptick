@@ -4,7 +4,8 @@ import makeStyles from "@mui/styles/makeStyles"
 import CommonCss from "../styles/Common.module.css"
 import { joinTheTruthy } from "../lib/text/text"
 import { useTheme } from "@mui/styles"
-import { getDefaultCurrency, getAdornment } from "../lib/money/currency"
+import { getAdornment } from "../lib/money/currency"
+import { useDefaultInvoiceCurrency } from "../lib/data/i18n-ops"
 
 const useStyles = makeStyles((theme: Theme) => ({
   smallText: {
@@ -89,7 +90,8 @@ const TextFieldLikeLabel: FunctionComponent<
   const theme = useTheme()
   const classes = useStyles()
   const [isFocused, setIsFocused] = useState(false)
-  const adornment = getAdornment(getDefaultCurrency())
+  const { data: currency } = useDefaultInvoiceCurrency()
+  const adornment = currency && getAdornment(currency)
   const numericFieldClass = numeric
     ? weeText
       ? adornWithDollar || adornWithPercent
@@ -137,14 +139,14 @@ const TextFieldLikeLabel: FunctionComponent<
       InputProps={{
         readOnly: !editable,
         startAdornment: adornWithDollar
-          ? !!adornment.start.symbol && (
+          ? !!adornment?.start.symbol && (
             <InputAdornment position={"start"}>{adornment.start.symbol}</InputAdornment>
           )
           : undefined,
         endAdornment: adornWithPercent ? (
           <InputAdornment position="end">%</InputAdornment>
         ) : adornWithDollar ? (
-          !!adornment.end.symbol && (
+          !!adornment?.end.symbol && (
             <InputAdornment position={"end"}>{adornment.end.symbol}</InputAdornment>
           )
         ) : undefined,

@@ -59,6 +59,7 @@ import { DEFAULT_TIME_ZONE } from "../../../../lib/time/time"
 import { isCancellation } from "../../../../entity/booking"
 import { Help } from "@mui/icons-material"
 import Announce from "../../../announce/announce"
+import { useDefaultInvoiceCurrency } from "../../../../lib/data/i18n-ops"
 
 const styles = (theme: Theme) => ({
   createInvoicesCard: {
@@ -126,12 +127,15 @@ const BatchReviewView: React.FunctionComponent<{
   const { data: defaultBookingValuation } = useDefaultBookingValuationStream()
   const { data: valuationsData, loading: loadingInvoiceValuations } = useInvoiceValuationStream()
   const { data: maxInvoiceNumber, loading: loadingAllInvoices } = useMaxInvoiceNumber()
+  const { data: currency } = useDefaultInvoiceCurrency()
+
   useLoadingEffect("awaiting-data-for-batch-review", {
     loadingPrefs,
     loadingInvoiceValuations,
     loadingAllInvoices,
     loadingDefaultBookingValuation: !defaultBookingValuation,
     loadingTimeZone: !timeZone,
+    loadingCurrency: !currency,
   })
   const [isEmptyAllowed, setIsEmptyAllowed] = useState(false)
   const [showEmptyInvoiceHelp, setShowEmptyInvoiceHelp] = useState(false)
@@ -155,7 +159,8 @@ const BatchReviewView: React.FunctionComponent<{
     defaultBookingValuation === undefined ||
     valuationsData === undefined ||
     prefs === undefined ||
-    timeZone === undefined
+    timeZone === undefined ||
+    currency === undefined
   ) {
     return <span />
   }
@@ -330,7 +335,7 @@ const BatchReviewView: React.FunctionComponent<{
               </Gh>
               <span />
               <EntitySelect
-                meta={BookingCompositeRenderMeta.builder().build()}
+                meta={BookingCompositeRenderMeta.builder(currency).build()}
                 fields={["range", "realty"]}
                 entities={bookingsInRangeAsArray}
                 selectionState={[bookingsSelected, setBookingsSelected]}

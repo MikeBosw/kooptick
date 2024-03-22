@@ -1,10 +1,9 @@
 import Realty, { RealtyLite } from "../../entity/realty"
-import { dollarStringToCents } from "../money/money"
 import { AUTH0_BYPASS, IMPERSONATION_DEBUG_MODE } from "../auth/auth-dev"
 import moment, { Moment, unix } from "moment/moment"
 import InvoiceStubActivities from "../../entity/invoice-stub-activities"
 import { Env } from "../env/env"
-import { Currency, getDefaultCurrency, moneyStrToCents, moneyStrToFloat } from "../money/currency"
+import { Currency, moneyStrToCents, moneyStrToFloat } from "../money/currency"
 
 export type Reject = { reason: string }
 
@@ -106,10 +105,7 @@ type CsvRows = readonly (readonly string[])[]
  * Takes a string as an input and checks if it can be parsed into a non-zero dollar amount. If the string can be parsed
  * into a non-zero dollar amount, returns the parsed float value. Otherwise, returns false.
  */
-export function parseNonZeroMoney(
-  cell: string,
-  currency: Currency = getDefaultCurrency
-): false | number {
+export function parseNonZeroMoney(cell: string, currency: Currency): false | number {
   return moneyStrToFloat(currency, cell) || false
 }
 
@@ -124,7 +120,8 @@ function isValidActivityDate(when: moment.Moment) {
 export const inferColumnMeanings = (
   headers: readonly string[],
   rows: CsvRows,
-  realties: readonly Realty[]
+  realties: readonly Realty[],
+  currency: Currency
 ): Result<ActivityCsvHeadersProposal> => {
   const headersLower = new Map<string, CsvHeader>()
   const duplicates = new Set<string>()
@@ -174,7 +171,7 @@ export const inferColumnMeanings = (
       if (names.has(cell)) {
         increment(nameHitByCol, i)
       }
-      const asMoneyMaybe = parseNonZeroMoney(cell)
+      const asMoneyMaybe = parseNonZeroMoney(cell, currency)
       if (asMoneyMaybe !== false) {
         const asMoney = asMoneyMaybe
         increment(moneyHitByCol, i)
@@ -324,8 +321,8 @@ export const lineToRow = (line: string): Result<{ row: string[] }> => {
   return { row }
 }
 
-function parseAmountCents(amount: string): number | undefined {
-  return moneyStrToCents(getDefaultCurrency(), amount)
+function parseAmountCents(amount: string, currency: Currency): number | undefined {
+  return moneyStrToCents(currency, amount)
 }
 
 const UNSPECIFIED = "<unspecified>"
@@ -355,7 +352,8 @@ export type ActivitiesFromCsv = {
 
 export const parseActivityUpload = async (
   realties: readonly RealtyLite[],
-  text: string
+  text: string,
+  currency: Currency
 ): Promise<Result<ActivityCsvHeadersProposal>> => {
   const lines = text.split("\n")
   if (lines.length === 0) {
@@ -377,7 +375,7 @@ export const parseActivityUpload = async (
     return parsed
   }
   const rows = parsed.rows
-  const meaningsMaybe = inferColumnMeanings(headers, rows, realties)
+  const meaningsMaybe = inferColumnMeanings(headers, rows, realties, currency)
   if (meaningsMaybe.reason !== undefined) {
     return meaningsMaybe
   }
@@ -473,7 +471,8 @@ function findRealtyFuzzyMatch(
 export const prepareActivityUpload = (
   headers: ActivityCsvHeaders & { rows: CsvRows },
   invoices: readonly InvoiceStubActivities[],
-  realties: readonly RealtyLite[]
+  realties: readonly RealtyLite[],
+  currency: Currency
 ): ActivitiesFromCsv => {
   const invoiceByClientAndRealtyId = new Map<string, InvoiceStubActivities[]>()
   for (const invoice of invoices) {
@@ -513,7 +512,7 @@ export const prepareActivityUpload = (
         (realtyLabel2 && findRealtyFuzzyMatch(realtyLabel2, realtyByAddrWord)) ||
         (realtyLabel2 && findRealtyFuzzyMatch(realtyLabel2, realtyByNameWord))
       const realtyId = realty && realty.id
-      const amount = parseAmountCents(row[amountHeader.index])
+      const amount = parseAmountCents(row[amountHeader.index], currency)
       const note = row[noteHeader.index].trim() || undefined
       let invoice: InvoiceStubActivities | undefined = undefined
       if (realty) {

@@ -13,6 +13,7 @@ import { useKooptianPrefs } from "../../../../lib/data/kooptian-ops"
 import { useFreshBookingStream } from "../../../../lib/data/booking-ops"
 import { createComputationContext } from "../../../../lib/invoice/booking-computation"
 import { useDefaultBookingValuationStream } from "../../../../lib/data/booking-valuation-ops"
+import { useDefaultInvoiceCurrency } from "../../../../lib/data/i18n-ops"
 
 const useStyles = makeStyles(() => ({
   bookingInfoContainer: {
@@ -25,15 +26,19 @@ const BookingPage: React.FunctionComponent = () => {
   const router = useRouter()
   const { data: valuation } = useDefaultBookingValuationStream()
   const { id } = router.query
-  const missing = BookingCompositeRenderMeta.missing()
   const { data: prefs } = useKooptianPrefs()
-  useLoadingEffect("booking-page-single", { valuationLoading: !!valuation })
+  const { data: currency } = useDefaultInvoiceCurrency()
+  useLoadingEffect("booking-page-single", {
+    valuationLoading: !valuation,
+    currencyLoading: !currency,
+  })
 
-  if (!valuation || !prefs) {
+  if (!valuation || !prefs || !currency) {
     return <span />
   }
 
-  const meta = BookingCompositeRenderMeta.create()
+  const missing = BookingCompositeRenderMeta.missing(currency)
+  const meta = BookingCompositeRenderMeta.create(currency)
   return (
     <Layout restricted={true}>
       <Card>

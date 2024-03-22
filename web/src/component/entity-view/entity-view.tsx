@@ -21,6 +21,7 @@ import Gv from "../grid/gv"
 import Gh from "../grid/gh"
 import ContainedTextButton from "../contained-text-button"
 import { useIsWide } from "../../lib/screen"
+import { useDefaultInvoiceCurrency } from "../../lib/data/i18n-ops"
 
 const useStyles = makeStyles((theme: Theme) => ({
   entityViewMedium: {},
@@ -73,6 +74,7 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T, C = T>
   const wide = useIsWide()
   const viewEntity = useViewEntity("on-click")
   const router = useRouter()
+  const { data: currency } = useDefaultInvoiceCurrency()
   const onRowClickImpl = (row: T) => {
     if (isRowClickUnderway) {
       return
@@ -149,24 +151,27 @@ export function EntityTable<T extends Entity<T>, P extends Entity<P> = T, C = T>
             </Gh>
           )}
           <Grid item>
-            <BasicTable
-              title={untitled ? undefined : title}
-              subtitle={untitled ? undefined : subtitle}
-              rows={rows}
-              columns={columns}
-              onRowClick={onRowClickImpl}
-              entityMeta={meta}
-              columnToSortBy={(meta.sort.length && meta.sort[0]) || undefined}
-              sortDirection={(meta.sort.length && meta.fields[meta.sort[0]].order) || "asc"}
-              columnSorters={columnSorters}
-              disabled={isRowClickUnderway}
-              noHeader={noLabels}
-              selectionState={selectionState}
-              selectionActions={selectionActions}
-              selectableRows={!!selectionState}
-              keepExpandedIfEmpty={allowEmptyTable}
-              {...tableProps}
-            />
+            {currency && (
+              <BasicTable
+                title={untitled ? undefined : title}
+                subtitle={untitled ? undefined : subtitle}
+                rows={rows}
+                columns={columns}
+                onRowClick={onRowClickImpl}
+                entityMeta={meta}
+                columnToSortBy={(meta.sort.length && meta.sort[0]) || undefined}
+                sortDirection={(meta.sort.length && meta.fields[meta.sort[0]].order) || "asc"}
+                columnSorters={columnSorters}
+                disabled={isRowClickUnderway}
+                noHeader={noLabels}
+                selectionState={selectionState}
+                selectionActions={selectionActions}
+                selectableRows={!!selectionState}
+                keepExpandedIfEmpty={allowEmptyTable}
+                currency={currency}
+                {...tableProps}
+              />
+            )}
           </Grid>
           <Grid item>
             {typeOfMissingParent && (
@@ -247,17 +252,18 @@ export default function EntityView<T extends Entity<T>, Data, P extends Entity<P
   animatedIfLoading,
 }: EntityViewProps<T, Data, P, C>): ReactElement {
   const { data, loading } = useStream()
+  const { data: currency, loading: loadingCurrency } = useDefaultInvoiceCurrency()
   // animatedIfLoading doesn't help at all when the rows are hard to render and there are many
   const [hide, setHide] = useState(loading && !!animatedIfLoading)
   useEffect(() => {
-    if (loading) {
+    if (loading || loadingCurrency) {
       return
     }
     const timeout = setTimeout(() => setHide(false), 2000)
     return () => clearTimeout(timeout)
-  }, [loading])
+  }, [loading, loadingCurrency])
 
-  if (!data || loading) {
+  if (!data || !currency || loading) {
     return <span />
   }
   const parent = data && getParent && getParent(data)

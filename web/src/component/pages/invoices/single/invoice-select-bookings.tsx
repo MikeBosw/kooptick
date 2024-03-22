@@ -28,6 +28,7 @@ import Gh from "../../../grid/gh"
 import InvoiceComposite from "../../../../entity/invoice-composite"
 import { createComputationContext } from "../../../../lib/invoice/booking-computation"
 import { useDefaultBookingValuationStream } from "../../../../lib/data/booking-valuation-ops"
+import { Currency } from "../../../../lib/money/currency"
 
 Arrays.extend()
 
@@ -36,12 +37,13 @@ const InvoiceSelectBookings: React.FunctionComponent<{
   onSave: () => void
   onCancel: () => void
   entity: InvoiceComposite
-}> = ({ show, entity: invoice, onSave, onCancel }) => {
+  currency: Currency
+}> = ({ show, entity: invoice, onSave, onCancel, currency }) => {
   // we do want the latest realties and the latest bookings when we're selecting bookings to add.
   const getRealtyStream = useRealtyStreamOfClient("FOR_SELECTING_NEW_BOOKINGS")
   const updateInvoice = useUpdateInvoice()
   const bookingMeta = BookingRenderMeta.create()
-  const bookingCompositeMeta = BookingCompositeRenderMeta.create()
+  const bookingCompositeMeta = BookingCompositeRenderMeta.create(currency)
   const persistedSelection = invoice.bookings.map((b) => toBooking(b, bookingMeta)) || []
   const [selection, setSelection] = useState<readonly Booking[]>(persistedSelection)
   const [shouldSave, setShouldSave] = useState(false)

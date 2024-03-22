@@ -9,6 +9,7 @@ import Realty from "../src/entity/realty"
 import { existsSync } from "fs"
 import { readFileSync } from "node:fs"
 import assert from "node:assert"
+import { USD } from "../src/lib/money/currency"
 
 describe("lineToRow tests", () => {
   it("should handle zero quotes", () => {
@@ -82,7 +83,7 @@ describe("inferColumnMeanings tests", () => {
     : []
   const headers = rowOrDie(lineToRow(activity[0]))
   const rows = activity.slice(1).map((line) => rowOrDie(lineToRow(line)))
-  const resultMaybe = inferColumnMeanings(headers, rows, realties)
+  const resultMaybe = inferColumnMeanings(headers, rows, realties, USD)
   if (resultMaybe.reason !== undefined) {
     throw new Error("failed to infer column meanings: " + resultMaybe.reason)
   }

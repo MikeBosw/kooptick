@@ -20,8 +20,8 @@ const SettingsPage: React.FunctionComponent = () => {
         <SubscriptionView />
         <span />
         <BrandingView />
-        {IMPERSONATION_DEBUG_MODE && <span />}
-        {IMPERSONATION_DEBUG_MODE && <I18nView />}
+        <span />
+        <I18nView />
         <span />
         <IntegrationAccountingView onboarding={false} />
         <span />

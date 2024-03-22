@@ -14,9 +14,11 @@ import Gv from "../grid/gv"
 import { ActivityCsvHeadersForm } from "./activity-csv-headers-form"
 import InvoiceStubActivities from "../../entity/invoice-stub-activities"
 import moment from "moment"
+import { Currency } from "../../lib/money/currency"
 
 function computeMissingColumns(
-  draft: ActivityCsvHeadersDraft
+  draft: ActivityCsvHeadersDraft,
+  currency: Currency
 ): ReadonlyMap<typeof MANDATORY_ACTIVITY_HEADERS[0], number> {
   return new Map(
     MANDATORY_ACTIVITY_HEADERS.map((kind) => {
@@ -30,7 +32,7 @@ function computeMissingColumns(
           (row) =>
             !row[header.index] ||
             (kind === "dateHeader" && !moment(row[header.index]).isValid()) ||
-            (kind === "amountHeader" && !parseNonZeroMoney(row[header.index]))
+            (kind === "amountHeader" && !parseNonZeroMoney(row[header.index], currency))
         ).length,
       ]
     })
@@ -42,7 +44,8 @@ export const ReviewCsvHeaders: React.FC<{
   realties: readonly RealtyLite[] | undefined
   proposal: ActivityCsvHeadersProposal | undefined
   onConfirm: (activities: ActivitiesFromCsv | false) => void
-}> = ({ invoices, realties, proposal, onConfirm }) => {
+  currency: Currency
+}> = ({ invoices, realties, proposal, onConfirm, currency }) => {
   const [draft, setDraft] = useState<ActivityCsvHeadersDraft | undefined>()
   const draftFromStateOrProp = proposal && (draft || toHeadersDraft(proposal))
   const onConfirmDraft = useCallback(() => {
@@ -72,7 +75,7 @@ export const ReviewCsvHeaders: React.FC<{
       dateHeader,
       realtyHeader2: undefined,
     }
-    const activities = prepareActivityUpload(headers, invoices, realties)
+    const activities = prepareActivityUpload(headers, invoices, realties, currency)
     setDraft(undefined)
     onConfirm(activities)
   }, [draftFromStateOrProp, invoices, realties, onConfirm])
@@ -80,7 +83,7 @@ export const ReviewCsvHeaders: React.FC<{
     setDraft(undefined)
     onConfirm(false)
   }, [onConfirm])
-  const missing = draftFromStateOrProp && computeMissingColumns(draftFromStateOrProp)
+  const missing = draftFromStateOrProp && computeMissingColumns(draftFromStateOrProp, currency)
   const problem =
     !!draftFromStateOrProp &&
     missing &&

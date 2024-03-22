@@ -10,7 +10,7 @@ import {
   PROCESSING_FEE_OWED,
   withTaxesFeeForPdfAndQuickBooks,
 } from "../invoice/booking-computation"
-import { centsToDollarStringUnadorned } from "../money/money"
+import { centsToMoneyStringUnadorned } from "../money/money"
 import InvoiceComposite from "../../entity/invoice-composite"
 import {
   computeInvoiceAmountCentsNoCache,
@@ -26,6 +26,7 @@ import { getTaxesFeeForPdfOrQuickBooks } from "../pdf_n_report/fee_extras"
 import { Bucket, Financials, FinancialsAndBuckets } from "./financials"
 import Realty from "../../entity/realty"
 import { toSentenceCase } from "../text/text"
+import { Currency } from "../money/currency"
 
 // this value exists solely for typing
 const EMPTY_LINE_ITEMS: ReadonlyArray<BookingDetailed | ActivityDetailed> = []
@@ -101,7 +102,8 @@ const reportFromFinancials = (
   financialsByBucket: ReadonlyMap<string, Financials>,
   totalFinancials: Readonly<Financials>,
   bucketById: ReadonlyMap<string, Bucket>,
-  bucketBy: "realty" | "owner" | "invoice"
+  bucketBy: "realty" | "owner" | "invoice",
+  currency: Currency
 ): ReportSimple => {
   const beforeRows = moment()
   const rows: ReadonlyArray<ReportRow> = Array.from(financialsByBucket.entries())
@@ -109,39 +111,43 @@ const reportFromFinancials = (
       const bucket = be(bucketById.get(bucketId))
       return {
         bucket: bucket.nameOrNumber,
-        payouts: centsToDollarStringUnadorned(financials.payoutCents),
-        salesTaxes: centsToDollarStringUnadorned(financials.salesTaxCents),
-        miscTaxesAndFees: centsToDollarStringUnadorned(
+        payouts: centsToMoneyStringUnadorned(currency, financials.payoutCents),
+        salesTaxes: centsToMoneyStringUnadorned(currency, financials.salesTaxCents),
+        miscTaxesAndFees: centsToMoneyStringUnadorned(
+          currency,
           financials.totalTaxAndFeeCents -
             financials.managementFeeCents -
             financials.cleaningFeeCents
         ),
-        maintenanceCents: centsToDollarStringUnadorned(financials.activityCents),
-        totalTaxesAndFees: centsToDollarStringUnadorned(
+        maintenanceCents: centsToMoneyStringUnadorned(currency, financials.activityCents),
+        totalTaxesAndFees: centsToMoneyStringUnadorned(
+          currency,
           financials.totalTaxAndFeeCents + financials.activityCents
         ),
-        income: centsToDollarStringUnadorned(financials.incomeCents),
-        managementFees: centsToDollarStringUnadorned(financials.managementFeeCents),
-        cleaningFees: centsToDollarStringUnadorned(financials.cleaningFeeCents),
+        income: centsToMoneyStringUnadorned(currency, financials.incomeCents),
+        managementFees: centsToMoneyStringUnadorned(currency, financials.managementFeeCents),
+        cleaningFees: centsToMoneyStringUnadorned(currency, financials.cleaningFeeCents),
       } as ReportRow
     })
     .concat([
       {
         bucket: "Total",
-        payouts: centsToDollarStringUnadorned(totalFinancials.payoutCents),
-        salesTaxes: centsToDollarStringUnadorned(totalFinancials.salesTaxCents),
-        miscTaxesAndFees: centsToDollarStringUnadorned(
+        payouts: centsToMoneyStringUnadorned(currency, totalFinancials.payoutCents),
+        salesTaxes: centsToMoneyStringUnadorned(currency, totalFinancials.salesTaxCents),
+        miscTaxesAndFees: centsToMoneyStringUnadorned(
+          currency,
           totalFinancials.totalTaxAndFeeCents -
             totalFinancials.managementFeeCents -
             totalFinancials.cleaningFeeCents
         ),
-        totalTaxesAndFees: centsToDollarStringUnadorned(
+        totalTaxesAndFees: centsToMoneyStringUnadorned(
+          currency,
           totalFinancials.totalTaxAndFeeCents + totalFinancials.activityCents
         ),
-        income: centsToDollarStringUnadorned(totalFinancials.incomeCents),
-        managementFees: centsToDollarStringUnadorned(totalFinancials.managementFeeCents),
-        cleaningFees: centsToDollarStringUnadorned(totalFinancials.cleaningFeeCents),
-        maintenanceCents: centsToDollarStringUnadorned(totalFinancials.activityCents),
+        income: centsToMoneyStringUnadorned(currency, totalFinancials.incomeCents),
+        managementFees: centsToMoneyStringUnadorned(currency, totalFinancials.managementFeeCents),
+        cleaningFees: centsToMoneyStringUnadorned(currency, totalFinancials.cleaningFeeCents),
+        maintenanceCents: centsToMoneyStringUnadorned(currency, totalFinancials.activityCents),
       } as ReportRow,
     ])
   console.log(`constructed rows in ${moment().diff(beforeRows)}ms`)
@@ -424,7 +430,8 @@ const reportFromEntities = async (
   activities: ReadonlyArray<ActivityDetailed>,
   isCancelledFn: () => boolean,
   updateProgress: (update: (progress: ReportProgress) => ReportProgress) => void,
-  bucketBy: "realty" | "owner" | "invoice"
+  bucketBy: "realty" | "owner" | "invoice",
+  currency: Currency
 ): Promise<ReportSimple | "cancelled"> => {
   const began = new Date().getTime()
   console.log("report gen: begin at", began)
@@ -440,7 +447,13 @@ const reportFromEntities = async (
     return "cancelled"
   }
   const { financialsByBucket, totalFinancials, bucketById } = financialsAndBuckets
-  const report = reportFromFinancials(financialsByBucket, totalFinancials, bucketById, bucketBy)
+  const report = reportFromFinancials(
+    financialsByBucket,
+    totalFinancials,
+    bucketById,
+    bucketBy,
+    currency
+  )
   const end = new Date().getTime()
   console.log("report gen: finished", moment(end).diff(moment(began)), "ms later at", end)
   updateProgress(({ ...rest }) => ({
@@ -544,14 +557,16 @@ const createSimpleReportBlob = async (
   inputs: ReportInputs,
   options: ReportOptionsSimple
 ): Promise<ReportBlobSimple | "cancelled"> => {
-  const { bookingsSelected, activitiesSelected, invoices, isCancelled, updateProgress } = inputs
+  const { bookingsSelected, activitiesSelected, invoices, isCancelled, updateProgress, currency } =
+    inputs
   const report = await reportFromEntities(
     invoices,
     bookingsSelected,
     activitiesSelected,
     isCancelled,
     updateProgress,
-    options.bucketing
+    options.bucketing,
+    currency
   )
   if (report === "cancelled") {
     return "cancelled"
@@ -630,6 +645,7 @@ type ReportInputs = {
   invoices: readonly InvoiceComposite[]
   isCancelled: () => boolean
   updateProgress: (update: (progress: ReportProgress) => ReportProgress) => void
+  currency: Currency
 }
 
 export const downloadReport = async (
@@ -638,7 +654,8 @@ export const downloadReport = async (
   invoices: readonly InvoiceComposite[],
   options: ReportOptions,
   isCancelled: () => boolean,
-  updateProgress: (update: (progress: ReportProgress) => ReportProgress) => void
+  updateProgress: (update: (progress: ReportProgress) => ReportProgress) => void,
+  currency: Currency
 ): Promise<void> => {
   const bookingsSelected = invoices
     .map((i) => (startDate && endDate && getBookingsBetween(i, startDate, endDate)) || [])
@@ -652,6 +669,7 @@ export const downloadReport = async (
     activitiesSelected,
     isCancelled,
     updateProgress,
+    currency,
   }
   const blob = await (options.kind === "simple"
     ? createSimpleReportBlob(inputs, options)
