@@ -1,5 +1,4 @@
 import CurrencyJS from "currency.js"
-import { AUTH0_BYPASS } from "../auth/auth-dev"
 
 export type Currency = {
   // BCP 47 language tag or the word "default", e.g., "en-US"
