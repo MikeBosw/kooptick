@@ -1,7 +1,7 @@
 import { Card, CardContent, CardHeader, Divider, Link, Typography } from "@mui/material"
 import React, { useState } from "react"
 import TextFieldWithActions from "../../text-field-with-actions/text-field-with-actions"
-import { DEFAULT_CURRENCY, getAdornment } from "../../../lib/money/currency"
+import { getDefaultCurrency, getAdornment } from "../../../lib/money/currency"
 import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../../lib/data/kooptian-ops"
 import Gh from "../../grid/gh"
 import Gv from "../../grid/gv"
@@ -10,7 +10,7 @@ const I18nView: React.FunctionComponent = () => {
   const { data: prefs } = useKooptianPrefs()
   const updatePrefs = useUpdateKooptianPrefs()
   const [isUpdating, setIsUpdating] = useState(false)
-  const currentChoice = prefs?.i18n?.currency || DEFAULT_CURRENCY
+  const currentChoice = prefs?.i18n?.currency || getDefaultCurrency
   const save = async (value: string) => {
     if (!prefs) {
       return

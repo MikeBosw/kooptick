@@ -7,7 +7,7 @@ import { DatePicker } from "@mui/x-date-pickers"
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider"
 import { dollarsToCents } from "../../lib/money/money"
 import { AdapterDayjs } from "@mui/x-date-pickers/AdapterDayjs"
-import { getAdornment, DEFAULT_CURRENCY } from "../../lib/money/currency"
+import { getAdornment, getDefaultCurrency } from "../../lib/money/currency"
 
 const useStyles = makeStyles((theme: Theme) => ({
   datePicker: {
@@ -148,7 +148,7 @@ export default function EntityFieldViewInMem<T extends Entity<T>, K extends keyo
   }
 
   const displayValueOrDefault = displayValue === undefined ? initialDisplayValue : displayValue
-  const adornment = getAdornment(DEFAULT_CURRENCY)
+  const adornment = getAdornment(getDefaultCurrency())
   return (
     <TextField
       size={"small"}

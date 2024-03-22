@@ -12,7 +12,7 @@ import { centsToDollarString } from "../money/money"
 import { computeInvoiceAmountCentsNoCache } from "../invoice/invoice-computation"
 import { Alerter } from "../alerts/alerts"
 import { getTaxesFeeForPdfOrQuickBooks } from "../pdf_n_report/fee_extras"
-import { DEFAULT_CURRENCY } from "../money/currency"
+import { getDefaultCurrency } from "../money/currency"
 
 const DEBUG_PDF = Env.getStoredBoolean("DEBUG_PDF")
 
@@ -297,7 +297,7 @@ export const toInvoicePdf = (
     })),
     date: new Date().toLocaleDateString(),
     logo: logo || "",
-    currency: DEFAULT_CURRENCY.code,
+    currency: getDefaultCurrency.code,
   }
   if (DEBUG_PDF && Env.browser) {
     const global = window as unknown as { pdf?: unknown; pdfChecks?: unknown }

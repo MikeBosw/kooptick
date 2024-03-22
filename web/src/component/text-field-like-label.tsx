@@ -4,7 +4,7 @@ import makeStyles from "@mui/styles/makeStyles"
 import CommonCss from "../styles/Common.module.css"
 import { joinTheTruthy } from "../lib/text/text"
 import { useTheme } from "@mui/styles"
-import { DEFAULT_CURRENCY, getAdornment } from "../lib/money/currency"
+import { getDefaultCurrency, getAdornment } from "../lib/money/currency"
 
 const useStyles = makeStyles((theme: Theme) => ({
   smallText: {
@@ -89,7 +89,7 @@ const TextFieldLikeLabel: FunctionComponent<
   const theme = useTheme()
   const classes = useStyles()
   const [isFocused, setIsFocused] = useState(false)
-  const adornment = getAdornment(DEFAULT_CURRENCY)
+  const adornment = getAdornment(getDefaultCurrency())
   const numericFieldClass = numeric
     ? weeText
       ? adornWithDollar || adornWithPercent

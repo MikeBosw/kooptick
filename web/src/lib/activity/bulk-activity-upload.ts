@@ -4,7 +4,7 @@ import { AUTH0_BYPASS, IMPERSONATION_DEBUG_MODE } from "../auth/auth-dev"
 import moment, { Moment, unix } from "moment/moment"
 import InvoiceStubActivities from "../../entity/invoice-stub-activities"
 import { Env } from "../env/env"
-import { Currency, DEFAULT_CURRENCY, moneyStrToCents, moneyStrToFloat } from "../money/currency"
+import { Currency, getDefaultCurrency, moneyStrToCents, moneyStrToFloat } from "../money/currency"
 
 export type Reject = { reason: string }
 
@@ -108,7 +108,7 @@ type CsvRows = readonly (readonly string[])[]
  */
 export function parseNonZeroMoney(
   cell: string,
-  currency: Currency = DEFAULT_CURRENCY
+  currency: Currency = getDefaultCurrency
 ): false | number {
   return moneyStrToFloat(currency, cell) || false
 }
@@ -325,7 +325,7 @@ export const lineToRow = (line: string): Result<{ row: string[] }> => {
 }
 
 function parseAmountCents(amount: string): number | undefined {
-  return moneyStrToCents(DEFAULT_CURRENCY, amount)
+  return moneyStrToCents(getDefaultCurrency(), amount)
 }
 
 const UNSPECIFIED = "<unspecified>"

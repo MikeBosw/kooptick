@@ -9,7 +9,7 @@ import { dollarsToCents } from "../../lib/money/money"
 import styles from "../../styles/Common.module.css"
 import { AdapterMoment } from "@mui/x-date-pickers/AdapterMoment"
 import { Moment } from "moment"
-import { DEFAULT_CURRENCY, getAdornment } from "../../lib/money/currency"
+import { getDefaultCurrency, getAdornment } from "../../lib/money/currency"
 
 const useStyles = makeStyles((theme: Theme) => ({
   datePicker: {
@@ -203,7 +203,7 @@ export function DollarEntityFieldView<
   disabled?: boolean
 }): ReactElement {
   const classes = useStyles()
-  const adornment = getAdornment(DEFAULT_CURRENCY)
+  const adornment = getAdornment(getDefaultCurrency())
   return (
     <NumericEntityFieldView
       {...props}

@@ -1,4 +1,4 @@
-import { DEFAULT_CURRENCY, formatMoney } from "./currency"
+import { getDefaultCurrency, formatMoney } from "./currency"
 
 export const dollarStringToCents: (s: string) => number = (s) => {
   const sDigitsOnly = s.replace(/[^0-9.-]/g, "")
@@ -28,7 +28,7 @@ export const centsToDollarStringUnadorned: (cents: number) => string = (cents) =
 export const dollarsToCents: (dollars: number) => number = (d) => Math.round(d * 100)
 
 export const toDollarFormat: (n: number) => string = (n: number) => {
-  return formatMoney(DEFAULT_CURRENCY, n)
+  return formatMoney(getDefaultCurrency(), n)
 }
 
 const global =

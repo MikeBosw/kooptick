@@ -34,7 +34,7 @@ import {
   JUST_THE_RENT,
 } from "../../lib/invoice/booking-computation"
 import { useKooptianPrefs, useUpdateKooptianPrefs } from "../../lib/data/kooptian-ops"
-import { DEFAULT_CURRENCY, getAdornment } from "../../lib/money/currency"
+import { getDefaultCurrency, getAdornment } from "../../lib/money/currency"
 
 const useStyles = makeStyles((theme: Theme) => ({
   valuationEditorCardContent: {
@@ -171,7 +171,7 @@ const NamedFeesView: React.FunctionComponent<{
   if (!prefs) {
     return <span />
   }
-  const adornment = getAdornment(DEFAULT_CURRENCY)
+  const adornment = getAdornment(getDefaultCurrency())
   const setErrorMsg = (error: string) => {
     setFlashMsg(error)
     setIsFlashMsgError(true)

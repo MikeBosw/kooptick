@@ -12,7 +12,9 @@ export type Adornment = {
   readonly end: { readonly symbol?: string }
 }
 
-export const DEFAULT_CURRENCY = { locale: "en-US", code: "USD" }
+const DEFAULT_CURRENCY: Currency = { locale: "en-US", code: "USD" }
+
+export const getDefaultCurrency = () => DEFAULT_CURRENCY
 
 const FORMAT_BY_CURRENCY = new Map<string, Intl.NumberFormat>()
 const ADORNMENT_BY_CURRENCY: Map<string, Adornment> = new Map()
