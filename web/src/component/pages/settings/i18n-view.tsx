@@ -35,12 +35,6 @@ const I18nView: React.FunctionComponent = () => {
               Here you can select the currency that should appear in your invoices.
             </Typography>
           </Gh>
-          <Gh>
-            <Typography>
-              If you need multiple currencies, please inform{" "}
-              <Link href={"mailto://help@kooptick.com"}>help@kooptick.com</Link>.
-            </Typography>
-          </Gh>
           <span />
           <Divider />
           <Gh>
