@@ -108,6 +108,7 @@ export function TextFieldWithActions<T>({
     }
     setIsEditing(false)
     setValue(valueToRendering(defaultValue))
+    setErrorMsg("")
     onCancelProp && onCancelProp()
   }
   const onSave = () => {
@@ -125,7 +126,11 @@ export function TextFieldWithActions<T>({
         if (showErrorsAsPopUp) {
           alerter.tellKooptian(e.toString())
         } else {
-          setErrorMsg(e.toString())
+          if (e instanceof Error) {
+            setErrorMsg(e.message)
+          } else {
+            setErrorMsg(e.toString())
+          }
         }
       })
       .finally(() => setIsSaving(false))
@@ -158,7 +163,7 @@ export function TextFieldWithActions<T>({
           error={!!errorMsg}
           onSubmit={onSave}
           onCancel={onCancel}
-          helperText={errorMsg || helperMessage || helperMessage === false ? "" : " "}
+          helperText={errorMsg || helperMessage || (helperMessage === false ? "" : " ")}
           weeText={weeButtons}
         />
         <span />
