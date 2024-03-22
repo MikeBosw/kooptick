@@ -16,10 +16,11 @@ const I18nView: React.FunctionComponent = () => {
     if (!prefs) {
       return
     }
-    getAdornment({ locale: "en-US", code: value })
+    const locale = value === "USD" ? "en-US" : new Intl.NumberFormat().resolvedOptions().locale
+    getAdornment({ locale, code: value })
     setIsUpdating(true)
     try {
-      await updatePrefs({ ...prefs, i18n: { currency: { locale: "en-US", code: value } } })
+      await updatePrefs({ ...prefs, i18n: { currency: { locale, code: value } } })
     } finally {
       setIsUpdating(false)
     }
@@ -44,20 +45,19 @@ const I18nView: React.FunctionComponent = () => {
           <Divider />
           <Gh>
             <Gv squish>
-              <TextFieldWithActions
-                render={{
-                  allowInput: (rendered) => !!rendered.match(/^[A-Za-z ]*$/),
-                  renderingToValue: (rendered) => rendered.toUpperCase(),
-                  valueToRendering: (value) => value.toUpperCase(),
-                }}
-                defaultValue={currentChoice?.code || ""}
-                textFieldProps={{
-                  placeholder: currentChoice?.code ? undefined : "Loading...",
-                }}
-                context={currentChoice}
-                onSave={save}
-                disabled={!prefs || isUpdating}
-              />
+              {currentChoice?.code && (
+                <TextFieldWithActions
+                  render={{
+                    allowInput: (rendered) => !!rendered.match(/^[A-Za-z ]*$/),
+                    renderingToValue: (rendered) => rendered.toUpperCase(),
+                    valueToRendering: (value) => value.toUpperCase(),
+                  }}
+                  defaultValue={currentChoice.code}
+                  context={currentChoice}
+                  onSave={save}
+                  disabled={!prefs || isUpdating}
+                />
+              )}
             </Gv>
           </Gh>
         </Gv>
