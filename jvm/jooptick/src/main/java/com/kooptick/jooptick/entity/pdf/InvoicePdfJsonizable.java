@@ -14,7 +14,8 @@ public record InvoicePdfJsonizable(
     @Nullable String logo,
     ImmutableList<LineItemJsonizable> items,
     String unit_cost_header,
-    String amount_header) {
+    String amount_header,
+    @Nullable String currency) {
   public record LineItemJsonizable(
       String name, Integer quantity, Double unit_cost, @Nullable String description) {
     public LineItemJsonizable(InvoicePdf.LineItem item) {
@@ -36,6 +37,7 @@ public record InvoicePdfJsonizable(
         pdf.logo(),
         pdf.items().stream().map(LineItemJsonizable::new).collect(toImmutableList()),
         "Total",
-        "Subtotal");
+        "Subtotal",
+        pdf.currency());
   }
 }

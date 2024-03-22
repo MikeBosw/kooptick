@@ -179,7 +179,7 @@ Content-Disposition: attachment; filename=%s
         Optional.empty(),
         Optional.empty(),
         new Kooptian(TestIds.KOOPTIAN_UUID_A, "info@booknola.com", "kooptian"),
-        new InvoicePdf("asd", "asd", "sd", "asd", ImmutableList.of()),
+        new InvoicePdf("asd", "asd", "sd", "asd", ImmutableList.of(), null),
         Env.TEST,
         InvoiceEmail.DirectConstructionJustification.TESTING_ONLY);
   }
