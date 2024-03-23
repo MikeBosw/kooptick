@@ -126,9 +126,7 @@ type InvoiceConflict = {
 }
 
 const detectConflicts = (
-  invoicesSelected: readonly InvoiceComposite[],
-  startDate: Moment,
-  endDate: Moment
+  invoicesSelected: readonly InvoiceComposite[]
 ): readonly InvoiceConflict[] => {
   const invoicesByBooking = new Map<string, InvoiceComposite[]>()
   invoicesSelected.forEach((invoice) => {
@@ -197,7 +195,7 @@ const ConflictReview: React.FunctionComponent<{
     (invoicesPreConflictCheck &&
       startDate &&
       endDate &&
-      detectConflicts(invoicesPreConflictCheck, startDate, endDate)) ??
+      detectConflicts(invoicesPreConflictCheck)) ??
     []
   useEffect(() => {
     if (
@@ -230,8 +228,7 @@ const ConflictReview: React.FunctionComponent<{
     setExcludedInvoiceIds(excluded)
   }, [didSetExcludedTo, startDate, endDate, clients, conflicts])
   const invoicesSelected = invoicesPreConflictCheck?.filter((i) => !excludedInvoiceIds.has(i.id))
-  const conflictsAfterExclusion =
-    (invoicesSelected && detectConflicts(invoicesSelected, startDate, endDate)) || []
+  const conflictsAfterExclusion = (invoicesSelected && detectConflicts(invoicesSelected)) || []
   const [expandConflicts, setExpandConflicts] = React.useState<boolean>(false)
 
   return (
