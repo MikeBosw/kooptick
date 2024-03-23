@@ -1477,6 +1477,7 @@
               kooptian:
                 username:
                   _eq: X-Hasura-User-Id
+        allow_aggregations: true
   update_permissions:
     - role: kooptian
       permission:

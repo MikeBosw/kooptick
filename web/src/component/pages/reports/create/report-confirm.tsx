@@ -34,7 +34,7 @@ import { useInvoicesHeavy } from "../../../../lib/data/report-ops"
 import { useAlerts } from "../../../../lib/alerts/alerts-context"
 import { areArraysEqual } from "@mui/base"
 import ContainedIconButton from "../../../contained-icon-button"
-import { ifPlural, pl } from "../../../../lib/text/text"
+import { ifPlural, pl, toSentenceCase } from "../../../../lib/text/text"
 import { ReactState } from "../../../../lib/reacting/reacting"
 import {
   CheckCircleSharp,
@@ -44,8 +44,8 @@ import {
 } from "@mui/icons-material"
 import {
   downloadReport,
-  getActivitiesBetween,
-  getBookingsBetween,
+  getActivities,
+  getBookings,
   NO_REPORT_PROGRESS,
   ReportOptions,
   ReportProgress,
@@ -57,7 +57,7 @@ import CancelIcon from "@mui/icons-material/Cancel"
 import { sleep } from "../../../../lib/async/async"
 import { centsToMoneyStringUnadorned } from "../../../../lib/money/money"
 import { useLoadingOverlayEffect } from "../../../../lib/loading/loading-context"
-import { AUTH0_BYPASS } from "../../../../lib/auth/auth-dev"
+import { AUTH0_BYPASS, IMPERSONATION_DEBUG_MODE } from "../../../../lib/auth/auth-dev"
 import { Currency, USD } from "../../../../lib/money/currency"
 
 const styles = (theme: Theme) => ({
@@ -132,7 +132,7 @@ const detectConflicts = (
 ): readonly InvoiceConflict[] => {
   const invoicesByBooking = new Map<string, InvoiceComposite[]>()
   invoicesSelected.forEach((invoice) => {
-    const bookingsInInvoice = getBookingsBetween(invoice, startDate, endDate)
+    const bookingsInInvoice = getBookings(invoice)
     bookingsInInvoice.forEach((booking) => {
       const invoices = invoicesByBooking.get(booking.id)
       if (!invoices) {
@@ -189,8 +189,8 @@ const ConflictReview: React.FunctionComponent<{
       return false
     }
     const isClientSelected = clients.find((c) => c.id === i.client.id)
-    const isBookingSelected = getBookingsBetween(i, startDate, endDate).length
-    const isActivitySelected = getActivitiesBetween(i, startDate, endDate).length
+    const isBookingSelected = getBookings(i).length
+    const isActivitySelected = getActivities(i).length
     return isClientSelected && (isBookingSelected || isActivitySelected)
   })
   const conflicts =
@@ -368,7 +368,7 @@ const DownloadIt: React.FunctionComponent<{
   invoices,
   currency,
   back,
-  tally: { bucketCount },
+  tally: { buckets },
   bucketingState,
 }) => {
   const { alerter } = useAlerts()
@@ -393,6 +393,7 @@ const DownloadIt: React.FunctionComponent<{
     return () => clearInterval(interval)
   })
 
+  const bucketCount = buckets.size
   const isCancelledFn = () => isPageUnmounting || shouldCancelRef.current
   const cancelDownload = () => {
     shouldCancelRef.current = true
@@ -660,7 +661,7 @@ export const ReportConfirmView: React.FunctionComponent<{
 }> = ({ invoicesInRange, dates, clients, back, currency }) => {
   const [bucketing, setBucketing] = useState<"owner" | "realty" | "item" | "quickbooks">("owner")
   const { alerter } = useAlerts()
-  const { invoiceIds } = extractInvoiceIds(invoicesInRange, clients)
+  const { invoiceIds } = extractInvoiceIds(invoicesInRange)
   const { data, error } = useInvoicesHeavy("excludeDeleted", {
     id: {
       _in: Array.from(invoiceIds),
@@ -686,13 +687,31 @@ export const ReportConfirmView: React.FunctionComponent<{
   useLoadingOverlayEffect("report-confirm page awaiting bookings and activity", {
     loadingBookingsAndActivity: !data && !error,
   })
-
   const tally = tallyInvoices(
     data?.invoices ?? [],
     excludedInvoiceIds,
-    bucketing === "quickbooks" ? "owner" : bucketing
+    bucketing === "quickbooks" ? "owner" : bucketing,
+    dates.from,
+    dates.to
   )
-  const { activityCount, bookingCount, invoiceCount } = tally
+  const { activityCount, bookingCount, invoiceCount, error: tallyError } = tally
+  useEffect(() => {
+    if (!tallyError) {
+      return
+    }
+    if (IMPERSONATION_DEBUG_MODE) {
+      alerter.tellKooptian(`Failed to tally invoices. ${toSentenceCase(tallyError)}`, "warning")
+    } else {
+      alerter.alertAdmin(
+        "failed to tally invoices - count validation failed",
+        JSON.stringify({
+          tallyError,
+          dates: { from: dates.from.toISOString(true), to: dates.to.toISOString(true) },
+        })
+      )
+    }
+  }, [tallyError])
+
   const reportSummaryText = () => {
     if (!data) {
       return "Loading bookings and activity."

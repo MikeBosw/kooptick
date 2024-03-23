@@ -1,4 +1,4 @@
-import { Moment } from "moment"
+import { Moment, MomentTimezone } from "moment"
 import moment from "moment/moment"
 import { AUTH0_BYPASS } from "../auth/auth-dev"
 
@@ -49,6 +49,10 @@ export const DEFAULT_TIME_ZONE = AUTH0_BYPASS
   ? "America/Chicago"
   : Intl.DateTimeFormat().resolvedOptions().timeZone
 
+export function getNow(timeZone: string): Moment {
+  return moment.tz(moment().toISOString(true), timeZone)
+}
+
 export function normalizeToYearMonthDate<T extends Moment | null>(
   date: T,
   timeZone: string,
@@ -57,8 +61,8 @@ export function normalizeToYearMonthDate<T extends Moment | null>(
   if (date === null) {
     return date
   }
-  const yyyymmdd = date.format("YYYY-MM-DD")
-  const startOfDay = moment(yyyymmdd, "YYYY-MM-DD", timeZone)
+  const iso = date.clone().startOf("day").toISOString(true)
+  const startOfDay = moment.tz(iso, timeZone)
   if (side === "start") {
     return startOfDay as T
   } else {

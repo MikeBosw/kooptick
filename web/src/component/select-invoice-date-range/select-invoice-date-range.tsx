@@ -27,7 +27,7 @@ import ContainedIconButton from "../contained-icon-button"
 import { Clear, DeleteSweep } from "@mui/icons-material"
 import { useInvoiceCount } from "../../lib/data/invoice-ops"
 import { useKooptianTimeZone } from "../../lib/data/kooptian-ops"
-import { DEFAULT_TIME_ZONE, normalizeToYearMonthDate } from "../../lib/time/time"
+import { DEFAULT_TIME_ZONE, getNow, normalizeToYearMonthDate } from "../../lib/time/time"
 
 const styles = (theme: Theme) => ({
   createInvoicesCard: {
@@ -254,9 +254,9 @@ export const SelectInvoiceDateRange: React.FunctionComponent<
   const timeZone = timeZoneMaybe || DEFAULT_TIME_ZONE
   const initialVisibleMonth = () => {
     if (focusedInput === "endDate") {
-      return endDate || moment.tz(timeZone).startOf("month")
+      return endDate || getNow(timeZone).startOf("month")
     } else {
-      return startDate || moment.tz(timeZone).subtract(1, "week").startOf("month")
+      return startDate || getNow(timeZone).subtract(1, "week").startOf("month")
     }
   }
   const numBookings = Array.from(bookingsInRange)

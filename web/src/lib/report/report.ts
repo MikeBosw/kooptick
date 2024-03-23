@@ -25,7 +25,7 @@ import { QUICKBOOKS, toBillRows, toInvoiceRows } from "./quickbooks"
 import { getTaxesFeeForPdfOrQuickBooks } from "../pdf_n_report/fee_extras"
 import { Bucket, Financials, FinancialsAndBuckets } from "./financials"
 import Realty from "../../entity/realty"
-import { toSentenceCase } from "../text/text"
+import { ifPlural, pl, toSentenceCase } from "../text/text"
 import { Currency } from "../money/currency"
 import { ReportInvoiceTally } from "../data/transform/report-transform"
 
@@ -487,23 +487,18 @@ const reportFromEntities = async (
   return report
 }
 
-export const getBookingsBetween = (
-  invoice: InvoiceComposite,
-  startDate: Moment,
-  endDate: Moment
-): readonly BookingDetailed[] =>
-  invoice.bookings
-    .filter((b) => moment(b.startTs).isBetween(startDate, endDate))
-    .map((b) => ({ ...b, client: invoice.client, invoice }))
+const isBookingBetween = (b: BookingComposite, startDate: moment.Moment, endDate: moment.Moment) =>
+  moment(b.startTs).isBetween(startDate, endDate)
 
-export const getActivitiesBetween = (
-  invoice: InvoiceComposite,
-  startDate: Moment,
-  endDate: Moment
-): readonly ActivityDetailed[] =>
-  invoice.activities
-    .filter((a) => moment(a.happenedTs).isBetween(startDate, endDate))
-    .map((a) => ({ ...a, client: invoice.client, invoice }))
+export const getBookings = (invoice: InvoiceComposite): readonly BookingDetailed[] =>
+  invoice.bookings.map((b) => ({ ...b, client: invoice.client, invoice }))
+
+export const getActivities = (invoice: InvoiceComposite): readonly ActivityDetailed[] =>
+  invoice.activities.map((a) => ({ ...a, client: invoice.client, invoice }))
+
+function isActivityBetween(a: ActivityComposite, startDate: moment.Moment, endDate: moment.Moment) {
+  return moment(a.happenedTs).isBetween(startDate, endDate)
+}
 
 export type ReportProgress = {
   generation: {
@@ -684,10 +679,10 @@ export const downloadReport = async (
   currency: Currency
 ): Promise<void> => {
   const bookingsSelected = invoices
-    .map((i) => (startDate && endDate && getBookingsBetween(i, startDate, endDate)) || [])
+    .map((i) => (startDate && endDate && getBookings(i)) || [])
     .reduce((a, b) => a.concat(b), [])
   const activitiesSelected = invoices
-    .map((i) => (startDate && endDate && getActivitiesBetween(i, startDate, endDate)) || [])
+    .map((i) => (startDate && endDate && getActivities(i)) || [])
     .reduce((a, b) => a.concat(b), [])
   const inputs: ReportInputs = {
     invoices,
@@ -713,16 +708,40 @@ export const downloadReport = async (
     download(new Blob([output]), name)
   }
 }
+
 export const tallyInvoices = (
   invoicesUnfiltered: readonly InvoiceComposite[],
   exclude: ReadonlySet<string>,
-  bucketing: "owner" | "realty" | "item"
+  bucketing: "owner" | "realty" | "item",
+  startDate: Moment,
+  endDate: Moment
 ): ReportInvoiceTally => {
   const invoices = invoicesUnfiltered.filter((i) => !exclude.has(i.id))
   const invoiceCount = new Set(invoices.map((i) => i.id)).size
+  const clientCount = new Set(invoices.map((i) => i.client.id)).size
+  const realtyCount = new Set(
+    invoices
+      .map((i) => [...i.bookings.map((b) => b.realty.id), ...i.activities.map((a) => a.realty.id)])
+      .reduce((a, b) => a.concat(b), [])
+  ).size
   const buckets = new Set<string>()
   const bookingCount = invoices.map((i) => i.bookings.length).reduce((a, b) => a + b, 0)
   const activityCount = invoices.map((i) => i.activities.length).reduce((a, b) => a + b, 0)
+  const bookingsOutOfRangeButIncluded = invoices
+    .map((i) =>
+      i.bookings
+        .map((b) => ({ ...b, client: i.client }))
+        .filter((b) => !isBookingBetween(b, startDate, endDate))
+    )
+    .reduce((a, b) => a.concat(b), [])
+  const activitiesOutOfRangeButIncluded = invoices
+    .map((i) =>
+      i.activities
+        .map((a) => ({ ...a, client: i.client }))
+        .filter((a) => !isActivityBetween(a, startDate, endDate))
+    )
+    .reduce((a, b) => a.concat(b), [])
+  console.log({ bookingsOutOfRangeButIncluded, activitiesOutOfRangeButIncluded })
   invoices.forEach((i) => {
     i.bookings.forEach((b) =>
       buckets.add(bucketing === "realty" ? b.realty.id : bucketing === "owner" ? i.client.id : b.id)
@@ -737,5 +756,15 @@ export const tallyInvoices = (
       )
     )
   })
-  return { invoiceCount, bookingCount, activityCount, bucketCount: buckets.size }
+  let error: string | null = null
+  if (bucketing === "item" && activityCount + bookingCount !== buckets.size) {
+    error = `bad tally: ${activityCount + bookingCount} ${pl("line item", clientCount)} != ${
+      buckets.size
+    }`
+  } else if (bucketing === "owner" && clientCount !== buckets.size) {
+    error = `bad tally: ${clientCount} ${pl("client", clientCount)} != ${buckets.size}`
+  } else if (bucketing === "realty" && realtyCount !== buckets.size) {
+    error = `bad tally: ${realtyCount} realt${ifPlural(realtyCount, "ies", "y")} != ${buckets.size}`
+  }
+  return { invoiceCount, bookingCount, activityCount, buckets, error }
 }

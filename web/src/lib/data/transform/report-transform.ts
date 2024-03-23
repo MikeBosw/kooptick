@@ -1,5 +1,4 @@
 import { GetInvoicesInRangeQueryResult } from "../../../generated/graphql"
-import Client from "../../../entity/client"
 
 export type InvoicesInRange = NonNullable<GetInvoicesInRangeQueryResult["data"]>
 
@@ -10,13 +9,13 @@ export const tally = (
   bookingCount: number
   activityCount: number
 } => {
-  const invoiceIdsForBookings =
-    invoices?.invoice_bookings_dates_view?.map((invoice) => invoice.invoice_id) || []
-  const invoiceIdsForActivities =
-    invoices?.invoice_activities_dates_view?.map((invoice) => invoice.invoice_id) || []
-  const invoiceCount = new Set(invoiceIdsForBookings.concat(invoiceIdsForActivities)).size
-  const bookingCount = invoices?.invoice_bookings_dates_view_aggregate.aggregate?.count || 0
-  const activityCount = invoices?.invoice_activities_dates_view_aggregate.aggregate?.count || 0
+  const invoiceCount = invoices.invoice.length
+  const bookingCount = invoices.invoice
+    .map((i) => i.invoice_bookings_aggregate.aggregate?.count || 0)
+    .reduce((a, b) => a + b, 0)
+  const activityCount = invoices.invoice
+    .map((i) => i.invoice_activities_aggregate.aggregate?.count || 0)
+    .reduce((a, b) => a + b, 0)
   return { invoiceCount, bookingCount, activityCount }
 }
 
@@ -24,29 +23,18 @@ export type ReportInvoiceTally = {
   invoiceCount: number
   bookingCount: number
   activityCount: number
-  bucketCount: number
+  buckets: ReadonlySet<string>
+  error: string | null
 }
 
 export const extractClientIds = (invoices: InvoicesInRange): { clientIds: ReadonlySet<string> } => {
-  const invoiceIdsForBookings =
-    invoices?.invoice_bookings_dates_view?.map((invoice) => invoice.client_id) || []
-  const invoiceIdsForActivities =
-    invoices?.invoice_activities_dates_view?.map((invoice) => invoice.client_id) || []
-  return { clientIds: new Set(invoiceIdsForBookings.concat(invoiceIdsForActivities)) }
+  return {
+    clientIds: new Set(invoices.invoice?.map((invoice) => invoice.client_id)),
+  }
 }
 
 export const extractInvoiceIds = (
-  invoices: InvoicesInRange,
-  clients: readonly Client[]
+  invoices: InvoicesInRange
 ): { invoiceIds: ReadonlySet<string> } => {
-  const clientIds = new Set(clients.map((client) => client.id))
-  const invoiceIdsForBookings =
-    invoices?.invoice_bookings_dates_view
-      ?.filter((invoice) => clientIds.has(invoice.client_id))
-      .map((invoice) => invoice.invoice_id) || []
-  const invoiceIdsForActivities =
-    invoices?.invoice_activities_dates_view
-      ?.filter((invoice) => clientIds.has(invoice.client_id))
-      .map((invoice) => invoice.invoice_id) || []
-  return { invoiceIds: new Set(invoiceIdsForBookings.concat(invoiceIdsForActivities)) }
+  return { invoiceIds: new Set(invoices.invoice.map((i) => i.invoice_id)) }
 }

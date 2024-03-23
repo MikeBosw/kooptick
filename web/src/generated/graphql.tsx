@@ -30981,6 +30981,37 @@ export type GetInvoicesInRangeQueryVariables = Exact<{
 
 export type GetInvoicesInRangeQuery = {
   readonly __typename?: "query_root"
+  readonly invoice: ReadonlyArray<{
+    readonly __typename?: "invoice"
+    readonly intended_start_of_bookings?: any | null
+    readonly intended_end_of_bookings?: any | null
+    readonly client_id: any
+    readonly invoice_id: any
+    readonly invoice_activities_aggregate: {
+      readonly __typename?: "invoice_activity_aggregate"
+      readonly aggregate?: {
+        readonly __typename?: "invoice_activity_aggregate_fields"
+        readonly count: number
+      } | null
+    }
+    readonly invoice_bookings_aggregate: {
+      readonly __typename?: "invoice_booking_aggregate"
+      readonly aggregate?: {
+        readonly __typename?: "invoice_booking_aggregate_fields"
+        readonly count: number
+      } | null
+    }
+  }>
+}
+
+export type GetInvoicesInRangeBasedOnLineItemsQueryVariables = Exact<{
+  username: Scalars["String"]
+  start: Scalars["timestamptz"]
+  end: Scalars["timestamptz"]
+}>
+
+export type GetInvoicesInRangeBasedOnLineItemsQuery = {
+  readonly __typename?: "query_root"
   readonly invoice_bookings_dates_view: ReadonlyArray<{
     readonly __typename?: "invoice_bookings_dates_view"
     readonly invoice_id?: any | null
@@ -36700,50 +36731,28 @@ export type StreamRealtyCountSubscriptionResult =
   Apollo.SubscriptionResult<StreamRealtyCountSubscription>
 export const GetInvoicesInRangeDocument = gql`
   query GetInvoicesInRange($username: String!, $start: timestamptz!, $end: timestamptz!) {
-    invoice_bookings_dates_view(
+    invoice(
       where: {
-        username: { _eq: $username }
-        start_ts: { _gte: $start, _lte: $end }
+        invoice_kooptian: { username: { _eq: $username } }
+        intended_start_of_bookings: { _gte: $start }
+        intended_end_of_bookings: { _lte: $end }
+        deleted: { _eq: false }
         reportable: { _eq: true }
       }
-      distinct_on: invoice_id
     ) {
-      invoice_id
+      intended_start_of_bookings
+      intended_end_of_bookings
+      invoice_id: id
       client_id
-    }
-    invoice_bookings_dates_view_aggregate(
-      where: {
-        username: { _eq: $username }
-        start_ts: { _gte: $start, _lte: $end }
-        reportable: { _eq: true }
+      invoice_activities_aggregate {
+        aggregate {
+          count
+        }
       }
-      distinct_on: booking_id
-    ) {
-      aggregate {
-        count(columns: booking_id)
-      }
-    }
-    invoice_activities_dates_view(
-      where: {
-        username: { _eq: $username }
-        happened_ts: { _gte: $start, _lte: $end }
-        reportable: { _eq: true }
-      }
-      distinct_on: invoice_id
-    ) {
-      invoice_id
-      client_id
-    }
-    invoice_activities_dates_view_aggregate(
-      where: {
-        username: { _eq: $username }
-        happened_ts: { _gte: $start, _lte: $end }
-        reportable: { _eq: true }
-      }
-      distinct_on: activity_id
-    ) {
-      aggregate {
-        count(columns: activity_id)
+      invoice_bookings_aggregate {
+        aggregate {
+          count
+        }
       }
     }
   }
@@ -36795,6 +36804,113 @@ export type GetInvoicesInRangeLazyQueryHookResult = ReturnType<
 export type GetInvoicesInRangeQueryResult = Apollo.QueryResult<
   GetInvoicesInRangeQuery,
   GetInvoicesInRangeQueryVariables
+>
+export const GetInvoicesInRangeBasedOnLineItemsDocument = gql`
+  query GetInvoicesInRangeBasedOnLineItems(
+    $username: String!
+    $start: timestamptz!
+    $end: timestamptz!
+  ) {
+    invoice_bookings_dates_view(
+      where: {
+        username: { _eq: $username }
+        start_ts: { _gte: $start, _lte: $end }
+        reportable: { _eq: true }
+      }
+      distinct_on: invoice_id
+    ) {
+      invoice_id
+      client_id
+    }
+    invoice_bookings_dates_view_aggregate(
+      where: {
+        username: { _eq: $username }
+        start_ts: { _gte: $start, _lte: $end }
+        reportable: { _eq: true }
+      }
+      distinct_on: booking_id
+    ) {
+      aggregate {
+        count(columns: booking_id)
+      }
+    }
+    invoice_activities_dates_view(
+      where: {
+        username: { _eq: $username }
+        happened_ts: { _gte: $start, _lte: $end }
+        reportable: { _eq: true }
+      }
+      distinct_on: invoice_id
+    ) {
+      invoice_id
+      client_id
+    }
+    invoice_activities_dates_view_aggregate(
+      where: {
+        username: { _eq: $username }
+        happened_ts: { _gte: $start, _lte: $end }
+        reportable: { _eq: true }
+      }
+      distinct_on: activity_id
+    ) {
+      aggregate {
+        count(columns: activity_id)
+      }
+    }
+  }
+`
+
+/**
+ * __useGetInvoicesInRangeBasedOnLineItemsQuery__
+ *
+ * To run a query within a React component, call `useGetInvoicesInRangeBasedOnLineItemsQuery` and pass it any options that fit your needs.
+ * When your component renders, `useGetInvoicesInRangeBasedOnLineItemsQuery` returns an object from Apollo Client that contains loading, error, and data properties
+ * you can use to render your UI.
+ *
+ * @param baseOptions options that will be passed into the query, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options;
+ *
+ * @example
+ * const { data, loading, error } = useGetInvoicesInRangeBasedOnLineItemsQuery({
+ *   variables: {
+ *      username: // value for 'username'
+ *      start: // value for 'start'
+ *      end: // value for 'end'
+ *   },
+ * });
+ */
+export function useGetInvoicesInRangeBasedOnLineItemsQuery(
+  baseOptions: Apollo.QueryHookOptions<
+    GetInvoicesInRangeBasedOnLineItemsQuery,
+    GetInvoicesInRangeBasedOnLineItemsQueryVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useQuery<
+    GetInvoicesInRangeBasedOnLineItemsQuery,
+    GetInvoicesInRangeBasedOnLineItemsQueryVariables
+  >(GetInvoicesInRangeBasedOnLineItemsDocument, options)
+}
+export function useGetInvoicesInRangeBasedOnLineItemsLazyQuery(
+  baseOptions?: Apollo.LazyQueryHookOptions<
+    GetInvoicesInRangeBasedOnLineItemsQuery,
+    GetInvoicesInRangeBasedOnLineItemsQueryVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useLazyQuery<
+    GetInvoicesInRangeBasedOnLineItemsQuery,
+    GetInvoicesInRangeBasedOnLineItemsQueryVariables
+  >(GetInvoicesInRangeBasedOnLineItemsDocument, options)
+}
+export type GetInvoicesInRangeBasedOnLineItemsQueryHookResult = ReturnType<
+  typeof useGetInvoicesInRangeBasedOnLineItemsQuery
+>
+export type GetInvoicesInRangeBasedOnLineItemsLazyQueryHookResult = ReturnType<
+  typeof useGetInvoicesInRangeBasedOnLineItemsLazyQuery
+>
+export type GetInvoicesInRangeBasedOnLineItemsQueryResult = Apollo.QueryResult<
+  GetInvoicesInRangeBasedOnLineItemsQuery,
+  GetInvoicesInRangeBasedOnLineItemsQueryVariables
 >
 export const InitInvoicesHeavyDocument = gql`
   query InitInvoicesHeavy(

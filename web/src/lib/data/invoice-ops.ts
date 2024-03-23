@@ -1298,7 +1298,7 @@ export type InvoiceBatch = {
 }
 
 /** Returns all reportable batches. */
-export const useInvoiceBatches = (): KtgResult<readonly InvoiceBatch[]> => {
+export const useInvoiceBatches = (timeZone: string): KtgResult<readonly InvoiceBatch[]> => {
   return useStream<InitInvoiceBatchesQuery, readonly InvoiceBatch[]>(
     "invoice-batches",
     INIT_INVOICE_BATCHES,
@@ -1306,9 +1306,9 @@ export const useInvoiceBatches = (): KtgResult<readonly InvoiceBatch[]> => {
     {
       reify: (info: InitInvoiceBatchesQuery) =>
         info.invoice.map((i) => ({
-          createdAt: moment(i.date),
-          start: moment(i.intended_start_of_bookings),
-          end: moment(i.intended_end_of_bookings),
+          createdAt: moment.tz(i.date, timeZone),
+          start: moment.tz(i.intended_start_of_bookings, timeZone),
+          end: moment.tz(i.intended_end_of_bookings, timeZone),
         })),
     },
     {}

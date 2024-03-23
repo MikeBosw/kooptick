@@ -55,7 +55,7 @@ import {
   SelectInvoiceDateRangeProps,
 } from "../../../select-invoice-date-range/select-invoice-date-range"
 import { useDefaultBookingValuationStream } from "../../../../lib/data/booking-valuation-ops"
-import { DEFAULT_TIME_ZONE } from "../../../../lib/time/time"
+import { DEFAULT_TIME_ZONE, getNow } from "../../../../lib/time/time"
 import { isCancellation } from "../../../../entity/booking"
 import { Help } from "@mui/icons-material"
 import Announce from "../../../announce/announce"
@@ -454,14 +454,13 @@ const CreateBatchPage: React.FunctionComponent = () => {
   const timeZone = timeZoneMaybe || DEFAULT_TIME_ZONE
   const hash = useRouteHash()
   const datesFromHash = parseDatesRouteHash(hash, timeZone)
-  const isLastDayOfMonth =
-    moment.tz(timeZone).subtract(1, "day").month() !== moment.tz(timeZone).month()
+  const isLastDayOfMonth = getNow(timeZone).subtract(1, "day").month() !== getNow(timeZone).month()
   const sensibleStartDate = isLastDayOfMonth
     ? null
-    : moment.tz(timeZone).subtract(1, "month").set({ date: 1 }).startOf("day")
+    : getNow(timeZone).subtract(1, "month").set({ date: 1 }).startOf("day")
   const sensibleEndDate = isLastDayOfMonth
     ? null
-    : moment.tz(timeZone).subtract(1, "month").endOf("month").startOf("day")
+    : getNow(timeZone).subtract(1, "month").endOf("month").startOf("day")
   const [startDate, setStartDate] = useState<Moment | null>(
     datesFromHash?.from || sensibleStartDate
   )

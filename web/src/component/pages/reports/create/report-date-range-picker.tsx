@@ -20,7 +20,7 @@ import { hashFromDates } from "../../../../lib/route/dates-from-route"
 import ContainedTextButton from "../../../contained-text-button"
 import { useLoadingEffect, useLoadingOverlayEffect } from "../../../../lib/loading/loading-context"
 import { useKooptianTimeZone } from "../../../../lib/data/kooptian-ops"
-import { DEFAULT_TIME_ZONE, normalizeToYearMonthDate } from "../../../../lib/time/time"
+import { DEFAULT_TIME_ZONE, getNow, normalizeToYearMonthDate } from "../../../../lib/time/time"
 import { useInvoicesInRangeInclusive } from "../../../../lib/data/report-ops"
 import { ifPlural } from "../../../../lib/text/text"
 import { InvoicesInRange, tally } from "../../../../lib/data/transform/report-transform"
@@ -120,12 +120,13 @@ const InvoiceBatchView: React.FunctionComponent<{
   )
 }
 
-export const ReportDateRangePicker: React.FunctionComponent<{
+export const ReportDateRangePickerImpl: React.FunctionComponent<{
   setInvoicesInRange: (invoices: InvoicesInRange) => void
-}> = ({ setInvoicesInRange }) => {
+  timeZone: string
+}> = ({ setInvoicesInRange, timeZone }) => {
   const classes = useStyles()
   const router = useRouter()
-  const { data: batches } = useInvoiceBatches()
+  const { data: batches } = useInvoiceBatches(timeZone)
   const [isUsingCustom, setIsUsingCustom] = useState(false)
   const [focusedInput, setFocusedInput] = useState<"startDate" | "endDate" | null>(null)
   const [startDate, setStartDate] = useState<Moment | null>(null)
@@ -135,9 +136,8 @@ export const ReportDateRangePicker: React.FunctionComponent<{
     to: Moment
     when: Moment
   } | null>(null)
-  const { data: timeZoneMaybe } = useKooptianTimeZone(DEFAULT_TIME_ZONE)
   const {
-    result: { data: invoices, loading: loadingInvoices },
+    result: { data: invoices, loading: loadingInvoices, error },
     fetch: fetchInvoices,
   } = useInvoicesInRangeInclusive()
   useEffect(() => {
@@ -149,11 +149,9 @@ export const ReportDateRangePicker: React.FunctionComponent<{
       return
     }
     setDidStartLoad({ from: startDate, to: endDate, when: moment() })
-    console.log("loading invoices in range", {
-      startDate: startDate.toISOString(true),
-      endDate: endDate.toISOString(true),
-    })
     fetchInvoices(startDate, endDate)
+      .then((data) => console.info(data))
+      .catch((e) => console.error(e))
   }, [startDate, endDate, didStartLoad])
 
   useLoadingOverlayEffect("report-date-range-picker-awaiting-invoice-stubs", {
@@ -162,9 +160,6 @@ export const ReportDateRangePicker: React.FunctionComponent<{
       !!startDate &&
       !!endDate &&
       !!didStartLoad?.when.isBefore(moment().subtract(750, "milliseconds")),
-  })
-  useLoadingEffect("awaiting Kooptian time zone attribute for date range picker", {
-    loadingTimeZone: !timeZoneMaybe,
   })
   const proceed = useCallback(() => {
     if (!startDate || !endDate) {
@@ -177,18 +172,14 @@ export const ReportDateRangePicker: React.FunctionComponent<{
     router.push(`${path}${hashFromDates({ from: startDate, to: endDate })}`).then()
   }, [startDate, endDate, router.asPath])
 
-  if (!timeZoneMaybe) {
-    return null
-  }
-  const timeZone = timeZoneMaybe
   const { activityCount, bookingCount, invoiceCount } = invoices
     ? tally(invoices)
     : { activityCount: 0, bookingCount: 0, invoiceCount: 0 }
   const initialVisibleMonth = () => {
     if (focusedInput === "endDate") {
-      return endDate || moment.tz(timeZone).startOf("month")
+      return endDate || getNow(timeZone).startOf("month")
     } else {
-      return startDate || moment.tz(timeZone).startOf("month")
+      return startDate || getNow(timeZone).startOf("month")
     }
   }
   const reportSummaryText = () => {
@@ -197,6 +188,9 @@ export const ReportDateRangePicker: React.FunctionComponent<{
     }
     if (loadingInvoices || !didStartLoad) {
       return "Loading invoices."
+    }
+    if (error) {
+      return `Error loading invoices: ${error.message}`
     }
     if (!bookingCount && !activityCount) {
       return "There are no bookings or other line items to report for this selection."
@@ -221,7 +215,7 @@ export const ReportDateRangePicker: React.FunctionComponent<{
             custom={isUsingCustom}
             setIsUsingCustom={(custom) => {
               if (custom) {
-                setStartDate(moment().tz(timeZone).startOf("month"))
+                setStartDate(getNow(timeZone).startOf("month"))
                 setEndDate(null)
               }
               setIsUsingCustom(custom)
@@ -281,5 +275,20 @@ export const ReportDateRangePicker: React.FunctionComponent<{
         </ContainedTextButton>
       </Gh>
     </Gv>
+  )
+}
+
+export const ReportDateRangePicker: React.FunctionComponent<{
+  setInvoicesInRange: (invoices: InvoicesInRange) => void
+}> = ({ setInvoicesInRange }) => {
+  const { data: timeZoneMaybe } = useKooptianTimeZone(DEFAULT_TIME_ZONE)
+  useLoadingEffect("awaiting Kooptian time zone attribute for date range picker", {
+    loadingTimeZone: !timeZoneMaybe,
+  })
+  if (!timeZoneMaybe) {
+    return null
+  }
+  return (
+    <ReportDateRangePickerImpl setInvoicesInRange={setInvoicesInRange} timeZone={timeZoneMaybe} />
   )
 }

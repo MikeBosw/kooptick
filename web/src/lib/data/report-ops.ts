@@ -1,4 +1,4 @@
-import { gql, useLazyQuery } from "@apollo/client"
+import { gql, QueryResult, useLazyQuery } from "@apollo/client"
 import { Moment } from "moment"
 import {
   GetInvoicesInRangeQuery,
@@ -21,6 +21,39 @@ import { CLIENT_FIELDS_FRAGMENT } from "./client-ops"
 
 const GET_INVOICES_IN_RANGE = gql`
   query GetInvoicesInRange($username: String!, $start: timestamptz!, $end: timestamptz!) {
+    invoice(
+      where: {
+        invoice_kooptian: { username: { _eq: $username } }
+        intended_start_of_bookings: { _gte: $start }
+        intended_end_of_bookings: { _lte: $end }
+        deleted: { _eq: false }
+        reportable: { _eq: true }
+      }
+    ) {
+      intended_start_of_bookings
+      intended_end_of_bookings
+      invoice_id: id
+      client_id
+      invoice_activities_aggregate {
+        aggregate {
+          count
+        }
+      }
+      invoice_bookings_aggregate {
+        aggregate {
+          count
+        }
+      }
+    }
+  }
+`
+
+const GET_INVOICES_IN_RANGE_BASED_ON_LINE_ITEMS = gql`
+  query GetInvoicesInRangeBasedOnLineItems(
+    $username: String!
+    $start: timestamptz!
+    $end: timestamptz!
+  ) {
     invoice_bookings_dates_view(
       where: {
         username: { _eq: $username }
@@ -72,7 +105,10 @@ const GET_INVOICES_IN_RANGE = gql`
 
 export const useInvoicesInRangeInclusive = (): {
   result: GetInvoicesInRangeQueryResult
-  fetch: (start: Moment, end: Moment) => void
+  fetch: (
+    start: Moment,
+    end: Moment
+  ) => Promise<QueryResult<GetInvoicesInRangeQuery, GetInvoicesInRangeQueryVariables>>
 } => {
   const kooptian = useKooptianMaybe()
   const [fetch, resultUnnamed] = useLazyQuery<
@@ -82,8 +118,8 @@ export const useInvoicesInRangeInclusive = (): {
   const result = { ...resultUnnamed, name: "GetInvoicesInRange" }
   return {
     result,
-    fetch: (start, end) =>
-      fetch({
+    fetch: async (start, end) =>
+      await fetch({
         variables: {
           username: kooptian?.username || "",
           start: start.toISOString(true),
