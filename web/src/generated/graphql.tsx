@@ -36744,12 +36744,12 @@ export const GetInvoicesInRangeDocument = gql`
       intended_end_of_bookings
       invoice_id: id
       client_id
-      invoice_activities_aggregate {
+      invoice_activities_aggregate(where: { deleted_from_invoice: { _eq: false } }) {
         aggregate {
           count
         }
       }
-      invoice_bookings_aggregate {
+      invoice_bookings_aggregate(where: { deleted_from_invoice: { _eq: false } }) {
         aggregate {
           count
         }

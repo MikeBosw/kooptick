@@ -199,7 +199,7 @@ export const ReportDateRangePickerImpl: React.FunctionComponent<{
     const oneActivity = activityCount === 1
     return `${invoiceCount} invoice${ifPlural(invoiceCount, "s", "")}, ${bookingCount} booking${
       oneBooking ? "" : "s"
-    }, and ${activityCount} line item${oneActivity ? "" : "s"} in this date range.`
+    }, and ${activityCount} ${oneActivity ? "activity" : "activities"} in this date range.`
   }
 
   return (

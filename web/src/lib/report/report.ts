@@ -765,6 +765,10 @@ export const tallyInvoices = (
     error = `bad tally: ${clientCount} ${pl("client", clientCount)} != ${buckets.size}`
   } else if (bucketing === "realty" && realtyCount !== buckets.size) {
     error = `bad tally: ${realtyCount} realt${ifPlural(realtyCount, "ies", "y")} != ${buckets.size}`
+  } else if (bookingCount !== invoices.map((i) => i.bookings.length).reduce((a, b) => a + b, 0)) {
+    error = `bad tally: ${bookingCount} ${pl("booking", bookingCount)} != ${invoices
+      .map((i) => i.bookings.length)
+      .reduce((a, b) => a + b, 0)}`
   }
   return { invoiceCount, bookingCount, activityCount, buckets, error }
 }
