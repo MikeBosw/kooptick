@@ -29,7 +29,6 @@ import {
   extractInvoiceIds,
   InvoicesInRange,
   ReportInvoiceTally,
-  tallyInvoices,
 } from "../../../../lib/data/transform/report-transform"
 import { useInvoicesHeavy } from "../../../../lib/data/report-ops"
 import { useAlerts } from "../../../../lib/alerts/alerts-context"
@@ -50,6 +49,7 @@ import {
   NO_REPORT_PROGRESS,
   ReportOptions,
   ReportProgress,
+  tallyInvoices,
 } from "../../../../lib/report/report"
 import ContainedTextButton from "../../../contained-text-button"
 import { useTheme } from "@mui/styles"
@@ -362,7 +362,7 @@ const DownloadIt: React.FunctionComponent<{
   currency: Currency
   tally: ReportInvoiceTally
   back: () => void
-  bucketingState: ReactState<"owner" | "realty" | "quickbooks">
+  bucketingState: ReactState<"owner" | "realty" | "item" | "quickbooks">
 }> = ({
   dates: { from: startDate, to: endDate },
   invoices,
@@ -499,8 +499,8 @@ const DownloadIt: React.FunctionComponent<{
 
   const underway = !!progress && !progress.done
   const bucketWord =
-    bucketing === "owner"
-      ? pl("owner", bucketCount)
+    bucketing !== "realty"
+      ? pl(bucketing, bucketCount)
       : ifPlural(bucketCount, "properties", "property")
   return (
     <Gv>
@@ -529,6 +529,16 @@ const DownloadIt: React.FunctionComponent<{
               />
             }
             label="One row per property"
+          />
+          <FormControlLabel
+            control={
+              <Radio
+                title={"None"}
+                onClick={() => setBucketing("item")}
+                checked={bucketing === "item"}
+              />
+            }
+            label="One row per line item"
           />
           <FormControlLabel
             control={
@@ -648,7 +658,7 @@ export const ReportConfirmView: React.FunctionComponent<{
   currency: Currency
   back: () => void
 }> = ({ invoicesInRange, dates, clients, back, currency }) => {
-  const [bucketing, setBucketing] = useState<"owner" | "realty" | "quickbooks">("owner")
+  const [bucketing, setBucketing] = useState<"owner" | "realty" | "item" | "quickbooks">("owner")
   const { alerter } = useAlerts()
   const { invoiceIds } = extractInvoiceIds(invoicesInRange, clients)
   const { data, error } = useInvoicesHeavy("excludeDeleted", {
@@ -694,7 +704,7 @@ export const ReportConfirmView: React.FunctionComponent<{
     const oneActivity = activityCount === 1
     return `${invoiceCount} invoice${ifPlural(invoiceCount, "s", "")}, ${bookingCount} booking${
       oneBooking ? "" : "s"
-    }, and ${activityCount} line item${oneActivity ? "" : "s"} will be included.`
+    }, and ${activityCount} ${oneActivity ? "activity" : "activities"} will be included.`
   }
   const idsMissing = new Set(invoiceIds)
   data?.invoices.forEach((i) => idsMissing.delete(i.id))

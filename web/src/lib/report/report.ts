@@ -27,6 +27,7 @@ import { Bucket, Financials, FinancialsAndBuckets } from "./financials"
 import Realty from "../../entity/realty"
 import { toSentenceCase } from "../text/text"
 import { Currency } from "../money/currency"
+import { ReportInvoiceTally } from "../data/transform/report-transform"
 
 // this value exists solely for typing
 const EMPTY_LINE_ITEMS: ReadonlyArray<BookingDetailed | ActivityDetailed> = []
@@ -64,7 +65,7 @@ type LineItemsByBucketId = ReadonlyMap<
 export const toBucketedLineItems = (
   bookings: ReadonlyArray<BookingDetailed>,
   activities: ReadonlyArray<ActivityDetailed>,
-  bucketBy: "realty" | "owner" | "invoice"
+  bucketBy: "realty" | "owner" | "invoice" | "item"
 ): { lineItemsByBucketId: LineItemsByBucketId; bucketById: Map<string, Bucket> } => {
   const bucketById = new Map<string, Bucket>()
   const lineItemsByBucketId = new Map<
@@ -83,7 +84,13 @@ export const toBucketedLineItems = (
           ? { ...aOrB.realty, nameOrNumber: aOrB.realty.name }
           : bucketBy === "owner"
             ? { ...aOrB.client, nameOrNumber: aOrB.client.name }
-            : { ...aOrB.invoice, nameOrNumber: aOrB.invoice.invoiceNumber }
+            : bucketBy === "invoice"
+              ? { ...aOrB.invoice, nameOrNumber: aOrB.invoice.invoiceNumber }
+              : {
+                ...aOrB,
+                id: aOrB.kind === "activityComposite" ? aOrB.invoiceActivityId : aOrB.id,
+                nameOrNumber: aOrB.name,
+              }
       bucketById.set(bucket.id, bucket)
       if (!lineItemsByBucketId.has(bucket.id)) {
         lineItemsByBucketId.set(bucket.id, { bookings: [], activities: [] })
@@ -102,7 +109,7 @@ const reportFromFinancials = (
   financialsByBucket: ReadonlyMap<string, Financials>,
   totalFinancials: Readonly<Financials>,
   bucketById: ReadonlyMap<string, Bucket>,
-  bucketBy: "realty" | "owner" | "invoice",
+  bucketBy: "realty" | "owner" | "invoice" | "item",
   currency: Currency
 ): ReportSimple => {
   const beforeRows = moment()
@@ -152,7 +159,13 @@ const reportFromFinancials = (
     ])
   console.log(`constructed rows in ${moment().diff(beforeRows)}ms`)
   const bucketLabel =
-    bucketBy === "realty" ? "Property" : bucketBy === "owner" ? "Owner" : "Invoice"
+    bucketBy === "realty"
+      ? "Property"
+      : bucketBy === "owner"
+        ? "Owner"
+        : bucketBy === "invoice"
+          ? "Invoice"
+          : "Booking or Billable"
   return {
     rows,
     headers: [
@@ -174,8 +187,9 @@ const toFinancialsAndBuckets = async (
   activities: ReadonlyArray<ActivityDetailed>,
   isCancelledFn: () => boolean,
   updateProgress: (update: (progress: ReportProgress) => ReportProgress) => void,
-  bucketBy: "realty" | "owner" | "invoice"
+  bucketBy: "realty" | "owner" | "invoice" | "item"
 ): Promise<FinancialsAndBuckets | "cancelled"> => {
+  // TODO: implement "item" on top of pre-currency tagged commit and compare report results between the two revisions
   const taxesFee = getTaxesFeeForPdfOrQuickBooks()
   const { lineItemsByBucketId, bucketById } = toBucketedLineItems(bookings, activities, bucketBy)
   console.log("report gen: line items extracted at", new Date().getTime())
@@ -418,6 +432,16 @@ const toFinancialsAndBuckets = async (
       bucketById: bucketById as unknown as ReadonlyMap<string, InvoiceComposite & Bucket>,
       bucketType: "invoice",
     }
+  case "item":
+    return {
+      financialsByBucket,
+      totalFinancials,
+      bucketById: bucketById as unknown as ReadonlyMap<
+          string,
+          BookingDetailed & ActivityDetailed
+        >,
+      bucketType: "item",
+    }
   default:
     // TODO: test that error thrown here is handled well
     throw new Error("unrecognize bucket type")
@@ -430,7 +454,7 @@ const reportFromEntities = async (
   activities: ReadonlyArray<ActivityDetailed>,
   isCancelledFn: () => boolean,
   updateProgress: (update: (progress: ReportProgress) => ReportProgress) => void,
-  bucketBy: "realty" | "owner" | "invoice",
+  bucketBy: "realty" | "owner" | "invoice" | "item",
   currency: Currency
 ): Promise<ReportSimple | "cancelled"> => {
   const began = new Date().getTime()
@@ -508,7 +532,7 @@ export const NO_REPORT_PROGRESS: ReportProgress = {
 }
 
 type ReportOptionsSimple = {
-  readonly bucketing: "owner" | "realty"
+  readonly bucketing: "owner" | "realty" | "item"
   readonly mode: "csv" | "tsv"
   readonly kind: "simple"
 }
@@ -688,4 +712,30 @@ export const downloadReport = async (
   } else {
     download(new Blob([output]), name)
   }
+}
+export const tallyInvoices = (
+  invoicesUnfiltered: readonly InvoiceComposite[],
+  exclude: ReadonlySet<string>,
+  bucketing: "owner" | "realty" | "item"
+): ReportInvoiceTally => {
+  const invoices = invoicesUnfiltered.filter((i) => !exclude.has(i.id))
+  const invoiceCount = new Set(invoices.map((i) => i.id)).size
+  const buckets = new Set<string>()
+  const bookingCount = invoices.map((i) => i.bookings.length).reduce((a, b) => a + b, 0)
+  const activityCount = invoices.map((i) => i.activities.length).reduce((a, b) => a + b, 0)
+  invoices.forEach((i) => {
+    i.bookings.forEach((b) =>
+      buckets.add(bucketing === "realty" ? b.realty.id : bucketing === "owner" ? i.client.id : b.id)
+    )
+    i.activities.forEach((a) =>
+      buckets.add(
+        bucketing === "realty"
+          ? a.realty.id
+          : bucketing === "owner"
+            ? i.client.id
+            : a.invoiceActivityId
+      )
+    )
+  })
+  return { invoiceCount, bookingCount, activityCount, bucketCount: buckets.size }
 }

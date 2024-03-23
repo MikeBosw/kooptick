@@ -2,6 +2,8 @@ import InvoiceComposite from "../../entity/invoice-composite"
 import Realty from "../../entity/realty"
 import Client from "../../entity/client"
 import { Moment } from "moment"
+import Booking from "../../entity/booking"
+import ActivityComposite from "../../entity/activity-composite"
 
 export type Financials = {
   payoutCents: number
@@ -52,4 +54,7 @@ export type FinancialsAndBuckets =
     })
   | (FinancialsAndBucketsOf<Client & Bucket> & {
       bucketType: "owner"
+    })
+  | (FinancialsAndBucketsOf<(ActivityComposite | Booking) & Bucket> & {
+      bucketType: "item"
     })

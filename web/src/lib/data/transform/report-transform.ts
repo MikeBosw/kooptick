@@ -1,5 +1,4 @@
 import { GetInvoicesInRangeQueryResult } from "../../../generated/graphql"
-import InvoiceComposite from "../../../entity/invoice-composite"
 import Client from "../../../entity/client"
 
 export type InvoicesInRange = NonNullable<GetInvoicesInRangeQueryResult["data"]>
@@ -26,23 +25,6 @@ export type ReportInvoiceTally = {
   bookingCount: number
   activityCount: number
   bucketCount: number
-}
-
-export const tallyInvoices = (
-  invoicesUnfiltered: readonly InvoiceComposite[],
-  exclude: ReadonlySet<string>,
-  bucketing: "owner" | "realty"
-): ReportInvoiceTally => {
-  const invoices = invoicesUnfiltered.filter((i) => !exclude.has(i.id))
-  const invoiceCount = new Set(invoices.map((i) => i.id)).size
-  const buckets = new Set<string>()
-  const bookingCount = invoices.map((i) => i.bookings.length).reduce((a, b) => a + b, 0)
-  const activityCount = invoices.map((i) => i.activities.length).reduce((a, b) => a + b, 0)
-  invoices.forEach((i) => {
-    i.bookings.forEach((b) => buckets.add(bucketing === "realty" ? b.realty.id : i.client.id))
-    i.activities.forEach((a) => buckets.add(bucketing === "realty" ? a.realty.id : i.client.id))
-  })
-  return { invoiceCount, bookingCount, activityCount, bucketCount: buckets.size }
 }
 
 export const extractClientIds = (invoices: InvoicesInRange): { clientIds: ReadonlySet<string> } => {
