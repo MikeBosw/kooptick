@@ -120,8 +120,13 @@ export const withTaxesFeeForPdfAndQuickBooks = (
 ): BookingValuation =>
   (valuation.netIncome.codeVersion || 0) >= 4 ? valuation.withNewFee(taxesFee) : valuation
 
-const isNonAirbnb = (booking: HasBookingFields) => {
-  return (booking.feeCentsByNameAbs.get("taxAmount") || 0) !== 0
+function getFeeCentsByNameImpl(codeVersion: number, booking: HasBookingFields) {
+  return codeVersion >= 10 ? booking.feeCentsByNameSigned : booking.feeCentsByNameAbs
+}
+
+const isNonAirbnb = (booking: HasBookingFields, codeVersion: number) => {
+  const feeCentsByName = getFeeCentsByNameImpl(codeVersion, booking)
+  return (feeCentsByName.get("taxAmount") || 0) !== 0
 }
 
 export const getPlatform = (booking: HasBookingFields, codeVersion: number): RentalPlatform => {
@@ -192,7 +197,7 @@ const getPlatformFromNormalField = (
     // marooning them in the notes field
     return "Whimstay"
   } else {
-    if (isNonAirbnb(booking)) {
+    if (isNonAirbnb(booking, codeVersion)) {
       return "Other / Non-Airbnb"
     } else {
       return "airbnb"
@@ -207,7 +212,8 @@ export const createComputationContext = (
   booking: Booking,
   codeVersion: number
 ): BookingValuationContext => {
-  const bookingCleaningFeeCents = booking.feeCentsByNameAbs.get("cleaningFeeNetAmount") // post-tax
+  const feeCentsByName = getFeeCentsByNameImpl(codeVersion, booking)
+  const bookingCleaningFeeCents = feeCentsByName.get("cleaningFeeNetAmount") // post-tax
   const nonBookingCleaningFeeCents = beOrElse(
     realty.vendorCleaningFeeCents,
     prefs.realties.cleaningFeeCents
@@ -226,7 +232,7 @@ export const createComputationContext = (
   if (codeVersion >= 5) {
     platform = getPlatform(booking, codeVersion)
   } else {
-    platform = isNonAirbnb(booking) ? "vrbo" : "airbnb"
+    platform = isNonAirbnb(booking, codeVersion) ? "vrbo" : "airbnb"
   }
   const managementRate = beOrElse(client.vendorManagementRate, prefs.clients.managementRate)
   return {
@@ -384,10 +390,9 @@ export const bookingValuationCopy = (
 }
 
 /** What the guest paid (money that left their bank account), minus cleaning and deposit. */
-export const computeGuestPaymentCents = (booking: HasBookingFields): number => {
-  return (
-    booking.guestPaymentCentsImaginary - (booking.feeCentsByNameAbs.get(SYNTHETIC_MYSTERY_FEE) || 0)
-  )
+export const computeGuestPaymentCents = (booking: HasBookingFields, number: number): number => {
+  const feeCentsByName = getFeeCentsByNameImpl(number, booking)
+  return booking.guestPaymentCentsImaginary - (feeCentsByName.get(SYNTHETIC_MYSTERY_FEE) || 0)
 }
 
 /** What the guest paid, minus anything that got withheld by the platform en route. */
@@ -450,7 +455,8 @@ const findFeeInBooking = (
   if (codeVersion < 1) {
     return undefined
   }
-  const found = Array.from(booking.feeCentsByNameAbs.entries()).find(
+  const feeCentsByName = getFeeCentsByNameImpl(codeVersion, booking)
+  const found = Array.from(feeCentsByName.entries()).find(
     ([name]) => normalizeFeeName(name) === feeId
   )
   if (!found) {
@@ -634,7 +640,9 @@ class BookingValuationImpl implements BookingValuation {
     }
     // add eviction logic
     const scope: Record<string, number> = {}
-    scope[JUST_THE_RENT] = booking ? computeGuestPaymentCents(booking) / 100 : 0
+    scope[JUST_THE_RENT] = booking
+      ? computeGuestPaymentCents(booking, this.netIncome.codeVersion || 0) / 100
+      : 0
     const applyOverrides = overrides === "apply-overrides"
     this.namedFees.forEach((f) => {
       if (f.overrideValue === undefined || !applyOverrides) {
@@ -642,14 +650,15 @@ class BookingValuationImpl implements BookingValuation {
       }
       scope[f.getId()] = f.overrideValue
     })
+    const feeCentsByName = booking && getFeeCentsByNameImpl(this.netIncome.codeVersion, booking)
     this.namedFees.forEach((f) => {
       if (f.kind !== "fee-vendor" || (f.overrideValue !== undefined && applyOverrides)) {
         return
       }
-      scope[f.getId()] = (booking?.feeCentsByNameAbs.get(f.vendorFeeName) || 0) / 100.0
+      scope[f.getId()] = (feeCentsByName?.get(f.vendorFeeName) || 0) / 100.0
     })
     if (this.netIncome.codeVersion >= 1) {
-      booking?.feeCentsByNameAbs?.forEach((amount, nameRaw) => {
+      feeCentsByName?.forEach((amount, nameRaw) => {
         const name = normalizeFeeName(nameRaw)
         if (scope[name] !== undefined) {
           return
@@ -1187,7 +1196,5 @@ if (typeof window !== "undefined" && AUTH0_BYPASS) {
 }
 
 export function getFeeCentsByName(valuation: BookingValuation, booking: BookingComposite) {
-  return (valuation.netIncome.codeVersion || 1) >= 10
-    ? booking.feeCentsByNameSigned
-    : booking.feeCentsByNameAbs
+  return getFeeCentsByNameImpl(valuation.netIncome.codeVersion || 0, booking)
 }
