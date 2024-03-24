@@ -7,12 +7,11 @@ import {
 import Booking, { BookingMeta, REQUIRED_FEES } from "../../../entity/booking"
 import { tsToDateStr } from "../../time/time"
 
-const getFees = (b: BookingFromKtg): ReadonlyMap<string, number> => {
+const getFees = (b: BookingFromKtg, abs: "abs" | "signed"): ReadonlyMap<string, number> => {
   const feesByName: Map<string, Array<number>> = new Map<string, Array<number>>()
   const namedFees = (b.named_fees_blob?.blob || []) as readonly { name: string; cents: number }[]
   namedFees.forEach(({ name, cents }) => {
-    // TODO: don't do Math.abs! rebates exist and are negative values!
-    feesByName.set(name, [...(feesByName.get(name) || []), Math.abs(cents)])
+    feesByName.set(name, [...(feesByName.get(name) || []), abs === "abs" ? Math.abs(cents) : cents])
   })
   REQUIRED_FEES.forEach((name) => {
     if (!feesByName.has(name)) {
@@ -71,15 +70,20 @@ export const bookingFromKtg = (b: BookingFromKtg): Booking => {
   const bookingLastUpdatedTs = getBookingTimestamp(b)
   const tooOld = bookingLastUpdatedTs <= HOSTFULLY_BLOBLESSNESS_CUTOFF
   let revenueCents: number
-  let feeCentsByName: ReadonlyMap<string, number>
+  let feeCentsByNameSigned: ReadonlyMap<string, number>
+  let feeCentsByNameAbs: ReadonlyMap<string, number>
   let hasFinancials: boolean
   if (tooOld) {
     revenueCents = 0
-    feeCentsByName = new Map()
+    feeCentsByNameSigned = new Map()
+    feeCentsByNameAbs = new Map()
     hasFinancials = b.revenue_cents !== null
   } else {
     revenueCents = b.revenue_cents || 0
-    feeCentsByName = getFees(b)
+    feeCentsByNameSigned = getFees(b, "signed")
+    feeCentsByNameAbs = new Map(
+      Array.from(feeCentsByNameSigned.entries()).map(([name, cents]) => [name, Math.abs(cents)])
+    )
     hasFinancials = !!b.revenue_cents
   }
   const startTs = new Date(b.start_ts).getTime()
@@ -97,7 +101,8 @@ export const bookingFromKtg = (b: BookingFromKtg): Booking => {
     endTs,
     range: { startTs, endTs },
     guestPaymentCentsImaginary: revenueCents,
-    feeCentsByName,
+    feeCentsByNameSigned,
+    feeCentsByNameAbs,
     status: b.status || "UNKNOWN",
     name: `Booking from ${tsToDateStr(startTs)} to ${tsToDateStr(endTs)}`,
     guest: `${guestFirstName || ""} ${guestLastName || ""}`.trim(),

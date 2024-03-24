@@ -34,7 +34,7 @@ Arrays.extend()
 // the business logic itself is changed in this file, bump the CURRENT_CODE_VERSION and gate the
 // changes behind it.
 
-export const CURRENT_CODE_VERSION = 9
+export const CURRENT_CODE_VERSION = 10
 
 export const VRBO_AND_DIRECT_PROCESSING_FEE_RATE_LTE_7 = 0.03
 export const VRBO_AND_DIRECT_PROCESSING_FEE_RATE_GTE_8 = 0.035
@@ -83,12 +83,24 @@ export const EXPENSES = "expenses"
 export const MANAGEMENT_RATE = "management_rate"
 export const TAXES_SANS_CLEANING = "taxes_sans_cleaning"
 export const MANAGEMENT_FEE = "management_fee"
-/** Sum of all fees paid by the guest other than cleaning and the deposit of which Hostfully is
- * aware. Whether these fees are withheld by the platform or passed along to us depends on the
- * platform. Hostfully is NOT aware of all fees. This is why PROCESSING_FEE_OWED and
- * PLATFORM_FEE_OWED are separate. */
-export const REGULATORY_AND_PLATFORM_FEES = "regulatory_and_platform_fees"
-export const INSURANCE_FEE = "insurance_fee" // seems to be specific to Booking.com for now
+// Sum of all fees paid by the guest other than cleaning and the deposit. Whether these fees are withheld by the
+// platform or passed along to us depends on the platform. Hostfully is NOT aware of debts - fees that need to be paid
+// back to service providers. This is why PROCESSING_FEE_OWED and PLATFORM_FEE_OWED are separate. In the case of a VRBO
+// booking from Mike, for example, this term includes:
+//  City's Neighborhood Housing Improvement Fund,
+//  Residential STR Fee,
+//  Hotel Occupancy Privilege Tax,
+//  Insurance Fee
+//  New Vrbo Listing Discount <-- (rare)
+const MISC_FEES_UNADJUSTED = "regulatory_and_platform_fees"
+// Notes on the change from unadjusted to adjusted: old valuation formulas will still include the old
+// "regulatory_and_platform_fees" term where the new valuation formulas now include the "misc_fees_adjusted" term.
+// As such, it is not necessary to gate the change in expression behind a code version.
+const MISC_FEES_ADJUSTED = "misc_fees"
+const INSURANCE_FEE = "insurance_fee" // seems to be specific to Booking.com for now
+// This term gets naively included in REGULATORY_AND_PLATFORM_FEES by Jooptick but should be excluded entirely. It is
+// already accounted for by all the other terms (the guest payment, the VRBO fee, etc.).
+const NEW_VRBO_LISTING_DISCOUNT = "new_vrbo_listing_discount"
 /** Used to display taxes + regulatory_and_platform_fees in one bucket in the invoice PDFs. Also for QuickBooks. */
 const TAXES_FOR_PDF_AND_REPORTS = "taxes_for_pdf"
 
@@ -99,7 +111,7 @@ export const taxesFeeForPdfAndQuickBooks = () =>
     kind: "fee-kooptian",
     displayName: "Taxes",
     id: TAXES_FOR_PDF_AND_REPORTS,
-    expression: `(${TAXES} + ${REGULATORY_AND_PLATFORM_FEES}) - (${WITHHOLDING_TOGGLE} * (${TAXES} + ${REGULATORY_AND_PLATFORM_FEES}))`,
+    expression: `(${TAXES} + ${MISC_FEES_UNADJUSTED} - ${NEW_VRBO_LISTING_DISCOUNT}) - (${WITHHOLDING_TOGGLE} * (${TAXES} + ${MISC_FEES_UNADJUSTED}  - ${NEW_VRBO_LISTING_DISCOUNT}))`,
     description: "Regulatory and platform fees paid by the guest, if any.",
     overridable: true,
     omitFromIncomeExplanation: true,
@@ -115,8 +127,13 @@ export const withTaxesFeeForPdfAndQuickBooks = (
 ): BookingValuation =>
   (valuation.netIncome.codeVersion || 0) >= 4 ? valuation.withNewFee(taxesFee) : valuation
 
-const isNonAirbnb = (booking: HasBookingFields) => {
-  return (booking.feeCentsByName.get("taxAmount") || 0) !== 0
+function getFeeCentsByNameImpl(codeVersion: number, booking: HasBookingFields) {
+  return codeVersion >= 10 ? booking.feeCentsByNameSigned : booking.feeCentsByNameAbs
+}
+
+const isNonAirbnb = (booking: HasBookingFields, codeVersion: number) => {
+  const feeCentsByName = getFeeCentsByNameImpl(codeVersion, booking)
+  return (feeCentsByName.get("taxAmount") || 0) !== 0
 }
 
 export const getPlatform = (booking: HasBookingFields, codeVersion: number): RentalPlatform => {
@@ -187,7 +204,7 @@ const getPlatformFromNormalField = (
     // marooning them in the notes field
     return "Whimstay"
   } else {
-    if (isNonAirbnb(booking)) {
+    if (isNonAirbnb(booking, codeVersion)) {
       return "Other / Non-Airbnb"
     } else {
       return "airbnb"
@@ -202,7 +219,8 @@ export const createComputationContext = (
   booking: Booking,
   codeVersion: number
 ): BookingValuationContext => {
-  const bookingCleaningFeeCents = booking.feeCentsByName.get("cleaningFeeNetAmount") // post-tax
+  const feeCentsByName = getFeeCentsByNameImpl(codeVersion, booking)
+  const bookingCleaningFeeCents = feeCentsByName.get("cleaningFeeNetAmount") // post-tax
   const nonBookingCleaningFeeCents = beOrElse(
     realty.vendorCleaningFeeCents,
     prefs.realties.cleaningFeeCents
@@ -221,7 +239,7 @@ export const createComputationContext = (
   if (codeVersion >= 5) {
     platform = getPlatform(booking, codeVersion)
   } else {
-    platform = isNonAirbnb(booking) ? "vrbo" : "airbnb"
+    platform = isNonAirbnb(booking, codeVersion) ? "vrbo" : "airbnb"
   }
   const managementRate = beOrElse(client.vendorManagementRate, prefs.clients.managementRate)
   return {
@@ -244,7 +262,7 @@ const PAYOUT_FORMULA = `${GUEST_PAYMENT} - ${WITHHELD_BY_PLATFORM}`
  * get dealt with specially, despite the WITHHELD_BY_PLATFORM term in the TAXES_AND_PLATFORM_FEES
  * expression. (That term is also used by PAYOUT_FORMULA, so beware when fiddling). */
 const EXPENSES_FORMULA = `${CLEANING_FEE} + ${TAXES} + ${PROCESSING_FEE_OWED} + 
-   ${PLATFORM_FEE_OWED} + (${REGULATORY_AND_PLATFORM_FEES} - ${WITHHELD_BY_PLATFORM}) + 
+   ${PLATFORM_FEE_OWED} + (${MISC_FEES_ADJUSTED} - ${WITHHELD_BY_PLATFORM}) + 
    abs(airbnb_fee)`
 
 /**
@@ -260,7 +278,7 @@ const CLIENT_NET_INCOME_FORMULA = `${PAYOUT} - ${EXPENSES} - ${MANAGEMENT_FEE}`
 const MANAGEMENT_FEE_FORMULA = `(${PAYOUT} - ${EXPENSES}) * ${MANAGEMENT_RATE}`
 
 /** What Hostfully appears to use to compute TOTAL. */
-const SUBTOTAL_FORMULA = `${GUEST_PAYMENT} - ${CLEANING_FEE} - ${REGULATORY_AND_PLATFORM_FEES} - ${CLEANING_FEE_TAX}`
+const SUBTOTAL_FORMULA = `${GUEST_PAYMENT} - ${CLEANING_FEE} - ${MISC_FEES_ADJUSTED} - ${CLEANING_FEE_TAX}`
 
 const roundToTwoDecimals = (n: number): number => {
   return Math.round(n * 100) / 100.0
@@ -379,10 +397,9 @@ export const bookingValuationCopy = (
 }
 
 /** What the guest paid (money that left their bank account), minus cleaning and deposit. */
-export const computeGuestPaymentCents = (booking: HasBookingFields): number => {
-  return (
-    booking.guestPaymentCentsImaginary - (booking.feeCentsByName.get(SYNTHETIC_MYSTERY_FEE) || 0)
-  )
+export const computeGuestPaymentCents = (booking: HasBookingFields, number: number): number => {
+  const feeCentsByName = getFeeCentsByNameImpl(number, booking)
+  return booking.guestPaymentCentsImaginary - (feeCentsByName.get(SYNTHETIC_MYSTERY_FEE) || 0)
 }
 
 /** What the guest paid, minus anything that got withheld by the platform en route. */
@@ -445,7 +462,8 @@ const findFeeInBooking = (
   if (codeVersion < 1) {
     return undefined
   }
-  const found = Array.from(booking.feeCentsByName.entries()).find(
+  const feeCentsByName = getFeeCentsByNameImpl(codeVersion, booking)
+  const found = Array.from(feeCentsByName.entries()).find(
     ([name]) => normalizeFeeName(name) === feeId
   )
   if (!found) {
@@ -528,6 +546,11 @@ class BookingValuationImpl implements BookingValuation {
     const scope: Record<string, number> = {}
     scope[JUST_THE_RENT] = 0
     namedFees.filter((f) => f.kind === "fee-vendor").forEach((f) => (scope[be(f).getId()] = 0))
+    if (netIncomeFormula.codeVersion || 0 <= 10) {
+      scope[NEW_VRBO_LISTING_DISCOUNT] = 0
+    } else if (scope[NEW_VRBO_LISTING_DISCOUNT] === undefined) {
+      scope[NEW_VRBO_LISTING_DISCOUNT] = 0
+    }
     namedFees.forEach((f) => {
       if (f.kind !== "fee-kooptian") {
         return
@@ -629,7 +652,9 @@ class BookingValuationImpl implements BookingValuation {
     }
     // add eviction logic
     const scope: Record<string, number> = {}
-    scope[JUST_THE_RENT] = booking ? computeGuestPaymentCents(booking) / 100 : 0
+    scope[JUST_THE_RENT] = booking
+      ? computeGuestPaymentCents(booking, this.netIncome.codeVersion || 0) / 100
+      : 0
     const applyOverrides = overrides === "apply-overrides"
     this.namedFees.forEach((f) => {
       if (f.overrideValue === undefined || !applyOverrides) {
@@ -637,14 +662,15 @@ class BookingValuationImpl implements BookingValuation {
       }
       scope[f.getId()] = f.overrideValue
     })
+    const feeCentsByName = booking && getFeeCentsByNameImpl(this.netIncome.codeVersion, booking)
     this.namedFees.forEach((f) => {
       if (f.kind !== "fee-vendor" || (f.overrideValue !== undefined && applyOverrides)) {
         return
       }
-      scope[f.getId()] = (booking?.feeCentsByName.get(f.vendorFeeName) || 0) / 100.0
+      scope[f.getId()] = (feeCentsByName?.get(f.vendorFeeName) || 0) / 100.0
     })
     if (this.netIncome.codeVersion >= 1) {
-      booking?.feeCentsByName?.forEach((amount, nameRaw) => {
+      feeCentsByName?.forEach((amount, nameRaw) => {
         const name = normalizeFeeName(nameRaw)
         if (scope[name] !== undefined) {
           return
@@ -655,6 +681,11 @@ class BookingValuationImpl implements BookingValuation {
           scope[name] = roundToTwoDecimals(amount / 100.0)
         }
       })
+    }
+    if (this.netIncome.codeVersion <= 9) {
+      scope[NEW_VRBO_LISTING_DISCOUNT] = 0
+    } else if (scope[NEW_VRBO_LISTING_DISCOUNT] === undefined) {
+      scope[NEW_VRBO_LISTING_DISCOUNT] = 0
     }
     function compute(formula: BookingValuationFormula): number {
       return evaluateOrZero(formula.expression, scope)
@@ -927,16 +958,41 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
       {
         ...createBookingFee({
           kind: "fee-vendor",
-          displayName: "Regulatory and Platform Fees",
-          id: REGULATORY_AND_PLATFORM_FEES,
+          displayName: "Miscellaneous Fees",
+          id: MISC_FEES_UNADJUSTED,
           vendorFeeName: "regulatoryAndPlatformFees",
-          description: "Regulatory and platform fees paid by the guest, if any.",
+          description: "Extra taxes or fees paid by the guest, naively calculated.",
           overridable: true,
           omitFromClientExplanation: true,
           indelible: true,
           valueFormat: "dollar",
         }),
       },
+      {
+        ...createBookingFee({
+          kind: "fee-vendor",
+          displayName: "New Vrbo Listing Discount",
+          id: NEW_VRBO_LISTING_DISCOUNT,
+          vendorFeeName: "New Vrbo Listing Discount",
+          description:
+            "Discount applied *before* everything else. (Must deduct from regulatory_and_platform_fees.)",
+          overridable: true,
+          omitFromClientExplanation: true,
+          indelible: true,
+          valueFormat: "dollar",
+        }),
+      },
+      createBookingFee({
+        kind: "fee-kooptian",
+        displayName: "Miscellaneous Fees (Adjusted)",
+        id: MISC_FEES_ADJUSTED,
+        expression: `${MISC_FEES_UNADJUSTED} - ${NEW_VRBO_LISTING_DISCOUNT}`,
+        description: "Extra taxes or fees paid by the guest, excluding redundant terms.",
+        uneditable: true,
+        mustShowDefinitionInBookingEditor: true,
+        valueFormat: "dollar",
+        omitFromClientExplanation: true,
+      }),
       {
         ...createBookingFee({
           kind: "fee-kooptian",
@@ -992,7 +1048,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
           id: PLATFORM_FEE_OWED,
           // let's try to remove the SUBTOTAL term from this, as it's a very confusing term.
           // need to figure out what we can use to replace it.
-          expression: `${PLATFORM_FEE_RATE} * (${GUEST_PAYMENT} - ${REGULATORY_AND_PLATFORM_FEES} + ${INSURANCE_FEE} - ${TAXES})`,
+          expression: `${PLATFORM_FEE_RATE} * (${GUEST_PAYMENT} - ${MISC_FEES_ADJUSTED} + ${INSURANCE_FEE} - ${TAXES})`,
           description: "Fee owed, if any, to the platform.",
           indelible: true,
           cannotRename: true,
@@ -1024,7 +1080,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
           kind: "fee-kooptian",
           displayName: "Taxes and Fees Withheld by Platform",
           id: WITHHELD_BY_PLATFORM,
-          expression: `${WITHHOLDING_TOGGLE} * (${REGULATORY_AND_PLATFORM_FEES} + abs(${AIRBNB_FEE}))`,
+          expression: `${WITHHOLDING_TOGGLE} * (${MISC_FEES_ADJUSTED} + abs(${AIRBNB_FEE}))`,
           description: "Taxes and fees that were kept by the platform.",
           indelible: true,
           cannotRename: true,
@@ -1114,7 +1170,7 @@ export const createBookingValuationDefault: () => BookingValuation = () =>
         displayNamePlural: "Taxes and Platform Fees",
         id: TAXES_AND_MIDDLEMAN_FEES,
         expression: `${TAXES} + ${PROCESSING_FEE_OWED} + ${PLATFORM_FEE_OWED} + 
-                     ${REGULATORY_AND_PLATFORM_FEES} - ${WITHHELD_BY_PLATFORM} + 
+                     ${MISC_FEES_ADJUSTED} - ${WITHHELD_BY_PLATFORM} + 
                      abs(${AIRBNB_FEE})`,
         description:
           "How much of the payout goes to taxes, platforms, and payment processors. " +
@@ -1179,4 +1235,8 @@ if (typeof window !== "undefined" && AUTH0_BYPASS) {
   const global = window as { Maths?: unknown; createBookingValuationDefault?: unknown }
   global.Maths = Maths
   global.createBookingValuationDefault = createBookingValuationDefault
+}
+
+export function getFeeCentsByName(valuation: BookingValuation, booking: BookingComposite) {
+  return getFeeCentsByNameImpl(valuation.netIncome.codeVersion || 0, booking)
 }

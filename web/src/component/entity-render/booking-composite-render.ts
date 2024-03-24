@@ -16,7 +16,7 @@ const BookingCompositeRenderMeta = entityMetaFactoryWithCtx<BookingComposite, Cu
       .withRender("guestPaymentCentsImaginary", (r, b) =>
         centsToMoneyStringUnadorned(ctx, computePayoutCents(b, b.valuation, b.context))
       )
-      .withRender("feeCentsByName", (f, b) =>
+      .withRender("feeCentsByNameSigned", (f, b) =>
         centsToMoneyStringUnadorned(ctx, computeNetFeeCents(b, b.valuation, b.context))
       )
       .withRender("realty", (_, b) => b.realty.name)
