@@ -1185,3 +1185,9 @@ if (typeof window !== "undefined" && AUTH0_BYPASS) {
   global.Maths = Maths
   global.createBookingValuationDefault = createBookingValuationDefault
 }
+
+export function getFeeCentsByName(valuation: BookingValuation, booking: BookingComposite) {
+  return (valuation.netIncome.codeVersion || 1) >= 10
+    ? booking.feeCentsByNameSigned
+    : booking.feeCentsByNameAbs
+}

@@ -2,6 +2,7 @@ import React, { useRef, useState } from "react"
 import BookingValuation, { BookingNamedFee } from "../../entity/booking-valuation"
 import {
   bookingValuationCopy,
+  getFeeCentsByName,
   getFeesForBookingEditor,
   getInMemoryCleaningFeeCents,
   getInMemoryManagementRate,
@@ -291,6 +292,7 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
     payout?.kind === "fee-kooptian" ? payout.expression : "What the platform paid out."
 
   const incomeCents = valuation.computeIncomeCents(booking, context)
+  const feeCentsByName = getFeeCentsByName(valuation, booking)
   return (
     <Gv>
       <div />
@@ -608,11 +610,11 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                 {centsToMoneyString(
                   currency,
                   booking.guestPaymentCentsImaginary -
-                    (booking.feeCentsByNameAbs.get(SYNTHETIC_MYSTERY_FEE) || 0)
+                    (feeCentsByName.get(SYNTHETIC_MYSTERY_FEE) || 0)
                 )}
               </TableCell>
             </TableRow>
-            {Array.from(booking.feeCentsByNameAbs.entries())
+            {Array.from(feeCentsByName.entries())
               .filter(([a, b]) => a !== SYNTHETIC_MYSTERY_FEE && b !== 0)
               .sortStable(([a], [b]) => a.localeCompare(b))
               .map(([a, b]) => {
