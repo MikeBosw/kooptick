@@ -25,8 +25,7 @@ export const centsToMoneyStringUnadorned: (currency: Currency, cents: number) =>
   currency,
   cents
 ) => {
-  const inMoneyFormat = formatMoney(currency, Math.abs(cents) / 100)
-  return stripAdornment(currency, inMoneyFormat)
+  return stripAdornment(currency, formatMoney(currency, cents / 100))
 }
 
 export const moneyToCents: (money: number) => number = (d) => Math.round(d * 100)
