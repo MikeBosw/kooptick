@@ -63,7 +63,7 @@ const InvoiceViewBookings: React.FunctionComponent<{
     [
       "range",
       "guestPaymentCentsImaginary",
-      "feeCentsByName",
+      "feeCentsByNameAbs",
       "context",
       "status",
     ] as readonly EntityField<BookingComposite>[]

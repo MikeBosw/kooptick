@@ -608,11 +608,11 @@ const NetIncomeFormulaEditableFeesView: React.FunctionComponent<{
                 {centsToMoneyString(
                   currency,
                   booking.guestPaymentCentsImaginary -
-                    (booking.feeCentsByName.get(SYNTHETIC_MYSTERY_FEE) || 0)
+                    (booking.feeCentsByNameAbs.get(SYNTHETIC_MYSTERY_FEE) || 0)
                 )}
               </TableCell>
             </TableRow>
-            {Array.from(booking.feeCentsByName.entries())
+            {Array.from(booking.feeCentsByNameAbs.entries())
               .filter(([a, b]) => a !== SYNTHETIC_MYSTERY_FEE && b !== 0)
               .sortStable(([a], [b]) => a.localeCompare(b))
               .map(([a, b]) => {

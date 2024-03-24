@@ -27,7 +27,7 @@ export const BookingCompositeMeta = entityMetaFactory<BookingComposite>(() => ({
     range: { name: "Dates", order: "desc", comparator: compareTimeRange },
     status: { name: "Status" },
     guestPaymentCentsImaginary: { name: "Revenue", contentType: "cents" },
-    feeCentsByName: { name: "Fees", contentType: "cents" },
+    feeCentsByNameAbs: { name: "Fees", contentType: "cents" },
     valuation: { name: "Valuation" },
     context: { name: "Context" },
     realty: { name: "Property", contentType: "complex" },

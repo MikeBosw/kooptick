@@ -34,7 +34,7 @@ Arrays.extend()
 // the business logic itself is changed in this file, bump the CURRENT_CODE_VERSION and gate the
 // changes behind it.
 
-export const CURRENT_CODE_VERSION = 9
+export const CURRENT_CODE_VERSION = 10
 
 export const VRBO_AND_DIRECT_PROCESSING_FEE_RATE_LTE_7 = 0.03
 export const VRBO_AND_DIRECT_PROCESSING_FEE_RATE_GTE_8 = 0.035
@@ -83,10 +83,15 @@ export const EXPENSES = "expenses"
 export const MANAGEMENT_RATE = "management_rate"
 export const TAXES_SANS_CLEANING = "taxes_sans_cleaning"
 export const MANAGEMENT_FEE = "management_fee"
-/** Sum of all fees paid by the guest other than cleaning and the deposit of which Hostfully is
- * aware. Whether these fees are withheld by the platform or passed along to us depends on the
- * platform. Hostfully is NOT aware of all fees. This is why PROCESSING_FEE_OWED and
- * PLATFORM_FEE_OWED are separate. */
+// Sum of all fees paid by the guest other than cleaning and the deposit. Whether these fees are withheld by the
+// platform or passed along to us depends on the platform. Hostfully is NOT aware of debts - fees that need to be paid
+// back to service providers. This is why PROCESSING_FEE_OWED and PLATFORM_FEE_OWED are separate. In the case of a VRBO
+// booking from Mike, for example, this term includes:
+//  City's Neighborhood Housing Improvement Fund,
+//  Residential STR Fee,
+//  Hotel Occupancy Privilege Tax,
+//  Insurance Fee
+//  New Vrbo Listing Discount <-- (rare)
 export const REGULATORY_AND_PLATFORM_FEES = "regulatory_and_platform_fees"
 export const INSURANCE_FEE = "insurance_fee" // seems to be specific to Booking.com for now
 /** Used to display taxes + regulatory_and_platform_fees in one bucket in the invoice PDFs. Also for QuickBooks. */
@@ -116,7 +121,7 @@ export const withTaxesFeeForPdfAndQuickBooks = (
   (valuation.netIncome.codeVersion || 0) >= 4 ? valuation.withNewFee(taxesFee) : valuation
 
 const isNonAirbnb = (booking: HasBookingFields) => {
-  return (booking.feeCentsByName.get("taxAmount") || 0) !== 0
+  return (booking.feeCentsByNameAbs.get("taxAmount") || 0) !== 0
 }
 
 export const getPlatform = (booking: HasBookingFields, codeVersion: number): RentalPlatform => {
@@ -202,7 +207,7 @@ export const createComputationContext = (
   booking: Booking,
   codeVersion: number
 ): BookingValuationContext => {
-  const bookingCleaningFeeCents = booking.feeCentsByName.get("cleaningFeeNetAmount") // post-tax
+  const bookingCleaningFeeCents = booking.feeCentsByNameAbs.get("cleaningFeeNetAmount") // post-tax
   const nonBookingCleaningFeeCents = beOrElse(
     realty.vendorCleaningFeeCents,
     prefs.realties.cleaningFeeCents
@@ -381,7 +386,7 @@ export const bookingValuationCopy = (
 /** What the guest paid (money that left their bank account), minus cleaning and deposit. */
 export const computeGuestPaymentCents = (booking: HasBookingFields): number => {
   return (
-    booking.guestPaymentCentsImaginary - (booking.feeCentsByName.get(SYNTHETIC_MYSTERY_FEE) || 0)
+    booking.guestPaymentCentsImaginary - (booking.feeCentsByNameAbs.get(SYNTHETIC_MYSTERY_FEE) || 0)
   )
 }
 
@@ -445,7 +450,7 @@ const findFeeInBooking = (
   if (codeVersion < 1) {
     return undefined
   }
-  const found = Array.from(booking.feeCentsByName.entries()).find(
+  const found = Array.from(booking.feeCentsByNameAbs.entries()).find(
     ([name]) => normalizeFeeName(name) === feeId
   )
   if (!found) {
@@ -641,10 +646,10 @@ class BookingValuationImpl implements BookingValuation {
       if (f.kind !== "fee-vendor" || (f.overrideValue !== undefined && applyOverrides)) {
         return
       }
-      scope[f.getId()] = (booking?.feeCentsByName.get(f.vendorFeeName) || 0) / 100.0
+      scope[f.getId()] = (booking?.feeCentsByNameAbs.get(f.vendorFeeName) || 0) / 100.0
     })
     if (this.netIncome.codeVersion >= 1) {
-      booking?.feeCentsByName?.forEach((amount, nameRaw) => {
+      booking?.feeCentsByNameAbs?.forEach((amount, nameRaw) => {
         const name = normalizeFeeName(nameRaw)
         if (scope[name] !== undefined) {
           return

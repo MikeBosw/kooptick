@@ -71,15 +71,15 @@ export const bookingFromKtg = (b: BookingFromKtg): Booking => {
   const bookingLastUpdatedTs = getBookingTimestamp(b)
   const tooOld = bookingLastUpdatedTs <= HOSTFULLY_BLOBLESSNESS_CUTOFF
   let revenueCents: number
-  let feeCentsByName: ReadonlyMap<string, number>
+  let feeCentsByNameAbs: ReadonlyMap<string, number>
   let hasFinancials: boolean
   if (tooOld) {
     revenueCents = 0
-    feeCentsByName = new Map()
+    feeCentsByNameAbs = new Map()
     hasFinancials = b.revenue_cents !== null
   } else {
     revenueCents = b.revenue_cents || 0
-    feeCentsByName = getFees(b)
+    feeCentsByNameAbs = getFees(b)
     hasFinancials = !!b.revenue_cents
   }
   const startTs = new Date(b.start_ts).getTime()
@@ -97,7 +97,7 @@ export const bookingFromKtg = (b: BookingFromKtg): Booking => {
     endTs,
     range: { startTs, endTs },
     guestPaymentCentsImaginary: revenueCents,
-    feeCentsByName,
+    feeCentsByNameAbs,
     status: b.status || "UNKNOWN",
     name: `Booking from ${tsToDateStr(startTs)} to ${tsToDateStr(endTs)}`,
     guest: `${guestFirstName || ""} ${guestLastName || ""}`.trim(),
