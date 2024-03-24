@@ -682,6 +682,11 @@ class BookingValuationImpl implements BookingValuation {
         }
       })
     }
+    if (this.netIncome.codeVersion <= 9) {
+      scope[NEW_VRBO_LISTING_DISCOUNT] = 0
+    } else if (scope[NEW_VRBO_LISTING_DISCOUNT] === undefined) {
+      scope[NEW_VRBO_LISTING_DISCOUNT] = 0
+    }
     function compute(formula: BookingValuationFormula): number {
       return evaluateOrZero(formula.expression, scope)
     }
