@@ -21,7 +21,10 @@ export interface HasBookingFields {
   readonly status: string
   /** See SYNTHETIC_MYSTERY_FEE comments. */
   readonly guestPaymentCentsImaginary: number
+  // legacy value used by formulas version <= 9
   readonly feeCentsByNameAbs: ReadonlyMap<string, number>
+  // new value used by formulas version >= 10
+  readonly feeCentsByNameSigned: ReadonlyMap<string, number>
   readonly guest: string
   readonly guestEmail: string | null
   readonly hasFinancials: boolean
@@ -51,6 +54,7 @@ export const BookingMeta = entityMetaFactory<Booking>(() => ({
     status: { name: "Status" },
     notes: { name: "Notes", contentType: "text" },
     guestPaymentCentsImaginary: { name: "Revenue", contentType: "cents" },
+    feeCentsByNameSigned: { name: "Fees", contentType: "cents" },
     feeCentsByNameAbs: { name: "Fees", contentType: "cents" },
     hasFinancials: { name: "Payment Known" },
     revision: { name: "Version" },

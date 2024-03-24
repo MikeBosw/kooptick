@@ -189,7 +189,6 @@ const toFinancialsAndBuckets = async (
   updateProgress: (update: (progress: ReportProgress) => ReportProgress) => void,
   bucketBy: "realty" | "owner" | "invoice" | "item"
 ): Promise<FinancialsAndBuckets | "cancelled"> => {
-  // TODO: implement "item" on top of pre-currency tagged commit and compare report results between the two revisions
   const taxesFee = getTaxesFeeForPdfOrQuickBooks()
   const { lineItemsByBucketId, bucketById } = toBucketedLineItems(bookings, activities, bucketBy)
   console.log("report gen: line items extracted at", new Date().getTime())
