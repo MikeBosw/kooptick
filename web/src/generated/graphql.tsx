@@ -30547,7 +30547,7 @@ export type CreatePrefsIfAbsentMutation = {
 
 export type UpdateKooptianAttributesMutationVariables = Exact<{
   username: Scalars["String"]
-  time_zone: Scalars["String"]
+  value: Scalars["String"]
 }>
 
 export type UpdateKooptianAttributesMutation = {
@@ -35736,8 +35736,8 @@ export type CreatePrefsIfAbsentMutationOptions = Apollo.BaseMutationOptions<
   CreatePrefsIfAbsentMutationVariables
 >
 export const UpdateKooptianAttributesDocument = gql`
-  mutation UpdateKooptianAttributes($username: String!, $time_zone: String!) {
-    update_kooptian(where: { username: { _eq: $username } }, _set: { time_zone: $time_zone }) {
+  mutation UpdateKooptianAttributes($username: String!, $value: String!) {
+    update_kooptian(where: { username: { _eq: $username } }, _set: { time_zone: $value }) {
       returning {
         time_zone
       }
@@ -35763,7 +35763,7 @@ export type UpdateKooptianAttributesMutationFn = Apollo.MutationFunction<
  * const [updateKooptianAttributesMutation, { data, loading, error }] = useUpdateKooptianAttributesMutation({
  *   variables: {
  *      username: // value for 'username'
- *      time_zone: // value for 'time_zone'
+ *      value: // value for 'value'
  *   },
  * });
  */

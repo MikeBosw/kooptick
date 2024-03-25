@@ -70,8 +70,8 @@ const CREATE_PREFS_IF_ABSENT = gql`
 `
 
 const UPDATE_ATTRIBUTES = gql`
-  mutation UpdateKooptianAttributes($username: String!, $time_zone: String!) {
-    update_kooptian(where: { username: { _eq: $username } }, _set: { time_zone: $time_zone }) {
+  mutation UpdateKooptianAttributes($username: String!, $value: String!) {
+    update_kooptian(where: { username: { _eq: $username } }, _set: { time_zone: $value }) {
       returning {
         time_zone
       }
@@ -117,9 +117,9 @@ export const useKooptianPrefs = (): NamedKtgResult<KooptianPrefs> => {
 }
 
 export const useUpdateKooptianAttributes = (): ((value: {
-  timeZone?: string
-}) => Promise<{ timeZone?: string }>) => {
-  return useUpdate<{ timeZone?: string }, UpdateKooptianAttributesMutation>(
+  timeZone: string
+}) => Promise<{ timeZone: string }>) => {
+  const update = useUpdate<string, UpdateKooptianAttributesMutation>(
     "kooptian attributes",
     UPDATE_ATTRIBUTES,
     ({ value }) => {
@@ -127,12 +127,13 @@ export const useUpdateKooptianAttributes = (): ((value: {
         __typename: "mutation_root",
         update_kooptian: {
           __typename: "kooptian_mutation_response",
-          returning: [{ __typename: "kooptian", time_zone: value.timeZone }],
+          returning: [{ __typename: "kooptian", time_zone: value }],
         },
       }
     },
     { username: true }
   )
+  return async (value) => ({ timeZone: await update(value.timeZone) })
 }
 
 export const useUpdateKooptianPrefs = (): ((
