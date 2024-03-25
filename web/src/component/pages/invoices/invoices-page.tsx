@@ -86,6 +86,10 @@ import { usePageContext } from "../../../lib/page/page-context"
 Arrays.extend()
 
 const useStyles = makeStyles((theme: Theme) => ({
+  youAreResending: {
+    color: theme.palette.warning.dark,
+    padding: "0.5rem",
+  },
   slightlyWideButton: {
     width: theme.spacing(6),
   },
@@ -112,6 +116,7 @@ function handleError(e: unknown, alerter: Alerter) {
 const BulkMailActionButton: React.FunctionComponent<{
   invoices: readonly InvoiceStub[] | undefined
 }> = ({ invoices }) => {
+  const classes = useStyles()
   const [shouldShowConfirmation, setShouldShowConfirmation] = useState(false)
   const kooptianCancelled = useRef(false)
   const { data: blobStorage } = useBlobStorage()
@@ -136,6 +141,11 @@ const BulkMailActionButton: React.FunctionComponent<{
     }
     return true
   })
+  const alreadySent =
+    unsent?.filter((i) => {
+      const email = i.emails.first()
+      return email && InvoiceEmails.getStatus(email).name === "succeeded"
+    }) || []
   const [fetchInvoices, fetchedInvoices] = useSpecificInvoicesHeavyLazy(
     unsent?.map((i) => i.id) || []
   )
@@ -215,7 +225,9 @@ const BulkMailActionButton: React.FunctionComponent<{
   ])
 
   const numToSend = unsent?.length || 0
-  const promptTitle = `You are about to send ${numToSend} ${pl("invoice", numToSend)}.`
+  const promptTitle = `You are about to ${
+    alreadySent.length && alreadySent.length === numToSend ? "resend" : "send"
+  } ${numToSend} ${pl("invoice", numToSend)}.`
 
   return (
     <span>
@@ -232,7 +244,27 @@ const BulkMailActionButton: React.FunctionComponent<{
         }}
         canConfirm={!isCalculating}
       >
-        {isCalculating ? (kooptianCancelled.current ? "Cancelling..." : "Sending...") : "Continue?"}
+        <Gv spread>
+          {!!alreadySent &&
+            (alreadySent.length === 1 ? (
+              <Typography className={classes.youAreResending}>
+                An older version of this invoice has already been sent.
+              </Typography>
+            ) : (
+              <Typography className={classes.youAreResending}>
+                Older versions of{" "}
+                {alreadySent.length === unsent?.length ? "all" : alreadySent.length} of these
+                invoices have already been sent.
+              </Typography>
+            ))}
+          <span>
+            {isCalculating
+              ? kooptianCancelled.current
+                ? "Cancelling..."
+                : "Sending..."
+              : "Continue?"}
+          </span>
+        </Gv>
       </Confirm>
       <ContainedIconButton
         disabled={isCalculating || !unsent || !blobStorage || !numToSend}
