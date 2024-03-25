@@ -31,6 +31,7 @@ export const REALTY_FIELDS_FRAGMENT = gql`
   }
   fragment RealtyPartsVersioned on realty_revision {
     id
+    revision
     address
     name
     time_zone_id

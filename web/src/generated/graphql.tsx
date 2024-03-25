@@ -29524,6 +29524,18 @@ export type StreamInvoiceEmailRequestCountSubscription = {
   }
 }
 
+export type InsertInvoiceEmailBatchMutationVariables = Exact<{
+  emails: ReadonlyArray<InvoiceEmailInsertInput> | InvoiceEmailInsertInput
+}>
+
+export type InsertInvoiceEmailBatchMutation = {
+  readonly __typename?: "mutation_root"
+  readonly insert_invoice_email?: {
+    readonly __typename?: "invoice_email_mutation_response"
+    readonly affected_rows: number
+  } | null
+}
+
 export type InsertInvoiceEmailMutationVariables = Exact<{
   id: Scalars["uuid"]
   batchId: Scalars["uuid"]
@@ -29902,13 +29914,13 @@ export type GetInvoiceQuery = {
       readonly happened_ts: any
       readonly realty_version?: {
         readonly __typename?: "realty_revision"
+        readonly id: any
+        readonly revision: number
         readonly address: any
         readonly name: string
         readonly time_zone_id: string
-        readonly id: any
-        readonly revision: number
-        readonly cleaningFeeCents?: number | null
         readonly archived: boolean
+        readonly cleaningFeeCents?: number | null
       } | null
       readonly activity: {
         readonly __typename?: "activity"
@@ -30056,13 +30068,13 @@ export type StreamInvoiceSubscription = {
       readonly happened_ts: any
       readonly realty_version?: {
         readonly __typename?: "realty_revision"
+        readonly id: any
+        readonly revision: number
         readonly address: any
         readonly name: string
         readonly time_zone_id: string
-        readonly id: any
-        readonly revision: number
-        readonly cleaningFeeCents?: number | null
         readonly archived: boolean
+        readonly cleaningFeeCents?: number | null
       } | null
       readonly activity: {
         readonly __typename?: "activity"
@@ -30677,6 +30689,7 @@ export type RealtyPartsFragment = {
 export type RealtyPartsVersionedFragment = {
   readonly __typename?: "realty_revision"
   readonly id: any
+  readonly revision: number
   readonly address: any
   readonly name: string
   readonly time_zone_id: string
@@ -31089,13 +31102,13 @@ export type InitInvoicesHeavyQuery = {
       readonly happened_ts: any
       readonly realty_version?: {
         readonly __typename?: "realty_revision"
+        readonly id: any
+        readonly revision: number
         readonly address: any
         readonly name: string
         readonly time_zone_id: string
-        readonly id: any
-        readonly revision: number
-        readonly cleaningFeeCents?: number | null
         readonly archived: boolean
+        readonly cleaningFeeCents?: number | null
       } | null
       readonly activity: {
         readonly __typename?: "activity"
@@ -31124,13 +31137,13 @@ export type InitInvoicesHeavyQuery = {
         readonly named_fees_blob?: { readonly __typename?: "raw_json"; readonly blob: any } | null
         readonly realty_version?: {
           readonly __typename?: "realty_revision"
+          readonly id: any
+          readonly revision: number
           readonly address: any
           readonly name: string
           readonly time_zone_id: string
-          readonly id: any
-          readonly revision: number
-          readonly cleaningFeeCents?: number | null
           readonly archived: boolean
+          readonly cleaningFeeCents?: number | null
         } | null
         readonly hostfully_booking_lead_version?: {
           readonly __typename?: "hostfully_booking_lead_revision"
@@ -31241,13 +31254,13 @@ export type StreamInvoicesHeavySubscription = {
       readonly happened_ts: any
       readonly realty_version?: {
         readonly __typename?: "realty_revision"
+        readonly id: any
+        readonly revision: number
         readonly address: any
         readonly name: string
         readonly time_zone_id: string
-        readonly id: any
-        readonly revision: number
-        readonly cleaningFeeCents?: number | null
         readonly archived: boolean
+        readonly cleaningFeeCents?: number | null
       } | null
       readonly activity: {
         readonly __typename?: "activity"
@@ -31276,13 +31289,13 @@ export type StreamInvoicesHeavySubscription = {
         readonly named_fees_blob?: { readonly __typename?: "raw_json"; readonly blob: any } | null
         readonly realty_version?: {
           readonly __typename?: "realty_revision"
+          readonly id: any
+          readonly revision: number
           readonly address: any
           readonly name: string
           readonly time_zone_id: string
-          readonly id: any
-          readonly revision: number
-          readonly cleaningFeeCents?: number | null
           readonly archived: boolean
+          readonly cleaningFeeCents?: number | null
         } | null
         readonly hostfully_booking_lead_version?: {
           readonly __typename?: "hostfully_booking_lead_revision"
@@ -31461,6 +31474,7 @@ export const RealtyPartsFragmentDoc = gql`
 export const RealtyPartsVersionedFragmentDoc = gql`
   fragment RealtyPartsVersioned on realty_revision {
     id
+    revision
     address
     name
     time_zone_id
@@ -33803,6 +33817,56 @@ export type StreamInvoiceEmailRequestCountSubscriptionHookResult = ReturnType<
 >
 export type StreamInvoiceEmailRequestCountSubscriptionResult =
   Apollo.SubscriptionResult<StreamInvoiceEmailRequestCountSubscription>
+export const InsertInvoiceEmailBatchDocument = gql`
+  mutation InsertInvoiceEmailBatch($emails: [invoice_email_insert_input!]!) {
+    insert_invoice_email(objects: $emails) {
+      affected_rows
+    }
+  }
+`
+export type InsertInvoiceEmailBatchMutationFn = Apollo.MutationFunction<
+  InsertInvoiceEmailBatchMutation,
+  InsertInvoiceEmailBatchMutationVariables
+>
+
+/**
+ * __useInsertInvoiceEmailBatchMutation__
+ *
+ * To run a mutation, you first call `useInsertInvoiceEmailBatchMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useInsertInvoiceEmailBatchMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [insertInvoiceEmailBatchMutation, { data, loading, error }] = useInsertInvoiceEmailBatchMutation({
+ *   variables: {
+ *      emails: // value for 'emails'
+ *   },
+ * });
+ */
+export function useInsertInvoiceEmailBatchMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    InsertInvoiceEmailBatchMutation,
+    InsertInvoiceEmailBatchMutationVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useMutation<
+    InsertInvoiceEmailBatchMutation,
+    InsertInvoiceEmailBatchMutationVariables
+  >(InsertInvoiceEmailBatchDocument, options)
+}
+export type InsertInvoiceEmailBatchMutationHookResult = ReturnType<
+  typeof useInsertInvoiceEmailBatchMutation
+>
+export type InsertInvoiceEmailBatchMutationResult =
+  Apollo.MutationResult<InsertInvoiceEmailBatchMutation>
+export type InsertInvoiceEmailBatchMutationOptions = Apollo.BaseMutationOptions<
+  InsertInvoiceEmailBatchMutation,
+  InsertInvoiceEmailBatchMutationVariables
+>
 export const InsertInvoiceEmailDocument = gql`
   mutation InsertInvoiceEmail(
     $id: uuid!
@@ -34497,13 +34561,7 @@ export const GetInvoiceDocument = gql`
       invoice_activities(order_by: { happened_ts: desc }) {
         id
         realty_version {
-          address
-          name
-          time_zone_id
-          id
-          revision
-          cleaningFeeCents
-          archived
+          ...RealtyPartsVersioned
         }
         activity {
           name
@@ -34587,6 +34645,7 @@ export const GetInvoiceDocument = gql`
   }
   ${InvoicePartsFragmentDoc}
   ${ClientRevisionPartsFragmentDoc}
+  ${RealtyPartsVersionedFragmentDoc}
   ${InvoiceEmailPartsFragmentDoc}
 `
 
@@ -34644,13 +34703,7 @@ export const StreamInvoiceDocument = gql`
       invoice_activities(order_by: { happened_ts: desc }) {
         id
         realty_version {
-          address
-          name
-          time_zone_id
-          id
-          revision
-          cleaningFeeCents
-          archived
+          ...RealtyPartsVersioned
         }
         activity {
           name
@@ -34734,6 +34787,7 @@ export const StreamInvoiceDocument = gql`
   }
   ${InvoicePartsFragmentDoc}
   ${ClientRevisionPartsFragmentDoc}
+  ${RealtyPartsVersionedFragmentDoc}
   ${InvoiceEmailPartsFragmentDoc}
 `
 
@@ -36946,13 +37000,7 @@ export const InitInvoicesHeavyDocument = gql`
       invoice_activities(order_by: { happened_ts: desc }) {
         id
         realty_version {
-          address
-          name
-          time_zone_id
-          id
-          revision
-          cleaningFeeCents
-          archived
+          ...RealtyPartsVersioned
         }
         activity {
           name
@@ -36980,13 +37028,7 @@ export const InitInvoicesHeavyDocument = gql`
             blob
           }
           realty_version {
-            address
-            name
-            time_zone_id
-            id
-            revision
-            cleaningFeeCents
-            archived
+            ...RealtyPartsVersioned
           }
           hostfully_booking_lead_version {
             hostfully_id
@@ -37042,6 +37084,7 @@ export const InitInvoicesHeavyDocument = gql`
   }
   ${InvoicePartsFragmentDoc}
   ${ClientRevisionPartsFragmentDoc}
+  ${RealtyPartsVersionedFragmentDoc}
 `
 
 /**
@@ -37120,13 +37163,7 @@ export const StreamInvoicesHeavyDocument = gql`
       invoice_activities(order_by: { happened_ts: desc }) {
         id
         realty_version {
-          address
-          name
-          time_zone_id
-          id
-          revision
-          cleaningFeeCents
-          archived
+          ...RealtyPartsVersioned
         }
         activity {
           name
@@ -37154,13 +37191,7 @@ export const StreamInvoicesHeavyDocument = gql`
             blob
           }
           realty_version {
-            address
-            name
-            time_zone_id
-            id
-            revision
-            cleaningFeeCents
-            archived
+            ...RealtyPartsVersioned
           }
           hostfully_booking_lead_version {
             hostfully_id
@@ -37216,6 +37247,7 @@ export const StreamInvoicesHeavyDocument = gql`
   }
   ${InvoicePartsFragmentDoc}
   ${ClientRevisionPartsFragmentDoc}
+  ${RealtyPartsVersionedFragmentDoc}
 `
 
 /**

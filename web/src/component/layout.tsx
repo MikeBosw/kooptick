@@ -149,6 +149,8 @@ const WithDefaultBookingValuation: React.FunctionComponent = ({ children }) => {
   )
 }
 
+let isPageUnloading = false
+
 const Layout: React.FunctionComponent<{
   restricted: boolean
   optimisticAuth?: boolean
@@ -156,6 +158,9 @@ const Layout: React.FunctionComponent<{
   redirectIfLoggedOut?: string
 }> = ({ restricted, optimisticAuth, noControls, redirectIfLoggedOut, children }) => {
   const classes = useStyles()
+  useEffect(() => {
+    isPageUnloading = false
+  }, [(isPageUnloading = true)])
   const { alerts } = useAlerts()
   const { kooptian, ktg, loading: loadingAuth, signingIn, auth } = useAuth()
   const {

@@ -5,15 +5,18 @@ import {
   InitInvoiceEmailRequestCountQuery,
   InsertInvoiceEmailMutation,
   InsertInvoiceEmailMutationVariables,
+  InsertInvoiceEmailBatchMutation,
+  InsertInvoiceEmailBatchMutationVariables,
   UpdateInvoiceEmailFailureAlertedTsMutation,
   UpdateInvoiceEmailFailureAlertedTsMutationVariables,
   UpdateInvoiceEmailFailureNoticedTsMutation,
   UpdateInvoiceEmailFailureNoticedTsMutationVariables,
+  InvoiceEmailInsertInput,
 } from "../../generated/graphql"
 import JsonSafe from "../json-safe"
 import gql from "graphql-tag"
 import InvoiceComposite from "../../entity/invoice-composite"
-import { toInvoicePdf } from "../pdf/pdf"
+import { InvoicePdf, toInvoicePdf } from "../pdf/pdf"
 import { NamedKtgResult } from "../ktg/ktg"
 import { useStream } from "./data-ops"
 import { BlobStorage } from "./blob-storage-ops"
@@ -47,6 +50,14 @@ const STREAM_EMAIL_REQUEST_COUNT = gql`
       aggregate {
         count
       }
+    }
+  }
+`
+
+const INSERT_INVOICE_EMAILS_REQUEST = gql`
+  mutation InsertInvoiceEmailBatch($emails: [invoice_email_insert_input!]!) {
+    insert_invoice_email(objects: $emails) {
+      affected_rows
     }
   }
 `
@@ -168,28 +179,83 @@ export const useUpdateInvoiceEmailFailureNoticed = (): (({
   }
 }
 
+export const useCreateInvoiceEmails = (): ((
+  invoices: readonly {
+    invoice: Pick<InvoiceComposite, "id" | "revision" | "kind">
+    pdfSpec: InvoicePdf
+  }[]
+) => Promise<void>) => {
+  const { kooptian } = useAuth()
+  const { data: currency } = useDefaultInvoiceCurrency()
+  const batchId = uuid4()
+  const [update] = useMutation<
+    InsertInvoiceEmailBatchMutation,
+    InsertInvoiceEmailBatchMutationVariables
+  >(INSERT_INVOICE_EMAILS_REQUEST)
+  if (!kooptian) {
+    return () => {
+      throw new Error("not signed in")
+    }
+  }
+  if (!currency) {
+    return () => {
+      throw new Error("currency has not yet loaded")
+    }
+  }
+  const kooptianId = kooptian.id
+  return async (invoices) => {
+    const emails: InvoiceEmailInsertInput[] = invoices.map(({ invoice, pdfSpec }) => {
+      if (!invoice.revision) {
+        throw new Error("invoice must have a revision to be emailed")
+      }
+      return {
+        id: uuid4(),
+        batchId,
+        invoiceId: invoice.id,
+        invoiceRevision: invoice.revision,
+        pdfSpec,
+        kooptianId,
+      }
+    })
+    const variables: InsertInvoiceEmailBatchMutationVariables = { emails }
+    console.log("insert_invoice_email_batch variables:", variables)
+    const { errors } = await update({
+      variables,
+      optimisticResponse: {
+        __typename: "mutation_root",
+        insert_invoice_email: {
+          affected_rows: emails.length,
+        },
+      },
+    })
+    if (errors) {
+      throw new Error(`error starting refresh: ${JsonSafe.stringify(errors)}`)
+    }
+  }
+}
+
 export const useCreateInvoiceEmail = (): ((
   invoice: InvoiceComposite,
   blobs: BlobStorage
 ) => Promise<void>) => {
   const { kooptian } = useAuth()
   const { data: currency } = useDefaultInvoiceCurrency()
-  if (!kooptian) {
-    return () => {
-      throw new Error("not signed in")
-    }
-  }
   const id = uuid4()
   const batchId = uuid4()
   const [update] = useMutation<InsertInvoiceEmailMutation, InsertInvoiceEmailMutationVariables>(
     INSERT_INVOICE_EMAIL_REQUEST
   )
-  if (!currency) {
+  const { alerter } = useAlerts()
+  if (!kooptian) {
     return () => {
-      throw new Error("Kooptian's default currency has not yet loaded")
+      throw new Error("not signed in")
     }
   }
-  const { alerter } = useAlerts()
+  if (!currency) {
+    return () => {
+      throw new Error("currency has not yet loaded")
+    }
+  }
   const kooptianId = kooptian.id
   return async (invoice, blobs) => {
     if (!invoice.revision) {

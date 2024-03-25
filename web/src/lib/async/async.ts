@@ -34,15 +34,15 @@ export type ChunkedLoopOptions<V> = {
 //  taking more than chunkMillisGiveOrTake to run, since pauses can only be inserted *between*
 //  function executions. Lazy cancellation is supported.
 export const chunkedLoop = <V>(
-  overallEffect: string,
-  perItemEffect: (item: V) => string,
+  overallEffectName: string,
+  perItemEffectName: (item: V) => string,
   isCancelledFn: () => boolean,
   shouldLog = false,
   chunkMillisGiveOrTake = 60,
   pauseMillis = 60
 ): ChunkedLoopOptions<V> => ({
     pauseMillis,
-    loopEffect: { overallEffect, perItemEffect },
+    loopEffect: { overallEffect: overallEffectName, perItemEffect: perItemEffectName },
     isCancelledFn,
     shouldLog,
     chunkMillisGiveOrTake,

@@ -1,4 +1,10 @@
-import { gql, QueryResult, useLazyQuery } from "@apollo/client"
+import {
+  gql,
+  LazyQueryResult,
+  LazyQueryResultTuple,
+  QueryResult,
+  useLazyQuery,
+} from "@apollo/client"
 import { Moment } from "moment"
 import {
   GetInvoicesInRangeQuery,
@@ -6,18 +12,21 @@ import {
   GetInvoicesInRangeQueryVariables,
   InitInvoicesHeavyQuery,
   InitInvoicesHeavyQueryVariables,
+  InitInvoicesQuery,
+  InvoiceBoolExp,
 } from "../../generated/graphql"
 import { useKooptianMaybe } from "../auth/auth-context"
 import { Alerter, AlertError } from "../alerts/alerts"
 import { invoicesFromKtg } from "./transform/invoice-transform"
 import { be } from "../nulls"
-import { KtgResult } from "../ktg/ktg"
-import { FRAGMENT_INVOICE, KooptianInvoices } from "./invoice-ops"
+import { KtgResult, LazyResult } from "../ktg/ktg"
+import { FRAGMENT_INVOICE, KooptianInvoices, KooptianInvoiceStubs } from "./invoice-ops"
 import { useAlerts } from "../alerts/alerts-context"
-import { useStream } from "./data-ops"
+import { useStream, useStreamLazy } from "./data-ops"
 import Kooptian from "../../entity/kooptian"
-import { doesExist } from "../../entity/invoice"
+import { doesExist, hasExisted } from "../../entity/invoice"
 import { CLIENT_FIELDS_FRAGMENT } from "./client-ops"
+import { REALTY_FIELDS_FRAGMENT } from "./realty-ops"
 
 const GET_INVOICES_IN_RANGE = gql`
   query GetInvoicesInRange($username: String!, $start: timestamptz!, $end: timestamptz!) {
@@ -132,6 +141,7 @@ export const useInvoicesInRangeInclusive = (): {
 const INIT_INVOICES_HEAVY = gql`
   ${CLIENT_FIELDS_FRAGMENT}
   ${FRAGMENT_INVOICE}
+  ${REALTY_FIELDS_FRAGMENT}
   query InitInvoicesHeavy(
     $username: String!
     $includeDeleted: Boolean!
@@ -165,13 +175,7 @@ const INIT_INVOICES_HEAVY = gql`
       invoice_activities(order_by: { happened_ts: desc }) {
         id
         realty_version {
-          address
-          name
-          time_zone_id
-          id
-          revision
-          cleaningFeeCents
-          archived
+          ...RealtyPartsVersioned
         }
         activity {
           name
@@ -199,13 +203,7 @@ const INIT_INVOICES_HEAVY = gql`
             blob
           }
           realty_version {
-            address
-            name
-            time_zone_id
-            id
-            revision
-            cleaningFeeCents
-            archived
+            ...RealtyPartsVersioned
           }
           hostfully_booking_lead_version {
             hostfully_id
@@ -263,6 +261,7 @@ const INIT_INVOICES_HEAVY = gql`
 const STREAM_INVOICES_HEAVY = gql`
   ${CLIENT_FIELDS_FRAGMENT}
   ${FRAGMENT_INVOICE}
+  ${REALTY_FIELDS_FRAGMENT}
   subscription StreamInvoicesHeavy(
     $username: String!
     $includeDeleted: Boolean!
@@ -296,13 +295,7 @@ const STREAM_INVOICES_HEAVY = gql`
       invoice_activities(order_by: { happened_ts: desc }) {
         id
         realty_version {
-          address
-          name
-          time_zone_id
-          id
-          revision
-          cleaningFeeCents
-          archived
+          ...RealtyPartsVersioned
         }
         activity {
           name
@@ -330,13 +323,7 @@ const STREAM_INVOICES_HEAVY = gql`
             blob
           }
           realty_version {
-            address
-            name
-            time_zone_id
-            id
-            revision
-            cleaningFeeCents
-            archived
+            ...RealtyPartsVersioned
           }
           hostfully_booking_lead_version {
             hostfully_id
@@ -422,5 +409,23 @@ export const useInvoicesHeavy = (
       },
     },
     { includeDeleted: deleted === "includeDeleted", where }
+  )
+}
+
+export const useSpecificInvoicesHeavyLazy = (
+  invoiceIds: readonly string[]
+): LazyQueryResultTuple<InitInvoicesHeavyQuery, InitInvoicesHeavyQueryVariables> => {
+  const kooptian = useKooptianMaybe()
+  return useLazyQuery<InitInvoicesHeavyQuery, InitInvoicesHeavyQueryVariables>(
+    INIT_INVOICES_HEAVY,
+    {
+      variables: {
+        where: {
+          id: { _in: invoiceIds },
+        },
+        includeDeleted: false,
+        username: kooptian?.username || "",
+      },
+    }
   )
 }

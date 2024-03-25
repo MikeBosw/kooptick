@@ -46,6 +46,7 @@ import BookingComposite from "../../entity/booking-composite"
 import moment, { Moment } from "moment"
 import { hasExisted } from "../../entity/invoice"
 import { CLIENT_FIELDS_FRAGMENT } from "./client-ops"
+import { REALTY_FIELDS_FRAGMENT } from "./realty-ops"
 
 Arrays.extend()
 
@@ -267,6 +268,7 @@ const QUERY_ONE = gql`
   ${FRAGMENT_INVOICE_EMAIL}
   ${FRAGMENT_INVOICE}
   ${CLIENT_FIELDS_FRAGMENT}
+  ${REALTY_FIELDS_FRAGMENT}
   query GetInvoice($username: String!, $id: uuid!) {
     invoice(
       where: { client_version: { kooptian: { username: { _eq: $username } } }, id: { _eq: $id } }
@@ -288,13 +290,7 @@ const QUERY_ONE = gql`
       invoice_activities(order_by: { happened_ts: desc }) {
         id
         realty_version {
-          address
-          name
-          time_zone_id
-          id
-          revision
-          cleaningFeeCents
-          archived
+          ...RealtyPartsVersioned
         }
         activity {
           name
@@ -382,6 +378,7 @@ const SUBSCRIBE_ONE = gql`
   ${FRAGMENT_INVOICE_EMAIL}
   ${FRAGMENT_INVOICE}
   ${CLIENT_FIELDS_FRAGMENT}
+  ${REALTY_FIELDS_FRAGMENT}
   subscription StreamInvoice($username: String!, $id: uuid!) {
     invoice(
       where: { client_version: { kooptian: { username: { _eq: $username } } }, id: { _eq: $id } }
@@ -403,13 +400,7 @@ const SUBSCRIBE_ONE = gql`
       invoice_activities(order_by: { happened_ts: desc }) {
         id
         realty_version {
-          address
-          name
-          time_zone_id
-          id
-          revision
-          cleaningFeeCents
-          archived
+          ...RealtyPartsVersioned
         }
         activity {
           name
