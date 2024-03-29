@@ -41,7 +41,7 @@ const getUnsent = (invoices: readonly InvoiceStub[]) =>
   invoices.filter((invoice) => {
     const mostRecentEmail = invoice.emails.first()
     if (!mostRecentEmail) {
-      return false
+      return true
     }
     const status = InvoiceEmails.getStatus(mostRecentEmail)
     if (status.name === "rejected") {
@@ -215,7 +215,6 @@ const BulkMailActionButtonImpl: React.FC<{
   const promptTitle = `You are about to ${
     numAlreadySent && numAlreadySent === numToSend ? "resend" : "send"
   } ${numToSend} ${pl("invoice", numToSend)}.`
-
   const isWorking = actionStatus !== "idle"
   return (
     <span>
