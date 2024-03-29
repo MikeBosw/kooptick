@@ -244,14 +244,12 @@ export const useCreateInvoiceEmail = (): ((
       throw new Error("currency has not yet loaded")
     }
   }
-  const kooptianId = kooptian.id
   return async (invoice, blobs) => {
     if (!invoice.revision) {
       throw new Error("invoice must have a revision to be emailed")
     }
     const logo = blobs.download_url
-    const variables = {
-      kooptianId,
+    const variables: InsertInvoiceEmailMutationVariables = {
       id,
       batchId,
       pdfSpec: toInvoicePdf(kooptian, invoice, alerter, currency, logo),
@@ -259,20 +257,11 @@ export const useCreateInvoiceEmail = (): ((
       invoiceRevision: invoice.revision,
     }
     console.log("insert_invoice_email variables:", variables)
-    const { errors } = await update({
-      variables: variables,
-      optimisticResponse: {
-        __typename: "mutation_root",
-        insert_invoice_email_one: {
-          id,
-          when_requested: new Date().toISOString(),
-          invoice_revision: invoice.revision,
-        },
-      },
-    })
+    const { errors, data } = await update({ variables })
     if (errors) {
-      throw new Error(`error starting refresh: ${JsonSafe.stringify(errors)}`)
+      throw new Error(`error triggering email transmission: ${JsonSafe.stringify(errors)}`)
     }
+    console.log("insert_invoice_email executed:", { data })
   }
 }
 
