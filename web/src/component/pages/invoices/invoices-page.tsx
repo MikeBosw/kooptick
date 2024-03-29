@@ -52,7 +52,6 @@ import { InvoiceEmails } from "../../../entity/invoice-email"
 import Arrays from "../../../lib/arrays"
 import {
   useCreateInvoiceEmail,
-  useCreateInvoiceEmails,
   useInvoiceEmailRequestCount,
   useUpdateInvoiceEmailFailureAlerted,
   useUpdateInvoiceEmailFailureNoticed,
@@ -69,27 +68,15 @@ import { useHorizontalSize, useIsNarrow, useIsWide } from "../../../lib/screen"
 import { EntityField } from "../../../entity/entity"
 import { Env } from "../../../lib/env/env"
 import { useRouter } from "next/router"
-import { ifPlural, pl } from "../../../lib/text/text"
+import { ifPlural } from "../../../lib/text/text"
 import { CsvUploadButton } from "../../activity-bulk-upload/csv-upload-button"
 import moment from "moment/moment"
 import { IMPERSONATION_DEBUG_MODE } from "../../../lib/auth/auth-dev"
-import { chunkedLoop, forEachInArray } from "../../../lib/async/async"
-import { useSpecificInvoicesHeavyLazy } from "../../../lib/data/report-ops"
-import { invoiceFromKtg } from "../../../lib/data/transform/invoice-transform"
-import { Alerter } from "../../../lib/alerts/alerts"
-import { InvoicePdf, toInvoicePdf } from "../../../lib/pdf/pdf"
-import { useKooptianMaybe } from "../../../lib/auth/auth-context"
-import { useDefaultInvoiceCurrency } from "../../../lib/data/i18n-ops"
-import InvoiceComposite from "../../../entity/invoice-composite"
-import { usePageContext } from "../../../lib/page/page-context"
+import { BulkMailActionButton } from "../../email-bulk-send/bulk-mail-action-button"
 
 Arrays.extend()
 
 const useStyles = makeStyles((theme: Theme) => ({
-  youAreResending: {
-    color: theme.palette.warning.dark,
-    padding: "0.5rem",
-  },
   slightlyWideButton: {
     width: theme.spacing(6),
   },
@@ -106,178 +93,6 @@ const useStyles = makeStyles((theme: Theme) => ({
     background: theme.palette.secondary.light,
   },
 }))
-
-function handleError(e: unknown, alerter: Alerter) {
-  console.error("error encountered when sending emails was:", e)
-  alerter.alertAdmin("error sending emails", "error when attempting to send emails", e)
-  alerter.tellKooptian("An error occurred when attempting to send these emails. Please try again.")
-}
-
-const BulkMailActionButton: React.FunctionComponent<{
-  invoices: readonly InvoiceStub[] | undefined
-}> = ({ invoices }) => {
-  const classes = useStyles()
-  const [shouldShowConfirmation, setShouldShowConfirmation] = useState(false)
-  const kooptianCancelled = useRef(false)
-  const { data: blobStorage } = useBlobStorage()
-  const kooptian = useKooptianMaybe()
-  const { data: currency } = useDefaultInvoiceCurrency()
-  const createInvoiceEmails = useCreateInvoiceEmails()
-  const { alerter } = useAlerts()
-  const { isPageUnloading } = usePageContext()
-  const unsent = invoices?.filter((invoice) => {
-    const mostRecentEmail = invoice.emails.first()
-    if (!mostRecentEmail) {
-      return false
-    }
-    const status = InvoiceEmails.getStatus(mostRecentEmail)
-    if (status.name === "rejected") {
-      return false
-    }
-    if (status.name === "succeeded") {
-      if (invoice.revision && mostRecentEmail?.invoice_revision === invoice.revision) {
-        return false
-      }
-    }
-    return true
-  })
-  const alreadySent =
-    unsent?.filter((i) => {
-      const email = i.emails.first()
-      return email && InvoiceEmails.getStatus(email).name === "succeeded"
-    }) || []
-  const [fetchInvoices, fetchedInvoices] = useSpecificInvoicesHeavyLazy(
-    unsent?.map((i) => i.id) || []
-  )
-  const [isCalculating, setIsCalculating] = useState(false)
-  const idsOfUnsent =
-    unsent
-      ?.map((i) => i.id)
-      .sort()
-      .join(",") || ""
-  const onConfirm = useCallback(() => {
-    if (!unsent || !blobStorage) {
-      return
-    }
-    setIsCalculating(true)
-    fetchInvoices()
-      .then()
-      .catch((e: unknown) => {
-        handleError(e, alerter)
-      })
-      .finally(() => setIsCalculating(false))
-  }, [idsOfUnsent])
-  useEffect(() => {
-    const { data, loading, error } = fetchedInvoices
-    const go = async () => {
-      if (!isCalculating || loading || !blobStorage || !kooptian || !currency) {
-        return
-      }
-      if (error) {
-        throw error
-      }
-      if (!data) {
-        return
-      }
-      const pdfs: { invoice: InvoiceComposite; pdfSpec: InvoicePdf }[] = []
-      await forEachInArray(
-        data.invoice,
-        chunkedLoop(
-          `generating PDFs for ${data.invoice.length} invoices`,
-          (item) => `generating PDF for invoice ${item.invoice_number}`,
-          () => isPageUnloading || kooptianCancelled.current
-        ),
-        async (item) => {
-          const invoice = invoiceFromKtg(item, "validate")
-          const logo = blobStorage.download_url
-          const pdfSpec = toInvoicePdf(kooptian, invoice, alerter, currency, logo)
-          pdfs.push({ invoice, pdfSpec })
-        }
-      )
-      await createInvoiceEmails(pdfs)
-      return pdfs.length
-    }
-    go()
-      .then((count) => {
-        if (count === undefined) {
-          // wasn't ready to send; only possible if there's a UI bug where the button is prematurely enabled
-          return
-        }
-        alerter.tellKooptian(`${count} ${pl("email", count)} are being sent.`)
-      })
-      .catch((e) => {
-        handleError(e, alerter)
-      })
-      .finally(() => {
-        setIsCalculating(false)
-        setShouldShowConfirmation(false)
-        kooptianCancelled.current = false
-      })
-  }, [
-    kooptian,
-    currency,
-    isCalculating,
-    blobStorage,
-    fetchedInvoices.data,
-    fetchedInvoices.error,
-    fetchedInvoices.loading,
-    isPageUnloading,
-  ])
-
-  const numToSend = unsent?.length || 0
-  const promptTitle = `You are about to ${
-    alreadySent.length && alreadySent.length === numToSend ? "resend" : "send"
-  } ${numToSend} ${pl("invoice", numToSend)}.`
-
-  return (
-    <span>
-      <Confirm
-        open={shouldShowConfirmation}
-        onConfirm={onConfirm}
-        title={promptTitle}
-        onCancel={() => {
-          if (isCalculating) {
-            kooptianCancelled.current = true
-          } else {
-            setShouldShowConfirmation(false)
-          }
-        }}
-        canConfirm={!isCalculating}
-      >
-        <Gv spread>
-          {!!alreadySent &&
-            (alreadySent.length === 1 ? (
-              <Typography className={classes.youAreResending}>
-                An older version of this invoice has already been sent.
-              </Typography>
-            ) : (
-              <Typography className={classes.youAreResending}>
-                Older versions of{" "}
-                {alreadySent.length === unsent?.length ? "all" : alreadySent.length} of these
-                invoices have already been sent.
-              </Typography>
-            ))}
-          <span>
-            {isCalculating
-              ? kooptianCancelled.current
-                ? "Cancelling..."
-                : "Sending..."
-              : "Continue?"}
-          </span>
-        </Gv>
-      </Confirm>
-      <ContainedIconButton
-        disabled={isCalculating || !unsent || !blobStorage || !numToSend}
-        wee
-        color={"primary"}
-        key={"email-selection"}
-        onClick={() => setShouldShowConfirmation(true)}
-      >
-        <Send />
-      </ContainedIconButton>
-    </span>
-  )
-}
 
 const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
   invoice: invoiceStub,
@@ -965,7 +780,15 @@ const InvoicesPage: React.FunctionComponent = () => {
             </ContainedIconButton>,
           ].concat(
             IMPERSONATION_DEBUG_MODE
-              ? [<BulkMailActionButton key={"bulkMail"} invoices={selection} />]
+              ? [
+                <BulkMailActionButton
+                  key={"bulkMail"}
+                  commaDelimitedInvoiceIds={selection
+                    .map((i) => i.id)
+                    .sort()
+                    .join(",")}
+                />,
+              ]
               : []
           )}
           useStream={() =>

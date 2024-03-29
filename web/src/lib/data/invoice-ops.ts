@@ -1352,10 +1352,12 @@ export const useInvoicesOfClient = (
 
 export const useInvoices = (
   includeDeleted: "includeDeleted" | "excludeDeleted" = "excludeDeleted",
-  includeArchived: "includeArchived" | "excludeArchived" = "includeArchived"
+  includeArchived: "includeArchived" | "excludeArchived" = "includeArchived",
+  filter: InvoiceBoolExp = {}
 ): KtgResult<KooptianInvoiceStubs> => {
   const { alerter } = useAlerts()
   const where: InvoiceBoolExp = {
+    ...filter,
     ...(includeDeleted === "includeDeleted" ? {} : { deleted: { _eq: false } }),
     ...(includeArchived === "includeArchived" ? {} : { archived: { _eq: false } }),
   }

@@ -163,6 +163,9 @@ export const getOrCreateKtgClient = (
           },
         },
       },
+      invoice: {
+        keyFields: ["id"],
+      },
       activity_revision: {
         keyFields: ["id", "revision"],
       },

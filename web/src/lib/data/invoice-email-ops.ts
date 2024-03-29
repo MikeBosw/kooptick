@@ -3,15 +3,15 @@ import uuid4 from "../uuid4"
 import { useMutation } from "@apollo/client"
 import {
   InitInvoiceEmailRequestCountQuery,
-  InsertInvoiceEmailMutation,
-  InsertInvoiceEmailMutationVariables,
   InsertInvoiceEmailBatchMutation,
   InsertInvoiceEmailBatchMutationVariables,
+  InsertInvoiceEmailMutation,
+  InsertInvoiceEmailMutationVariables,
+  InvoiceEmailInsertInput,
   UpdateInvoiceEmailFailureAlertedTsMutation,
   UpdateInvoiceEmailFailureAlertedTsMutationVariables,
   UpdateInvoiceEmailFailureNoticedTsMutation,
   UpdateInvoiceEmailFailureNoticedTsMutationVariables,
-  InvoiceEmailInsertInput,
 } from "../../generated/graphql"
 import JsonSafe from "../json-safe"
 import gql from "graphql-tag"
@@ -54,7 +54,7 @@ const STREAM_EMAIL_REQUEST_COUNT = gql`
   }
 `
 
-const INSERT_INVOICE_EMAILS_REQUEST = gql`
+const INSERT_INVOICE_EMAIL_BATCH_REQUEST = gql`
   mutation InsertInvoiceEmailBatch($emails: [invoice_email_insert_input!]!) {
     insert_invoice_email(objects: $emails) {
       affected_rows
@@ -184,25 +184,18 @@ export const useCreateInvoiceEmails = (): ((
     invoice: Pick<InvoiceComposite, "id" | "revision" | "kind">
     pdfSpec: InvoicePdf
   }[]
-) => Promise<void>) => {
-  const { kooptian } = useAuth()
+) => Promise<InsertInvoiceEmailBatchMutation>) => {
   const { data: currency } = useDefaultInvoiceCurrency()
   const batchId = uuid4()
   const [update] = useMutation<
     InsertInvoiceEmailBatchMutation,
     InsertInvoiceEmailBatchMutationVariables
-  >(INSERT_INVOICE_EMAILS_REQUEST)
-  if (!kooptian) {
-    return () => {
-      throw new Error("not signed in")
-    }
-  }
+  >(INSERT_INVOICE_EMAIL_BATCH_REQUEST)
   if (!currency) {
     return () => {
       throw new Error("currency has not yet loaded")
     }
   }
-  const kooptianId = kooptian.id
   return async (invoices) => {
     const emails: InvoiceEmailInsertInput[] = invoices.map(({ invoice, pdfSpec }) => {
       if (!invoice.revision) {
@@ -210,27 +203,22 @@ export const useCreateInvoiceEmails = (): ((
       }
       return {
         id: uuid4(),
-        batchId,
-        invoiceId: invoice.id,
-        invoiceRevision: invoice.revision,
-        pdfSpec,
-        kooptianId,
+        batch_id: batchId,
+        invoice_id: invoice.id,
+        invoice_revision: invoice.revision,
+        pdf_spec: pdfSpec,
       }
     })
     const variables: InsertInvoiceEmailBatchMutationVariables = { emails }
     console.log("insert_invoice_email_batch variables:", variables)
-    const { errors } = await update({
-      variables,
-      optimisticResponse: {
-        __typename: "mutation_root",
-        insert_invoice_email: {
-          affected_rows: emails.length,
-        },
-      },
-    })
+    const { errors, data } = await update({ variables })
     if (errors) {
-      throw new Error(`error starting refresh: ${JsonSafe.stringify(errors)}`)
+      throw new Error(`error batch-sending invoice emails: ${JsonSafe.stringify(errors)}`)
     }
+    if (!data) {
+      throw new Error("attempt to batch-send invoice emails returned no data")
+    }
+    return data
   }
 }
 
