@@ -778,19 +778,18 @@ const InvoicesPage: React.FunctionComponent = () => {
             >
               <DeleteForever />
             </ContainedIconButton>,
-          ].concat(
-            IMPERSONATION_DEBUG_MODE
-              ? [
-                <BulkMailActionButton
-                  key={"bulkMail"}
-                  commaDelimitedInvoiceIds={selection
-                    .map((i) => i.id)
-                    .sort()
-                    .join(",")}
-                />,
-              ]
-              : []
-          )}
+          ].concat([
+            <BulkMailActionButton
+              key={"bulkMail"}
+              commaDelimitedInvoiceIds={selection
+                .map((i) => i.id)
+                .sort()
+                .join(",")}
+              markAsSending={(invoiceIds) => {
+                // TODO
+              }}
+            />,
+          ])}
           useStream={() =>
             useInvoices("excludeDeleted", showArchived ? "includeArchived" : "excludeArchived")
           }

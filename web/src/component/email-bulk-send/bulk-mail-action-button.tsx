@@ -74,7 +74,8 @@ function isUnsendable(s: InvoiceEmailStatus | { name: "unsendable" }) {
 
 const BulkMailActionButtonImpl: React.FC<{
   commaDelimitedInvoiceIds: string
-}> = ({ commaDelimitedInvoiceIds }) => {
+  markAsSending: (invoiceIds: readonly string[]) => void
+}> = ({ commaDelimitedInvoiceIds, markAsSending }) => {
   const { data: invoiceStubs } = useInvoices("excludeDeleted", "includeArchived", {
     id: { _in: commaDelimitedInvoiceIds.split(",") },
   })
@@ -179,6 +180,7 @@ const BulkMailActionButtonImpl: React.FC<{
         return 0
       }
       await createInvoiceEmails(pdfs)
+      markAsSending(pdfs.map((p) => p.invoice.id))
       return pdfs.length
     }
     go()
@@ -270,9 +272,12 @@ const BulkMailActionButtonImpl: React.FC<{
 }
 export const BulkMailActionButton: React.FunctionComponent<{
   commaDelimitedInvoiceIds: string
-}> = ({ commaDelimitedInvoiceIds }) => {
-  // TODO: two bugs found:
-  //   1. emails whose transmission is underway are treated as still sendable
-  //   2. sometimes the confirmation box closes without doing jack shit
-  return <BulkMailActionButtonImpl commaDelimitedInvoiceIds={commaDelimitedInvoiceIds} />
+  markAsSending: (invoiceIds: readonly string[]) => void
+}> = ({ commaDelimitedInvoiceIds, markAsSending }) => {
+  return (
+    <BulkMailActionButtonImpl
+      commaDelimitedInvoiceIds={commaDelimitedInvoiceIds}
+      markAsSending={markAsSending}
+    />
+  )
 }
