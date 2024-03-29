@@ -235,7 +235,8 @@ const BulkMailActionButtonImpl: React.FC<{
           {!!numAlreadySent &&
             (numAlreadySent === 1 ? (
               <Typography className={classes.youAreResending}>
-                An older version of this invoice has already been sent.
+                An older version of {numToSend === 1 ? "this" : "one"} invoice has already been
+                sent.
               </Typography>
             ) : (
               <Typography className={classes.youAreResending}>
