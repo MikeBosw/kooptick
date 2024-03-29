@@ -6,6 +6,7 @@ export default interface InvoiceStub
     Entity<InvoiceStub> {
   readonly id: string
   readonly kind: "invoiceStub"
+  readonly sendUnderway?: boolean
 }
 
 export const InvoiceStubMeta = entityMetaFactory<InvoiceStub>(() => ({
@@ -34,5 +35,6 @@ export const InvoiceStubMeta = entityMetaFactory<InvoiceStub>(() => ({
     whenBeginsToExist: { name: "Will Exist as of", contentType: "timestamp" },
     realtyId: { name: "Property", contentType: "complex" },
     invoiceNumber: { name: "Invoice Number", contentType: "numeric" },
+    sendUnderway: { name: "Transmission Underway" },
   },
 }))

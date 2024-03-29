@@ -94,8 +94,9 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
 }))
 
-const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
+const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub; disabled: boolean }> = ({
   invoice: invoiceStub,
+  disabled,
 }) => {
   const [updating, setUpdating] = useState(false)
   const [needToSendEmail, setNeedToSendEmail] = useState(false)
@@ -368,7 +369,7 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
         </Announce>
       )}
       <ContainedIconButton
-        disabled={updating || !prefs}
+        disabled={updating || !prefs || disabled}
         wee
         className={""}
         color={"primary"}
@@ -381,9 +382,9 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub }> = ({
   )
 }
 
-const InvoiceActionsRaw: React.FunctionComponent<{ entity: InvoiceStub }> = ({
-  entity: invoice,
-}) => {
+const InvoiceActionsRaw: React.FunctionComponent<{
+  entity: InvoiceStub
+}> = ({ entity: invoice }) => {
   const classes = useStyles()
   const updateInvoice = useUpdateInvoiceFields()
   const [shouldToggleArchival, setShouldToggleArchival] = useState(false)
@@ -497,7 +498,7 @@ const InvoiceActionsRaw: React.FunctionComponent<{ entity: InvoiceStub }> = ({
         <span />
       </Confirm>
       <div className={classes.slightlyWideButton}>
-        <MailActionButton invoice={invoice} />
+        <MailActionButton invoice={invoice} disabled={!!invoice.sendUnderway} />
       </div>
       <div className={classes.slightlyWideButton}>
         <ContainedIconButton
@@ -526,11 +527,23 @@ const InvoiceActionsRaw: React.FunctionComponent<{ entity: InvoiceStub }> = ({
   )
 }
 
-const InvoiceActions = memo(
-  InvoiceActionsRaw,
-  (prev, next) =>
-    `${prev.entity.id}-${prev.entity.revision}` === `${next.entity.id}-${next.entity.revision}`
-)
+const InvoiceActions = memo(InvoiceActionsRaw, (prev, next) => {
+  const emailPrev = prev.entity.emails.first()
+  const emailNext = next.entity.emails.first()
+  const emailPrevTag = emailPrev ? InvoiceEmails.getStatus(emailPrev).name : "never-sent"
+  const emailNextTag = emailNext ? InvoiceEmails.getStatus(emailNext).name : "never-sent"
+  if (emailPrevTag !== emailNextTag) {
+    console.log("email status changed for invoice:", {
+      invoice: prev.entity.id,
+      emailPrevTag,
+      emailNextTag,
+    })
+  }
+  return (
+    `${prev.entity.id}-${prev.entity.revision}-${emailPrevTag}` ===
+    `${next.entity.id}-${next.entity.revision}-${emailNextTag}`
+  )
+})
 
 const InvoiceActionBox: React.FunctionComponent = ({ children }) => {
   const classes = useStyles()
@@ -577,6 +590,7 @@ const InvoicesPage: React.FunctionComponent = () => {
   })
   const [scrolled, setScrolled] = useState(false)
   const [selection, setSelection] = useState<ReadonlyArray<InvoiceStub>>([])
+  const [markedAsSending, setMarkedAsSending] = useState(new Set<string>())
   const [updating, setUpdating] = useState(false)
   const [shouldMutateSelection, setShouldMutateSelection] = useState<"archive" | "delete" | false>()
   const [reportable, setReportable] = useState<"reportable" | "unreportable" | null>(null)
@@ -786,13 +800,29 @@ const InvoicesPage: React.FunctionComponent = () => {
                 .sort()
                 .join(",")}
               markAsSending={(invoiceIds) => {
-                // TODO
+                setMarkedAsSending(new Set(invoiceIds))
               }}
             />,
           ])}
-          useStream={() =>
-            useInvoices("excludeDeleted", showArchived ? "includeArchived" : "excludeArchived")
-          }
+          useStream={() => {
+            const result = useInvoices(
+              "excludeDeleted",
+              showArchived ? "includeArchived" : "excludeArchived"
+            )
+            if (!result.data) {
+              return result
+            }
+            return {
+              ...result,
+              data: {
+                ...result.data,
+                invoices: result.data.invoices.map((i) => ({
+                  ...i,
+                  sendUnderway: markedAsSending.has(i.id),
+                })),
+              },
+            }
+          }}
           getEntities={getInvoices}
           fields={fields}
           meta={INVOICES_TABLE_META}
