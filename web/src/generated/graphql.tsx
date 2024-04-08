@@ -29660,6 +29660,7 @@ export type InitInvoiceBatchesQuery = {
   readonly __typename?: "query_root"
   readonly invoice: ReadonlyArray<{
     readonly __typename?: "invoice"
+    readonly id: any
     readonly date: any
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
@@ -29674,6 +29675,7 @@ export type StreamInvoiceBatchesSubscription = {
   readonly __typename?: "subscription_root"
   readonly invoice: ReadonlyArray<{
     readonly __typename?: "invoice"
+    readonly id: any
     readonly date: any
     readonly intended_start_of_bookings?: any | null
     readonly intended_end_of_bookings?: any | null
@@ -34166,6 +34168,7 @@ export const InitInvoiceBatchesDocument = gql`
         intended_end_of_bookings: { _is_null: false }
       }
     ) {
+      id
       date
       intended_start_of_bookings
       intended_end_of_bookings
@@ -34230,6 +34233,7 @@ export const StreamInvoiceBatchesDocument = gql`
         intended_end_of_bookings: { _is_null: false }
       }
     ) {
+      id
       date
       intended_start_of_bookings
       intended_end_of_bookings

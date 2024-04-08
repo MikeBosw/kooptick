@@ -117,6 +117,7 @@ const INIT_INVOICE_BATCHES = gql`
         intended_end_of_bookings: { _is_null: false }
       }
     ) {
+      id
       date
       intended_start_of_bookings
       intended_end_of_bookings
@@ -136,6 +137,7 @@ const STREAM_INVOICE_BATCHES = gql`
         intended_end_of_bookings: { _is_null: false }
       }
     ) {
+      id
       date
       intended_start_of_bookings
       intended_end_of_bookings
