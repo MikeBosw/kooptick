@@ -3,8 +3,10 @@ package com.kooptick.jooptick.service.pdf;
 import com.google.common.collect.Comparators;
 import com.google.common.flogger.FluentLogger;
 import com.google.gson.Gson;
+import com.kooptick.jooptick.auth.key.KeyUsage;
 import com.kooptick.jooptick.entity.pdf.InvoicePdf;
 import com.kooptick.jooptick.entity.pdf.InvoicePdfJsonizable;
+import com.loopathena.scaffold.auth.key.Keychain;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -25,12 +27,14 @@ public final class PdfService {
   private static final FluentLogger logger = FluentLogger.forEnclosingClass();
   private final HttpClient http;
   private final Gson gson;
+  private final Keychain keychain;
   private final AtomicReference<Duration> backoff = new AtomicReference<>(Duration.ZERO);
 
   @Inject
-  PdfService(HttpClient http, Gson gson) {
+  PdfService(HttpClient http, Gson gson, Keychain keychain) {
     this.http = http;
     this.gson = gson;
+    this.keychain = keychain;
   }
 
   public InputStream generate(InvoicePdf invoice) {
@@ -50,6 +54,9 @@ public final class PdfService {
                   .uri(URI.create("https://invoice-generator.com"))
                   .POST(HttpRequest.BodyPublishers.ofString(json))
                   .header("Content-Type", "application/json")
+                  .header(
+                      "Authorization",
+                      "Bearer %s".formatted(keychain.getKeyString(KeyUsage.INVOICE_GENERATOR)))
                   .build(),
               HttpResponse.BodyHandlers.ofByteArray());
       // deal with backoff logic first

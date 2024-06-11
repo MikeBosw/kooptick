@@ -105,6 +105,8 @@ final class InvoiceEmailStateMachine {
         db.updateEmailState(email.update((e) -> e.withError(now, TEMPORARY_OUTAGE)));
       } else {
         logger.atInfo().log("doing nothing with email because send hasn't completed: %s", email);
+        // TODO: there needs to be a timeout here; we have a stuck email, invoice email i
+        //   fe4c94b8-e8eb-4557-9b41-ca3b21984186
       }
       return;
     }
