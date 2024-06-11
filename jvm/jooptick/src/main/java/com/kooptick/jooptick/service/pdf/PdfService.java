@@ -56,7 +56,7 @@ public final class PdfService {
                   .header("Content-Type", "application/json")
                   .header(
                       "Authorization",
-                      "Bearer %s".formatted(keychain.getKeyString(KeyUsage.INVOICE_GENERATOR)))
+                      "Bearer %s".formatted(keychain.getKeyString(KeyUsage.INVOICE_GENERATOR_API)))
                   .build(),
               HttpResponse.BodyHandlers.ofByteArray());
       // deal with backoff logic first

@@ -5,5 +5,5 @@ public enum KeyUsage implements com.loopathena.scaffold.auth.key.KeyUsage {
   STRIPE_API,
   STRIPE_WEBHOOK,
   HOSTFULLY_PARTNER,
-  INVOICE_GENERATOR,
+  INVOICE_GENERATOR_API,
 }
