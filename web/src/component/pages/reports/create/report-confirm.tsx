@@ -497,9 +497,11 @@ const DownloadIt: React.FunctionComponent<{
 
   const underway = !!progress && !progress.done
   const bucketWord =
-    bucketing !== "realty"
-      ? pl(bucketing, bucketCount)
-      : ifPlural(bucketCount, "properties", "property")
+    bucketing === "quickbooks"
+      ? "owner"
+      : bucketing !== "realty"
+        ? pl(bucketing, bucketCount)
+        : ifPlural(bucketCount, "properties", "property")
   return (
     <Gv>
       <div />
