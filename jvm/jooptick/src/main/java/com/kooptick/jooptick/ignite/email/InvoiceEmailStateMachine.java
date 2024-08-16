@@ -100,13 +100,12 @@ final class InvoiceEmailStateMachine {
       return;
     }
     if (email.whenAckedByIgnite().isPresent()) {
-      if (email.terminated() && email.whenRequested().isBefore(now.minus(MAX_EMAIL_WAIT))) {
-        logger.atSevere().log("marking email failed; it's been over %s: %s", MAX_EMAIL_WAIT, email);
+      if (now.isAfter(email.whenRequested().plus(MAX_EMAIL_WAIT))) {
+        logger.atSevere().log(
+            "marking email as failed; it's been over %s: %s", MAX_EMAIL_WAIT, email);
         db.updateEmailState(email.update((e) -> e.withError(now, TEMPORARY_OUTAGE)));
       } else {
         logger.atInfo().log("doing nothing with email because send hasn't completed: %s", email);
-        // TODO: there needs to be a timeout here; we have a stuck email, invoice email i
-        //   fe4c94b8-e8eb-4557-9b41-ca3b21984186
       }
       return;
     }
