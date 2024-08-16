@@ -300,6 +300,13 @@ const MailActionButton: React.FunctionComponent<{ invoice: InvoiceStub; disabled
     ]
   }
   const onClick: MouseEventHandler = (e) => {
+    console.log({
+      appropriatePromptTitle,
+      appropriatePromptContent,
+      isFailurePrompt,
+      email,
+      status,
+    })
     if (appropriatePromptTitle && appropriatePromptContent) {
       e.stopPropagation() // do not navigate to the single-invoice view
       setEmailPromptTitle(appropriatePromptTitle)
