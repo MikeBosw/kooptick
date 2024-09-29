@@ -4217,6 +4217,8 @@ export type Client = {
   /** We should also have hostfully_revision here but it may not be necessary just yet. */
   readonly hostfully_id: Scalars["uuid"]
   readonly id: Scalars["uuid"]
+  /** Disregarded explicitly by the Kooptian on the Kooptick side (not the vendor side). Hostfully doesn't offer a way to disable owners, so we add that option on our end. */
+  readonly ignored: Scalars["Boolean"]
   /** An array relationship */
   readonly invoices: ReadonlyArray<Invoice>
   /** An aggregate relationship */
@@ -4448,6 +4450,7 @@ export type ClientBoolExp = {
   readonly hostfully_client?: InputMaybe<HostfullyClientBoolExp>
   readonly hostfully_id?: InputMaybe<UuidComparisonExp>
   readonly id?: InputMaybe<UuidComparisonExp>
+  readonly ignored?: InputMaybe<BooleanComparisonExp>
   readonly invoices?: InputMaybe<InvoiceBoolExp>
   readonly invoices_aggregate?: InputMaybe<InvoiceAggregateBoolExp>
   readonly kooptian?: InputMaybe<KooptianBoolExp>
@@ -4504,6 +4507,8 @@ export type ClientInsertInput = {
   /** We should also have hostfully_revision here but it may not be necessary just yet. */
   readonly hostfully_id?: InputMaybe<Scalars["uuid"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
+  /** Disregarded explicitly by the Kooptian on the Kooptick side (not the vendor side). Hostfully doesn't offer a way to disable owners, so we add that option on our end. */
+  readonly ignored?: InputMaybe<Scalars["Boolean"]>
   readonly invoices?: InputMaybe<InvoiceArrRelInsertInput>
   readonly kooptian?: InputMaybe<KooptianObjRelInsertInput>
   readonly kooptian_id?: InputMaybe<Scalars["uuid"]>
@@ -4618,6 +4623,7 @@ export type ClientOrderBy = {
   readonly hostfully_client?: InputMaybe<HostfullyClientOrderBy>
   readonly hostfully_id?: InputMaybe<OrderBy>
   readonly id?: InputMaybe<OrderBy>
+  readonly ignored?: InputMaybe<OrderBy>
   readonly invoices_aggregate?: InputMaybe<InvoiceAggregateOrderBy>
   readonly kooptian?: InputMaybe<KooptianOrderBy>
   readonly kooptian_id?: InputMaybe<OrderBy>
@@ -4656,6 +4662,7 @@ export type ClientRevision = {
   readonly hostfully_client: HostfullyClient
   readonly hostfully_id: Scalars["uuid"]
   readonly id: Scalars["uuid"]
+  readonly ignored: Scalars["Boolean"]
   /** An array relationship */
   readonly invoice_versions: ReadonlyArray<Invoice>
   /** An aggregate relationship */
@@ -4830,6 +4837,7 @@ export type ClientRevisionBoolExp = {
   readonly hostfully_client?: InputMaybe<HostfullyClientBoolExp>
   readonly hostfully_id?: InputMaybe<UuidComparisonExp>
   readonly id?: InputMaybe<UuidComparisonExp>
+  readonly ignored?: InputMaybe<BooleanComparisonExp>
   readonly invoice_versions?: InputMaybe<InvoiceBoolExp>
   readonly invoice_versions_aggregate?: InputMaybe<InvoiceAggregateBoolExp>
   readonly kooptian?: InputMaybe<KooptianBoolExp>
@@ -4885,6 +4893,7 @@ export type ClientRevisionInsertInput = {
   readonly hostfully_client?: InputMaybe<HostfullyClientObjRelInsertInput>
   readonly hostfully_id?: InputMaybe<Scalars["uuid"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
+  readonly ignored?: InputMaybe<Scalars["Boolean"]>
   readonly invoice_versions?: InputMaybe<InvoiceArrRelInsertInput>
   readonly kooptian?: InputMaybe<KooptianObjRelInsertInput>
   readonly kooptian_id?: InputMaybe<Scalars["uuid"]>
@@ -5003,6 +5012,7 @@ export type ClientRevisionOrderBy = {
   readonly hostfully_client?: InputMaybe<HostfullyClientOrderBy>
   readonly hostfully_id?: InputMaybe<OrderBy>
   readonly id?: InputMaybe<OrderBy>
+  readonly ignored?: InputMaybe<OrderBy>
   readonly invoice_versions_aggregate?: InputMaybe<InvoiceAggregateOrderBy>
   readonly kooptian?: InputMaybe<KooptianOrderBy>
   readonly kooptian_id?: InputMaybe<OrderBy>
@@ -5044,6 +5054,8 @@ export enum ClientRevisionSelectColumn {
   /** column name */
   Id = "id",
   /** column name */
+  Ignored = "ignored",
+  /** column name */
   KooptianId = "kooptian_id",
   /** column name */
   LastName = "last_name",
@@ -5065,12 +5077,16 @@ export enum ClientRevisionSelectColumn {
 export enum ClientRevisionSelectColumnClientRevisionAggregateBoolExpBoolAndArgumentsColumns {
   /** column name */
   DisabledByVendor = "disabled_by_vendor",
+  /** column name */
+  Ignored = "ignored",
 }
 
 /** select "client_revision_aggregate_bool_exp_bool_or_arguments_columns" columns of table "client_revision" */
 export enum ClientRevisionSelectColumnClientRevisionAggregateBoolExpBoolOrArgumentsColumns {
   /** column name */
   DisabledByVendor = "disabled_by_vendor",
+  /** column name */
+  Ignored = "ignored",
 }
 
 /** input type for updating data in table "client_revision" */
@@ -5082,6 +5098,7 @@ export type ClientRevisionSetInput = {
   readonly first_name?: InputMaybe<Scalars["String"]>
   readonly hostfully_id?: InputMaybe<Scalars["uuid"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
+  readonly ignored?: InputMaybe<Scalars["Boolean"]>
   readonly kooptian_id?: InputMaybe<Scalars["uuid"]>
   readonly last_name?: InputMaybe<Scalars["String"]>
   readonly mailing_address?: InputMaybe<Scalars["String"]>
@@ -5154,6 +5171,7 @@ export type ClientRevisionStreamCursorValueInput = {
   readonly first_name?: InputMaybe<Scalars["String"]>
   readonly hostfully_id?: InputMaybe<Scalars["uuid"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
+  readonly ignored?: InputMaybe<Scalars["Boolean"]>
   readonly kooptian_id?: InputMaybe<Scalars["uuid"]>
   readonly last_name?: InputMaybe<Scalars["String"]>
   readonly mailing_address?: InputMaybe<Scalars["String"]>
@@ -5195,6 +5213,8 @@ export enum ClientRevisionUpdateColumn {
   HostfullyId = "hostfully_id",
   /** column name */
   Id = "id",
+  /** column name */
+  Ignored = "ignored",
   /** column name */
   KooptianId = "kooptian_id",
   /** column name */
@@ -5294,6 +5314,8 @@ export enum ClientSelectColumn {
   /** column name */
   Id = "id",
   /** column name */
+  Ignored = "ignored",
+  /** column name */
   KooptianId = "kooptian_id",
   /** column name */
   LastName = "last_name",
@@ -5311,12 +5333,16 @@ export enum ClientSelectColumn {
 export enum ClientSelectColumnClientAggregateBoolExpBoolAndArgumentsColumns {
   /** column name */
   DisabledByVendor = "disabled_by_vendor",
+  /** column name */
+  Ignored = "ignored",
 }
 
 /** select "client_aggregate_bool_exp_bool_or_arguments_columns" columns of table "client" */
 export enum ClientSelectColumnClientAggregateBoolExpBoolOrArgumentsColumns {
   /** column name */
   DisabledByVendor = "disabled_by_vendor",
+  /** column name */
+  Ignored = "ignored",
 }
 
 /** input type for updating data in table "client" */
@@ -5329,6 +5355,8 @@ export type ClientSetInput = {
   /** We should also have hostfully_revision here but it may not be necessary just yet. */
   readonly hostfully_id?: InputMaybe<Scalars["uuid"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
+  /** Disregarded explicitly by the Kooptian on the Kooptick side (not the vendor side). Hostfully doesn't offer a way to disable owners, so we add that option on our end. */
+  readonly ignored?: InputMaybe<Scalars["Boolean"]>
   readonly kooptian_id?: InputMaybe<Scalars["uuid"]>
   readonly last_name?: InputMaybe<Scalars["String"]>
   readonly mailing_address?: InputMaybe<Scalars["String"]>
@@ -5394,6 +5422,8 @@ export type ClientStreamCursorValueInput = {
   /** We should also have hostfully_revision here but it may not be necessary just yet. */
   readonly hostfully_id?: InputMaybe<Scalars["uuid"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
+  /** Disregarded explicitly by the Kooptian on the Kooptick side (not the vendor side). Hostfully doesn't offer a way to disable owners, so we add that option on our end. */
+  readonly ignored?: InputMaybe<Scalars["Boolean"]>
   readonly kooptian_id?: InputMaybe<Scalars["uuid"]>
   readonly last_name?: InputMaybe<Scalars["String"]>
   readonly mailing_address?: InputMaybe<Scalars["String"]>
@@ -5431,6 +5461,8 @@ export enum ClientUpdateColumn {
   HostfullyId = "hostfully_id",
   /** column name */
   Id = "id",
+  /** column name */
+  Ignored = "ignored",
   /** column name */
   KooptianId = "kooptian_id",
   /** column name */
