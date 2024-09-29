@@ -65,6 +65,39 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
 }))
 
+export function BooleanEntityFieldView<
+  T extends Entity<T>,
+  K extends keyof T & EntityField<T>
+>(props: {
+  meta: FieldMeta<T, K>
+  value: boolean
+  setValue: (v: boolean) => void
+  disabled?: boolean
+}): ReactElement {
+  const { meta, value, setValue, disabled } = props
+  const classes = useStyles()
+  return (
+    <FormControl>
+      <FormLabel className={classes.textLabelEnabled}>{meta.name}</FormLabel>
+      <TextField
+        size={"small"}
+        inputProps={{
+          className: joinTheTruthy([classes.textFieldMutable, classes.textFieldSmallerText]),
+        }}
+        variant={"outlined"}
+        value={value ? "Yes" : "No"}
+        disabled={disabled}
+        onChange={(e) => {
+          if (disabled) {
+            return
+          }
+          setValue(e.target.value === "Yes")
+        }}
+      />
+    </FormControl>
+  )
+}
+
 export function TextEntityFieldView<
   T extends Entity<T>,
   K extends keyof T & EntityField<T>
@@ -357,6 +390,15 @@ export function EntityFieldViewV3<T extends Entity<T>, K extends keyof T & Entit
         setValue={(value) => setValue(value as unknown as T[K])}
         valueRendered={valueRendered}
         setValueRendered={setValueRendered}
+        disabled={disabled}
+      />
+    )
+  } else if (contentType === "boolean") {
+    return (
+      <BooleanEntityFieldView
+        meta={meta}
+        value={value as unknown as boolean}
+        setValue={(value) => setValue(value as unknown as T[K])}
         disabled={disabled}
       />
     )
