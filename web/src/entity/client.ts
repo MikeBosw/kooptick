@@ -10,6 +10,7 @@ export default interface Client extends Entity<Client> {
   readonly vendorManagementRate?: number
   readonly revision?: number
   readonly disabledByVendor: boolean
+  readonly ignored: boolean
 }
 
 export const ClientMeta = entityMetaFactory<Client>(() => ({
@@ -32,6 +33,10 @@ export const ClientMeta = entityMetaFactory<Client>(() => ({
       modifiable: true,
       contentFormat: "percentage",
     },
-    disabledByVendor: { name: "Disabled" },
+    disabledByVendor: {
+      name: "Disabled",
+      comment: "Disabled on the vendor side, not the Kooptick side.",
+    },
+    ignored: { name: "Ignored", comment: "Disregarded explicitly by the Kooptian." },
   },
 }))
