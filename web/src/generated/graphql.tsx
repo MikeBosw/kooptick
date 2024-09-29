@@ -28588,6 +28588,7 @@ export type InitChunkableBookingsQuery = {
         readonly prefs?: any | null
         readonly management_rate?: any | null
         readonly disabled_by_vendor: boolean
+        readonly ignored: boolean
       } | null
     } | null
     readonly invoice_bookings: ReadonlyArray<{
@@ -28658,6 +28659,7 @@ export type StreamChunkableBookingsSubscription = {
         readonly prefs?: any | null
         readonly management_rate?: any | null
         readonly disabled_by_vendor: boolean
+        readonly ignored: boolean
       } | null
     } | null
     readonly invoice_bookings: ReadonlyArray<{
@@ -28763,6 +28765,7 @@ export type InitFreshBookingsQuery = {
         readonly prefs?: any | null
         readonly management_rate?: any | null
         readonly disabled_by_vendor: boolean
+        readonly ignored: boolean
       } | null
     } | null
   }>
@@ -28813,6 +28816,7 @@ export type StreamFreshBookingsSubscription = {
         readonly prefs?: any | null
         readonly management_rate?: any | null
         readonly disabled_by_vendor: boolean
+        readonly ignored: boolean
       } | null
     } | null
   }>
@@ -28995,6 +28999,7 @@ export type ClientPartsFragment = {
   readonly prefs?: any | null
   readonly management_rate?: any | null
   readonly disabled_by_vendor: boolean
+  readonly ignored: boolean
 }
 
 export type ClientRevisionPartsFragment = {
@@ -29008,6 +29013,7 @@ export type ClientRevisionPartsFragment = {
   readonly prefs?: any | null
   readonly management_rate?: any | null
   readonly disabled_by_vendor: boolean
+  readonly ignored: boolean
 }
 
 export type InitClientsQueryVariables = Exact<{
@@ -29026,6 +29032,7 @@ export type InitClientsQuery = {
     readonly prefs?: any | null
     readonly management_rate?: any | null
     readonly disabled_by_vendor: boolean
+    readonly ignored: boolean
     readonly realties_aggregate: {
       readonly __typename?: "realty_aggregate"
       readonly aggregate?: {
@@ -29062,6 +29069,7 @@ export type StreamClientsSubscription = {
     readonly prefs?: any | null
     readonly management_rate?: any | null
     readonly disabled_by_vendor: boolean
+    readonly ignored: boolean
     readonly realties_aggregate: {
       readonly __typename?: "realty_aggregate"
       readonly aggregate?: {
@@ -29099,6 +29107,7 @@ export type InitClientQuery = {
     readonly prefs?: any | null
     readonly management_rate?: any | null
     readonly disabled_by_vendor: boolean
+    readonly ignored: boolean
     readonly realties_aggregate: {
       readonly __typename?: "realty_aggregate"
       readonly aggregate?: {
@@ -29136,6 +29145,7 @@ export type StreamClientSubscription = {
     readonly prefs?: any | null
     readonly management_rate?: any | null
     readonly disabled_by_vendor: boolean
+    readonly ignored: boolean
     readonly realties_aggregate: {
       readonly __typename?: "realty_aggregate"
       readonly aggregate?: {
@@ -29429,6 +29439,7 @@ export type InitInvoicesStubsActivityQuery = {
       readonly prefs?: any | null
       readonly management_rate?: any | null
       readonly disabled_by_vendor: boolean
+      readonly ignored: boolean
       readonly kooptian?: { readonly __typename?: "kooptian"; readonly prefs?: any | null } | null
     } | null
     readonly invoice_activities: ReadonlyArray<{
@@ -29498,6 +29509,7 @@ export type StreamInvoicesStubsActivitySubscription = {
       readonly prefs?: any | null
       readonly management_rate?: any | null
       readonly disabled_by_vendor: boolean
+      readonly ignored: boolean
       readonly kooptian?: { readonly __typename?: "kooptian"; readonly prefs?: any | null } | null
     } | null
     readonly invoice_activities: ReadonlyArray<{
@@ -29787,6 +29799,7 @@ export type InitInvoicesQuery = {
       readonly prefs?: any | null
       readonly management_rate?: any | null
       readonly disabled_by_vendor: boolean
+      readonly ignored: boolean
       readonly kooptian?: { readonly __typename?: "kooptian"; readonly prefs?: any | null } | null
     } | null
     readonly invoice_valuation_version?: {
@@ -29863,6 +29876,7 @@ export type StreamInvoicesSubscription = {
       readonly prefs?: any | null
       readonly management_rate?: any | null
       readonly disabled_by_vendor: boolean
+      readonly ignored: boolean
       readonly kooptian?: { readonly __typename?: "kooptian"; readonly prefs?: any | null } | null
     } | null
     readonly invoice_valuation_version?: {
@@ -29939,6 +29953,7 @@ export type GetInvoiceQuery = {
       readonly prefs?: any | null
       readonly management_rate?: any | null
       readonly disabled_by_vendor: boolean
+      readonly ignored: boolean
       readonly kooptian?: { readonly __typename?: "kooptian"; readonly prefs?: any | null } | null
     } | null
     readonly invoice_activities: ReadonlyArray<{
@@ -30093,6 +30108,7 @@ export type StreamInvoiceSubscription = {
       readonly prefs?: any | null
       readonly management_rate?: any | null
       readonly disabled_by_vendor: boolean
+      readonly ignored: boolean
       readonly kooptian?: { readonly __typename?: "kooptian"; readonly prefs?: any | null } | null
     } | null
     readonly invoice_activities: ReadonlyArray<{
@@ -30256,6 +30272,7 @@ export type CreateInvoiceMutation = {
         readonly prefs?: any | null
         readonly management_rate?: any | null
         readonly disabled_by_vendor: boolean
+        readonly ignored: boolean
         readonly kooptian?: { readonly __typename?: "kooptian"; readonly prefs?: any | null } | null
       } | null
       readonly invoice_activities: ReadonlyArray<{
@@ -30776,6 +30793,7 @@ export type InitRealtiesQuery = {
       readonly prefs?: any | null
       readonly management_rate?: any | null
       readonly disabled_by_vendor: boolean
+      readonly ignored: boolean
     } | null
     readonly bookings: ReadonlyArray<{
       readonly __typename?: "booking"
@@ -30825,6 +30843,7 @@ export type StreamRealtiesSubscription = {
       readonly prefs?: any | null
       readonly management_rate?: any | null
       readonly disabled_by_vendor: boolean
+      readonly ignored: boolean
     } | null
     readonly bookings: ReadonlyArray<{
       readonly __typename?: "booking"
@@ -30899,6 +30918,7 @@ export type InitRealtiesOfClientQuery = {
       readonly prefs?: any | null
       readonly management_rate?: any | null
       readonly disabled_by_vendor: boolean
+      readonly ignored: boolean
     } | null
     readonly bookings: ReadonlyArray<{
       readonly __typename?: "booking"
@@ -30957,6 +30977,7 @@ export type StreamRealtiesOfClientSubscription = {
       readonly prefs?: any | null
       readonly management_rate?: any | null
       readonly disabled_by_vendor: boolean
+      readonly ignored: boolean
     } | null
     readonly bookings: ReadonlyArray<{
       readonly __typename?: "booking"
@@ -31127,6 +31148,7 @@ export type InitInvoicesHeavyQuery = {
       readonly prefs?: any | null
       readonly management_rate?: any | null
       readonly disabled_by_vendor: boolean
+      readonly ignored: boolean
       readonly kooptian?: { readonly __typename?: "kooptian"; readonly prefs?: any | null } | null
     } | null
     readonly invoice_activities: ReadonlyArray<{
@@ -31279,6 +31301,7 @@ export type StreamInvoicesHeavySubscription = {
       readonly prefs?: any | null
       readonly management_rate?: any | null
       readonly disabled_by_vendor: boolean
+      readonly ignored: boolean
       readonly kooptian?: { readonly __typename?: "kooptian"; readonly prefs?: any | null } | null
     } | null
     readonly invoice_activities: ReadonlyArray<{
@@ -31451,6 +31474,7 @@ export const ClientPartsFragmentDoc = gql`
     prefs
     management_rate
     disabled_by_vendor
+    ignored
   }
 `
 export const ClientRevisionPartsFragmentDoc = gql`
@@ -31464,6 +31488,7 @@ export const ClientRevisionPartsFragmentDoc = gql`
     prefs
     management_rate
     disabled_by_vendor
+    ignored
   }
 `
 export const InvoiceEmailPartsFragmentDoc = gql`
