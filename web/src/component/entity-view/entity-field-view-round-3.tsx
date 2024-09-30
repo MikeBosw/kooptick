@@ -1,6 +1,15 @@
 import { Entity, EntityField, FieldMeta } from "../../entity/entity"
 import { joinTheTruthy, NUMBER_WITH_HUNDREDTHS, toSentenceCase } from "../../lib/text/text"
-import { FormControl, FormLabel, InputAdornment, TextField, Theme } from "@mui/material"
+import {
+  FormControl,
+  FormControlLabel,
+  FormLabel,
+  InputAdornment,
+  Radio,
+  RadioGroup,
+  TextField,
+  Theme,
+} from "@mui/material"
 import React, { MutableRefObject, ReactElement, ReactNode } from "react"
 import makeStyles from "@mui/styles/makeStyles"
 import { DatePicker } from "@mui/x-date-pickers"
@@ -11,6 +20,7 @@ import { AdapterMoment } from "@mui/x-date-pickers/AdapterMoment"
 import { Moment } from "moment"
 import { getAdornment } from "../../lib/money/currency"
 import { useDefaultInvoiceCurrency } from "../../lib/data/i18n-ops"
+import Gh from "../grid/gh"
 
 const useStyles = makeStyles((theme: Theme) => ({
   datePicker: {
@@ -28,6 +38,7 @@ const useStyles = makeStyles((theme: Theme) => ({
   },
   textFieldSmallerText: {
     fontSize: theme.typography.body2.fontSize,
+    width: theme.spacing(30),
   },
   textFieldImmutable: {
     left: theme.spacing(1.5),
@@ -70,31 +81,54 @@ export function BooleanEntityFieldView<
   K extends keyof T & EntityField<T>
 >(props: {
   meta: FieldMeta<T, K>
-  value: boolean
+  value: boolean | string
   setValue: (v: boolean) => void
   disabled?: boolean
 }): ReactElement {
   const { meta, value, setValue, disabled } = props
   const classes = useStyles()
+  // display a radio button to toggle between true and false, described as Yes and No:
   return (
-    <FormControl>
-      <FormLabel className={classes.textLabelEnabled}>{meta.name}</FormLabel>
-      <TextField
-        size={"small"}
-        inputProps={{
-          className: joinTheTruthy([classes.textFieldMutable, classes.textFieldSmallerText]),
-        }}
-        variant={"outlined"}
-        value={value ? "Yes" : "No"}
-        disabled={disabled}
-        onChange={(e) => {
-          if (disabled) {
-            return
-          }
-          setValue(e.target.value === "Yes")
-        }}
-      />
-    </FormControl>
+    <div style={{ marginLeft: "-0.375em" }}>
+      <FormControl>
+        <FormLabel className={joinTheTruthy([classes.textLabelEnabled, classes.textLabelShrink])}>
+          {meta.name}
+        </FormLabel>
+        <RadioGroup>
+          <Gh>
+            <div style={{ width: "0.625em" }} />
+            <FormControlLabel
+              value={"true"}
+              control={
+                <Radio
+                  size={"small"}
+                  checked={value === true || value === "true"}
+                  onChange={() => setValue(true)}
+                  disabled={disabled}
+                  color={"primary"}
+                />
+              }
+              label={"Yes"}
+              componentsProps={{ typography: { variant: "body2" } }}
+            />
+            <FormControlLabel
+              value={"false"}
+              control={
+                <Radio
+                  size={"small"}
+                  checked={value === false || value === "false"}
+                  onChange={() => setValue(false)}
+                  disabled={disabled}
+                  color={"primary"}
+                />
+              }
+              label={"No"}
+              componentsProps={{ typography: { variant: "body2" } }}
+            />
+          </Gh>
+        </RadioGroup>
+      </FormControl>
+    </div>
   )
 }
 
@@ -397,7 +431,7 @@ export function EntityFieldViewV3<T extends Entity<T>, K extends keyof T & Entit
     return (
       <BooleanEntityFieldView
         meta={meta}
-        value={value as unknown as boolean}
+        value={value as unknown as boolean | string}
         setValue={(value) => setValue(value as unknown as T[K])}
         disabled={disabled}
       />

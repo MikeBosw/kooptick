@@ -3,7 +3,7 @@ import { useRouter } from "next/router"
 import Layout from "../../../layout"
 import EntityViewSingle from "../../../entity-view/entity-view-single"
 import ClientRenderMeta from "../../../entity-render/client-render"
-import { useClientStreamOf } from "../../../../lib/data/client-ops"
+import { useClientStreamOf, useUpdateClientFields } from "../../../../lib/data/client-ops"
 import { Card, CardContent, CardHeader, Typography } from "@mui/material"
 
 import makeStyles from "@mui/styles/makeStyles"
@@ -56,8 +56,9 @@ const ClientPageImpl: React.FunctionComponent<{ id: string }> = ({ id }) => {
   const classes = useStyles()
   const missing = ClientRenderMeta.missing()
   const { data: defaultBookingValuation } = useDefaultBookingValuationStream()
-  const { data: clients } = useClientStreamOf(id)
-  const client = clients?.clients.first()
+  const { data: clientData } = useClientStreamOf(id)
+  const update = useUpdateClientFields()
+  const client = clientData?.clients.first()
   if (!defaultBookingValuation || !client) {
     return <span />
   }
@@ -71,10 +72,12 @@ const ClientPageImpl: React.FunctionComponent<{ id: string }> = ({ id }) => {
               <Gh left>
                 <EntityViewSingle
                   meta={ClientRenderMeta.create()}
-                  getEntity={(data) => data.clients.find((c) => c.id === id) || missing}
-                  useStream={() => useClientStreamOf(id)}
-                  fields={["name", "phoneNumber", "email"]}
-                  update={async () => undefined}
+                  useStream={() => ({ data: clientData, loading: false })}
+                  getEntity={(data) => (data ? getClient(data, `${id}`) : missing)}
+                  fields={["name", "phoneNumber", "email", "ignored"]}
+                  update={async (prev, next) => {
+                    await update(prev, next)
+                  }}
                   embed
                 />
               </Gh>
@@ -82,8 +85,8 @@ const ClientPageImpl: React.FunctionComponent<{ id: string }> = ({ id }) => {
                 <div>
                   <WithEntity
                     meta={ClientRenderMeta.create()}
-                    useStream={() => useClientStreamOf(id)}
-                    getEntity={(data) => getClient(data, `${id}`)}
+                    useStream={() => ({ data: clientData, loading: false })}
+                    getEntity={(data) => (data ? getClient(data, `${id}`) : missing)}
                     component={ClientManagementRateEditor}
                     toComponentProps={(data) => ({
                       defaultValuation: defaultBookingValuation,

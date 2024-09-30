@@ -8,6 +8,7 @@ import { useLoadingEffect } from "../../lib/loading/loading-context"
 import { EntityFieldViewV3 } from "./entity-field-view-round-3"
 import { be } from "../../lib/nulls"
 import Arrays from "../../lib/arrays"
+import { useAlerts } from "../../lib/alerts/alerts-context"
 
 Arrays.extend()
 
@@ -20,6 +21,7 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
   meta,
   key,
   horizontal,
+  update,
 }: {
   useStream: () => KtgResult<Data>
   getEntity: MapToEntity<T, Data>
@@ -36,6 +38,7 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
   const [isUpdating] = useState(false)
   const [entity, setEntity] = useState<T>()
   const [entityRendered, setEntityRendered] = useState<readonly (string | ReactElement)[]>()
+  const { alerter } = useAlerts()
   useLoadingEffect(`entity-view-single-${meta.kind}-${key}`, { loading })
   useEffect(() => {
     if (!data || entity || entityRendered) {
@@ -48,7 +51,7 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
         const render = meta.fields[f].render
         const raw = render && render(value[f], value)
         if (raw === undefined) {
-          return `${value[f]}`
+          return `${value[f] !== null && value[f] !== "null" ? value[f] : "N/A"}`
         }
         if (typeof raw === "string") {
           return raw
@@ -89,6 +92,19 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
                   const copy = { ...entity }
                   copy[field] = value
                   setEntity(entity)
+                  update(entity, copy)
+                    .then()
+                    .catch((e) => {
+                      alerter.tellKooptian("Failed to update. Please try again.")
+                      alerter.alertAdmin(
+                        `${entity.kind} could not be updated`,
+                        `entity ${JSON.stringify({
+                          id: entity?.id,
+                          kind: entity?.kind,
+                        })} could not be updated`,
+                        { error: e, prev: entity, next: copy }
+                      )
+                    })
                 }}
                 valueRendered={rendered}
                 setValueRendered={(value) => {

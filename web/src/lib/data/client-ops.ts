@@ -1,10 +1,14 @@
-import { gql } from "@apollo/client"
+import { gql, useMutation } from "@apollo/client"
 import Kooptian from "../../entity/kooptian"
 import Client from "../../entity/client"
-import { KtgResult } from "../ktg/ktg"
-import { InitClientsQuery } from "../../generated/graphql"
+import { KtgResult, LazyResult } from "../ktg/ktg"
+import {
+  InitClientsQuery,
+  UpdateClientFieldsMutation,
+  UpdateClientFieldsMutationVariables,
+} from "../../generated/graphql"
 import { clientFromKtg } from "./transform/client-transform"
-import { useStream } from "./data-ops"
+import { useStream, useStreamLazy } from "./data-ops"
 import BookingValuation from "../../entity/booking-valuation"
 import { bookingValuationFromKtg } from "./transform/booking-valuation-transform"
 import { be } from "../nulls"
@@ -19,6 +23,7 @@ export const CLIENT_FIELDS_FRAGMENT = gql`
     prefs
     management_rate
     disabled_by_vendor
+    ignored
   }
   fragment ClientRevisionParts on client_revision {
     email
@@ -30,6 +35,7 @@ export const CLIENT_FIELDS_FRAGMENT = gql`
     prefs
     management_rate
     disabled_by_vendor
+    ignored
   }
 `
 
@@ -131,6 +137,22 @@ const STREAM_CLIENT = gql`
   }
 `
 
+const UPDATE_CLIENT_FIELDS = gql`
+  ${CLIENT_FIELDS_FRAGMENT}
+  mutation UpdateClientFields($id: uuid!, $ignored: Boolean) {
+    update_client_by_pk(pk_columns: { id: $id }, _set: { ignored: $ignored }) {
+      ...ClientParts
+      client_revisions_aggregate(where: { id: { _eq: $id } }) {
+        aggregate {
+          max {
+            revision
+          }
+        }
+      }
+    }
+  }
+`
+
 const mapToClients = (data: InitClientsQuery, kooptian: Kooptian) => {
   const clients = data.client.filter((c) => c.realties_aggregate?.aggregate?.count || 0)
   return {
@@ -145,6 +167,29 @@ const mapToClients = (data: InitClientsQuery, kooptian: Kooptian) => {
         .filter((c) => !!c.booking_valuation_version)
         .map((c) => [c.id, bookingValuationFromKtg(be(c.booking_valuation_version), "validate")])
     ),
+  }
+}
+
+export const useUpdateClientFields = (): ((
+  old: Client,
+  variables: { ignored: boolean }
+) => Promise<Client>) => {
+  const [update] = useMutation<UpdateClientFieldsMutation, UpdateClientFieldsMutationVariables>(
+    UPDATE_CLIENT_FIELDS
+  )
+  return async (old, variables) => {
+    const { data, errors } = await update({ variables: { id: old.id, ...variables } })
+    if (!data || !data.update_client_by_pk) {
+      throw new Error(`error updating client: ${errors}`)
+    }
+    const revision = be(
+      data.update_client_by_pk.client_revisions_aggregate.aggregate?.max?.revision,
+      `revision not found for client id ${data.update_client_by_pk.id}`
+    )
+    return clientFromKtg({
+      ...data.update_client_by_pk,
+      revision,
+    })
   }
 }
 
@@ -179,9 +224,18 @@ export const useClientStreamOf = (id?: string): KtgResult<KooptianClients> => {
   if (!id) {
     return { loading: true }
   }
-  console.log("using client stream of", id)
   return useStream<InitClientsQuery, KooptianClients, { id: string }>(
     `client_${id}`,
+    INIT_CLIENT,
+    STREAM_CLIENT,
+    { reify: mapToClients },
+    { id }
+  )
+}
+
+export const useClientStreamOfLazy = (id: string): LazyResult<KooptianClients> => {
+  return useStreamLazy<InitClientsQuery, KooptianClients, { id: string }>(
+    `lazy__client_${id}`,
     INIT_CLIENT,
     STREAM_CLIENT,
     { reify: mapToClients },

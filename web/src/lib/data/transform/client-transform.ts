@@ -12,6 +12,7 @@ export const clientFromKtg = (
     | "prefs"
     | "management_rate"
     | "disabled_by_vendor"
+    | "ignored"
   > & { revision: number | undefined }
 ): Client => {
   return {
@@ -26,5 +27,6 @@ export const clientFromKtg = (
     meta: ClientMeta.create(),
     revision: c.revision,
     disabledByVendor: c.disabled_by_vendor,
+    ignored: c.ignored,
   }
 }

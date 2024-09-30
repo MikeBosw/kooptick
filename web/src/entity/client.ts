@@ -37,6 +37,11 @@ export const ClientMeta = entityMetaFactory<Client>(() => ({
       name: "Disabled",
       comment: "Disabled on the vendor side, not the Kooptick side.",
     },
-    ignored: { name: "Ignored", comment: "Disregarded explicitly by the Kooptian." },
+    ignored: {
+      name: "Ignored",
+      comment: "Disregarded explicitly by the Kooptian.",
+      modifiable: true,
+      contentType: "boolean",
+    },
   },
 }))
