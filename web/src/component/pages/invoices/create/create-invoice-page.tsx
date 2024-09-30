@@ -104,7 +104,7 @@ const SelectClientView: React.FunctionComponent<{
   disableClick: boolean
 }> = ({ disableClick, setClient }) => {
   const classes = useStyles()
-  const useStream = useCallback(() => useClientStream("exclude_disabled"), [])
+  const useStream = useCallback(() => useClientStream("exclude_disabled", "exclude_ignored"), [])
   return (
     <Card className={classes.createInvoiceCard}>
       <CardHeader title={"New Invoice"} subheader={"Who is the client?"} />
@@ -143,7 +143,7 @@ const CreateInvoicePage: React.FunctionComponent = () => {
   const [loading, setLoading] = useState(false)
   const valuations = useInvoiceValuationStream()
   const prefs = useKooptianPrefs()
-  const clients = useClientStream("exclude_disabled")
+  const clients = useClientStream("exclude_disabled", "exclude_ignored")
   const { data: defaultBookingValuation } = useDefaultBookingValuationStream()
   useLoadingEffect("create-invoice-page", {
     maxInvoiceNumberLoading: maxInvoiceNumber.loading,

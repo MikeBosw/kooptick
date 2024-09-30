@@ -11,7 +11,7 @@ import { useLoadingRouterWithLoadingKey } from "../../../lib/route/loading-route
 
 const ClientsPage: React.FunctionComponent = () => {
   const { goToRoute } = useLoadingRouterWithLoadingKey("from-clients-page-to-reports-page")
-  const useStream = useCallback(() => useClientStream("include_disabled"), [])
+  const useStream = useCallback(() => useClientStream("include_disabled", "include_ignored"), [])
   return (
     <Layout restricted={true}>
       <Grid

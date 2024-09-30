@@ -45,7 +45,7 @@ const ReportClientPickerViewImpl: React.FunctionComponent<ReportClientPickerView
   back,
 }) => {
   const classes = useStyles()
-  const { data, loading } = useClientStream("include_disabled")
+  const { data, loading } = useClientStream("exclude_disabled", "exclude_ignored")
   const [didSelect, setDidSelect] = useState(false)
   const { clientIds } = extractClientIds(invoicesInRange)
   const clients = data?.clients.filter((c) => clientIds.has(c.id))

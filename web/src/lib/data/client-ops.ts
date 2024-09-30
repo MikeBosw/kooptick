@@ -194,7 +194,8 @@ export const useUpdateClientFields = (): ((
 }
 
 export const useClientStream = (
-  disabled: "include_disabled" | "exclude_disabled"
+  disabled: "include_disabled" | "exclude_disabled",
+  ignored: "include_ignored" | "exclude_ignored"
 ): KtgResult<KooptianClients> => {
   return useStream<InitClientsQuery, KooptianClients>(
     "clients",
@@ -204,11 +205,15 @@ export const useClientStream = (
       reify: (data: InitClientsQuery, who: Kooptian) => {
         const { clients, kooptian, bookingValuationByClientId } = mapToClients(data, who)
         const disabledClients = clients.filter((c) => c.disabledByVendor)
-        if (disabled === "exclude_disabled") {
+        if (disabled === "exclude_disabled" || ignored === "exclude_ignored") {
           const filtered = new Map(Array.from(bookingValuationByClientId.entries()))
           disabledClients.forEach((c) => filtered.delete(c.id))
           return {
-            clients: clients.filter((c) => !c.disabledByVendor),
+            clients: clients.filter(
+              (c) =>
+                (disabled === "include_disabled" || !c.disabledByVendor) &&
+                (ignored === "include_ignored" || !c.ignored)
+            ),
             kooptian,
             bookingValuationByClientId: filtered,
           }

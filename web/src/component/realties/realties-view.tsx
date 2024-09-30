@@ -114,7 +114,10 @@ export const UnownedRealtiesView: React.FunctionComponent = () => {
 }
 
 const RealtiesView: React.FunctionComponent = () => {
-  const { data: clients, loading: loadingClients } = useClientStream("include_disabled")
+  const { data: clients, loading: loadingClients } = useClientStream(
+    "exclude_disabled",
+    "exclude_ignored"
+  )
   const realties = useRealtyStream("NOT_FOR_INVOICES")
   const loadingRealties = realties.loading
   useLoadingEffect("view-all-active-realties", { loadingClients, loadingBookings: loadingRealties })
