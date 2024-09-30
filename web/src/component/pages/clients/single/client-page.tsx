@@ -20,6 +20,7 @@ import ManagementRateEditorGotcha from "../../../booking-valuation/management-ra
 import { useInvoicesOfClient } from "../../../../lib/data/invoice-ops"
 import InvoiceStubRenderMeta from "../../../entity-render/invoice-stub-render"
 import { useDefaultBookingValuationStream } from "../../../../lib/data/booking-valuation-ops"
+import { useAuth } from "../../../../lib/auth/auth-context"
 
 const useStyles = makeStyles(() => ({
   clientInfoContainer: {
@@ -44,11 +45,13 @@ const ClientManagementRateEditor: React.FunctionComponent<{
 
 const ClientPage: React.FunctionComponent = () => {
   const router = useRouter()
+  const { ktg } = useAuth()
   const { id: idFromRouter } = router.query
   const id = typeof idFromRouter === "string" ? idFromRouter : undefined
-  if (!id) {
+  if (!id || !ktg) {
     return <span />
   }
+  console.log("ktg is available")
   return <ClientPageImpl id={id} />
 }
 
