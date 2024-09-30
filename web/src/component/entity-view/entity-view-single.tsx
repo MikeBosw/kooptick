@@ -40,11 +40,8 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
   const [entityRendered, setEntityRendered] = useState<readonly (string | ReactElement)[]>()
   const { alerter } = useAlerts()
   useLoadingEffect(`entity-view-single-${meta.kind}-${key}`, { loading })
-  useEffect(() => {
-    if (!data || entity || entityRendered) {
-      return
-    }
-    const value = be(asEntity(getEntity(data)))
+
+  function render(value: T) {
     setEntity(value)
     setEntityRendered(
       fields.map((f) => {
@@ -63,6 +60,14 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
         return rendered
       })
     )
+  }
+
+  useEffect(() => {
+    if (!data || entity || entityRendered) {
+      return
+    }
+    const value = be(asEntity(getEntity(data)))
+    render(value)
   }, [entity, entityRendered, data])
 
   const OuterWrapper = embed ? EmptyShell : CardShell
@@ -91,9 +96,10 @@ export default function EntityViewSingle<T extends Entity<T>, Data, P extends En
                 setValue={(value) => {
                   const copy = { ...entity }
                   copy[field] = value
-                  setEntity(entity)
                   update(entity, copy)
-                    .then()
+                    .then(() => {
+                      render(copy)
+                    })
                     .catch((e) => {
                       alerter.tellKooptian("Failed to update. Please try again.")
                       alerter.alertAdmin(
