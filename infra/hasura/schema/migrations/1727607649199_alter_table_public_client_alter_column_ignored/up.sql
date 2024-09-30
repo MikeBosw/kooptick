@@ -1,0 +1,1 @@
+comment on column "public"."client"."ignored" is E'The client has been disregarded expressly by the Kooptian on the Kooptick side (not the vendor side). Hostfully doesn\'t offer a way to disable owners, so we add that option on our end.';

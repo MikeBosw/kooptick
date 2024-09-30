@@ -626,6 +626,7 @@
       permission:
         columns:
           - default_booking_valuation_id
+          - ignored
           - management_rate
           - prefs
         filter:

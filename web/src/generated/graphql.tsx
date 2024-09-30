@@ -4217,7 +4217,7 @@ export type Client = {
   /** We should also have hostfully_revision here but it may not be necessary just yet. */
   readonly hostfully_id: Scalars["uuid"]
   readonly id: Scalars["uuid"]
-  /** Disregarded explicitly by the Kooptian on the Kooptick side (not the vendor side). Hostfully doesn't offer a way to disable owners, so we add that option on our end. */
+  /** The client has been disregarded expressly by the Kooptian on the Kooptick side (not the vendor side). Hostfully doesn't offer a way to disable owners, so we add that option on our end. */
   readonly ignored: Scalars["Boolean"]
   /** An array relationship */
   readonly invoices: ReadonlyArray<Invoice>
@@ -4507,7 +4507,7 @@ export type ClientInsertInput = {
   /** We should also have hostfully_revision here but it may not be necessary just yet. */
   readonly hostfully_id?: InputMaybe<Scalars["uuid"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
-  /** Disregarded explicitly by the Kooptian on the Kooptick side (not the vendor side). Hostfully doesn't offer a way to disable owners, so we add that option on our end. */
+  /** The client has been disregarded expressly by the Kooptian on the Kooptick side (not the vendor side). Hostfully doesn't offer a way to disable owners, so we add that option on our end. */
   readonly ignored?: InputMaybe<Scalars["Boolean"]>
   readonly invoices?: InputMaybe<InvoiceArrRelInsertInput>
   readonly kooptian?: InputMaybe<KooptianObjRelInsertInput>
@@ -5355,7 +5355,7 @@ export type ClientSetInput = {
   /** We should also have hostfully_revision here but it may not be necessary just yet. */
   readonly hostfully_id?: InputMaybe<Scalars["uuid"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
-  /** Disregarded explicitly by the Kooptian on the Kooptick side (not the vendor side). Hostfully doesn't offer a way to disable owners, so we add that option on our end. */
+  /** The client has been disregarded expressly by the Kooptian on the Kooptick side (not the vendor side). Hostfully doesn't offer a way to disable owners, so we add that option on our end. */
   readonly ignored?: InputMaybe<Scalars["Boolean"]>
   readonly kooptian_id?: InputMaybe<Scalars["uuid"]>
   readonly last_name?: InputMaybe<Scalars["String"]>
@@ -5422,7 +5422,7 @@ export type ClientStreamCursorValueInput = {
   /** We should also have hostfully_revision here but it may not be necessary just yet. */
   readonly hostfully_id?: InputMaybe<Scalars["uuid"]>
   readonly id?: InputMaybe<Scalars["uuid"]>
-  /** Disregarded explicitly by the Kooptian on the Kooptick side (not the vendor side). Hostfully doesn't offer a way to disable owners, so we add that option on our end. */
+  /** The client has been disregarded expressly by the Kooptian on the Kooptick side (not the vendor side). Hostfully doesn't offer a way to disable owners, so we add that option on our end. */
   readonly ignored?: InputMaybe<Scalars["Boolean"]>
   readonly kooptian_id?: InputMaybe<Scalars["uuid"]>
   readonly last_name?: InputMaybe<Scalars["String"]>
@@ -28588,6 +28588,7 @@ export type InitChunkableBookingsQuery = {
         readonly prefs?: any | null
         readonly management_rate?: any | null
         readonly disabled_by_vendor: boolean
+        readonly ignored: boolean
       } | null
     } | null
     readonly invoice_bookings: ReadonlyArray<{
@@ -28658,6 +28659,7 @@ export type StreamChunkableBookingsSubscription = {
         readonly prefs?: any | null
         readonly management_rate?: any | null
         readonly disabled_by_vendor: boolean
+        readonly ignored: boolean
       } | null
     } | null
     readonly invoice_bookings: ReadonlyArray<{
@@ -28763,6 +28765,7 @@ export type InitFreshBookingsQuery = {
         readonly prefs?: any | null
         readonly management_rate?: any | null
         readonly disabled_by_vendor: boolean
+        readonly ignored: boolean
       } | null
     } | null
   }>
@@ -28813,6 +28816,7 @@ export type StreamFreshBookingsSubscription = {
         readonly prefs?: any | null
         readonly management_rate?: any | null
         readonly disabled_by_vendor: boolean
+        readonly ignored: boolean
       } | null
     } | null
   }>
@@ -28995,6 +28999,7 @@ export type ClientPartsFragment = {
   readonly prefs?: any | null
   readonly management_rate?: any | null
   readonly disabled_by_vendor: boolean
+  readonly ignored: boolean
 }
 
 export type ClientRevisionPartsFragment = {
@@ -29008,6 +29013,7 @@ export type ClientRevisionPartsFragment = {
   readonly prefs?: any | null
   readonly management_rate?: any | null
   readonly disabled_by_vendor: boolean
+  readonly ignored: boolean
 }
 
 export type InitClientsQueryVariables = Exact<{
@@ -29026,6 +29032,7 @@ export type InitClientsQuery = {
     readonly prefs?: any | null
     readonly management_rate?: any | null
     readonly disabled_by_vendor: boolean
+    readonly ignored: boolean
     readonly realties_aggregate: {
       readonly __typename?: "realty_aggregate"
       readonly aggregate?: {
@@ -29062,6 +29069,7 @@ export type StreamClientsSubscription = {
     readonly prefs?: any | null
     readonly management_rate?: any | null
     readonly disabled_by_vendor: boolean
+    readonly ignored: boolean
     readonly realties_aggregate: {
       readonly __typename?: "realty_aggregate"
       readonly aggregate?: {
@@ -29099,6 +29107,7 @@ export type InitClientQuery = {
     readonly prefs?: any | null
     readonly management_rate?: any | null
     readonly disabled_by_vendor: boolean
+    readonly ignored: boolean
     readonly realties_aggregate: {
       readonly __typename?: "realty_aggregate"
       readonly aggregate?: {
@@ -29136,6 +29145,7 @@ export type StreamClientSubscription = {
     readonly prefs?: any | null
     readonly management_rate?: any | null
     readonly disabled_by_vendor: boolean
+    readonly ignored: boolean
     readonly realties_aggregate: {
       readonly __typename?: "realty_aggregate"
       readonly aggregate?: {
@@ -29154,6 +29164,37 @@ export type StreamClientSubscription = {
       readonly isPlaceholder: boolean
     } | null
   }>
+}
+
+export type UpdateClientFieldsMutationVariables = Exact<{
+  id: Scalars["uuid"]
+  ignored?: InputMaybe<Scalars["Boolean"]>
+}>
+
+export type UpdateClientFieldsMutation = {
+  readonly __typename?: "mutation_root"
+  readonly update_client_by_pk?: {
+    readonly __typename?: "client"
+    readonly email: string
+    readonly first_name: string
+    readonly id: any
+    readonly last_name: string
+    readonly phone_number: string
+    readonly prefs?: any | null
+    readonly management_rate?: any | null
+    readonly disabled_by_vendor: boolean
+    readonly ignored: boolean
+    readonly client_revisions_aggregate: {
+      readonly __typename?: "client_revision_aggregate"
+      readonly aggregate?: {
+        readonly __typename?: "client_revision_aggregate_fields"
+        readonly max?: {
+          readonly __typename?: "client_revision_max_fields"
+          readonly revision?: number | null
+        } | null
+      } | null
+    }
+  } | null
 }
 
 export type InitImportRefreshRequestQueryVariables = Exact<{
@@ -29429,6 +29470,7 @@ export type InitInvoicesStubsActivityQuery = {
       readonly prefs?: any | null
       readonly management_rate?: any | null
       readonly disabled_by_vendor: boolean
+      readonly ignored: boolean
       readonly kooptian?: { readonly __typename?: "kooptian"; readonly prefs?: any | null } | null
     } | null
     readonly invoice_activities: ReadonlyArray<{
@@ -29498,6 +29540,7 @@ export type StreamInvoicesStubsActivitySubscription = {
       readonly prefs?: any | null
       readonly management_rate?: any | null
       readonly disabled_by_vendor: boolean
+      readonly ignored: boolean
       readonly kooptian?: { readonly __typename?: "kooptian"; readonly prefs?: any | null } | null
     } | null
     readonly invoice_activities: ReadonlyArray<{
@@ -29787,6 +29830,7 @@ export type InitInvoicesQuery = {
       readonly prefs?: any | null
       readonly management_rate?: any | null
       readonly disabled_by_vendor: boolean
+      readonly ignored: boolean
       readonly kooptian?: { readonly __typename?: "kooptian"; readonly prefs?: any | null } | null
     } | null
     readonly invoice_valuation_version?: {
@@ -29863,6 +29907,7 @@ export type StreamInvoicesSubscription = {
       readonly prefs?: any | null
       readonly management_rate?: any | null
       readonly disabled_by_vendor: boolean
+      readonly ignored: boolean
       readonly kooptian?: { readonly __typename?: "kooptian"; readonly prefs?: any | null } | null
     } | null
     readonly invoice_valuation_version?: {
@@ -29939,6 +29984,7 @@ export type GetInvoiceQuery = {
       readonly prefs?: any | null
       readonly management_rate?: any | null
       readonly disabled_by_vendor: boolean
+      readonly ignored: boolean
       readonly kooptian?: { readonly __typename?: "kooptian"; readonly prefs?: any | null } | null
     } | null
     readonly invoice_activities: ReadonlyArray<{
@@ -30093,6 +30139,7 @@ export type StreamInvoiceSubscription = {
       readonly prefs?: any | null
       readonly management_rate?: any | null
       readonly disabled_by_vendor: boolean
+      readonly ignored: boolean
       readonly kooptian?: { readonly __typename?: "kooptian"; readonly prefs?: any | null } | null
     } | null
     readonly invoice_activities: ReadonlyArray<{
@@ -30256,6 +30303,7 @@ export type CreateInvoiceMutation = {
         readonly prefs?: any | null
         readonly management_rate?: any | null
         readonly disabled_by_vendor: boolean
+        readonly ignored: boolean
         readonly kooptian?: { readonly __typename?: "kooptian"; readonly prefs?: any | null } | null
       } | null
       readonly invoice_activities: ReadonlyArray<{
@@ -30776,6 +30824,7 @@ export type InitRealtiesQuery = {
       readonly prefs?: any | null
       readonly management_rate?: any | null
       readonly disabled_by_vendor: boolean
+      readonly ignored: boolean
     } | null
     readonly bookings: ReadonlyArray<{
       readonly __typename?: "booking"
@@ -30825,6 +30874,7 @@ export type StreamRealtiesSubscription = {
       readonly prefs?: any | null
       readonly management_rate?: any | null
       readonly disabled_by_vendor: boolean
+      readonly ignored: boolean
     } | null
     readonly bookings: ReadonlyArray<{
       readonly __typename?: "booking"
@@ -30899,6 +30949,7 @@ export type InitRealtiesOfClientQuery = {
       readonly prefs?: any | null
       readonly management_rate?: any | null
       readonly disabled_by_vendor: boolean
+      readonly ignored: boolean
     } | null
     readonly bookings: ReadonlyArray<{
       readonly __typename?: "booking"
@@ -30957,6 +31008,7 @@ export type StreamRealtiesOfClientSubscription = {
       readonly prefs?: any | null
       readonly management_rate?: any | null
       readonly disabled_by_vendor: boolean
+      readonly ignored: boolean
     } | null
     readonly bookings: ReadonlyArray<{
       readonly __typename?: "booking"
@@ -31127,6 +31179,7 @@ export type InitInvoicesHeavyQuery = {
       readonly prefs?: any | null
       readonly management_rate?: any | null
       readonly disabled_by_vendor: boolean
+      readonly ignored: boolean
       readonly kooptian?: { readonly __typename?: "kooptian"; readonly prefs?: any | null } | null
     } | null
     readonly invoice_activities: ReadonlyArray<{
@@ -31279,6 +31332,7 @@ export type StreamInvoicesHeavySubscription = {
       readonly prefs?: any | null
       readonly management_rate?: any | null
       readonly disabled_by_vendor: boolean
+      readonly ignored: boolean
       readonly kooptian?: { readonly __typename?: "kooptian"; readonly prefs?: any | null } | null
     } | null
     readonly invoice_activities: ReadonlyArray<{
@@ -31451,6 +31505,7 @@ export const ClientPartsFragmentDoc = gql`
     prefs
     management_rate
     disabled_by_vendor
+    ignored
   }
 `
 export const ClientRevisionPartsFragmentDoc = gql`
@@ -31464,6 +31519,7 @@ export const ClientRevisionPartsFragmentDoc = gql`
     prefs
     management_rate
     disabled_by_vendor
+    ignored
   }
 `
 export const InvoiceEmailPartsFragmentDoc = gql`
@@ -32941,6 +32997,62 @@ export function useStreamClientSubscription(
 }
 export type StreamClientSubscriptionHookResult = ReturnType<typeof useStreamClientSubscription>
 export type StreamClientSubscriptionResult = Apollo.SubscriptionResult<StreamClientSubscription>
+export const UpdateClientFieldsDocument = gql`
+  mutation UpdateClientFields($id: uuid!, $ignored: Boolean) {
+    update_client_by_pk(pk_columns: { id: $id }, _set: { ignored: $ignored }) {
+      ...ClientParts
+      client_revisions_aggregate(where: { id: { _eq: $id } }) {
+        aggregate {
+          max {
+            revision
+          }
+        }
+      }
+    }
+  }
+  ${ClientPartsFragmentDoc}
+`
+export type UpdateClientFieldsMutationFn = Apollo.MutationFunction<
+  UpdateClientFieldsMutation,
+  UpdateClientFieldsMutationVariables
+>
+
+/**
+ * __useUpdateClientFieldsMutation__
+ *
+ * To run a mutation, you first call `useUpdateClientFieldsMutation` within a React component and pass it any options that fit your needs.
+ * When your component renders, `useUpdateClientFieldsMutation` returns a tuple that includes:
+ * - A mutate function that you can call at any time to execute the mutation
+ * - An object with fields that represent the current status of the mutation's execution
+ *
+ * @param baseOptions options that will be passed into the mutation, supported options are listed on: https://www.apollographql.com/docs/react/api/react-hooks/#options-2;
+ *
+ * @example
+ * const [updateClientFieldsMutation, { data, loading, error }] = useUpdateClientFieldsMutation({
+ *   variables: {
+ *      id: // value for 'id'
+ *      ignored: // value for 'ignored'
+ *   },
+ * });
+ */
+export function useUpdateClientFieldsMutation(
+  baseOptions?: Apollo.MutationHookOptions<
+    UpdateClientFieldsMutation,
+    UpdateClientFieldsMutationVariables
+  >
+) {
+  const options = { ...defaultOptions, ...baseOptions }
+  return Apollo.useMutation<UpdateClientFieldsMutation, UpdateClientFieldsMutationVariables>(
+    UpdateClientFieldsDocument,
+    options
+  )
+}
+export type UpdateClientFieldsMutationHookResult = ReturnType<typeof useUpdateClientFieldsMutation>
+export type UpdateClientFieldsMutationResult = Apollo.MutationResult<UpdateClientFieldsMutation>
+export type UpdateClientFieldsMutationOptions = Apollo.BaseMutationOptions<
+  UpdateClientFieldsMutation,
+  UpdateClientFieldsMutationVariables
+>
 export const InitImportRefreshRequestDocument = gql`
   query InitImportRefreshRequest($username: String!) {
     import_refresh_request(where: { kooptian: { username: { _eq: $username } } }) {
