@@ -1606,24 +1606,30 @@ ORDER BY ir.most_recent_succeeded DESC limit 1;
     }
 
     public Optional<ImpSpec> getImpRequestHostfully(HostfullyCredentials credentials) {
-      return withLock(
-          () ->
-              jdbi.withHandle(
-                  h ->
-                      h.createQuery(
-                              """
+      try {
+        return withLock(
+            () ->
+                jdbi.withHandle(
+                    h ->
+                        h.createQuery(
+                                """
 SELECT id, created_ts FROM import_request WHERE vendor = 'hostfully' AND vendor_key=:vendor_key
 """)
-                          .bind("vendor_key", credentials.uuidOrApiKey())
-                          .map(
-                              r ->
-                                  new ImpSpec(
-                                      new ImpSpecId(r.getColumn("id", UUID.class)),
-                                      r.getColumn("created_ts", Instant.class),
-                                      kooptian,
-                                      Vendor.HOSTFULLY,
-                                      Optional.of(credentials)))
-                          .findOne()));
+                            .bind("vendor_key", credentials.uuidOrApiKey())
+                            .map(
+                                r ->
+                                    new ImpSpec(
+                                        new ImpSpecId(r.getColumn("id", UUID.class)),
+                                        r.getColumn("created_ts", Instant.class),
+                                        kooptian,
+                                        Vendor.HOSTFULLY,
+                                        Optional.of(credentials)))
+                            .findOne()));
+      } catch (RuntimeException e) {
+        logger.atSevere().log(
+            "failed to look up import_request with vendor_key=%s", credentials.uuidOrApiKey());
+        throw e;
+      }
     }
 
     public void upsertClients(ImmutableMap<HostfullyOwner, Client> clientByOwner) {
