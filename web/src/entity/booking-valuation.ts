@@ -10,7 +10,9 @@ type BookingFieldCommon = {
   description: string
   indelible?: boolean
   advanced?: boolean
+  /** Whether this field should be visible when editing a single booking within an invoice. */
   omitFromIncomeExplanation?: boolean
+  /** Whether this field should be visible when producing a PDF or showing income at the invoice level. */
   omitFromClientExplanation?: boolean
   mustShowDefinitionInBookingEditor?: boolean
   mustShowInPdfIfNonZero?: boolean
@@ -95,11 +97,14 @@ export default interface BookingValuation {
   readonly netIncome: BookingValuationFormula
 
   withNewFee(details: BookingFeeInit): BookingValuation
+
   withoutFee(f: BookingNamedFee): BookingValuation
+
   withRevisedFee(
     feeToEdit: KooptianFee,
     update: { amount: string; displayName?: string }
   ): BookingValuation
+
   withFeeOverride(
     feeToEdit: BookingNamedFee,
     update: { value: number | undefined }

@@ -189,7 +189,6 @@ const toFinancialsAndBuckets = async (
   updateProgress: (update: (progress: ReportProgress) => ReportProgress) => void,
   bucketBy: "realty" | "owner" | "invoice" | "item"
 ): Promise<FinancialsAndBuckets | "cancelled"> => {
-  const taxesFee = getTaxesFeeForPdfOrQuickBooks()
   const { lineItemsByBucketId, bucketById } = toBucketedLineItems(bookings, activities, bucketBy)
   console.log("report gen: line items extracted at", new Date().getTime())
   const financialsByBucket = new Map<string, Financials>()
@@ -228,6 +227,9 @@ const toFinancialsAndBuckets = async (
         ),
         async (booking) => {
           const { context, valuation: valuationAsGiven } = booking
+          const taxesFee = getTaxesFeeForPdfOrQuickBooks(
+            valuationAsGiven.netIncome.codeVersion || 0
+          )
           const valuation = withTaxesFeeForPdfAndQuickBooks(valuationAsGiven, taxesFee)
           const payout = computePayoutCents(booking, valuation, context)
           const income = valuation.computeIncomeCents(booking, context)

@@ -47,7 +47,6 @@ export const toInvoicePdf = (
   currency: Currency,
   logo?: string
 ): InvoicePdf => {
-  const taxesForPdfFee = getTaxesFeeForPdfOrQuickBooks()
   const clientGets = (n: number): number => {
     return (invoice && invoice.valuation.formula.direction === "disbursement" ? -1 : 1) * n
   }
@@ -101,6 +100,9 @@ export const toInvoicePdf = (
       }
       const booking = activityOrBooking
       const { valuation: valuationAsGiven, context } = booking
+      const taxesForPdfFee = getTaxesFeeForPdfOrQuickBooks(
+        valuationAsGiven.netIncome.codeVersion || 0
+      )
       const valuation = withTaxesFeeForPdfAndQuickBooks(valuationAsGiven, taxesForPdfFee)
       const start = new Date(booking.startTs)
       const end = new Date(booking.endTs)
@@ -116,15 +118,15 @@ export const toInvoicePdf = (
         )
         .filter((fee) => {
           const cents = valuation.computeFeeCents(fee.getId(), booking, context)
-          const skip = cents !== undefined && Math.round(cents) !== 0
+          const keep = cents !== undefined && Math.round(cents) !== 0
           if (DEBUG_PDF) {
-            if (skip) {
+            if (!keep) {
               console.log("skipping fee because it computes to 0", { fee })
             } else {
-              console.log("including fee because it computes to non-0", { fee })
+              console.log("including fee because it computes to non-0", { fee, cents })
             }
           }
-          return skip
+          return keep
         })
         .filter((fee) => {
           const incomeCentsWithoutThisFee = valuation

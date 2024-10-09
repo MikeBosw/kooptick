@@ -2608,7 +2608,7 @@ export type BookingValuationBoolExp = {
 
 /** unique or primary key constraints on table "booking_valuation" */
 export enum BookingValuationConstraint {
-  /** unique or primary key constraint on columns "is_default", "kooptian_id" */
+  /** unique or primary key constraint on columns "kooptian_id", "is_default" */
   BookingValuationKooptianIdIsDefaultIdx = "booking_valuation_kooptian_id_is_default_idx",
   /** unique or primary key constraint on columns "id" */
   BookingValuationPkey = "booking_valuation_pkey",
@@ -8262,7 +8262,7 @@ export type ImportRefreshHistoryBoolExp = {
 
 /** unique or primary key constraints on table "import_refresh_history" */
 export enum ImportRefreshHistoryConstraint {
-  /** unique or primary key constraint on columns "vendor", "vendor_key", "kooptian_id" */
+  /** unique or primary key constraint on columns "kooptian_id", "vendor", "vendor_key" */
   ImportRefreshHistoryPkey = "import_refresh_history_pkey",
 }
 
@@ -8805,7 +8805,7 @@ export type ImportRequestBoolExp = {
 
 /** unique or primary key constraints on table "import_request" */
 export enum ImportRequestConstraint {
-  /** unique or primary key constraint on columns "vendor", "vendor_key", "kooptian_id" */
+  /** unique or primary key constraint on columns "kooptian_id", "vendor", "vendor_key" */
   ImportRequestKooptianIdVendorVendorKeyKey = "import_request_kooptian_id_vendor_vendor_key_key",
   /** unique or primary key constraint on columns "id" */
   ImportRequestPkey = "import_request_pkey",
@@ -10831,9 +10831,9 @@ export type InvoiceBookingBoolExp = {
 
 /** unique or primary key constraints on table "invoice_booking" */
 export enum InvoiceBookingConstraint {
-  /** unique or primary key constraint on columns "booking_id", "invoice_id" */
+  /** unique or primary key constraint on columns "invoice_id", "booking_id" */
   InvoiceBookingInvoiceIdBookingIdKey = "invoice_booking_invoice_id_booking_id_key",
-  /** unique or primary key constraint on columns "booking_id", "chunk_position", "invoice_series_id" */
+  /** unique or primary key constraint on columns "invoice_series_id", "chunk_position", "booking_id" */
   InvoiceBookingInvoiceSeriesIdBookingIdChunkPositionKey = "invoice_booking_invoice_series_id_booking_id_chunk_position_key",
   /** unique or primary key constraint on columns "id" */
   InvoiceBookingPkey = "invoice_booking_pkey",
@@ -12011,7 +12011,7 @@ export type InvoiceBoolExp = {
 
 /** unique or primary key constraints on table "invoice" */
 export enum InvoiceConstraint {
-  /** unique or primary key constraint on columns "deleted", "client_id", "name" */
+  /** unique or primary key constraint on columns "client_id", "name", "deleted" */
   InvoiceClientIdNameDeletedKey = "invoice_client_id_name_deleted_key",
   /** unique or primary key constraint on columns "id", "invoice_series_id" */
   InvoiceIdInvoiceSeriesIdKey = "invoice_id_invoice_series_id_key",
@@ -12182,7 +12182,7 @@ export type InvoiceEmailBoolExp = {
 
 /** unique or primary key constraints on table "invoice_email" */
 export enum InvoiceEmailConstraint {
-  /** unique or primary key constraint on columns "terminated", "invoice_id" */
+  /** unique or primary key constraint on columns "invoice_id", "terminated" */
   InvoiceEmailOnlyOneUnterminatedEmailPerInvoiceId = "invoice_email__only_one_unterminated_email_per_invoice_id",
   /** unique or primary key constraint on columns "batch_id", "invoice_id" */
   InvoiceEmailInvoiceIdBatchIdKey = "invoice_email_invoice_id_batch_id_key",
@@ -14679,7 +14679,7 @@ export type InvoiceValuationBoolExp = {
 
 /** unique or primary key constraints on table "invoice_valuation" */
 export enum InvoiceValuationConstraint {
-  /** unique or primary key constraint on columns "is_default", "kooptian_id" */
+  /** unique or primary key constraint on columns "kooptian_id", "is_default" */
   InvoiceValuationKooptianIdIsDefaultIdx = "invoice_valuation_kooptian_id_is_default_idx",
   /** unique or primary key constraint on columns "id" */
   InvoiceValuationPkey = "invoice_valuation_pkey",
@@ -16610,7 +16610,7 @@ export type KooptianSubscriptionRevisionBoolExp = {
 
 /** unique or primary key constraints on table "kooptian_subscription_revision" */
 export enum KooptianSubscriptionRevisionConstraint {
-  /** unique or primary key constraint on columns "revision", "kooptian_id" */
+  /** unique or primary key constraint on columns "kooptian_id", "revision" */
   KooptianSubscriptionRevisionPkey = "kooptian_subscription_revision_pkey",
 }
 
@@ -22543,7 +22543,7 @@ export type RawJsonKooptianBoolExp = {
 
 /** unique or primary key constraints on table "raw_json_kooptian" */
 export enum RawJsonKooptianConstraint {
-  /** unique or primary key constraint on columns "raw_json_id", "kooptian_id" */
+  /** unique or primary key constraint on columns "kooptian_id", "raw_json_id" */
   RawJsonKooptianPkey = "raw_json_kooptian_pkey",
 }
 
@@ -24856,7 +24856,7 @@ export type ReqRepHistoryBoolExp = {
 
 /** unique or primary key constraints on table "req_rep_history" */
 export enum ReqRepHistoryConstraint {
-  /** unique or primary key constraint on columns "is_invoice_email", "kooptian_id" */
+  /** unique or primary key constraint on columns "kooptian_id", "is_invoice_email" */
   ReqRepHistoryOnlyOneInvoiceEmailHistoryPerKooptian = "req_rep_history__only_one_invoice_email_history_per_kooptian",
   /** unique or primary key constraint on columns "id" */
   RequestHistoryPkey = "request_history_pkey",
