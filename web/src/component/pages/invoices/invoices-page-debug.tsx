@@ -96,6 +96,8 @@ function diff(totalsClean: {
   return Math.round(totalsClean.ux.net - totalsClean.pdf.net)
 }
 
+const MAX_ACCEPTABLE_CENTS_DIFF_PDF_VS_IN_APP = 1
+
 const InvoicesPageDebug: React.FunctionComponent = () => {
   const { data: invoicesMaybe, error, loading } = useInvoices()
   const [results, setResults] = useState<Map<string, Result>>(new Map())
@@ -130,7 +132,7 @@ const InvoicesPageDebug: React.FunctionComponent = () => {
       return
     }
     const result = computeTotals(kooptian, invoice, alerter)
-    if (Math.abs(diff(result)) > 1) {
+    if (Math.abs(diff(result)) > MAX_ACCEPTABLE_CENTS_DIFF_PDF_VS_IN_APP) {
       setDiffCount(diffCount + 1)
     }
     setResults(new Map(results.set(invoice.id, result)))
@@ -168,7 +170,7 @@ const InvoicesPageDebug: React.FunctionComponent = () => {
     const totalsNormal = computeTotals(kooptian, invoice, alerter)
     console.log("totals:", { totalsNormal })
     const totalsClean = computeTotals(kooptian, invoiceEmpty, alerter)
-    if (Math.abs(diff(totalsClean)) > 1) {
+    if (Math.abs(diff(totalsClean)) > MAX_ACCEPTABLE_CENTS_DIFF_PDF_VS_IN_APP) {
       throw new Error("invoice without bookings should have no diff, problem is with activities")
     }
     invoice.bookings
@@ -176,7 +178,7 @@ const InvoicesPageDebug: React.FunctionComponent = () => {
       .forEach((b) => {
         const invoiceWithBooking = { ...invoice, bookings: [b] }
         const totalsWithBooking = computeTotals(kooptian, invoiceWithBooking, alerter)
-        if (Math.abs(diff(totalsWithBooking)) > 1) {
+        if (Math.abs(diff(totalsWithBooking)) > MAX_ACCEPTABLE_CENTS_DIFF_PDF_VS_IN_APP) {
           console.log(`DIFF: ${moment(b.startTs).toDate().toLocaleDateString()}`, {
             totals: totalsWithBooking,
             booking: b,
@@ -234,7 +236,12 @@ const InvoicesPageDebug: React.FunctionComponent = () => {
                     <TableRow
                       key={i.id}
                       style={{
-                        backgroundColor: (result && (delta > 1 ? "#FF6363" : "#63FF63")) || "",
+                        backgroundColor:
+                          (result &&
+                            (delta > MAX_ACCEPTABLE_CENTS_DIFF_PDF_VS_IN_APP
+                              ? "#FF6363"
+                              : "#63FF63")) ||
+                          "",
                       }}
                     >
                       <TableCell>
@@ -281,7 +288,7 @@ const InvoicesPageDebug: React.FunctionComponent = () => {
                         <Gv>
                           {result?.mutants.length}
                           <Gh>
-                            {(delta > 1 && (
+                            {(delta > MAX_ACCEPTABLE_CENTS_DIFF_PDF_VS_IN_APP && (
                               <ContainedTextButton onClick={() => findBadBookings(i)}>
                                 Analyze
                               </ContainedTextButton>
