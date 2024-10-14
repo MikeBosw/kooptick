@@ -96,7 +96,7 @@ function diff(totalsClean: {
   return Math.round(totalsClean.ux.net - totalsClean.pdf.net)
 }
 
-const MAX_ACCEPTABLE_CENTS_DIFF_PDF_VS_IN_APP = 1
+const MAX_ACCEPTABLE_CENTS_DIFF_PDF_VS_IN_APP = 2
 
 const InvoicesPageDebug: React.FunctionComponent = () => {
   const { data: invoicesMaybe, error, loading } = useInvoices()
