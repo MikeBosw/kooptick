@@ -65,7 +65,15 @@ const CreateReportPage: React.FunctionComponent = () => {
                 setInvoicesInRange={setInvoicesInRange}
                 state={{ clientsSelected, setClientsSelected }}
                 proceed={() => {
+                  const clientIds = new Set(clientsSelected?.map((c) => c.id) || [])
                   setDidConfirmClients(true)
+                  if (invoicesInRange) {
+                    setInvoicesInRange({
+                      invoice: invoicesInRange.invoice.filter((invoice) =>
+                        clientIds.has(invoice.client_id)
+                      ),
+                    })
+                  }
                 }}
                 back={() => {
                   setInvoicesInRange(undefined)
