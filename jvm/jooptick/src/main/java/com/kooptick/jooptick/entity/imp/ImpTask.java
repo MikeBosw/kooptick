@@ -16,7 +16,8 @@ public record ImpTask(
     ImpState impState,
     Optional<Instant> waitUntil,
     ImmutableList<ImpTasklet> tasklets,
-    VendorFetchHint vendorFetchHint) {
+    VendorFetchHint vendorFetchHint,
+    OnceTaskletsCompleted onceTaskletsCompleted) {
 
   public ImpTask(ImpSpec request, ImpState impState, VendorFetchHint vendorFetchHint) {
     this(
@@ -25,25 +26,54 @@ public record ImpTask(
         impState,
         Optional.empty(),
         ImmutableList.of(),
-        vendorFetchHint);
+        vendorFetchHint,
+        OnceTaskletsCompleted.CONTINUE_IF_POSSIBLE);
   }
 
   public ImpTask withAvailability(TaskAvailability taskAvailability) {
-    return new ImpTask(taskAvailability, request, impState, waitUntil, tasklets, vendorFetchHint);
+    return new ImpTask(
+        taskAvailability,
+        request,
+        impState,
+        waitUntil,
+        tasklets,
+        vendorFetchHint,
+        onceTaskletsCompleted);
   }
 
   public ImpTask withImpState(ImpState newImpState) {
-    return new ImpTask(availability, request, newImpState, waitUntil, tasklets, vendorFetchHint);
+    return new ImpTask(
+        availability,
+        request,
+        newImpState,
+        waitUntil,
+        tasklets,
+        vendorFetchHint,
+        onceTaskletsCompleted);
   }
 
   public ImpTask withHiatus(Instant whenToRetry) {
     return new ImpTask(
-        availability, request, impState, Optional.of(whenToRetry), tasklets, vendorFetchHint);
+        availability,
+        request,
+        impState,
+        Optional.of(whenToRetry),
+        tasklets,
+        vendorFetchHint,
+        onceTaskletsCompleted);
   }
 
-  public ImpTask withTasklets(ImmutableList<ImpTasklet> tasklets) {
+  public ImpTask withTasklets(
+      ImmutableList<ImpTasklet> tasklets, OnceTaskletsCompleted onceTaskletsCompleted) {
     checkState(this.tasklets.isEmpty());
-    return new ImpTask(availability, request, impState, waitUntil, tasklets, vendorFetchHint);
+    return new ImpTask(
+        availability,
+        request,
+        impState,
+        waitUntil,
+        tasklets,
+        vendorFetchHint,
+        onceTaskletsCompleted);
   }
 
   public ImpTask withoutTasklets(ImmutableSet<ImpTasklet> tasklets) {
@@ -53,7 +83,8 @@ public record ImpTask(
         impState,
         waitUntil,
         this.tasklets.stream().filter(t -> !tasklets.contains(t)).collect(toImmutableList()),
-        vendorFetchHint);
+        vendorFetchHint,
+        onceTaskletsCompleted);
   }
 
   public ImpTask withTaskletUpdated(ImpTasklet tasklet) {
@@ -65,7 +96,8 @@ public record ImpTask(
         tasklets.stream()
             .map(t -> tasklet.id().equals(t.id()) ? tasklet : t)
             .collect(toImmutableList()),
-        vendorFetchHint);
+        vendorFetchHint,
+        onceTaskletsCompleted);
   }
 
   public ImpTask withTaskletRemoved(ImpTasklet tasklet) {
@@ -75,7 +107,8 @@ public record ImpTask(
         impState,
         waitUntil,
         tasklets.stream().filter(t -> !tasklet.id().equals(t.id())).collect(toImmutableList()),
-        vendorFetchHint);
+        vendorFetchHint,
+        onceTaskletsCompleted);
   }
 
   public ImmutableList<String> failures() {

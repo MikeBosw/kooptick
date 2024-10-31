@@ -125,7 +125,7 @@ public final class HostfullyImpStepper implements ImpStepper {
   }
 
   @Override
-  public ImmutableList<ImpTasklet> getNextSteps(ImpTask task) {
+  public NextSteps getNextSteps(ImpTask task) {
     checkArgument(task.impState().status() != ImpStatus.TERMINATED);
     checkArgument(
         task.availability() != ImpTask.TaskAvailability.AVAILABLE,
@@ -143,28 +143,35 @@ public final class HostfullyImpStepper implements ImpStepper {
         // fetch successfully. skip this import until it's time to fetch from the vendor again.
         logger.atInfo().log(
             "nothing to do for %s because data is up to date", task.request().kooptian());
-        return ImmutableList.of(createStep(this::completeWithNoOp, "do nothing at all", task));
+        return new NextSteps(
+            ImmutableList.of(createStep(this::completeWithNoOp, "do nothing at all", task)),
+            OnceTaskletsCompleted.CONTINUE_IF_POSSIBLE);
       }
     }
     ImmutableList<ImpTasklet> unfinished =
         task.tasklets().stream().filter(t -> t.result().isEmpty()).collect(toImmutableList());
     if (!unfinished.isEmpty()) {
-      return unfinished;
+      return new NextSteps(unfinished, OnceTaskletsCompleted.CONTINUE_IF_POSSIBLE);
     }
     Optional<HostfullyImpBlob> hostfullyBlobMaybe = task.impState().blobFromHostfully();
     if (hostfullyBlobMaybe.flatMap(HostfullyImpBlob::agency).isEmpty()) {
       checkState(!skipFetch, "vendor fetch was disallowed, but vendor blob is missing agency");
-      return ImmutableList.of(createStep(this::initHostfullyAgency, "get agency blob", task));
+      return new NextSteps(
+          ImmutableList.of(createStep(this::initHostfullyAgency, "get agency blob", task)),
+          OnceTaskletsCompleted.CONTINUE_IF_POSSIBLE);
     }
     HostfullyImpBlob hostfullyBlob = hostfullyBlobMaybe.get();
     if (hostfullyBlob.owners().isEmpty()) {
       checkState(!skipFetch, "vendor fetch was disallowed, but vendor blob is missing owners");
-      return ImmutableList.of(createStep(this::initHostfullyOwners, "get owners", task));
+      return new NextSteps(
+          ImmutableList.of(createStep(this::initHostfullyOwners, "get owners", task)),
+          OnceTaskletsCompleted.CONTINUE_IF_POSSIBLE);
     }
     if (hostfullyBlob.properties().isEmpty()) {
       checkState(!skipFetch, "vendor fetch was disallowed, but vendor blob is missing properties");
-      return ImmutableList.of(
-          createStep(this::initHostfullyPropertyUids, "get property ids", task));
+      return new NextSteps(
+          ImmutableList.of(createStep(this::initHostfullyPropertyUids, "get property ids", task)),
+          OnceTaskletsCompleted.CONTINUE_IF_POSSIBLE);
     }
     {
       ImmutableList<ImpTasklet> tasklets =
@@ -173,7 +180,7 @@ public final class HostfullyImpStepper implements ImpStepper {
         if (skipFetch) {
           logger.atInfo().log("not initializing any realty owners because vendor fetch disabled");
         } else {
-          return tasklets;
+          return new NextSteps(tasklets, OnceTaskletsCompleted.CONTINUE_IF_POSSIBLE);
         }
       } else {
         logger.atInfo().log("not initializing any realty owners because all owners are confirmed");
@@ -185,7 +192,7 @@ public final class HostfullyImpStepper implements ImpStepper {
               task, p -> p.blob().isEmpty(), this::initHostfullyPropertyBlob, "get property blob");
       if (!tasklets.isEmpty()) {
         checkState(!skipFetch, "vendor fetch disallowed, but vendor blob is missing properties");
-        return tasklets;
+        return new NextSteps(tasklets, OnceTaskletsCompleted.CONTINUE_IF_POSSIBLE);
       }
     }
     {
@@ -193,14 +200,15 @@ public final class HostfullyImpStepper implements ImpStepper {
           getPropertyTasklets(
               task, p -> p.timeZone().isEmpty(), this::initTimeZone, "get time zone");
       if (!tasklets.isEmpty()) {
-        return tasklets;
+        return new NextSteps(tasklets, OnceTaskletsCompleted.CONTINUE_IF_POSSIBLE);
       }
     }
     {
       ImmutableList<ImpTasklet> tasklets =
           getPropertyTasklets(task, p -> p.leads().notYetFetched(), this::initLeads, "get leads");
       if (!tasklets.isEmpty()) {
-        return tasklets;
+        // this step and the next one can take a while, a good time to quit and resume the imp
+        return new NextSteps(tasklets, OnceTaskletsCompleted.SAVE_AND_QUIT);
       }
     }
     {
@@ -208,10 +216,13 @@ public final class HostfullyImpStepper implements ImpStepper {
           getPropertyTasklets(
               task, p -> p.orders().notYetFetched(), this::initOrders, "get orders");
       if (!tasklets.isEmpty()) {
-        return tasklets;
+        // this step and the next one (completion) can take a while too
+        return new NextSteps(tasklets, OnceTaskletsCompleted.SAVE_AND_QUIT);
       }
     }
-    return ImmutableList.of(createStep(this::complete, "normalize completed import", task));
+    return new NextSteps(
+        ImmutableList.of(createStep(this::complete, "normalize completed import", task)),
+        OnceTaskletsCompleted.CONTINUE_IF_POSSIBLE);
   }
 
   ImpStateTransformer complete(ImpTask init) {

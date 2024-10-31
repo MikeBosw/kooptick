@@ -34,6 +34,8 @@ import javax.inject.Singleton;
 import org.flagz.Flag;
 import org.flagz.FlagInfo;
 import org.flagz.Flagz;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @Singleton
 public final class JooptickImpExecutor {
@@ -46,13 +48,14 @@ public final class JooptickImpExecutor {
       Flagz.valueOf(8).withValidator(v -> v >= 1);
 
   private static final int MAX_CUMULATIVE_TASK_FAILURES_EXCLUDING_RATE_LIMIT = 3;
+  private static final Logger log = LoggerFactory.getLogger(JooptickImpExecutor.class);
 
   private final Ktdb db;
   private final WallClock clock;
   private final AlertSender alerter;
   private final ImpStepperMultiVendor stepper;
   private final BlockingQueue<ImpEvent> events;
-  private final IrreversibleCondition markedCompleteInDb;
+  private final IrreversibleCondition shouldPauseNowOrWasMarkedAsCompleteInDb;
   private final AtomicReference<ImpTask> currentState;
   private final AtomicReference<ImpTask> persistedState;
   private final AtomicReference<Kooptian> kooptian;
@@ -97,7 +100,7 @@ public final class JooptickImpExecutor {
     this.delayBeforeExit = delayBeforeExit;
     this.maxCumulativeFailures = maxCumulativeFailures;
     events = new LinkedBlockingQueue<>();
-    markedCompleteInDb = new IrreversibleCondition("marked complete in DB");
+    shouldPauseNowOrWasMarkedAsCompleteInDb = new IrreversibleCondition("marked complete in DB");
     currentState = new AtomicReference<>();
     persistedState = new AtomicReference<>();
     kooptian = new AtomicReference<>();
@@ -144,7 +147,7 @@ public final class JooptickImpExecutor {
     everyLoop.add(mutator.submit(this::runTaskToCompletion));
     everyLoop.add(
         dbWriter.scheduleWithFixedDelay(
-            this::persistOnceIfNecessary, 0, 500, TimeUnit.MILLISECONDS));
+            this::persistOnceIfNecessary, 0, 2500, TimeUnit.MILLISECONDS));
     logger.atInfo().log("initialized");
   }
 
@@ -160,6 +163,52 @@ public final class JooptickImpExecutor {
     mutator.shutdownNow();
     taskletRunner.shutdownNow();
     dbWriter.shutdownNow();
+  }
+
+  private void persistOnceIfNecessary() {
+    logger.atInfo().atMostEvery(15, TimeUnit.SECONDS).log("%s is alive", Thread.currentThread());
+    ImpTask task = currentState.get();
+    ImpState current = Optional.ofNullable(task).map(ImpTask::impState).orElse(null);
+    if (current == null) {
+      return;
+    }
+    Kooptian kooptian = checkNotNull(this.kooptian.get(), "null kooptian, yet non-null imp state");
+    ImpState persisted =
+        Optional.ofNullable(this.persistedState.get()).map(ImpTask::impState).orElse(null);
+    if (persisted != null && persisted.version() >= current.version()) {
+      if (persisted.version() > current.version()) {
+        // we persisted a state that got... reverted?
+        Alert.builder()
+            .severity(Alert.Severity.ERROR)
+            .affecting(kooptian)
+            .about("imp state updated from higher version to lower version! %s".formatted(kooptian))
+            .saying("persisted=%s, local=%s".formatted(this.persistedState, currentState))
+            .send(alerter);
+        logger.atSevere().log("local state was updated from higher version to lower version!");
+      }
+      return;
+    }
+    try {
+      db.of(kooptian).updateImp(current);
+      this.persistedState.updateAndGet(
+          (otherState) -> {
+            if (otherState != null && otherState.impState().version() > current.version()) {
+              logger.atSevere().log("it seems like more than one thread is persisting state!");
+            }
+            return task;
+          });
+      if (current.status() == ImpStatus.TERMINATED) {
+        logger.atInfo().log("persisted terminal state to DB for import %s", current.requestId());
+        shouldPauseNowOrWasMarkedAsCompleteInDb.trigger();
+      } else {
+        logger.atInfo().atMostEvery(15, TimeUnit.SECONDS).log(
+            "persisted version %s", current.version());
+      }
+    } catch (Exception exception) {
+      logger.atSevere().withCause(exception).log(
+          "unable to persist %s to ktdb, pausing for 5s; will keep trying", current);
+      Threads.sleepInterruptibly(Duration.ofSeconds(5));
+    }
   }
 
   public ImpAttempt.Result runRequest(ImpAttempt.RequestId requestId, Instant timeout) {
@@ -196,6 +245,7 @@ public final class JooptickImpExecutor {
           Optional.of(ImpSuccess.NON_SUCCESS));
     }
     if (importState.get().status() != ImpStatus.TERMINATED) {
+      logger.atInfo().log("import did not terminate, returning MORE_TO_DO; request = %s", request);
       return new ImpAttempt.Result(
           ImpAttempt.Status.MORE_TO_DO, ImpAttempt.ServiceProblem.NONE, Optional.empty());
     }
@@ -268,7 +318,8 @@ public final class JooptickImpExecutor {
       logger.atInfo().log("enqueued a first-time import for %s", target.kooptian());
     }
     events.add(new ImpTaskInit(target, state, hasPastImp, timeout));
-    markedCompleteInDb.awaitInterruptibly(Duration.between(clock.rightNow(), timeout));
+    shouldPauseNowOrWasMarkedAsCompleteInDb.awaitInterruptibly(
+        Duration.between(clock.rightNow(), timeout));
     return Optional.ofNullable(currentState.get()).map(ImpTask::impState);
   }
 
@@ -321,9 +372,25 @@ public final class JooptickImpExecutor {
     if (newState.impState().status() == ImpStatus.TERMINATED) {
       taskletLoops.forEach(t -> t.cancel(true));
     } else if (newState.tasklets().isEmpty()) {
-      ImmutableList<ImpTasklet> nextSteps = stepper.getNextSteps(currentState.get());
-      currentState.updateAndGet(t -> t.withTasklets(nextSteps));
-      spawn(nextSteps);
+      if (newState.onceTaskletsCompleted() == OnceTaskletsCompleted.SAVE_AND_QUIT) {
+        taskletLoops.forEach(t -> t.cancel(true));
+        logger.atInfo().log("reached a checkpoint, shutting down");
+        Future<?> checkpointTask = dbWriter.submit(this::persistOnceIfNecessary);
+        try {
+          checkpointTask.get();
+        } catch (ExecutionException e) {
+          logger.atSevere().log("checkpoint task failed");
+          throw new RuntimeException(e.getCause());
+        } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          logger.atWarning().log("exiting due to interrupt");
+        }
+        shouldPauseNowOrWasMarkedAsCompleteInDb.trigger();
+        return;
+      }
+      ImpStepper.NextSteps next = stepper.getNextSteps(currentState.get());
+      currentState.updateAndGet(t -> t.withTasklets(next.tasklets(), next.onceTaskletsCompleted()));
+      spawn(next.tasklets());
     }
   }
 
@@ -357,9 +424,9 @@ public final class JooptickImpExecutor {
         currentState.compareAndSet(null, task),
         "tried to init imp more than once; attempted to set state to: %s",
         task);
-    ImmutableList<ImpTasklet> nextSteps = stepper.getNextSteps(currentState.get());
-    currentState.updateAndGet(t -> t.withTasklets(nextSteps));
-    spawn(nextSteps);
+    ImpStepper.NextSteps next = stepper.getNextSteps(currentState.get());
+    currentState.updateAndGet(t -> t.withTasklets(next.tasklets(), next.onceTaskletsCompleted()));
+    spawn(next.tasklets());
   }
 
   private void spawn(ImmutableList<ImpTasklet> tasklets) {
@@ -397,12 +464,12 @@ public final class JooptickImpExecutor {
                   .affecting(request.kooptian())
                   .about(createFailureNotificationKey(request))
                   .saying(
-                          """
-%s is aborting task %s due to max failures limit or ReadableException: "%s"
+                      """
+                      %s is aborting task %s due to max failures limit or ReadableException: "%s"
 
-Stack trace:
+                      Stack trace:
 
-%s"""
+                      %s"""
                           .formatted(
                               Thread.currentThread().getName(),
                               tasklet.id(),
@@ -425,52 +492,6 @@ Stack trace:
         }
       }
     };
-  }
-
-  private void persistOnceIfNecessary() {
-    logger.atInfo().atMostEvery(15, TimeUnit.SECONDS).log("%s is alive", Thread.currentThread());
-    ImpTask task = currentState.get();
-    ImpState current = Optional.ofNullable(task).map(ImpTask::impState).orElse(null);
-    if (current == null) {
-      return;
-    }
-    Kooptian kooptian = checkNotNull(this.kooptian.get(), "null kooptian, yet non-null imp state");
-    ImpState persisted =
-        Optional.ofNullable(this.persistedState.get()).map(ImpTask::impState).orElse(null);
-    if (persisted != null && persisted.version() >= current.version()) {
-      if (persisted.version() > current.version()) {
-        // we persisted a state that got... reverted?
-        Alert.builder()
-            .severity(Alert.Severity.ERROR)
-            .affecting(kooptian)
-            .about("imp state updated from higher version to lower version! %s".formatted(kooptian))
-            .saying("persisted=%s, local=%s".formatted(this.persistedState, currentState))
-            .send(alerter);
-        logger.atSevere().log("local state was updated from higher version to lower version!");
-      }
-      return;
-    }
-    try {
-      db.of(kooptian).updateImp(current);
-      this.persistedState.updateAndGet(
-          (otherState) -> {
-            if (otherState != null && otherState.impState().version() > current.version()) {
-              logger.atSevere().log("it seems like more than one thread is persisting state!");
-            }
-            return task;
-          });
-      if (current.status() == ImpStatus.TERMINATED) {
-        logger.atInfo().log("persisted terminal state to DB for import %s", current.requestId());
-        markedCompleteInDb.trigger();
-      } else {
-        logger.atInfo().atMostEvery(15, TimeUnit.SECONDS).log(
-            "persisted version %s", current.version());
-      }
-    } catch (Exception exception) {
-      logger.atSevere().withCause(exception).log(
-          "unable to persist %s to ktdb, pausing for 5s; will keep trying", current);
-      Threads.sleepInterruptibly(Duration.ofSeconds(5));
-    }
   }
 
   sealed interface ImpEvent {}

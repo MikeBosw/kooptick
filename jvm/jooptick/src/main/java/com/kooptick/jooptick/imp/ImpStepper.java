@@ -4,9 +4,13 @@ import com.google.common.collect.ImmutableList;
 import com.kooptick.jooptick.entity.Vendor;
 import com.kooptick.jooptick.entity.imp.ImpTask;
 import com.kooptick.jooptick.entity.imp.ImpTasklet;
+import com.kooptick.jooptick.entity.imp.OnceTaskletsCompleted;
 
 public interface ImpStepper {
   Vendor vendor();
 
-  ImmutableList<ImpTasklet> getNextSteps(ImpTask task);
+  NextSteps getNextSteps(ImpTask task);
+
+  record NextSteps(
+      ImmutableList<ImpTasklet> tasklets, OnceTaskletsCompleted onceTaskletsCompleted) {}
 }

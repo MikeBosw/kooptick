@@ -9,7 +9,6 @@ import static com.kooptick.jooptick.common.testing.TestEntities.SOMEBODY;
 import static com.kooptick.jooptick.imp.JooptickImpExecutor.createFailureNotificationKey;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
-import static org.mockito.Mockito.atLeastOnce;
 
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
@@ -298,8 +297,10 @@ class JooptickImpExecutorTest {
     }
 
     @Override
-    public ImmutableList<ImpTasklet> getNextSteps(ImpTask task) {
-      return phases.getOrDefault(phase.getAndIncrement(), ImmutableList.of());
+    public NextSteps getNextSteps(ImpTask task) {
+      return new NextSteps(
+          phases.getOrDefault(phase.getAndIncrement(), ImmutableList.of()),
+          OnceTaskletsCompleted.CONTINUE_IF_POSSIBLE);
     }
 
     private record FakeTasklet(int phase, int index, String name) {}
