@@ -1,0 +1,9 @@
+-- Could not auto-generate a down migration.
+-- Please write an appropriate down migration for the SQL below:
+-- ALTER TABLE activity
+-- ALTER COLUMN name
+-- TYPE VARCHAR(1024);
+--
+-- ALTER TABLE activity_revision
+-- ALTER COLUMN name
+-- TYPE VARCHAR(1024);
